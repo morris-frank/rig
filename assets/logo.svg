@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title desc">
+  <title id="title">Morris Frank Workflows logo</title>
+  <desc id="desc">Teal geometric logo for the Morris Frank Workflows plugin.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" x2="100%" y1="0%" y2="100%">
+      <stop offset="0%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#134E4A" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="24" fill="url(#bg)" />
+  <path d="M24 92 44 36l20 36 20-36 20 56" fill="none" stroke="#F8FAFC" stroke-linecap="round" stroke-linejoin="round" stroke-width="10" />
+  <circle cx="44" cy="36" r="6" fill="#99F6E4" />
+  <circle cx="64" cy="72" r="6" fill="#5EEAD4" />
+  <circle cx="84" cy="36" r="6" fill="#2DD4BF" />
+</svg>

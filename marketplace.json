@@ -1,0 +1,20 @@
+{
+  "name": "morris-frank-marketplace",
+  "interface": {
+    "displayName": "Maurice Frank"
+  },
+  "plugins": [
+    {
+      "name": "morris-frank-workflows",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
