@@ -46,6 +46,24 @@ transcribe [-v] <audio> [output_basename]
 
 ---
 
+### stt
+
+```bash
+stt [options] <audio-or-url> [output.md]
+```
+
+- Environment: `ASSEMBLYAI_API_KEY`
+- Output: one Obsidian-friendly Markdown note with YAML frontmatter metadata
+- Supports AssemblyAI transcription plus optional diarization, custom formatting, entity detection, key phrases, sentiment analysis, topic detection, speaker identification, summaries, and chapter summaries
+
+Example:
+
+```bash
+stt meeting.m4a --diarize --summarize --auto-chapters --key-phrases --topic-detection
+```
+
+---
+
 ### context-tag
 
 ```bash
@@ -102,6 +120,8 @@ git-go [-y]
 
 - Inside a git repository: stages and commits via `git-go-commit`.
 - First detects `bare` / `node` / `python`, ensures the matching runtime exists, activates it for the shell process, then sources repo-local `.env` when present.
+- With a remote configured, it fetches before offering a push and only prompts or auto-pushes when the current branch is actually ahead.
+- With nothing to commit or push, it prints a styled status summary instead of running a no-op push.
 - Outside one: prompts to initialize via `git-go-init`.
 - Details and flow diagram: [`GIT-GO.md`](GIT-GO.md).
 
@@ -115,6 +135,7 @@ git-go-commit [-y] [-n]
 
 - `-y`: commits without confirmation.
 - `-n`: prints the suggested message only.
+- Auto-stages tracked and untracked changes when nothing is staged, then fetches before deciding whether a post-commit push is needed.
 - Requires: `llm` CLI, a git repository, staged changes.
 
 ---
@@ -137,7 +158,7 @@ git-go-init [-y]
 
 ### git-go-env
 
-Detects whether the current repo is `node`, `python`, or mixed, activates an existing runtime, or offers to create one. Declines are remembered with `.no-env`, `.no-python-env`, or `.no-node-env` lock files in the repo.
+Detects whether the current repo is `node`, `python`, or mixed, activates an existing runtime, or offers to create one. On successful activation or setup it also sources repo-local `.env` when present. Declines are remembered with `.no-env`, `.no-python-env`, or `.no-node-env` lock files in the repo.
 
 ```bash
 git-go-env [-f] [-q] [-y] [--runtime python|node] [-n NAME] [--print-activate] [--activate-existing]

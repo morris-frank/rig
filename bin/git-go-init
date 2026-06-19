@@ -18,6 +18,7 @@ _BIN="$(resolve_script_dir)"
 source "$_BIN/_cli-common.sh"
 
 yes=false
+git_progress_state_reset
 
 usage() {
   say "Usage: git-go-init [-y] [-h]"
@@ -197,13 +198,16 @@ create_github_repo() {
   ok "remote origin set and pushed"
 }
 
+git_progress_log init "initializing repository" false 1 5
 run_quiet "initializing repository" git init
 
 repo_name=$(repo_basename)
+git_progress_log detect "selecting project type" false 2 5
 project_type=$(choose_project_type)
 
 case "$project_type" in
   node)
+    git_progress_log runtime "setting up node project" false 3 5
     init_node_if_missing
     if $yes; then
       "$_BIN/git-go-env" --runtime node -q --yes || true
@@ -213,6 +217,7 @@ case "$project_type" in
     source_repo_dotenv . || true
     ;;
   python)
+    git_progress_log runtime "setting up python project" false 3 5
     create_pyproject_if_missing "$repo_name"
     if $yes; then
       "$_BIN/git-go-env" --runtime python -q --yes || true
@@ -222,6 +227,7 @@ case "$project_type" in
     source_repo_dotenv . || true
     ;;
   *)
+    git_progress_log runtime "using bare project flow" false 3 5
     source_repo_dotenv . || true
     ;;
 esac
@@ -234,6 +240,7 @@ if [[ ! -f README.md ]]; then
 fi
 
 if [[ -n "$(git status --short)" ]]; then
+  git_progress_log commit "creating bootstrap commit" false 4 5
   run_quiet "staging initial files" git add . || die "failed to stage initial files"
   run_quiet "initial commit" git commit -m "chore(init): bootstrap repository" || die "initial commit failed"
   ok "created initial commit"
@@ -244,9 +251,12 @@ ok "repository initialized"
 if git remote get-url origin >/dev/null 2>&1; then
   :
 elif $yes; then
+  git_progress_log remote "skipping GitHub remote" false 5 5
   skip "skipped GitHub repository"
 elif confirm "Create GitHub repository?"; then
+  git_progress_log remote "creating GitHub remote" false 5 5
   create_github_repo
 else
+  git_progress_log remote "skipping GitHub remote" false 5 5
   skip "skipped GitHub repository"
 fi

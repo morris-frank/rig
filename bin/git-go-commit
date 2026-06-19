@@ -18,6 +18,7 @@ _BIN="$(resolve_script_dir)"
 source "$_BIN/_cli-common.sh"
 
 yes=false print_only=false
+git_progress_state_reset
 
 usage() {
   say "Usage: git-go-commit [-y] [-n] [-h]"
@@ -37,7 +38,9 @@ done
 
 require_cmd llm
 require_git_repo
+git_progress_log detect "repository ready" false 1 5
 if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
+  git_progress_log runtime "preparing runtime" false 2 5
   prepare_repo_runtime . "$yes" >/dev/null 2>&1
 fi
 
@@ -68,6 +71,7 @@ pluralize() {
 
 # ── auto-stage if nothing is staged ──────────────────────────────────────────
 if [[ -z "$(git diff --cached --name-only)" ]]; then
+  git_progress_log stage "auto-staging tracked and untracked changes" false 3 5
   deleted=$(git ls-files --deleted)
   mods=$(git diff --name-only --diff-filter=M)
   new_files=$(git ls-files --others --exclude-standard)
@@ -118,6 +122,7 @@ fi
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── generate diff context ────────────────────────────────────────────────────
+git_progress_log suggest "building diff context" false 4 5
 MAX_FILE_LINES=${GIT_AUTO_COMMIT_MAX_FILE_LINES:-300}
 MAX_FILE_BYTES=${GIT_AUTO_COMMIT_MAX_FILE_BYTES:-50000}     # 50 KB
 MAX_TOTAL_BYTES=${GIT_AUTO_COMMIT_MAX_TOTAL_BYTES:-150000}  # 150 KB
@@ -197,6 +202,7 @@ No markdown.
 PROMPT_EOF
 
 out=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
+git_progress_log suggest "requesting commit message" true 5 5
 {
   printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
   printf -- '--- Diff ---\n%s\n' "$diff_content"

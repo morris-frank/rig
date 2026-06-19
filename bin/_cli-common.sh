@@ -290,6 +290,28 @@ build_log_line() {
   printf '%s' "$rendered"
 }
 
+git_progress_enabled() {
+  [[ "${GIT_GO_PROGRESS:-false}" == true ]]
+}
+
+git_progress_state_reset() {
+  GIT_PROGRESS_TICK=0
+  GIT_PROGRESS_STARTED_AT=$(date +%s)
+}
+
+git_progress_log() {
+  git_progress_enabled || return 0
+  local stage=$1 detail=${2:-} waiting=${3:-false} current=${4:-} total=${5:-}
+  local elapsed
+  elapsed=$(( $(date +%s) - ${GIT_PROGRESS_STARTED_AT:-$(date +%s)} ))
+  if [[ -n "$current" && -n "$total" ]]; then
+    say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed" --current "$current" --total "$total" --settled true)"
+  else
+    say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed" --settled true)"
+  fi
+  GIT_PROGRESS_TICK=$(( ${GIT_PROGRESS_TICK:-0} + 1 ))
+}
+
 spin() {
   local pid=$1 label=${2:-} i=0 s='|/-\'
   [[ "${quiet:-false}" == true ]] && return 0
@@ -328,8 +350,114 @@ file_size() {
   stat -f%z "$1" 2>/dev/null || stat -c%s "$1"
 }
 
+count_nonempty_lines() {
+  local input=${1:-}
+  [[ -z "$input" ]] && { printf '0'; return 0; }
+  printf '%s\n' "$input" | awk 'NF {count++} END {print count+0}'
+}
+
+show_path_list_shared() {
+  local label=$1 input=${2:-}
+  [[ -n "$input" ]] || return 0
+  say "${C_b}${label}:${C_x}"
+  while IFS= read -r path; do
+    [[ -n "$path" ]] || continue
+    say "  $(format_faint_path_tail "$path")"
+  done < <(printf '%s\n' "$input")
+}
+
 require_git_repo() {
   git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
+}
+
+git_has_remote() {
+  [[ -n "$(git remote 2>/dev/null | head -1)" ]]
+}
+
+git_default_remote() {
+  local remote=origin
+  if git remote get-url "$remote" >/dev/null 2>&1; then
+    printf '%s\n' "$remote"
+    return 0
+  fi
+
+  remote=$(git remote 2>/dev/null | head -1)
+  [[ -n "$remote" ]] || return 1
+  printf '%s\n' "$remote"
+}
+
+git_branch_name() {
+  git rev-parse --abbrev-ref HEAD
+}
+
+git_upstream_ref() {
+  git rev-parse --abbrev-ref @{u} 2>/dev/null || true
+}
+
+git_fetch_remote_state() {
+  local remote=${1:-}
+  [[ -n "$remote" ]] || return 1
+  run_quiet "fetch" git fetch --prune "$remote" || die "fetch failed"
+}
+
+git_ahead_behind_counts() {
+  local upstream=${1:-}
+  if [[ -z "$upstream" ]]; then
+    printf '0 0\n'
+    return 0
+  fi
+  git rev-list --left-right --count "${upstream}...HEAD"
+}
+
+show_git_status_summary() {
+  local detail=${1:-working tree summary}
+  local branch upstream remote ahead behind staged_count unstaged_count untracked_count
+  local staged unstaged untracked branch_line
+
+  branch=$(git_branch_name 2>/dev/null || printf 'HEAD')
+  upstream=$(git_upstream_ref)
+  remote=$(git_default_remote 2>/dev/null || true)
+  ahead=0
+  behind=0
+
+  if [[ -n "$upstream" ]]; then
+    read -r behind ahead < <(git_ahead_behind_counts "$upstream")
+  fi
+
+  branch_line="branch $branch"
+  if [[ -n "$upstream" ]]; then
+    branch_line+=" tracking $upstream"
+    if (( ahead > 0 || behind > 0 )); then
+      branch_line+=" (ahead $ahead, behind $behind)"
+    else
+      branch_line+=" (up to date)"
+    fi
+  elif [[ -n "$remote" ]]; then
+    branch_line+=" with remote $remote (no upstream)"
+  else
+    branch_line+=" with no remote"
+  fi
+
+  say "$(build_log_line --tick 0 --stage status --detail "$detail" --waiting-on-llm false --elapsed-seconds 0 --settled true)"
+  say "${C_b}${branch_line}${C_x}"
+
+  staged=$(git diff --cached --name-only)
+  unstaged=$(git diff --name-only --diff-filter=M)
+  untracked=$(git ls-files --others --exclude-standard)
+
+  staged_count=$(count_nonempty_lines "$staged")
+  unstaged_count=$(count_nonempty_lines "$unstaged")
+  untracked_count=$(count_nonempty_lines "$untracked")
+
+  if (( staged_count == 0 && unstaged_count == 0 && untracked_count == 0 )); then
+    ok "working tree clean"
+    return 0
+  fi
+
+  say "${C_b}Status:${C_x} staged=$staged_count modified=$unstaged_count untracked=$untracked_count"
+  show_path_list_shared "Staged" "$staged"
+  show_path_list_shared "Modified" "$unstaged"
+  show_path_list_shared "Untracked" "$untracked"
 }
 
 repo_basename() {
@@ -371,7 +499,7 @@ has_node_project() {
 has_python_project() {
   local root=${1:-.}
   [[ -f "$root/pyproject.toml" || -f "$root/requirements.txt" || -f "$root/environment.yml" || -f "$root/environment.yaml" || -f "$root/conda.yml" || -f "$root/conda.yaml" ]] && return 0
-  compgen -G "$root/*.py" >/dev/null
+  find "$root" -maxdepth 1 -type f -name '*.py' -print -quit | grep -q .
 }
 
 detect_project_runtimes() {
@@ -436,19 +564,19 @@ choose_project_type() {
 }
 
 source_repo_dotenv() {
-  local root status dotenv
+  local root exit_code dotenv
   root=${1:-.}
   dotenv="$root/.env"
   [[ -f "$dotenv" ]] || return 1
   set -a
   # shellcheck disable=SC1090
   if source "$dotenv"; then
-    status=0
+    exit_code=0
   else
-    status=$?
+    exit_code=$?
   fi
   set +a
-  [[ $status -eq 0 ]] || return "$status"
+  [[ $exit_code -eq 0 ]] || return "$exit_code"
   ok "sourced .env"
 }
 
@@ -516,33 +644,11 @@ activate_node_env() {
   return 1
 }
 
-ensure_python_env() {
-  local root=${1:-.} yes_flag=${2:-false}
-  [[ -x "$_BIN/git-go-env" ]] || { warn "git-go-env not found in $_BIN"; return 1; }
-  source "$_BIN/git-go-env" --runtime python --activate-existing -q && return 0
-  if $yes_flag; then
-    "$_BIN/git-go-env" --runtime python -q --yes || return 1
-  else
-    "$_BIN/git-go-env" --runtime python -q || return 1
-  fi
-  source "$_BIN/git-go-env" --runtime python --activate-existing -q
-}
-
-ensure_node_env() {
-  local root=${1:-.} yes_flag=${2:-false}
-  [[ -x "$_BIN/git-go-env" ]] || { warn "git-go-env not found in $_BIN"; return 1; }
-  source "$_BIN/git-go-env" --runtime node --activate-existing -q && return 0
-  if $yes_flag; then
-    "$_BIN/git-go-env" --runtime node -q --yes || return 1
-  else
-    "$_BIN/git-go-env" --runtime node -q || return 1
-  fi
-  source "$_BIN/git-go-env" --runtime node --activate-existing -q
-}
-
 prepare_repo_runtime() {
   local root=${1:-.} yes_flag=${2:-false}
+  local used_git_go_env=false
   if [[ -x "$_BIN/git-go-env" ]]; then
+    used_git_go_env=true
     if ! source "$_BIN/git-go-env" --activate-existing -q; then
       if $yes_flag; then
         "$_BIN/git-go-env" --yes -q || true
@@ -552,24 +658,44 @@ prepare_repo_runtime() {
       source "$_BIN/git-go-env" --activate-existing -q || true
     fi
   fi
-  source_repo_dotenv "$root" || true
+  $used_git_go_env || source_repo_dotenv "$root" || true
 }
 
 push_if_remote() {
-  # push_if_remote [confirm_push] — pull --rebase then push when a remote exists
+  # push_if_remote [confirm_push] — fetch, push when ahead, else show styled status
   local confirm_push=${1:-true}
-  local remote branch upstream
-  remote=origin
-  git remote get-url "$remote" >/dev/null 2>&1 || remote=$(git remote | head -1)
-  [[ -n "$remote" ]] || return 0
+  local remote branch upstream ahead behind action_desc
 
-  branch=$(git rev-parse --abbrev-ref HEAD)
-  upstream=$(git rev-parse --abbrev-ref @{u} 2>/dev/null || true)
+  remote=$(git_default_remote 2>/dev/null || true)
+  if [[ -z "$remote" ]]; then
+    show_git_status_summary "no remote configured"
+    return 0
+  fi
+
+  branch=$(git_branch_name)
+  upstream=$(git_upstream_ref)
+
+  git_fetch_remote_state "$remote"
+
+  ahead=0
+  behind=0
+  if [[ -n "$upstream" ]]; then
+    read -r behind ahead < <(git_ahead_behind_counts "$upstream")
+  elif git rev-parse --verify HEAD >/dev/null 2>&1; then
+    ahead=$(git rev-list --count HEAD 2>/dev/null || printf '0')
+  fi
+
+  if (( ahead == 0 )); then
+    show_git_status_summary "nothing to push"
+    return 0
+  fi
+
+  action_desc="pushing $branch to $remote"
 
   if $confirm_push; then
     confirm "Push to $remote?" || { skip "not pushed"; return 0; }
   else
-    say "${C_b}Nothing to commit. Pushing to $remote...${C_x}"
+    say "${C_b}${action_desc}${C_x}"
   fi
 
   if [[ -n "$upstream" ]]; then

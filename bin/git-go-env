@@ -1,15 +1,34 @@
 #!/usr/bin/env bash
 # git-go-env — detect repo runtime, activate existing env, or offer to create one
-if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
-  set -euo pipefail
-  _GIT_GO_ENV_SOURCED=false
-else
+git_go_env_is_sourced() {
+  if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
+    [[ "${BASH_SOURCE[0]}" != "${0}" ]]
+    return
+  fi
+  if [[ -n "${ZSH_VERSION:-}" ]]; then
+    [[ "${ZSH_EVAL_CONTEXT:-}" == *:file* ]]
+    return
+  fi
+  return 1
+}
+
+if git_go_env_is_sourced; then
   set -uo pipefail
   _GIT_GO_ENV_SOURCED=true
+else
+  set -euo pipefail
+  _GIT_GO_ENV_SOURCED=false
 fi
 
 resolve_script_dir() {
-  local source="${BASH_SOURCE[0]:-$0}"
+  local source
+  if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
+    source="${BASH_SOURCE[0]}"
+  elif [[ -n "${ZSH_VERSION:-}" ]]; then
+    source=$(eval 'printf "%s" "${funcfiletrace[1]%:*}"')
+  else
+    source=$0
+  fi
   while [[ -L "$source" ]]; do
     local dir
     dir="$(cd "$(dirname "$source")" && pwd)"
@@ -32,6 +51,7 @@ print_activate=false
 activate_existing=false
 runtime_override=""
 env_name_override=""
+git_progress_state_reset
 
 usage() {
   say_quiet "Usage: git-go-env [-f] [-q] [-y] [--runtime python|node] [-n NAME] [--print-activate] [--activate-existing]"
@@ -174,6 +194,21 @@ print_node_activate() {
   return 1
 }
 
+print_dotenv_activate() {
+  local root=$1
+  [[ -f "$root/.env" ]] || return 1
+  printf ' && set -a && source %q && set +a' "$root/.env"
+}
+
+finalize_repo_env() {
+  local root=$1
+  if $_GIT_GO_ENV_SOURCED; then
+    source_repo_dotenv "$root" || true
+  elif ! $print_activate; then
+    source_repo_dotenv "$root" || true
+  fi
+}
+
 choose_runtime() {
   local root=$1
   local runtimes=()
@@ -222,7 +257,7 @@ activate_existing_python() {
   env_name=$([[ -n "$env_name_override" ]] && sanitize_env_name "$env_name_override" || sanitize_env_name "$(repo_basename "$repo_root")")
   python_env_exists "$bin" "$env_name" || return 1
   say_quiet "activating existing mamba env: $env_name"
-  if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+  if $_GIT_GO_ENV_SOURCED; then
     shell_hook_and_activate_python "$bin"
   elif $print_activate; then
     print_python_activate "$bin"
@@ -232,7 +267,7 @@ activate_existing_python() {
 }
 
 activate_existing_node() {
-  if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+  if $_GIT_GO_ENV_SOURCED; then
     activate_node_env "$repo_root" && return 0
     return 1
   fi
@@ -315,33 +350,44 @@ create_runtime() {
 }
 
 repo_root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+git_progress_log detect "repo_root=$repo_root" false 1 3
 runtime=${runtime_override:-$(choose_runtime "$repo_root" || true)}
 if [[ -z "$runtime" ]]; then
+  if [[ -f "$repo_root/.env" ]]; then
+    git_progress_log runtime "no language runtime; sourcing .env only" false 2 3
+    finalize_repo_env "$repo_root"
+    if $_GIT_GO_ENV_SOURCED; then return 0; else exit 0; fi
+  fi
   if $_GIT_GO_ENV_SOURCED; then return 1; else exit 1; fi
 fi
 
 if $activate_existing; then
+  git_progress_log runtime "activating existing $runtime env" false 2 3
   status=1
   case "$runtime" in
     python) activate_existing_python && status=0 ;;
     node) activate_existing_node && status=0 ;;
     *) status=1 ;;
   esac
+  [[ $status -eq 0 ]] && finalize_repo_env "$repo_root"
   if $_GIT_GO_ENV_SOURCED; then return "$status"; else exit "$status"; fi
 fi
 
 if create_runtime; then
+  git_progress_log runtime "runtime ready: $runtime" false 3 3
   if $print_activate; then
     case "$runtime" in
       python)
         bin=$(mamba_bin) || { if $_GIT_GO_ENV_SOURCED; then return 1; else exit 1; fi; }
         print_python_activate "$bin"
+        print_dotenv_activate "$repo_root" || true
         ;;
       node)
         print_node_activate "$repo_root" || true
+        print_dotenv_activate "$repo_root" || true
         ;;
     esac
-  elif [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+  elif $_GIT_GO_ENV_SOURCED; then
     case "$runtime" in
       python)
         bin=$(mamba_bin) || return 1
@@ -351,6 +397,9 @@ if create_runtime; then
         activate_existing_node || true
         ;;
     esac
+    finalize_repo_env "$repo_root"
+  else
+    finalize_repo_env "$repo_root"
   fi
 else
   if $_GIT_GO_ENV_SOURCED; then return 1; else exit 1; fi
