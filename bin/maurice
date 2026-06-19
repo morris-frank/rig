@@ -12,11 +12,27 @@ Usage:
   maurice links list
   maurice links doctor
   maurice links apply
+  maurice bins list
+  maurice bins doctor
+  maurice bins apply
 EOF
 }
 
 iter_sources() {
-	find "$HOME_ROOT" -type f ! -name '*.md' | sort
+	local scope="${1:-all}"
+
+	case "$scope" in
+		all)
+			find "$HOME_ROOT" -type f ! -name '*.md' | sort
+			;;
+		bins)
+			find "$HOME_ROOT/.local/bin" -type f ! -name '*.md' | sort
+			;;
+		*)
+			echo "Unknown source scope: $scope" >&2
+			exit 1
+			;;
+	esac
 }
 
 timestamp() {
@@ -54,16 +70,18 @@ confirm_link() {
 }
 
 list_links() {
+	local scope="${1:-all}"
 	local source_path rel_path target_path
 
 	while IFS= read -r source_path; do
 		rel_path="${source_path#$REPO_ROOT/}"
 		target_path="$(target_path_for "$source_path")"
 		printf '%s -> %s\n' "$rel_path" "$target_path"
-	done < <(iter_sources)
+	done < <(iter_sources "$scope")
 }
 
 doctor_links() {
+	local scope="${1:-all}"
 	local source_path rel_path target_path current_target status
 
 	while IFS= read -r source_path; do
@@ -88,7 +106,7 @@ doctor_links() {
 		fi
 
 		printf '%-14s %s -> %s\n' "$status" "$rel_path" "$target_path"
-	done < <(iter_sources)
+	done < <(iter_sources "$scope")
 }
 
 backup_target() {
@@ -101,6 +119,7 @@ backup_target() {
 }
 
 apply_links() {
+	local scope="${1:-all}"
 	local source_path rel_path target_path current_target
 
 	while IFS= read -r source_path; do
@@ -141,7 +160,7 @@ apply_links() {
 
 		ln -s "$source_path" "$target_path"
 		printf 'LINKED  %s -> %s\n' "$target_path" "$source_path"
-	done < <(iter_sources)
+	done < <(iter_sources "$scope")
 }
 
 main() {
@@ -152,13 +171,22 @@ main() {
 
 	case "$1:$2" in
 		links:list)
-			list_links
+			list_links all
 			;;
 		links:doctor)
-			doctor_links
+			doctor_links all
 			;;
 		links:apply)
-			apply_links
+			apply_links all
+			;;
+		bins:list)
+			list_links bins
+			;;
+		bins:doctor)
+			doctor_links bins
+			;;
+		bins:apply)
+			apply_links bins
 			;;
 		*)
 			usage >&2

@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+# git-go — Initialize or commit depending on git status
+set -euo pipefail
+
+_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=_cli-common.sh
+source "$_BIN/_cli-common.sh"
+
+yes=false
+
+usage() {
+  say "Usage: git-go [-y] [-h]"
+  say "  Auto-commit with confirmation, or auto-initialize if not a git repo"
+  say "  -y  push/commit without prompt"
+  say "  -h  show this help"
+  exit "${1:-0}"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -y|--yes) yes=true ;;
+    -h|--help) usage 0 ;;
+    *) die "unknown option: $1" ;;
+  esac
+  shift
+done
+
+if git rev-parse --git-dir >/dev/null 2>&1; then
+  prepare_repo_runtime . "$yes"
+  if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null ||
+     [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]; then
+    if $yes; then
+      exec env GIT_GO_RUNTIME_READY=1 "$_BIN/git-auto-commit" -y
+    else
+      exec env GIT_GO_RUNTIME_READY=1 "$_BIN/git-auto-commit"
+    fi
+  elif $yes; then
+    push_if_remote false
+  else
+    push_if_remote true
+  fi
+else
+  say "${C_y}Not a git repository.${C_x}"
+  if $yes; then
+    exec "$_BIN/git-auto-init" -y
+  elif confirm "Initialize git repository?"; then
+    exec "$_BIN/git-auto-init"
+  else
+    skip "cancelled"
+    exit 0
+  fi
+fi

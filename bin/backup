@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# backup — tiered rclone sync (default cloud+immich; --media --local --all)
+set -euo pipefail
+
+_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=_cli-common.sh
+source "$_BIN/_cli-common.sh"
+
+# --- paths
+B2_CLOUD="/Users/mfr/b2/morris-cloud/"
+B2_MEDIA="/Users/mfr/b2/morris-media/"
+B2_MOTIONSTILLS="/Users/mfr/b2/motionstills/"
+B2_MUSEUM="/Users/mfr/b2/morris-museum/"
+PICTURES="${B2_CLOUD}pictures"
+WD="/Volumes/Morris WD"
+TIDOREVILLE="tidoreville:/mnt/tidoreville_hdd/Pictures"
+
+# --- parse
+media=false local=false all=false verbose=false yes=false
+usage() {
+  say "Usage: backup [options]"
+  say "  default: morris-cloud→B2, pictures→immich"
+  say "  --media  morris-media→B2 (+ WD with --local)"
+  say "  --local  tidoreville (if up), morris-cloud→WD"
+  say "  --all    --media --local + motionstills/museum if present"
+  say "  -v       show rclone output · -y skip confirm"
+  exit "${1:-0}"
+}
+while [[ $# -gt 0 ]]; do
+  case $1 in
+    --media) media=true ;;
+    --local) local=true ;;
+    --all) all=true ;;
+    -v|--verbose) verbose=true ;;
+    -y|--yes) yes=true ;;
+    -h|--help) usage 0 ;;
+    *) die "unknown option: $1 (backup -h)" ;;
+  esac
+  shift
+done
+$all && media=true && local=true
+
+command -v rclone >/dev/null || die "rclone not in PATH"
+
+# --- jobs (title|rclone args…)
+jobs=()
+add() { jobs+=("$1|$2"); }
+
+add "morris-cloud → B2"           "copy|${B2_CLOUD}|B2:morris-cloud"
+add "pictures → immich"           "sync|${PICTURES}|immich:libraries"
+$media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
+
+if $local; then
+  if ping -c 1 -t 1 tidoreville.local &>/dev/null; then
+    add "pictures → tidoreville" "copy|${PICTURES}/|${TIDOREVILLE}"
+  else
+    skip "tidoreville (unreachable)"
+  fi
+  if [[ -d $WD && -w $WD ]]; then
+    add "morris-cloud → WD" "sync|${B2_CLOUD}|${WD}/morris-cloud/"
+    $media && add "morris-media → WD" "copy|${B2_MEDIA}|${WD}/morris-media/"
+  else
+    skip "Morris WD (not mounted)"
+  fi
+fi
+
+if $all; then
+  [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → B2" "copy|${B2_MOTIONSTILLS}|B2:motionstills" \
+    || skip "motionstills (no source)"
+  [[ -d $B2_MUSEUM ]] && add "morris-museum → B2" "sync|${B2_MUSEUM}|B2:morris-museum" \
+    || skip "morris-museum (no source)"
+  if [[ -d $WD && -w $WD ]]; then
+    [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → WD" "copy|${B2_MOTIONSTILLS}|${WD}/motionstills/"
+    [[ -d $B2_MUSEUM ]] && add "morris-museum → WD" "sync|${B2_MUSEUM}|${WD}/morris-museum/"
+  fi
+fi
+
+[[ ${#jobs[@]} -gt 0 ]] || die "nothing to run"
+
+# --- confirm
+say "${C_b}Plan${C_x} (${#jobs[@]}):"
+for j in "${jobs[@]}"; do say "  ${j%%|*}"; done
+confirm_yes "$yes"
+
+run_job() {
+  local title=$1; shift
+  local -a cmd=(rclone "$@")
+  $verbose && cmd+=(-P) || cmd+=(--quiet --stats 0)
+
+  if $verbose; then
+    say "${C_d}→${C_x} ${title}"
+    "${cmd[@]}" || return 1
+  else
+    local log pid; log=$(mktemp "${TMPDIR:-/tmp}/backup.XXXXXX")
+    "${cmd[@]}" >"$log" 2>&1 & pid=$!
+    spin "$pid" "$title"
+    wait "$pid" || { say "${C_r}── rclone ──${C_x}"; cat "$log" >&2; rm -f "$log"; return 1; }
+    rm -f "$log"
+  fi
+  ok "$title"
+}
+
+fail=0
+for j in "${jobs[@]}"; do
+  title=${j%%|*}
+  IFS='|' read -r op src dst _ <<<"${j#*|}"
+  run_job "$title" "$op" "$src" "$dst" || fail=$((fail + 1))
+done
+
+(( fail == 0 )) || die "$fail job(s) failed"
+say "${C_g}done${C_x}"

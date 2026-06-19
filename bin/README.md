@@ -1,0 +1,168 @@
+# ~/.local/bin
+
+Personal CLI tools. Whitelist in `.gitignore` (`*` then `!name`).
+
+Shared helpers: `_cli-common.sh` (bash), `_cli_ui.py` (Python).
+
+---
+
+## General & System Utilities
+
+### backup
+
+```bash
+backup [--media] [--local] [--all] [-v] [-y]
+```
+
+---
+
+### ffmpeg-mobile-xsmall
+
+```bash
+ffmpeg-mobile-xsmall [-y] [-v] [--trash] [--pixel] [dir]
+```
+
+- `--trash`: deletes originals after a successful encode.
+- `--pixel`: optimizes for Google Pixel.
+
+---
+
+### macos-block-updates
+
+```bash
+macos-block-updates [-y]
+```
+
+---
+
+### transcribe
+
+```bash
+transcribe [-v] <audio> [output_basename]
+```
+
+- Environment: `OPENAI_API_KEY`
+- Outputs: `.txt`, `.json` (and a `.parts/` directory when chunked)
+
+---
+
+### context-tag
+
+```bash
+context-tag <path> [path ...]    # file or directory (recursive); skips already-tagged
+context-tag .
+```
+
+- Requires: `llm`, `tag`
+
+---
+
+## 📝 Notion Utilities
+
+### notion-icon
+
+```bash
+notion-icon <concept words...>
+```
+
+---
+
+### notion-import-csv
+
+```bash
+notion-import-csv <csv_path> [--db-title TITLE] [--rate-sleep SEC] [--dry-run]
+```
+
+- Schema inference: maps CSV columns to `select`, `multi_select`, `checkbox`, `url`, `number`, or `rich_text`.
+- Environment: `NOTION_TOKEN`
+
+---
+
+## Git Workflows
+
+### git-go
+
+```bash
+git-go [-y]
+```
+
+- Inside a git repository: stages and commits via `git-auto-commit`.
+- First detects `bare` / `node` / `python`, ensures the matching runtime exists, activates it for the shell process, then sources repo-local `.env` when present.
+- Outside one: prompts to initialize via `git-auto-init`.
+- Details and flow diagram: [`GIT-GO.md`](GIT-GO.md).
+
+---
+
+### git-auto-commit
+
+```bash
+git-auto-commit [-y] [-n]
+```
+
+- `-y`: commits without confirmation.
+- `-n`: prints the suggested message only.
+- Requires: `llm` CLI, a git repository, staged changes.
+
+---
+
+### git-auto-init
+
+```bash
+git-auto-init [-y]
+```
+
+- Appends the global gitignore `~/.config/git/ignore` to `.gitignore`.
+- Prompts for `bare`, `node`, or `python` repo setup.
+- Creates an initial `README.md` named for the repository.
+- Optionally sets up a Python environment via `git-mamba` or a Node environment via `mise`.
+- Creates a single bootstrap commit after initialization.
+- Optionally creates a GitHub repository via `gh repo create` (owner list: personal account first, then orgs).
+- Requires: `gh` CLI (authenticated) when creating the remote.
+
+---
+
+### git-mamba
+
+Manages per-repository `mamba` environments from specs in conda, requirements, or pyproject files. If no Python spec exists, it can create a minimal `pyproject.toml`.
+
+```bash
+git-mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]
+source git-mamba   # activate in shell
+```
+
+---
+
+### git-lineage-import
+
+Imports a legacy folder of archives into a git repository as date-ordered commits.
+
+```bash
+git-lineage-import [--max-size-mb <n>] [--append|--replace] [--dry-run] [-y] [-q|-v]
+```
+
+- Files named `yyyy-mm-dd...` are committed individually in chronological order.
+- Undated files are committed together in a final "as of now" commit.
+- Files above the size limit (default 25MB) are skipped.
+
+---
+
+### git-blame-share
+
+Shows line counts and contribution share by author email, via `git blame`.
+
+```bash
+git-blame-share <email> [email ...] [rev]
+```
+
+---
+
+### git-fix-all-nighter
+
+Retimes commits from the last 24 hours that fell in the local night window.
+
+```bash
+git-fix-all-nighter [-v] [-y] <repo>
+```
+
+- Environment: `LOCAL_TZ` (defaults to `Europe/Amsterdam`)
+- Requires: `git-filter-repo` on `PATH`

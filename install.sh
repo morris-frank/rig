@@ -47,11 +47,16 @@ else
 	git clone "$REPO_URL" "$INSTALL_DIR"
 fi
 
+echo "Linking managed bin scripts into $HOME/.local/bin"
+"$INSTALL_DIR/bin/maurice" bins apply
+
 if [[ $run_link -eq 1 ]]; then
 	"$INSTALL_DIR/bin/maurice" links apply
 else
 	echo
 	echo "Installed into $INSTALL_DIR"
+	echo "Managed bins are now linked in:"
+	echo "  $HOME/.local/bin"
 	echo "Inspect link state with:"
 	echo "  $INSTALL_DIR/bin/maurice links doctor"
 	echo "Apply or repair links with:"

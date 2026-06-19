@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+# git-auto-commit — conventional commit from staged diff (llm), then commit
+set -euo pipefail
+
+_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=_cli-common.sh
+source "$_BIN/_cli-common.sh"
+
+yes=false print_only=false
+
+usage() {
+  say "Usage: git-auto-commit [-y] [-n] [-h]"
+  say "  -y commit without prompt · -n message only"
+  exit "${1:-0}"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -y|--yes) yes=true ;;
+    -n|--print) print_only=true ;;
+    -h|--help) usage 0 ;;
+    *) die "unknown option: $1" ;;
+  esac
+  shift
+done
+
+require_cmd llm
+require_git_repo
+if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
+  prepare_repo_runtime . "$yes"
+fi
+
+# ── auto-stage if nothing is staged ──────────────────────────────────────────
+if [[ -z "$(git diff --cached --name-only)" ]]; then
+  deleted=$(git ls-files --deleted)
+  mods=$(git diff --name-only --diff-filter=M)
+  new_files=$(git ls-files --others --exclude-standard)
+
+  [[ -n "$deleted" || -n "$mods" || -n "$new_files" ]] || die "nothing to stage or commit"
+
+  if [[ -n "$deleted" ]]; then
+    say "${C_b}Deleted files:${C_x}"
+    printf '%s\n' "$deleted" | sed 's/^/  /' >&2
+    if $yes || confirm "Stage deletions?"; then
+      printf '%s\n' "$deleted" | while IFS= read -r path; do
+        [[ -n "$path" ]] || continue
+        git add -A -- "$path"
+      done
+      ok "staged deletions"
+    else
+      skip "skipped deletions"
+    fi
+  fi
+
+  if [[ -n "$mods" ]]; then
+    say "${C_b}Modified files:${C_x}"
+    printf '%s\n' "$mods" | sed 's/^/  /' >&2
+    if $yes || confirm "Stage modifications?"; then
+      printf '%s\n' "$mods" | while IFS= read -r path; do
+        [[ -n "$path" ]] || continue
+        git add -- "$path"
+      done
+      ok "staged modifications"
+    else
+      skip "skipped modifications"
+    fi
+  fi
+
+  if [[ -n "$new_files" ]]; then
+    say "${C_b}Untracked files:${C_x}"
+    printf '%s\n' "$new_files" | sed 's/^/  /' >&2
+    if $yes || confirm "Stage all new files?"; then
+      run_quiet "staging new files" bash -c 'git ls-files --others --exclude-standard -z | xargs -0 git add --'; ok "staged new files"
+    else
+      skip "skipped new files"
+    fi
+  fi
+
+  [[ -n "$(git diff --cached --name-only)" ]] || die "nothing staged"
+fi
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── generate diff context ────────────────────────────────────────────────────
+MAX_FILE_LINES=${GIT_AUTO_COMMIT_MAX_FILE_LINES:-300}
+MAX_FILE_BYTES=${GIT_AUTO_COMMIT_MAX_FILE_BYTES:-50000}     # 50 KB
+MAX_TOTAL_BYTES=${GIT_AUTO_COMMIT_MAX_TOTAL_BYTES:-150000}  # 150 KB
+
+format_bytes() {
+  local b=$1
+  if (( b < 1024 )); then
+    printf '%d bytes' "$b"
+  else
+    printf '%d KB' "$((b / 1024))"
+  fi
+}
+
+diff_content=""
+truncated_total=false
+
+# Get list of staged files (null-separated to handle special chars safely)
+files=()
+while IFS= read -r -d '' file; do
+  files+=("$file")
+done < <(git diff --cached --name-only -z)
+
+for file in "${files[@]}"; do
+  # Check if we have already exceeded the total limit
+  if (( ${#diff_content} >= MAX_TOTAL_BYTES )); then
+    truncated_total=true
+    break
+  fi
+
+  # Get diff stats for this file
+  lines=0 bytes=0
+  if read -r lines bytes < <(git diff --cached -- "$file" | wc -l -c); then
+    lines=${lines:-0}
+    bytes=${bytes:-0}
+  else
+    lines=0
+    bytes=0
+  fi
+
+  if (( lines > MAX_FILE_LINES || bytes > MAX_FILE_BYTES )); then
+    file_diff=$(git diff --cached -- "$file" | head -n "$MAX_FILE_LINES" | head -c "$MAX_FILE_BYTES")
+    
+    # Determine truncation reason
+    if (( lines > MAX_FILE_LINES && bytes > MAX_FILE_BYTES )); then
+      reason="exceeded line limit ($MAX_FILE_LINES lines) and size limit ($(format_bytes "$MAX_FILE_BYTES"))"
+    elif (( lines > MAX_FILE_LINES )); then
+      reason="exceeded line limit ($MAX_FILE_LINES lines)"
+    else
+      reason="exceeded size limit ($(format_bytes "$MAX_FILE_BYTES"))"
+    fi
+    file_diff+=$'\n'"... [diff truncated for $file: $reason]"
+  else
+    file_diff=$(git diff --cached -- "$file")
+  fi
+
+  diff_content+="$file_diff"$'\n\n'
+done
+
+# Enforce hard total byte limit on diff_content
+if (( ${#diff_content} > MAX_TOTAL_BYTES )); then
+  truncated_total=true
+  diff_content=$(printf '%s' "$diff_content" | head -c "$MAX_TOTAL_BYTES")
+fi
+
+if $truncated_total; then
+  diff_content+=$'\n'"... [remaining diff content omitted/truncated due to total diff size limit of $(format_bytes "$MAX_TOTAL_BYTES")]"$'\n'
+fi
+
+stat_output=$(git diff --cached --stat)
+# ─────────────────────────────────────────────────────────────────────────────
+
+read -r -d '' PROMPT <<'PROMPT_EOF' || true
+Generate a concise Conventional Commit message for this staged diff.
+Return only the commit message.
+Use: type(scope): summary
+No markdown.
+PROMPT_EOF
+
+out=$(mktemp "${TMPDIR:-/tmp}/git-auto-commit.XXXXXX")
+{
+  printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
+  printf -- '--- Diff ---\n%s\n' "$diff_content"
+} | llm "$PROMPT" >"$out" & pid=$!
+spin "$pid" "suggest"
+wait "$pid" || { cat "$out" >&2; rm -f "$out"; die "llm failed"; }
+msg=$(cat "$out")
+rm -f "$out"
+
+msg="${msg//$'\r'/}"
+msg="${msg#"${msg%%[![:space:]]*}"}"
+msg="${msg%"${msg##*[![:space:]]}"}"
+[[ -n "$msg" ]] || die "empty commit message from llm"
+
+$print_only && { printf '%s\n' "$msg"; exit 0; }
+
+say "${C_b}Proposed:${C_x}"
+printf '%s\n' "$msg" | sed 's/^/  /' >&2
+
+if ! $yes; then
+  [[ -t 0 ]] || die "not a tty; use -y or -n"
+  while true; do
+    printf '%bCommit? [Y/n/e] %b' "${C_y}?${C_x} " "${C_x}" >&2
+    read -r reply </dev/tty || reply=""
+    case "$(printf '%s' "${reply:-Y}" | tr '[:upper:]' '[:lower:]')" in
+      y|yes) break ;;
+      n|no) say "aborted"; exit 0 ;;
+      e|edit)
+        tmp=$(mktemp "${TMPDIR:-/tmp}/git-auto-commit.XXXXXX")
+        printf '%s\n' "$msg" >"$tmp"
+        "${EDITOR:-vi}" "$tmp" </dev/tty >/dev/tty
+        msg=$(cat "$tmp")
+        rm -f "$tmp"
+        msg="${msg//$'\r'/}"
+        msg="${msg#"${msg%%[![:space:]]*}"}"
+        msg="${msg%"${msg##*[![:space:]]}"}"
+        [[ -n "$msg" ]] || die "empty message"
+        say "${C_b}Using:${C_x}"; printf '%s\n' "$msg" | sed 's/^/  /' >&2
+        break
+        ;;
+      *) say "answer Y, n, or e" ;;
+    esac
+  done
+fi
+
+run_quiet "committing" git commit -m "$msg"
+ok "committed"
+
+# ── offer to push if a remote exists ─────────────────────────────────────────
+if $yes; then
+  push_if_remote false
+else
+  push_if_remote true
+fi
+# ─────────────────────────────────────────────────────────────────────────────

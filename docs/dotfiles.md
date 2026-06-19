@@ -4,6 +4,7 @@ The repo now installs into `~/.config/maurice` and manages a small macOS-focused
 
 ## Managed now
 
+- `~/.local/bin/*` from the integrated personal bin repo
 - `~/.zshrc`
 - `~/.zprofile`
 - `~/.gitconfig`
@@ -14,6 +15,8 @@ The repo now installs into `~/.config/maurice` and manages a small macOS-focused
 The repository mirrors target paths under `home/`, so XDG-style files live under `home/.config/...`.
 
 Linking is inferred from the `home/` tree itself. Each regular file under `home/` is mapped onto `$HOME/<relative path>`, except `*.md` sidecars, which are treated as documentation only and are never linked.
+
+The tracked contents of the former `~/.local/bin` repo now live under `home/.local/bin/` verbatim. `install.sh` links that subtree automatically so the managed scripts are available immediately after install or update. The broader `links apply` flow remains available for the rest of the dotfiles.
 
 ## Good next candidates
 

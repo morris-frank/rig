@@ -1,0 +1,35 @@
+# Whitelist: ignore everything, then allow only paths listed below.
+# Add new scripts here explicitly (same idea as VALID_* in context-tag).
+
+*
+
+!.gitignore
+!README.md
+!GIT-GO.md
+!_cli-common.sh
+!_cli_ui.py
+!notion-icons.txt
+
+# Custom scripts and small tools
+!backup
+!context-tag
+!ffmpeg-mobile-xsmall
+!git-blame-share
+!git-fix-all-nighter
+!git-auto-commit
+!git-go
+!git-lineage-import
+!git-mamba
+!prefix-today
+!notion-import-csv
+!git-auto-init
+!macos-block-updates
+!notion-icon
+!transcribe
+!markdown-fix-dates
+
+# Not versioned (ignored via * above):
+# - Vendored/upstream: git-filter-repo (use brew install git-filter-repo)
+# - Large binaries: adb, micromamba, uv, uvx, yt-dlp
+# - Symlinks to other installs: claude, cursor-agent, psql, tvly
+# - Local/editor cruft: .DS_Store, .claude/, __pycache__/
