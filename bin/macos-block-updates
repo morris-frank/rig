@@ -2,7 +2,18 @@
 # macos-block-updates — toggle /etc/hosts blocks for Apple software update servers
 set -euo pipefail
 
-_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+resolve_script_dir() {
+  local source="${BASH_SOURCE[0]:-$0}"
+  while [[ -L "$source" ]]; do
+    local dir
+    dir="$(cd "$(dirname "$source")" && pwd)"
+    source="$(readlink "$source")"
+    [[ "$source" == /* ]] || source="$dir/$source"
+  done
+  cd "$(dirname "$source")" && pwd
+}
+
+_BIN="$(resolve_script_dir)"
 # shellcheck source=_cli-common.sh
 source "$_BIN/_cli-common.sh"
 

@@ -18,6 +18,19 @@ warn() { printf '%b%b\n' "${C_y}!${C_x} " "$*" >&2; }
 ok() { printf '%b%b\n' "${C_g}✓${C_x} " "$*" >&2; }
 skip() { printf '%b%b\n' "${C_d}−${C_x} " "$*" >&2; }
 
+format_faint_path_tail() {
+  local path=${1:-} head tail
+  [[ -n "$path" ]] || return 0
+
+  if [[ "$path" == */* ]]; then
+    head=${path%/*}/
+    tail=${path##*/}
+    printf '%s%s%s%s' "${C_d}" "$head" "${C_x}${C_b}" "$tail${C_x}"
+  else
+    printf '%s%s%s' "${C_b}" "$path" "${C_x}"
+  fi
+}
+
 say_quiet() {
   [[ "${quiet:-false}" == true ]] && return 0
   say "$@"
