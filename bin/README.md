@@ -80,6 +80,20 @@ notion-import-csv <csv_path> [--db-title TITLE] [--rate-sleep SEC] [--dry-run]
 
 ## Git Workflows
 
+### maurice
+
+```bash
+maurice bootstrap [--link]
+maurice links list|doctor|apply
+maurice bins list|doctor|apply
+```
+
+- `bootstrap`: clones or updates the dotfiles checkout, then links the managed bin tools.
+- `links`: manages the wider `home/` symlink set.
+- `bins`: manages only the `home/.local/bin` tool links.
+
+---
+
 ### git-go
 
 ```bash

@@ -2,13 +2,28 @@
 
 set -euo pipefail
 
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+resolve_script_dir() {
+	local source="${BASH_SOURCE[0]:-$0}"
+	while [[ -L "$source" ]]; do
+		local dir
+		dir="$(cd "$(dirname "$source")" && pwd)"
+		source="$(readlink "$source")"
+		[[ "$source" == /* ]] || source="$dir/$source"
+	done
+	cd "$(dirname "$source")" && pwd
+}
+
+SCRIPT_DIR="$(resolve_script_dir)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 BACKUP_ROOT="$REPO_ROOT/backups"
 HOME_ROOT="$REPO_ROOT/home"
+REPO_URL="${MAURICE_REPO_URL:-https://github.com/morris-frank/.config.git}"
+INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
 
 usage() {
 	cat <<'EOF'
 Usage:
+  maurice bootstrap [--link]
   maurice links list
   maurice links doctor
   maurice links apply
@@ -60,7 +75,7 @@ confirm_link() {
 	fi
 
 	case "${reply:-Y}" in
-		Y | y | yes | YES)
+		Y|y|yes|YES)
 			return 0
 			;;
 		*)
@@ -120,10 +135,9 @@ backup_target() {
 
 apply_links() {
 	local scope="${1:-all}"
-	local source_path rel_path target_path current_target
+	local source_path target_path current_target
 
 	while IFS= read -r source_path; do
-		rel_path="${source_path#$REPO_ROOT/}"
 		target_path="$(target_path_for "$source_path")"
 
 		if [[ ! -e "$source_path" ]]; then
@@ -139,8 +153,6 @@ apply_links() {
 				printf 'OK      %s\n' "$target_path"
 				continue
 			fi
-		elif [[ -e "$target_path" ]]; then
-			:
 		fi
 
 		if ! confirm_link "$target_path" "$source_path"; then
@@ -163,30 +175,82 @@ apply_links() {
 	done < <(iter_sources "$scope")
 }
 
+bootstrap() {
+	local run_link=0
+
+	while (($#)); do
+		case "$1" in
+			--link)
+				run_link=1
+				;;
+			-h|--help)
+				printf 'Usage: maurice bootstrap [--link]\n'
+				return 0
+				;;
+			*)
+				echo "Unknown bootstrap argument: $1" >&2
+				return 1
+				;;
+		esac
+		shift
+	done
+
+	mkdir -p "$(dirname "$INSTALL_DIR")"
+
+	if [[ -d "$INSTALL_DIR/.git" ]]; then
+		echo "Updating existing checkout at $INSTALL_DIR"
+		git -C "$INSTALL_DIR" pull --ff-only
+	elif [[ -e "$INSTALL_DIR" ]]; then
+		echo "$INSTALL_DIR exists but is not a git checkout" >&2
+		return 1
+	else
+		echo "Cloning $REPO_URL into $INSTALL_DIR"
+		git clone "$REPO_URL" "$INSTALL_DIR"
+	fi
+
+	echo "Linking managed bin scripts into $HOME/.local/bin"
+	"$INSTALL_DIR/home/.local/bin/maurice" bins apply
+
+	if [[ $run_link -eq 1 ]]; then
+		"$INSTALL_DIR/home/.local/bin/maurice" links apply
+	else
+		echo
+		echo "Installed into $INSTALL_DIR"
+		echo "Managed bins are now linked in:"
+		echo "  $HOME/.local/bin"
+		echo "Inspect link state with:"
+		echo "  $INSTALL_DIR/home/.local/bin/maurice links doctor"
+		echo "Apply or repair links with:"
+		echo "  $INSTALL_DIR/home/.local/bin/maurice links apply"
+	fi
+}
+
 main() {
-	if (($# < 2)); then
+	if (($# == 0)); then
 		usage >&2
 		exit 1
 	fi
 
-	case "$1:$2" in
-		links:list)
-			list_links all
+	case "${1:-}" in
+		bootstrap)
+			shift
+			bootstrap "$@"
 			;;
-		links:doctor)
-			doctor_links all
+		links)
+			case "${2:-}" in
+				list) list_links all ;;
+				doctor) doctor_links all ;;
+				apply) apply_links all ;;
+				*) usage >&2; exit 1 ;;
+			esac
 			;;
-		links:apply)
-			apply_links all
-			;;
-		bins:list)
-			list_links bins
-			;;
-		bins:doctor)
-			doctor_links bins
-			;;
-		bins:apply)
-			apply_links bins
+		bins)
+			case "${2:-}" in
+				list) list_links bins ;;
+				doctor) doctor_links bins ;;
+				apply) apply_links bins ;;
+				*) usage >&2; exit 1 ;;
+			esac
 			;;
 		*)
 			usage >&2
