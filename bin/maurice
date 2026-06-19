@@ -26,7 +26,7 @@ iter_sources() {
 			find "$HOME_ROOT" -type f ! -name '*.md' | sort
 			;;
 		bins)
-			find "$HOME_ROOT/.local/bin" -type f ! -name '*.md' | sort
+			find "$HOME_ROOT/.local/bin" -type f ! -name '*.md' ! -name '.gitignore' | sort
 			;;
 		*)
 			echo "Unknown source scope: $scope" >&2
