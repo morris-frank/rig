@@ -1,0 +1,170 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BACKUP_ROOT="$REPO_ROOT/backups"
+HOME_ROOT="$REPO_ROOT/home"
+
+usage() {
+	cat <<'EOF'
+Usage:
+  maurice links list
+  maurice links doctor
+  maurice links apply
+EOF
+}
+
+iter_sources() {
+	find "$HOME_ROOT" -type f ! -name '*.md' | sort
+}
+
+timestamp() {
+	date +"%Y%m%d-%H%M%S"
+}
+
+target_path_for() {
+	local source_path="$1"
+	local rel_path="${source_path#$HOME_ROOT/}"
+	printf '%s\n' "$HOME/$rel_path"
+}
+
+confirm_link() {
+	local target_path="$1"
+	local source_path="$2"
+	local reply
+
+	printf 'Link %s -> %s? [Y/n] ' "$target_path" "$source_path" >&2
+
+	if [[ -t 0 && -r /dev/tty ]]; then
+		read -r reply </dev/tty 2>/dev/null || true
+	else
+		reply='Y'
+		printf '\n' >&2
+	fi
+
+	case "${reply:-Y}" in
+		Y | y | yes | YES)
+			return 0
+			;;
+		*)
+			return 1
+			;;
+	esac
+}
+
+list_links() {
+	local source_path rel_path target_path
+
+	while IFS= read -r source_path; do
+		rel_path="${source_path#$REPO_ROOT/}"
+		target_path="$(target_path_for "$source_path")"
+		printf '%s -> %s\n' "$rel_path" "$target_path"
+	done < <(iter_sources)
+}
+
+doctor_links() {
+	local source_path rel_path target_path current_target status
+
+	while IFS= read -r source_path; do
+		rel_path="${source_path#$REPO_ROOT/}"
+		target_path="$(target_path_for "$source_path")"
+
+		if [[ ! -e "$source_path" ]]; then
+			status="missing-source"
+		elif [[ -L "$target_path" ]]; then
+			current_target="$(readlink "$target_path")"
+			if [[ "$current_target" == "$source_path" ]]; then
+				status="linked"
+			elif [[ -e "$target_path" ]]; then
+				status="wrong-link"
+			else
+				status="broken-link"
+			fi
+		elif [[ -e "$target_path" ]]; then
+			status="plain-file"
+		else
+			status="missing-target"
+		fi
+
+		printf '%-14s %s -> %s\n' "$status" "$rel_path" "$target_path"
+	done < <(iter_sources)
+}
+
+backup_target() {
+	local target_path="$1"
+	local backup_path="$BACKUP_ROOT/$(timestamp)$target_path"
+
+	mkdir -p "$(dirname "$backup_path")"
+	mv "$target_path" "$backup_path"
+	printf 'Backed up %s to %s\n' "$target_path" "$backup_path"
+}
+
+apply_links() {
+	local source_path rel_path target_path current_target
+
+	while IFS= read -r source_path; do
+		rel_path="${source_path#$REPO_ROOT/}"
+		target_path="$(target_path_for "$source_path")"
+
+		if [[ ! -e "$source_path" ]]; then
+			echo "Missing source: $source_path" >&2
+			exit 1
+		fi
+
+		mkdir -p "$(dirname "$target_path")"
+
+		if [[ -L "$target_path" ]]; then
+			current_target="$(readlink "$target_path")"
+			if [[ "$current_target" == "$source_path" ]]; then
+				printf 'OK      %s\n' "$target_path"
+				continue
+			fi
+		elif [[ -e "$target_path" ]]; then
+			:
+		fi
+
+		if ! confirm_link "$target_path" "$source_path"; then
+			printf 'SKIPPED %s\n' "$target_path"
+			continue
+		fi
+
+		if [[ -L "$target_path" ]]; then
+			rm "$target_path"
+		elif [[ -e "$target_path" ]]; then
+			if cmp -s "$source_path" "$target_path"; then
+				rm "$target_path"
+			else
+				backup_target "$target_path"
+			fi
+		fi
+
+		ln -s "$source_path" "$target_path"
+		printf 'LINKED  %s -> %s\n' "$target_path" "$source_path"
+	done < <(iter_sources)
+}
+
+main() {
+	if (($# < 2)); then
+		usage >&2
+		exit 1
+	fi
+
+	case "$1:$2" in
+		links:list)
+			list_links
+			;;
+		links:doctor)
+			doctor_links
+			;;
+		links:apply)
+			apply_links
+			;;
+		*)
+			usage >&2
+			exit 1
+			;;
+	esac
+}
+
+main "$@"
