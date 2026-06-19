@@ -470,7 +470,7 @@ write_env_lock() {
   local lock_path
   lock_path=$(env_lock_path "$root" "$runtime")
   printf 'Created by git-go-env to skip %s environment setup for this repo.\nDelete this file to be prompted again.\n' "${runtime:-runtime}" >"$lock_path"
-  ok "created $(basename "$lock_path")"
+  say_quiet "created $(basename "$lock_path")"
 }
 
 clear_env_lock() {

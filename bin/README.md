@@ -1,6 +1,6 @@
 # ~/.local/bin
 
-Personal CLI tools. Whitelist in `.gitignore` (`*` then `!name`).
+Personal CLI tools managed from this repo.
 
 Shared helpers: `_cli-common.sh` (bash), `_cli_ui.py` (Python).
 
@@ -114,20 +114,20 @@ git-go-init [-y]
 - Appends the global gitignore `~/.config/git/ignore` to `.gitignore`.
 - Prompts for `bare`, `node`, or `python` repo setup.
 - Creates an initial `README.md` named for the repository.
-- Optionally sets up a Python environment via `git-go-mamba` or a Node environment via `mise`.
+- Optionally sets up a Python `mamba` environment or a Node environment via `mise`, through `git-go-env`.
 - Creates a single bootstrap commit after initialization.
 - Optionally creates a GitHub repository via `gh repo create` (owner list: personal account first, then orgs).
 - Requires: `gh` CLI (authenticated) when creating the remote.
 
 ---
 
-### git-go-mamba
+### git-go-env
 
-Manages per-repository `mamba` environments from specs in conda, requirements, or pyproject files. If no Python spec exists, it can create a minimal `pyproject.toml`.
+Detects whether the current repo is `node`, `python`, or mixed, activates an existing runtime, or offers to create one. Declines are remembered with `.no-env`, `.no-python-env`, or `.no-node-env` lock files in the repo.
 
 ```bash
-git-go-mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]
-source git-go-mamba   # activate in shell
+git-go-env [-f] [-q] [-y] [--runtime python|node] [-n NAME] [--print-activate] [--activate-existing]
+source git-go-env --runtime python   # activate in shell
 ```
 
 ---

@@ -1,0 +1,348 @@
+#!/usr/bin/env bash
+# git-go-env — detect repo runtime, activate existing env, or offer to create one
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  set -euo pipefail
+  _GIT_GO_ENV_SOURCED=false
+else
+  set -uo pipefail
+  _GIT_GO_ENV_SOURCED=true
+fi
+
+_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=_cli-common.sh
+source "$_BIN/_cli-common.sh"
+
+CONDA_SPECS=(environment.yml environment.yaml conda.yml conda.yaml)
+
+quiet=false
+force=false
+yes=false
+print_activate=false
+activate_existing=false
+runtime_override=""
+env_name_override=""
+
+usage() {
+  say_quiet "Usage: git-go-env [-f] [-q] [-y] [--runtime python|node] [-n NAME] [--print-activate] [--activate-existing]"
+  say_quiet "  detects node/python repos, activates an existing env, or offers to create one"
+  say_quiet "  writes .no-env, .no-python-env, or .no-node-env when creation is declined"
+}
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -f|--force) force=true ;;
+    -q|--quiet) quiet=true ;;
+    -y|--yes) yes=true ;;
+    --print-activate) print_activate=true ;;
+    --activate-existing) activate_existing=true ;;
+    --runtime) runtime_override=$2; shift 2; continue ;;
+    -n|--name|--env-name) env_name_override=$2; shift 2; continue ;;
+    -h|--help)
+      usage 0
+      if $_GIT_GO_ENV_SOURCED; then return 0; else exit 0; fi
+      ;;
+    *) die "unknown option: $1" ;;
+  esac
+  shift
+done
+
+mamba_bin() {
+  command -v mamba >/dev/null 2>&1 && { echo mamba; return; }
+  command -v micromamba >/dev/null 2>&1 && { echo micromamba; return; }
+  return 1
+}
+
+sanitize_env_name() {
+  local n
+  n=$(printf '%s' "$1" | tr -c '[:alnum:]_-' '_' | sed -E 's/^_+|_+$//g')
+  printf '%s' "${n:-repo}"
+}
+
+python_env_exists() {
+  local bin=$1 env_name=$2
+  "$bin" run -n "$env_name" true &>/dev/null
+}
+
+find_python_specs() {
+  conda_spec="" req_spec="" pyproject_spec=""
+  local f
+  for f in "${CONDA_SPECS[@]}"; do
+    [[ -f "$repo_root/$f" ]] && { conda_spec="$repo_root/$f"; break; }
+  done
+  [[ -f "$repo_root/requirements.txt" ]] && req_spec="$repo_root/requirements.txt"
+  [[ -f "$repo_root/pyproject.toml" ]] && pyproject_spec="$repo_root/pyproject.toml"
+}
+
+create_pyproject_spec() {
+  local project_name=$1 target="$repo_root/pyproject.toml"
+  if ! $yes && ! confirm "No Python spec found. Create pyproject.toml?"; then
+    write_env_lock "$repo_root" python
+    say_quiet "skipped Python environment"
+    return 1
+  fi
+  cat >"$target" <<EOF
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "$project_name"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = []
+EOF
+  pyproject_spec="$target"
+  say_quiet "created: $target"
+}
+
+run_mamba() {
+  local title=$1 bin=$2; shift 2
+  if $quiet; then
+    "$bin" "$@"
+  else
+    run_quiet "$title" "$bin" "$@"
+  fi
+}
+
+python_pip_install() {
+  local bin=$1
+  [[ -z "${req_spec:-}" && -z "${pyproject_spec:-}" ]] && return 0
+  run_mamba "upgrading pip" "$bin" run -n "$env_name" python -m pip install -U pip
+  [[ -n "${req_spec:-}" ]] && run_mamba "installing requirements" "$bin" run -n "$env_name" python -m pip install -r "$req_spec"
+  [[ -n "${pyproject_spec:-}" ]] && run_mamba "installing project" "$bin" run -n "$env_name" python -m pip install "$repo_root"
+}
+
+create_python_env() {
+  local bin=$1
+  if [[ -n "${conda_spec:-}" ]]; then
+    run_mamba "creating environment" "$bin" env create -n "$env_name" -f "$conda_spec" -y || return 1
+    [[ -z "${req_spec:-}" && -z "${pyproject_spec:-}" ]] && return 0
+  else
+    run_mamba "creating environment" "$bin" create -n "$env_name" python -y || return 1
+  fi
+  python_pip_install "$bin"
+}
+
+reinstall_python_env() {
+  local bin=$1
+  [[ -n "${conda_spec:-}" ]] && run_mamba "updating environment" "$bin" env update -n "$env_name" -f "$conda_spec" -y
+  python_pip_install "$bin"
+}
+
+shell_hook_and_activate_python() {
+  local bin=$1
+  [[ -n "${ZSH_VERSION:-}" ]] && eval "$("$bin" shell hook -s zsh)" || eval "$("$bin" shell hook -s bash)"
+  "$bin" activate "$env_name"
+}
+
+print_python_activate() {
+  local bin=$1 shell_name
+  shell_name=bash
+  [[ -n "${ZSH_VERSION:-}" ]] && shell_name=zsh
+  printf 'eval "$(%s shell hook -s %s)" && %s activate %s\n' "$bin" "$shell_name" "$bin" "$env_name"
+}
+
+print_node_activate() {
+  local root=$1 nvm_dir shell_name
+  shell_name=bash
+  [[ -n "${ZSH_VERSION:-}" ]] && shell_name=zsh
+  if have_mise_node_config "$root" && command -v mise >/dev/null 2>&1; then
+    printf 'eval "$(mise activate %s)"\n' "$shell_name"
+    return 0
+  fi
+
+  nvm_dir=${NVM_DIR:-$HOME/.nvm}
+  if have_nvm_config "$root" && [[ -s "$nvm_dir/nvm.sh" ]]; then
+    if [[ -f "$root/.nvmrc" ]]; then
+      printf 'source %q && nvm use >/dev/null\n' "$nvm_dir/nvm.sh"
+    else
+      printf 'source %q && nvm use %q >/dev/null\n' "$nvm_dir/nvm.sh" "$(cat "$root/.node-version")"
+    fi
+    return 0
+  fi
+  return 1
+}
+
+choose_runtime() {
+  local root=$1
+  local runtimes=()
+  local runtime default_choice=1
+
+  while IFS= read -r runtime; do
+    [[ "$runtime" == bare ]] || runtimes+=("$runtime")
+  done < <(detect_project_runtimes "$root")
+
+  case "${#runtimes[@]}" in
+    0) return 1 ;;
+    1) printf '%s' "${runtimes[0]}"; return 0 ;;
+  esac
+
+  if [[ -n "$runtime_override" ]]; then
+    printf '%s' "$runtime_override"
+    return 0
+  fi
+
+  if $yes || [[ ! -t 0 ]]; then
+    printf '%s' "${runtimes[0]}"
+    return 0
+  fi
+
+  say "${C_b}Runtime:${C_x}"
+  local i
+  for i in "${!runtimes[@]}"; do
+    printf '  %d) %s\n' "$((i + 1))" "${runtimes[$i]}" >&2
+  done
+
+  while true; do
+    printf '%bSelect runtime [%d]: %b' "${C_y}?${C_x} " "$default_choice" "${C_x}" >&2
+    read -r reply </dev/tty || reply=""
+    reply=${reply:-$default_choice}
+    if [[ "$reply" =~ ^[0-9]+$ && reply -ge 1 && reply -le ${#runtimes[@]} ]]; then
+      printf '%s' "${runtimes[$((reply - 1))]}"
+      return 0
+    fi
+    say "enter a number between 1 and ${#runtimes[@]}"
+  done
+}
+
+activate_existing_python() {
+  local bin
+  bin=$(mamba_bin) || return 1
+  env_name=$([[ -n "$env_name_override" ]] && sanitize_env_name "$env_name_override" || sanitize_env_name "$(repo_basename "$repo_root")")
+  python_env_exists "$bin" "$env_name" || return 1
+  say_quiet "activating existing mamba env: $env_name"
+  if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+    shell_hook_and_activate_python "$bin"
+  elif $print_activate; then
+    print_python_activate "$bin"
+  else
+    say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-go-env --runtime python --activate-existing)"
+  fi
+}
+
+activate_existing_node() {
+  if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+    activate_node_env "$repo_root" && return 0
+    return 1
+  fi
+
+  if $print_activate; then
+    print_node_activate "$repo_root" && return 0
+  fi
+
+  if have_mise_node_config "$repo_root" && command -v mise >/dev/null 2>&1; then
+    local shell_name=bash
+    [[ -n "${ZSH_VERSION:-}" ]] && shell_name=zsh
+    say_quiet "${C_g}ready${C_x}: eval \"\$(mise activate $shell_name)\""
+    return 0
+  fi
+
+  local nvm_dir=${NVM_DIR:-$HOME/.nvm}
+  if have_nvm_config "$repo_root" && [[ -s "$nvm_dir/nvm.sh" ]]; then
+    say_quiet "${C_g}ready${C_x}: source $nvm_dir/nvm.sh && nvm use"
+    return 0
+  fi
+
+  return 1
+}
+
+create_runtime() {
+  case "$runtime" in
+    python)
+      if env_lock_exists "$repo_root" python && ! $force; then
+        say_quiet "skipped Python environment ($(basename "$(env_lock_path "$repo_root" "python")"))"
+        return 1
+      fi
+      local bin
+      bin=$(mamba_bin) || { warn "mamba or micromamba not in PATH"; return 1; }
+      env_name=$([[ -n "$env_name_override" ]] && sanitize_env_name "$env_name_override" || sanitize_env_name "$(repo_basename "$repo_root")")
+      find_python_specs
+      if [[ -z "${conda_spec:-}" && -z "${req_spec:-}" && -z "${pyproject_spec:-}" ]]; then
+        create_pyproject_spec "$env_name" || return 1
+      fi
+      say_quiet "repo: $repo_root · runtime: python · env: $env_name"
+      if python_env_exists "$bin" "$env_name"; then
+        if $force; then
+          say_quiet "reinstall (-f)"
+          reinstall_python_env "$bin" || die "reinstall failed"
+        else
+          say_quiet "env exists; skip install (use -f)"
+        fi
+      else
+        if ! $yes && ! confirm "Create/update Python environment?"; then
+          write_env_lock "$repo_root" python
+          say_quiet "skipped Python environment"
+          return 1
+        fi
+        create_python_env "$bin" || die "create failed"
+      fi
+      clear_env_lock "$repo_root" python
+      ;;
+    node)
+      if env_lock_exists "$repo_root" node && ! $force; then
+        say_quiet "skipped Node environment ($(basename "$(env_lock_path "$repo_root" "node")"))"
+        return 1
+      fi
+      if activate_existing_node; then
+        clear_env_lock "$repo_root" node
+        return 0
+      fi
+      command -v mise >/dev/null 2>&1 || { warn "mise not found; skipping Node environment setup"; return 1; }
+      if ! $yes && ! confirm "Create/use Node environment with mise (node@lts)?"; then
+        write_env_lock "$repo_root" node
+        say_quiet "skipped Node environment"
+        return 1
+      fi
+      run_quiet "configuring node env" mise use -y node@lts || die "mise use failed"
+      activate_existing_node || { warn "node env configured but could not activate it"; return 1; }
+      clear_env_lock "$repo_root" node
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+repo_root=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+runtime=${runtime_override:-$(choose_runtime "$repo_root" || true)}
+if [[ -z "$runtime" ]]; then
+  if $_GIT_GO_ENV_SOURCED; then return 1; else exit 1; fi
+fi
+
+if $activate_existing; then
+  status=1
+  case "$runtime" in
+    python) activate_existing_python && status=0 ;;
+    node) activate_existing_node && status=0 ;;
+    *) status=1 ;;
+  esac
+  if $_GIT_GO_ENV_SOURCED; then return "$status"; else exit "$status"; fi
+fi
+
+if create_runtime; then
+  if $print_activate; then
+    case "$runtime" in
+      python)
+        bin=$(mamba_bin) || { if $_GIT_GO_ENV_SOURCED; then return 1; else exit 1; fi; }
+        print_python_activate "$bin"
+        ;;
+      node)
+        print_node_activate "$repo_root" || true
+        ;;
+    esac
+  elif [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
+    case "$runtime" in
+      python)
+        bin=$(mamba_bin) || return 1
+        shell_hook_and_activate_python "$bin"
+        ;;
+      node)
+        activate_existing_node || true
+        ;;
+    esac
+  fi
+else
+  if $_GIT_GO_ENV_SOURCED; then return 1; else exit 1; fi
+fi
+
+if $_GIT_GO_ENV_SOURCED; then return 0; else exit 0; fi
