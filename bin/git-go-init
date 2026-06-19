@@ -24,38 +24,6 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-choose_project_type() {
-  local guessed choice
-  guessed=$(detect_project_type .)
-  if $yes || [[ ! -t 0 ]]; then
-    printf '%s' "$guessed"
-    return 0
-  fi
-
-  say "${C_b}Project type:${C_x}"
-  say "  1) bare"
-  say "  2) node"
-  say "  3) python"
-  case "$guessed" in
-    bare) choice=1 ;;
-    node) choice=2 ;;
-    python) choice=3 ;;
-    *) choice=1 ;;
-  esac
-
-  while true; do
-    printf '%bSelect type [%s]: %b' "${C_y}?${C_x} " "$choice" "${C_x}" >&2
-    read -r reply </dev/tty || reply=""
-    reply=${reply:-$choice}
-    case "$reply" in
-      1) printf '%s' bare; return 0 ;;
-      2) printf '%s' node; return 0 ;;
-      3) printf '%s' python; return 0 ;;
-      *) say "enter 1, 2, or 3" ;;
-    esac
-  done
-}
-
 append_unique_lines() {
   local path=$1; shift
   touch "$path"
@@ -225,13 +193,21 @@ project_type=$(choose_project_type)
 
 case "$project_type" in
   node)
-    ensure_node_env . "$yes" || true
-    source_repo_dotenv . || true
     init_node_if_missing
+    if $yes; then
+      "$_BIN/git-go-env" --runtime node -q --yes || true
+    else
+      "$_BIN/git-go-env" --runtime node -q || true
+    fi
+    source_repo_dotenv . || true
     ;;
   python)
     create_pyproject_if_missing "$repo_name"
-    ensure_python_env . "$yes" || true
+    if $yes; then
+      "$_BIN/git-go-env" --runtime python -q --yes || true
+    else
+      "$_BIN/git-go-env" --runtime python -q || true
+    fi
     source_repo_dotenv . || true
     ;;
   *)

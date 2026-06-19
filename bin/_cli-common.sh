@@ -350,21 +350,76 @@ run_quiet() {
   rm -f "$log"
 }
 
+has_node_project() {
+  local root=${1:-.}
+  [[ -f "$root/package.json" || -f "$root/pnpm-lock.yaml" || -f "$root/package-lock.json" || -f "$root/yarn.lock" ]]
+}
+
+has_python_project() {
+  local root=${1:-.}
+  [[ -f "$root/pyproject.toml" || -f "$root/requirements.txt" || -f "$root/environment.yml" || -f "$root/environment.yaml" || -f "$root/conda.yml" || -f "$root/conda.yaml" ]] && return 0
+  compgen -G "$root/*.py" >/dev/null
+}
+
+detect_project_runtimes() {
+  local root=${1:-.} found=false
+  if has_node_project "$root"; then
+    printf '%s\n' node
+    found=true
+  fi
+  if has_python_project "$root"; then
+    printf '%s\n' python
+    found=true
+  fi
+  $found || printf '%s\n' bare
+}
+
 detect_project_type() {
   local root=${1:-.}
-  if [[ -f "$root/package.json" || -f "$root/pnpm-lock.yaml" || -f "$root/package-lock.json" || -f "$root/yarn.lock" ]]; then
-    printf '%s\n' node
+  local runtimes=()
+  while IFS= read -r runtime; do
+    runtimes+=("$runtime")
+  done < <(detect_project_runtimes "$root")
+
+  case "${#runtimes[@]}" in
+    0) printf '%s\n' bare ;;
+    1) printf '%s\n' "${runtimes[0]}" ;;
+    *) printf '%s\n' mixed ;;
+  esac
+}
+
+choose_project_type() {
+  local root=${1:-.} yes_flag=${2:-false} guessed choice
+  guessed=$(detect_project_type "$root")
+  if $yes_flag || [[ ! -t 0 ]]; then
+    case "$guessed" in
+      node|python|bare) printf '%s' "$guessed" ;;
+      *) printf '%s' node ;;
+    esac
     return 0
   fi
-  if [[ -f "$root/pyproject.toml" || -f "$root/requirements.txt" || -f "$root/environment.yml" || -f "$root/environment.yaml" || -f "$root/conda.yml" || -f "$root/conda.yaml" ]]; then
-    printf '%s\n' python
-    return 0
-  fi
-  if compgen -G "$root/*.py" >/dev/null; then
-    printf '%s\n' python
-    return 0
-  fi
-  printf '%s\n' bare
+
+  say "${C_b}Project type:${C_x}"
+  say "  1) bare"
+  say "  2) node"
+  say "  3) python"
+  case "$guessed" in
+    bare) choice=1 ;;
+    python) choice=3 ;;
+    *) choice=2 ;;
+  esac
+
+  while true; do
+    printf '%bSelect type [%s]: %b' "${C_y}?${C_x} " "$choice" "${C_x}" >&2
+    read -r reply </dev/tty || reply=""
+    reply=${reply:-$choice}
+    case "$reply" in
+      1) printf '%s' bare; return 0 ;;
+      2) printf '%s' node; return 0 ;;
+      3) printf '%s' python; return 0 ;;
+      *) say "enter 1, 2, or 3" ;;
+    esac
+  done
 }
 
 source_repo_dotenv() {
@@ -395,6 +450,34 @@ have_nvm_config() {
   [[ -f "$root/.nvmrc" || -f "$root/.node-version" ]]
 }
 
+env_lock_path() {
+  local root=${1:-.} runtime=${2:-}
+  if [[ -n "$runtime" ]]; then
+    printf '%s/.no-%s-env\n' "$root" "$runtime"
+  else
+    printf '%s/.no-env\n' "$root"
+  fi
+}
+
+env_lock_exists() {
+  local root=${1:-.} runtime=${2:-}
+  [[ -f "$(env_lock_path "$root")" ]] && return 0
+  [[ -n "$runtime" && -f "$(env_lock_path "$root" "$runtime")" ]]
+}
+
+write_env_lock() {
+  local root=${1:-.} runtime=${2:-}
+  local lock_path
+  lock_path=$(env_lock_path "$root" "$runtime")
+  printf 'Created by git-go-env to skip %s environment setup for this repo.\nDelete this file to be prompted again.\n' "${runtime:-runtime}" >"$lock_path"
+  ok "created $(basename "$lock_path")"
+}
+
+clear_env_lock() {
+  local root=${1:-.} runtime=${2:-}
+  rm -f "$(env_lock_path "$root" "$runtime")"
+}
+
 activate_node_env() {
   local root=${1:-.}
   if have_mise_node_config "$root" && command -v mise >/dev/null 2>&1; then
@@ -422,52 +505,40 @@ activate_node_env() {
 
 ensure_python_env() {
   local root=${1:-.} yes_flag=${2:-false}
-  [[ -x "$_BIN/git-go-mamba" ]] || { warn "git-go-mamba not found in $_BIN"; return 1; }
-
-  if source "$_BIN/git-go-mamba" --activate-existing -q; then
-    return 0
+  [[ -x "$_BIN/git-go-env" ]] || { warn "git-go-env not found in $_BIN"; return 1; }
+  source "$_BIN/git-go-env" --runtime python --activate-existing -q && return 0
+  if $yes_flag; then
+    "$_BIN/git-go-env" --runtime python -q --yes || return 1
+  else
+    "$_BIN/git-go-env" --runtime python -q || return 1
   fi
-
-  if $yes_flag || confirm "Create/update Python environment (git-go-mamba)?"; then
-    "$_BIN/git-go-mamba" -q || { warn "git-go-mamba failed"; return 1; }
-    source "$_BIN/git-go-mamba" --activate-existing -q || { warn "created Python env but could not activate it"; return 1; }
-    ok "created Python environment"
-    return 0
-  fi
-
-  skip "skipped Python environment"
-  return 1
+  source "$_BIN/git-go-env" --runtime python --activate-existing -q
 }
 
 ensure_node_env() {
   local root=${1:-.} yes_flag=${2:-false}
-  if activate_node_env "$root"; then
-    return 0
+  [[ -x "$_BIN/git-go-env" ]] || { warn "git-go-env not found in $_BIN"; return 1; }
+  source "$_BIN/git-go-env" --runtime node --activate-existing -q && return 0
+  if $yes_flag; then
+    "$_BIN/git-go-env" --runtime node -q --yes || return 1
+  else
+    "$_BIN/git-go-env" --runtime node -q || return 1
   fi
-
-  if ! command -v mise >/dev/null 2>&1; then
-    warn "mise not found; skipping Node environment setup"
-    return 1
-  fi
-
-  if $yes_flag || confirm "Create/use Node environment with mise (node@lts)?"; then
-    run_quiet "configuring node env" mise use -y node@lts || { warn "mise use failed"; return 1; }
-    activate_node_env "$root" || { warn "node env configured but could not activate it"; return 1; }
-    ok "created Node environment"
-    return 0
-  fi
-
-  skip "skipped Node environment"
-  return 1
+  source "$_BIN/git-go-env" --runtime node --activate-existing -q
 }
 
 prepare_repo_runtime() {
-  local root=${1:-.} yes_flag=${2:-false} project_type
-  project_type=$(detect_project_type "$root")
-  case "$project_type" in
-    python) ensure_python_env "$root" "$yes_flag" || true ;;
-    node) ensure_node_env "$root" "$yes_flag" || true ;;
-  esac
+  local root=${1:-.} yes_flag=${2:-false}
+  if [[ -x "$_BIN/git-go-env" ]]; then
+    if ! source "$_BIN/git-go-env" --activate-existing -q; then
+      if $yes_flag; then
+        "$_BIN/git-go-env" --yes -q || true
+      else
+        "$_BIN/git-go-env" -q || true
+      fi
+      source "$_BIN/git-go-env" --activate-existing -q || true
+    fi
+  fi
   source_repo_dotenv "$root" || true
 }
 

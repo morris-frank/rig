@@ -1,186 +1,19 @@
 #!/usr/bin/env bash
-# git-go-mamba — per-repo mamba env from conda/requirements/pyproject specs
-set -euo pipefail
+# git-go-mamba — compatibility wrapper for Python-only git-go-env usage
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+  set -euo pipefail
+else
+  set -uo pipefail
+fi
 
 _BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=_cli-common.sh
-source "$_BIN/_cli-common.sh"
-
-CONDA_SPECS=(environment.yml environment.yaml conda.yml conda.yaml)
-
-quiet=false force=false print_activate=false activate_existing=false
-env_name_override=""
-
-usage() {
-  say_quiet "Usage: git-go-mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]"
-  say_quiet "  uses environment.yml / conda.yml / requirements.txt / pyproject.toml, or creates pyproject.toml"
-  say_quiet "  --activate-existing  activate matching existing env only; never create"
-  exit "${1:-1}"
-}
-
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    -n|--name) env_name_override=$2; shift 2; continue ;;
-    -f|--force) force=true ;;
-    -q|--quiet) quiet=true ;;
-    --print-activate) print_activate=true ;;
-    --activate-existing) activate_existing=true ;;
-    -h|--help) usage 0 ;;
-    *) die "unknown option: $1" ;;
-  esac
-  shift
-done
-
-mamba_bin() {
-  command -v mamba >/dev/null && { echo mamba; return; }
-  command -v micromamba >/dev/null && { echo micromamba; return; }
-  die "mamba or micromamba not in PATH"
-}
-
-sanitize_env_name() {
-  local n=$(printf '%s' "$1" | tr -c '[:alnum:]_-' '_' | sed -E 's/^_+|_+$//g')
-  printf '%s' "${n:-repo}"
-}
-
-env_exists() { "$1" run -n "$2" true &>/dev/null; }
-
-find_specs() {
-  conda_spec="" req_spec="" pyproject_spec=""
-  local f
-  for f in "${CONDA_SPECS[@]}"; do
-    [[ -f "$repo_root/$f" ]] && { conda_spec="$repo_root/$f"; break; }
-  done
-  [[ -f "$repo_root/requirements.txt" ]] && req_spec="$repo_root/requirements.txt"
-  [[ -f "$repo_root/pyproject.toml" ]] && pyproject_spec="$repo_root/pyproject.toml"
-  return 0
-}
-
-create_pyproject_spec() {
-  local project_name=$1 target="$repo_root/pyproject.toml"
-  if ! $quiet && ! confirm "No Python spec found. Create pyproject.toml?"; then
-    skip "cancelled"
-    exit 0
-  fi
-  cat >"$target" <<EOF
-[build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
-
-[project]
-name = "$project_name"
-version = "0.1.0"
-requires-python = ">=3.10"
-dependencies = []
-EOF
-  pyproject_spec="$target"
-  say_quiet "created: $target"
-}
-
-pip_install() {
-  local bin=$1
-  [[ -z "$req_spec" && -z "$pyproject_spec" ]] && return 0
-  run_mamba "upgrading pip" "$bin" run -n "$env_name" python -m pip install -U pip
-  [[ -n "$req_spec" ]] && run_mamba "installing requirements" "$bin" run -n "$env_name" python -m pip install -r "$req_spec"
-  [[ -n "$pyproject_spec" ]] && run_mamba "installing project" "$bin" run -n "$env_name" python -m pip install "$repo_root"
-  return 0
-}
-
-run_mamba() {
-  local title=$1 bin=$2; shift 2
-  if $quiet; then
-    "$bin" "$@"
-    return
-  fi
-  run_quiet "$title" "$bin" "$@"
-}
-
-create_and_install() {
-  local bin=$1
-  if [[ -n "$conda_spec" ]]; then
-    run_mamba "creating environment" "$bin" env create -n "$env_name" -f "$conda_spec" -y || return 1
-    [[ -z "$req_spec" && -z "$pyproject_spec" ]] && return 0
-  else
-    run_mamba "creating environment" "$bin" create -n "$env_name" python -y || return 1
-  fi
-  pip_install "$bin"
-}
-
-reinstall() {
-  local bin=$1
-  [[ -n "$conda_spec" ]] && run_mamba "updating environment" "$bin" env update -n "$env_name" -f "$conda_spec" -y
-  pip_install "$bin"
-}
-
-shell_hook_and_activate() {
-  local bin=$1
-  [[ -n "${ZSH_VERSION:-}" ]] && eval "$("$bin" shell hook -s zsh)" || eval "$("$bin" shell hook -s bash)"
-  "$bin" activate "$env_name"
-}
-
-if $activate_existing; then
-  status=1
-  if git rev-parse --git-dir >/dev/null 2>&1; then
-    repo_root=$(git rev-parse --show-toplevel)
-    if command -v mamba >/dev/null 2>&1; then
-      bin=mamba
-    elif command -v micromamba >/dev/null 2>&1; then
-      bin=micromamba
-    else
-      bin=
-    fi
-    if [[ -n "$bin" ]]; then
-      env_name=$([[ -n "$env_name_override" ]] && sanitize_env_name "$env_name_override" || sanitize_env_name "$(repo_basename "$repo_root")")
-      if env_exists "$bin" "$env_name"; then
-        say_quiet "activating existing mamba env: $env_name"
-        if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
-          shell_hook_and_activate "$bin" && status=0
-        elif $print_activate; then
-          [[ -n "${ZSH_VERSION:-}" ]] && printf 'eval "$(%s shell hook -s zsh)" && %s activate %s\n' "$bin" "$bin" "$env_name" \
-            || printf 'eval "$(%s shell hook -s bash)" && %s activate %s\n' "$bin" "$bin" "$env_name"
-          status=0
-        else
-          say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-go-mamba --activate-existing)"
-          status=0
-        fi
-      fi
-    fi
-  fi
-  if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
-    return "$status"
-  else
-    exit "$status"
-  fi
-fi
-
-require_git_repo
-repo_root=$(git rev-parse --show-toplevel)
-bin=$(mamba_bin)
-find_specs
-
-env_name=$([[ -n "$env_name_override" ]] && sanitize_env_name "$env_name_override" || sanitize_env_name "$(repo_basename "$repo_root")")
-[[ -n "$conda_spec" || -n "$req_spec" || -n "$pyproject_spec" ]] || create_pyproject_spec "$env_name"
-say_quiet "repo: $repo_root · env: $env_name"
-
-if env_exists "$bin" "$env_name"; then
-  if $force; then
-    say_quiet "reinstall (-f)"
-    reinstall "$bin" || die "reinstall failed"
-  else
-    say_quiet "env exists; skip install (use -f)"
-  fi
-else
-  say_quiet "create + install"
-  create_and_install "$bin" || die "create failed"
-fi
-
-if $print_activate; then
-  [[ -n "${ZSH_VERSION:-}" ]] && printf 'eval "$(%s shell hook -s zsh)" && %s activate %s\n' "$bin" "$bin" "$env_name" \
-    || printf 'eval "$(%s shell hook -s bash)" && %s activate %s\n' "$bin" "$bin" "$env_name"
-  exit 0
-fi
-
 if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
-  shell_hook_and_activate "$bin"
+  # shellcheck disable=SC1090
+  set +e
+  source "$_BIN/git-go-env" --runtime python "$@"
+  status=$?
+  set -e
+  return "$status"
 else
-  say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-go-mamba)"
+  exec "$_BIN/git-go-env" --runtime python "$@"
 fi

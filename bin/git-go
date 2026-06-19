@@ -7,6 +7,7 @@ _BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$_BIN/_cli-common.sh"
 
 yes=false
+show_progress=${GIT_GO_PROGRESS:-false}
 git_go_tick=0
 git_go_started_at=$(date +%s)
 
@@ -28,6 +29,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 git_go_log() {
+  [[ "$show_progress" == true ]] || return 0
   local stage=$1 detail=${2:-} waiting=${3:-false} current=${4:-} total=${5:-}
   local elapsed
   elapsed=$(( $(date +%s) - git_go_started_at ))
@@ -43,7 +45,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   git_go_log detect "repository found"
   project_type=$(detect_project_type .)
   git_go_log runtime "project_type=$project_type" false 1 4
-  prepare_repo_runtime . "$yes"
+  prepare_repo_runtime . "$yes" >/dev/null 2>&1
   git_go_log runtime "runtime prepared" false 2 4
   if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null ||
      [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]; then
