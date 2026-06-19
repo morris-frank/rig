@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# git-auto-commit — conventional commit from staged diff (llm), then commit
+# git-go-commit — conventional commit from staged diff (llm), then commit
 set -euo pipefail
 
 _BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ source "$_BIN/_cli-common.sh"
 yes=false print_only=false
 
 usage() {
-  say "Usage: git-auto-commit [-y] [-n] [-h]"
+  say "Usage: git-go-commit [-y] [-n] [-h]"
   say "  -y commit without prompt · -n message only"
   exit "${1:-0}"
 }
@@ -159,7 +159,7 @@ Use: type(scope): summary
 No markdown.
 PROMPT_EOF
 
-out=$(mktemp "${TMPDIR:-/tmp}/git-auto-commit.XXXXXX")
+out=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
 {
   printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
   printf -- '--- Diff ---\n%s\n' "$diff_content"
@@ -188,7 +188,7 @@ if ! $yes; then
       y|yes) break ;;
       n|no) say "aborted"; exit 0 ;;
       e|edit)
-        tmp=$(mktemp "${TMPDIR:-/tmp}/git-auto-commit.XXXXXX")
+        tmp=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
         printf '%s\n' "$msg" >"$tmp"
         "${EDITOR:-vi}" "$tmp" </dev/tty >/dev/tty
         msg=$(cat "$tmp")

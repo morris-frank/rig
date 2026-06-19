@@ -1,6 +1,6 @@
 # git-go
 
-`git-go` is the high-level git workflow command for this bin directory. It decides whether the current directory needs an auto-commit, a push, or initial repository setup.
+`git-go` is the high-level git workflow command for this bin directory. It decides whether the current directory needs a `git-go-commit`, a push, or initial repository setup.
 
 ## Quick Use
 
@@ -49,10 +49,10 @@ git-go [-y] [-h]
 ```
 
 - In a git repo, it detects `bare`, `node`, or `python`, then tries to ensure the matching runtime is available before commit/push work.
-- For Python repos, it uses `git-mamba` to activate an existing env or offer to create one.
+- For Python repos, it uses `git-go-mamba` to activate an existing env or offer to create one.
 - For Node repos, it activates an existing `mise`/`nvm` setup when present, or offers to create a `mise` `node@lts` setup.
 - After runtime activation, it sources repo-local `.env` when present.
-- If there are staged, unstaged, or untracked changes, `git-go` commits them through the auto-commit flow.
+- If there are staged, unstaged, or untracked changes, `git-go` commits them through the `git-go-commit` flow.
 - If there are no changes, it pushes when a remote exists.
 - Outside a git repo, it initializes the folder, lets you choose `bare` / `node` / `python`, creates one bootstrap commit, and can optionally set up runtime and GitHub.
 - `-y` accepts the default noninteractive path where supported.

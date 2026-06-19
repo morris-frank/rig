@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# git mamba — per-repo mamba env from conda/requirements/pyproject specs
+# git-go-mamba — per-repo mamba env from conda/requirements/pyproject specs
 set -euo pipefail
 
 _BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,7 +12,7 @@ quiet=false force=false print_activate=false activate_existing=false
 env_name_override=""
 
 usage() {
-  say_quiet "Usage: git mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]"
+  say_quiet "Usage: git-go-mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]"
   say_quiet "  uses environment.yml / conda.yml / requirements.txt / pyproject.toml, or creates pyproject.toml"
   say_quiet "  --activate-existing  activate matching existing env only; never create"
   exit "${1:-1}"
@@ -139,7 +139,7 @@ if $activate_existing; then
             || printf 'eval "$(%s shell hook -s bash)" && %s activate %s\n' "$bin" "$bin" "$env_name"
           status=0
         else
-          say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-mamba --activate-existing)"
+          say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-go-mamba --activate-existing)"
           status=0
         fi
       fi
@@ -182,5 +182,5 @@ fi
 if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
   shell_hook_and_activate "$bin"
 else
-  say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-mamba)"
+  say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-go-mamba)"
 fi

@@ -86,17 +86,17 @@ notion-import-csv <csv_path> [--db-title TITLE] [--rate-sleep SEC] [--dry-run]
 git-go [-y]
 ```
 
-- Inside a git repository: stages and commits via `git-auto-commit`.
+- Inside a git repository: stages and commits via `git-go-commit`.
 - First detects `bare` / `node` / `python`, ensures the matching runtime exists, activates it for the shell process, then sources repo-local `.env` when present.
-- Outside one: prompts to initialize via `git-auto-init`.
+- Outside one: prompts to initialize via `git-go-init`.
 - Details and flow diagram: [`GIT-GO.md`](GIT-GO.md).
 
 ---
 
-### git-auto-commit
+### git-go-commit
 
 ```bash
-git-auto-commit [-y] [-n]
+git-go-commit [-y] [-n]
 ```
 
 - `-y`: commits without confirmation.
@@ -105,29 +105,29 @@ git-auto-commit [-y] [-n]
 
 ---
 
-### git-auto-init
+### git-go-init
 
 ```bash
-git-auto-init [-y]
+git-go-init [-y]
 ```
 
 - Appends the global gitignore `~/.config/git/ignore` to `.gitignore`.
 - Prompts for `bare`, `node`, or `python` repo setup.
 - Creates an initial `README.md` named for the repository.
-- Optionally sets up a Python environment via `git-mamba` or a Node environment via `mise`.
+- Optionally sets up a Python environment via `git-go-mamba` or a Node environment via `mise`.
 - Creates a single bootstrap commit after initialization.
 - Optionally creates a GitHub repository via `gh repo create` (owner list: personal account first, then orgs).
 - Requires: `gh` CLI (authenticated) when creating the remote.
 
 ---
 
-### git-mamba
+### git-go-mamba
 
 Manages per-repository `mamba` environments from specs in conda, requirements, or pyproject files. If no Python spec exists, it can create a minimal `pyproject.toml`.
 
 ```bash
-git-mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]
-source git-mamba   # activate in shell
+git-go-mamba [-f] [-q] [-n NAME] [--print-activate] [--activate-existing]
+source git-go-mamba   # activate in shell
 ```
 
 ---

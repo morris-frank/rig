@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# git-auto-init — initialize git repo with .gitignore, README, optional GitHub remote
+# git-go-init — initialize git repo with .gitignore, README, optional GitHub remote
 set -euo pipefail
 
 _BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -9,7 +9,7 @@ source "$_BIN/_cli-common.sh"
 yes=false
 
 usage() {
-  say "Usage: git-auto-init [-y] [-h]"
+  say "Usage: git-go-init [-y] [-h]"
   say "  Initialize repo, optional README and Python env, optional GitHub remote"
   say "  -y  skip confirmation prompts (including GitHub create)"
   exit "${1:-0}"
@@ -197,7 +197,7 @@ create_github_repo() {
   fi
 
   say "${C_b}Creating${C_x} ${C_g}$display_target${C_x} ($visibility)"
-  log=$(mktemp "${TMPDIR:-/tmp}/git-auto-init.XXXXXX")
+  log=$(mktemp "${TMPDIR:-/tmp}/git-go-init.XXXXXX")
   gh repo create "$gh_target" "--$visibility" --source=. --remote=origin --push >"$log" 2>&1 & pid=$!
   spin "$pid" "creating GitHub repository"
   if ! wait "$pid"; then
