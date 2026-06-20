@@ -3,3 +3,16 @@ repos:
     rev: v1.5.0
     hooks:
       - id: betterleaks
+  - repo: local
+    hooks:
+      - id: shellcheck
+        name: shellcheck
+        entry: shellcheck
+        language: system
+        args: [--external-sources, --severity=error]
+        files: ^home/\.local/bin/.*\.sh$
+      - id: shfmt
+        name: shfmt
+        entry: shfmt -w -i 2 -ci
+        language: system
+        files: ^home/\.local/bin/.*\.sh$
