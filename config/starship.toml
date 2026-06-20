@@ -1,13 +1,134 @@
 "$schema" = 'https://starship.rs/config-schema.json'
+# Atlas Sketch theme — warm, editorial, alpine palette from design-tokens.css
+# (Personal aesthetic, not the Soilytix brand.)
 
 add_newline = true
+palette = "atlas"
 
+# ── Atlas palette ───────────────────────────────────────────────────
+[palettes.atlas]
+alabaster        = "#FAF8F5"
+linen            = "#F3EFEA"
+sand             = "#EAE4DA"
+stone            = "#DCD4C7"
+clay             = "#B8AC9D"
+warmgray         = "#8C7E72"
+earth            = "#51463E"
+charcoal         = "#2D2825"
+terracotta       = "#D78A7A"
+terracotta_light = "#F5D6D0"
+glacier          = "#7E9688"
+glacier_light    = "#C4D3CB"
+ochre            = "#A78D73"
+slate            = "#4A3E36"
+
+# ── Prompt layout (powerline) ───────────────────────────────────────
+format = """
+[](terracotta)\
+$os\
+[](fg:terracotta bg:slate)\
+$directory\
+[](fg:slate bg:glacier)\
+$git_branch\
+$git_status\
+[](fg:glacier)\
+$fill\
+$nodejs$python$rust$golang$java$c$lua\
+$cmd_duration\
+$time\
+$line_break\
+$character"""
+
+[fill]
+symbol = " "
+
+[character]
+success_symbol = "[❯](bold glacier)"
+error_symbol   = "[❯](bold terracotta)"
+vimcmd_symbol  = "[❮](bold ochre)"
+
+# ── Segments ────────────────────────────────────────────────────────
+[os]
+disabled = false
+style = "bg:terracotta fg:charcoal bold"
+
+[directory]
+style = "bg:slate fg:alabaster"
+format = "[ $path ]($style)"
+read_only = " 󰌾"
+read_only_style = "bg:slate fg:terracotta_light"
+truncation_length = 3
+truncate_to_repo = true
+repo_root_style = "bg:slate fg:terracotta bold"
+before_repo_root_style = "bg:slate fg:alabaster"
+
+[git_branch]
+symbol = " "
+style = "bg:glacier fg:charcoal"
+format = "[ $symbol$branch ]($style)"
+
+[git_commit]
+tag_symbol = '  '
+
+[git_status]
+style = "bg:glacier fg:charcoal"
+format = "[$all_status$ahead_behind ]($style)"
+
+[cmd_duration]
+min_time = 500
+style = "fg:warmgray"
+format = "[ 󰔟 $duration]($style)"
+
+[time]
+disabled = false
+time_format = "%R"
+style = "fg:warmgray"
+format = "[  $time ]($style)"
+
+# language versions — ochre accent, right-aligned
+[nodejs]
+symbol = " "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+[python]
+disabled = true
+symbol = " "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+[rust]
+symbol = "󱘗 "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+[golang]
+symbol = " "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+[java]
+symbol = " "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+[c]
+symbol = " "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+[lua]
+symbol = " "
+style = "fg:ochre"
+format = "[ $symbol($version) ]($style)"
+
+# ── Nerd Font symbols ───────────────────────────────────────────────
 [aws]
 disabled = true
-symbol = " "
+symbol = " "
 
 [azure]
-symbol = " "
+symbol = " "
 
 [battery]
 full_symbol = "󰁹 "
@@ -17,126 +138,95 @@ unknown_symbol = "󰂑 "
 empty_symbol = "󰂎 "
 
 [buf]
-symbol = " "
+symbol = " "
 
 [bun]
-symbol = " "
-
-[c]
-symbol = " "
+symbol = " "
 
 [cpp]
-symbol = " "
+symbol = " "
 
 [cmake]
-symbol = " "
-
-[cobol]
-symbol = " "
+symbol = " "
 
 [conda]
-symbol = " "
+symbol = " "
 
 [container]
-symbol = " "
+symbol = " "
 
 [crystal]
-symbol = " "
+symbol = " "
 
 [dart]
-symbol = " "
+symbol = " "
 
 [deno]
-symbol = " "
+symbol = " "
 
 [direnv]
-symbol = " "
-
-[directory]
-read_only = " 󰌾"
-truncation_length = 2
-truncate_to_repo = false
-repo_root_style = "bold green"
-before_repo_root_style = "green"
+symbol = " "
 
 [docker_context]
-symbol = " "
+symbol = " "
 
 [dotnet]
-symbol = " "
+symbol = " "
 
 [elixir]
-symbol = " "
+symbol = " "
 
 [elm]
-symbol = " "
+symbol = " "
 
 [erlang]
-symbol = " "
+symbol = " "
 
 [fennel]
-symbol = " "
-
-[fortran]
-symbol = " "
+symbol = " "
 
 [fossil_branch]
-symbol = " "
+symbol = " "
 
 [gcloud]
 disabled = true
 symbol = "󱇶 "
 
 [gleam]
-symbol = " "
-
-[git_branch]
-symbol = " "
-
-[git_commit]
-tag_symbol = '  '
-
-[golang]
-symbol = " "
+symbol = " "
 
 [gradle]
-symbol = " "
+symbol = " "
 
 [guix_shell]
-symbol = " "
+symbol = " "
 
 [haskell]
-symbol = " "
+symbol = " "
 
 [haxe]
-symbol = " "
+symbol = " "
 
 [helm]
-symbol = " "
+symbol = " "
 
 [hg_branch]
-symbol = " "
+symbol = " "
 
 [hostname]
-ssh_symbol = " "
-
-[java]
-symbol = " "
+ssh_symbol = " "
 
 [julia]
-symbol = " "
+symbol = " "
 
 [kotlin]
-symbol = " "
+symbol = " "
 
 [kubernetes]
 symbol = "󱃾 "
 
-[lua]
-symbol = " "
-
 [maven]
-symbol = " "
+symbol = " "
 
 [memory_usage]
 symbol = "󰍛 "
@@ -148,170 +238,105 @@ symbol = "󰔷 "
 symbol = "󰈸 "
 
 [nats]
-symbol = " "
-
-[netns]
-symbol = "󰛳 "
+symbol = " "
 
 [nim]
-symbol = " "
+symbol = " "
 
 [nix_shell]
-symbol = " "
-
-[nodejs]
-symbol = " "
+symbol = " "
 
 [ocaml]
-symbol = " "
-
-[odin]
-symbol = "󰟢 "
+symbol = " "
 
 [opa]
-symbol = " "
+symbol = " "
 
 [openstack]
-symbol = " "
+symbol = " "
 
 [os.symbols]
-AIX = " "
-AlmaLinux = " "
-Alpaquita = " "
-Alpine = " "
-ALTLinux = " "
-Amazon = " "
-Android = " "
-AOSC = " "
-Arch = " "
-Artix = " "
-Bluefin = " "
-CachyOS = " "
-CentOS = " "
-Debian = " "
-DragonFly = " "
-Elementary = " "
-Emscripten = " "
-EndeavourOS = " "
-Fedora = " "
-FreeBSD = " "
-Garuda = " "
-Gentoo = " "
-HardenedBSD = "󰞌 "
-Illumos = " "
-InstantOS = " "
-Ios = "󰀷 "
-Kali = " "
-Linux = " "
-Mabox = " "
-Macos = " "
-Manjaro = " "
-Mariner = " "
-MidnightBSD = " "
-Mint = " "
-NetBSD = " "
-NixOS = " "
-Nobara = " "
-OpenBSD = " "
-OpenCloudOS = " "
-openEuler = " "
-openSUSE = " "
-OracleLinux = "󰺡 "
-PikaOS = " "
-Pop = " "
-Raspbian = " "
+Alpine = " "
+Amazon = " "
+Android = " "
+Arch = " "
+CentOS = " "
+Debian = " "
+Fedora = " "
+FreeBSD = " "
+Gentoo = " "
+Linux = " "
+Macos = " "
+Manjaro = " "
+Mint = " "
+NixOS = " "
+OpenBSD = " "
+openSUSE = " "
+Pop = " "
+Raspbian = " "
 Redhat = "󱄛 "
-RedHatEnterprise = "󱄛 "
-Redox = "󰀘 "
-RockyLinux = " "
-Solus = " "
-SUSE = " "
-Ubuntu = " "
-Ultramarine = " "
-Unknown = " "
-Uos = " "
-Void = " "
+RockyLinux = " "
+SUSE = " "
+Ubuntu = " "
+Unknown = " "
 Windows = "󰍲 "
-Zorin = " "
 
 [package]
 symbol = "󰏗 "
 
 [perl]
-symbol = " "
+symbol = " "
 
 [php]
-symbol = " "
-
-[pijul_channel]
-symbol = " "
-
-[pixi]
-symbol = "󰏗 "
+symbol = " "
 
 [pulumi]
-symbol = " "
+symbol = " "
 
 [purescript]
-symbol = " "
-
-[python]
-disabled = true
-symbol = " "
-
-[raku]
-symbol = "󱖊 "
-
-[red]
-symbol = "󱍼 "
+symbol = " "
 
 [rlang]
 symbol = "󰟔 "
 
 [ruby]
-symbol = " "
-
-[rust]
-symbol = "󱘗 "
+symbol = " "
 
 [scala]
-symbol = " "
+symbol = " "
 
 [shlvl]
 symbol = "󰹍 "
 
 [singularity]
-symbol = " "
+symbol = " "
 
 [solidity]
-symbol = " "
+symbol = " "
 
 [spack]
-symbol = " "
+symbol = " "
 
 [status]
-symbol = " "
+symbol = " "
 
 [sudo]
-symbol = " "
+symbol = " "
 
 [swift]
-symbol = " "
+symbol = " "
 
 [terraform]
-symbol = " "
+symbol = " "
 
 [vlang]
-symbol = " "
+symbol = " "
 
 [typst]
-symbol = " "
+symbol = " "
 
 [vagrant]
-symbol = " "
-
-[xmake]
-symbol = " "
+symbol = " "
 
 [zig]
-symbol = " "
+symbol = " "
