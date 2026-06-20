@@ -208,10 +208,12 @@ stat_output=$(git diff --cached --stat)
 # ─────────────────────────────────────────────────────────────────────────────
 
 read -r -d '' PROMPT <<'PROMPT_EOF' || true
-Generate a concise Conventional Commit message for this staged diff.
-Return only the commit message.
-Use: type(scope): summary
-No markdown.
+Generate a Conventional Commit message for this staged diff.
+Format: type(scope): subject
+- type: one of feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert
+- scope: required, single short token (e.g. ci, db, lab, query-server)
+- subject: imperative, lowercase, no trailing period
+Return only the commit message. No markdown.
 PROMPT_EOF
 
 out=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")

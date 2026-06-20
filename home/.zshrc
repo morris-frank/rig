@@ -73,9 +73,6 @@ export PATH="$HOME/.local/bin:$PATH"
 # Keep before Python/Node-dependent aliases and functions.
 [[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
-eval "$(direnv hook zsh)"
-
-
 # -----------------------------------------------------------------------------
 # Core aliases
 # -----------------------------------------------------------------------------
@@ -146,40 +143,6 @@ else
 	compdef __pip -P 'pip[0-9.]#'
 fi
 
-# -----------------------------------------------------------------------------
-# Micromamba / Python
-# -----------------------------------------------------------------------------
-export MAMBA_EXE="$HOME/.local/bin/micromamba"
-export MAMBA_ROOT_PREFIX="$HOME/mamba"
-
-if [[ -x $MAMBA_EXE ]]; then
-	__mamba_setup="$("$MAMBA_EXE" shell hook --shell zsh --root-prefix "$MAMBA_ROOT_PREFIX" 2>/dev/null)"
-	if [[ $? -eq 0 ]]; then
-		eval "$__mamba_setup"
-	else
-		alias micromamba="$MAMBA_EXE"
-	fi
-	unset __mamba_setup
-fi
-
-alias m='micromamba'
-alias mamba='micromamba'
-alias conda='micromamba'
-
-# Auto-activate default env. Disable if startup gets slow.
-if command -v micromamba >/dev/null 2>&1; then
-	micromamba activate basic
-fi
-
-py() {
-	if command -v ipython >/dev/null 2>&1; then
-		ipython "$@"
-	else
-		python "$@"
-	fi
-}
-
-alias ipy='py'
 export PYTHONBREAKPOINT=ipdb.set_trace
 
 # -----------------------------------------------------------------------------
@@ -187,3 +150,4 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 # -----------------------------------------------------------------------------
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
 [[ -f "$HOME/.config/shell/secrets.zsh" ]] && source "$HOME/.config/shell/secrets.zsh"
+

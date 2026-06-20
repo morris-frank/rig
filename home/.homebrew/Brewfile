@@ -204,5 +204,17 @@ brew "gum"
 brew "starship"
 # Secrets scanner built for configurability and speed
 brew "betterleaks"
-# Load/unload environment variables based on $PWD
-brew "direnv"
+# Polyglot runtime manager (asdf rust clone)
+brew "mise"
+# Play, record, convert, and stream select audio and video codecs
+brew "ffmpeg"
+# Vector graphics library with cross-device output support
+brew "cairo"
+# Framework for layout and rendering of i18n text
+brew "pango"
+# Library to render SVG files using Cairo
+brew "librsvg"
+# Postgres C API library
+brew "libpq"
+# Optimized BLAS library
+brew "openblas"
