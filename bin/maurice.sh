@@ -19,12 +19,15 @@ BACKUP_ROOT="$REPO_ROOT/backups"
 HOME_ROOT="$REPO_ROOT/home"
 REPO_URL="${MAURICE_REPO_URL:-https://github.com/morris-frank/.config.git}"
 INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
+# shellcheck source=_cli-common.sh
+source "$SCRIPT_DIR/_cli-common.sh"
 
 usage() {
 	cat <<'EOF'
 Usage:
   maurice
-  maurice doctor [all|zsh|brew|bins|links]
+  maurice doctor [all|zsh|brew|bins|links|ui]
+  maurice investigate [bins]
   maurice bootstrap [--link]
   maurice add <file>
   maurice links list
@@ -107,23 +110,11 @@ resolve_existing_path() {
 
 confirm_explicit() {
 	local prompt="$1"
-	local reply
-
-	if [[ ! -t 0 || ! -r /dev/tty ]]; then
-		echo "Interactive confirmation required: $prompt" >&2
+	[[ -t 0 && -r /dev/tty ]] || {
+		warn "Interactive confirmation required: $prompt"
 		return 1
-	fi
-
-	printf '%s [y/N] ' "$prompt" >&2
-	read -r reply </dev/tty 2>/dev/null || reply=""
-	case "${reply:-N}" in
-		y|Y|yes|YES)
-			return 0
-			;;
-		*)
-			return 1
-			;;
-	esac
+	}
+	confirm "$prompt"
 }
 
 zshrc_doctor() {
@@ -228,6 +219,89 @@ brew_health() {
 	brew bundle check --global
 }
 
+iter_cli_sources() {
+  find "$HOME_ROOT/.local/bin" -maxdepth 1 -type f \
+    ! -name '*.md' \
+    ! -name '*.txt' \
+    ! -name '_cli-common.sh' \
+    ! -name '_cli_ui.py' \
+    -print | sort
+}
+
+cli_runtime_kind() {
+  local source_path=$1
+  case "$source_path" in
+    *.sh) printf '%s\n' shell ;;
+    *.py) printf '%s\n' python ;;
+    *) printf '%s\n' other ;;
+  esac
+}
+
+cli_ui_contract() {
+  local source_path=$1 kind
+  kind=$(cli_runtime_kind "$source_path")
+  case "$kind" in
+    shell)
+      grep -Fq '_cli-common.sh' "$source_path" && printf '%s\n' shared-shell || printf '%s\n' custom-shell
+      ;;
+    python)
+      grep -Fq '_cli_ui' "$source_path" && printf '%s\n' shared-python || printf '%s\n' custom-python
+      ;;
+    *)
+      printf '%s\n' unmanaged
+      ;;
+  esac
+}
+
+doctor_cli_ui() {
+  local status=0 source_path command_name kind ui_contract
+  local shared_count=0 total_count=0
+
+  if cli_has_gum; then
+    ok "gum available: $("$GUM_BIN" --version)"
+  else
+    warn "gum not found on PATH"
+    status=1
+  fi
+
+  while IFS= read -r source_path; do
+    (( total_count += 1 ))
+    kind=$(cli_runtime_kind "$source_path")
+    ui_contract=$(cli_ui_contract "$source_path")
+    command_name=$(basename "${source_path%.*}")
+    case "$ui_contract" in
+      shared-shell|shared-python)
+        (( shared_count += 1 ))
+        printf '%-16s %-8s %s\n' "$command_name" "$kind" "$ui_contract"
+        ;;
+      *)
+        printf '%-16s %-8s %s\n' "$command_name" "$kind" "$ui_contract"
+        status=1
+        ;;
+    esac
+  done < <(iter_cli_sources)
+
+  if [[ $shared_count -eq $total_count ]]; then
+    ok "all $total_count managed CLIs are on the shared gum-backed UI path"
+  else
+    warn "$shared_count/$total_count managed CLIs use the shared gum-backed UI path"
+  fi
+
+  return "$status"
+}
+
+investigate_bins() {
+  local source_path rel_path command_name target_path kind ui_contract
+  printf '%-16s %-8s %-14s %s\n' "command" "kind" "ui" "source"
+  while IFS= read -r source_path; do
+    rel_path="${source_path#$REPO_ROOT/}"
+    command_name=$(basename "${source_path%.*}")
+    kind=$(cli_runtime_kind "$source_path")
+    ui_contract=$(cli_ui_contract "$source_path")
+    printf '%-16s %-8s %-14s %s\n' "$command_name" "$kind" "$ui_contract" "$rel_path"
+  done < <(iter_cli_sources)
+}
+
 run_doctor() {
 	local scope="${1:-all}"
 	local status=0
@@ -239,6 +313,9 @@ run_doctor() {
 			echo
 			echo "== brew =="
 			brew_health || status=$?
+			echo
+			echo "== ui =="
+			doctor_cli_ui || status=$?
 			echo
 			echo "== bins =="
 			doctor_links bins || status=$?
@@ -257,6 +334,9 @@ run_doctor() {
 			;;
 		links)
 			doctor_links all || status=$?
+			;;
+		ui)
+			doctor_cli_ui || status=$?
 			;;
 		*)
 			echo "Unknown doctor scope: $scope" >&2
@@ -370,25 +450,7 @@ target_path_for() {
 confirm_link() {
 	local target_path="$1"
 	local source_path="$2"
-	local reply
-
-	printf 'Link %s -> %s? [Y/n] ' "$target_path" "$source_path" >&2
-
-	if [[ -t 0 && -r /dev/tty ]]; then
-		read -r reply </dev/tty 2>/dev/null || true
-	else
-		reply='Y'
-		printf '\n' >&2
-	fi
-
-	case "${reply:-Y}" in
-		Y|y|yes|YES)
-			return 0
-			;;
-		*)
-			return 1
-			;;
-	esac
+	confirm "Link $target_path -> $source_path?"
 }
 
 list_links() {
@@ -542,6 +604,12 @@ main() {
 		doctor)
 			shift
 			run_doctor "${1:-all}"
+			;;
+		investigate)
+			case "${2:-bins}" in
+				bins) investigate_bins ;;
+				*) usage >&2; exit 1 ;;
+			esac
 			;;
 		bootstrap)
 			shift

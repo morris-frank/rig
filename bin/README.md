@@ -2,7 +2,9 @@
 
 Personal CLI tools managed from this repo.
 
-Shared helpers: `_cli-common.sh` (bash), `_cli_ui.py` (Python).
+Shared helpers: `_cli-common.sh` (bash, gum-backed), `_cli_ui.py` (Python, gum-backed).
+
+Core dependency: `gum` is the shared interface layer for prompts, theming, and spinners across managed CLIs.
 
 ---
 
@@ -102,11 +104,15 @@ notion-import-csv <csv_path> [--db-title TITLE] [--rate-sleep SEC] [--dry-run]
 
 ```bash
 maurice bootstrap [--link]
-maurice links list|doctor|apply
-maurice bins list|doctor|apply
+maurice doctor [all|zsh|brew|bins|links|ui]
+maurice investigate bins
+maurice links list|apply
+maurice bins list|apply
 ```
 
 - `bootstrap`: clones or updates the dotfiles checkout, then links the managed bin tools.
+- `doctor ui`: verifies `gum` availability and reports whether each managed CLI is on the shared shell or Python UI path.
+- `investigate bins`: prints the current inventory of managed bin commands, runtime kind, and UI contract.
 - `links`: manages the wider `home/` symlink set.
 - `bins`: manages only the `home/.local/bin` tool links.
 

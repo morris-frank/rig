@@ -274,24 +274,6 @@ def patch_file(status: FileStatus) -> bool:
         return False
 
 
-def confirm(prompt: str = "Proceed?") -> bool:
-    # Prompt for confirmation (Y/n)
-    if not sys.stdin.isatty():
-        return True
-    try:
-        sys.stderr.write(f"{C.y}?{C.x} {prompt} [Y/n] ")
-        sys.stderr.flush()
-        with open("/dev/tty", "r") as tty:
-            ans = tty.readline().strip()
-        return not ans.lower().startswith("n")
-    except Exception:
-        try:
-            ans = input().strip()
-            return not ans.lower().startswith("n")
-        except (KeyboardInterrupt, EOFError):
-            return False
-
-
 def confirm_and_patch(report: dict, auto_confirm: bool = False) -> None:
     # Ask user for confirmation and patch files
     files_to_patch = report["missing_frontmatter"] + report["missing_date_property"]
@@ -313,7 +295,7 @@ def confirm_and_patch(report: dict, auto_confirm: bool = False) -> None:
         proceed = True
     else:
         ui.say("\n" + "=" * 60)
-        proceed = confirm("Do you want to proceed with patching?")
+        proceed = ui.confirm("Do you want to proceed with patching?")
 
     if proceed:
         ui.say("\nPatching files...")

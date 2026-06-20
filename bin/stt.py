@@ -17,6 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, NoReturn
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _cli_ui as ui
+
 
 API_BASE_URL = "https://api.assemblyai.com"
 LLM_GATEWAY_URL = "https://llm-gateway.assemblyai.com/v1/chat/completions"
@@ -25,12 +28,11 @@ DEFAULT_LLM_MODEL = "claude-sonnet-4-6"
 
 
 def die(message: str, code: int = 1) -> NoReturn:
-    print(f"stt: {message}", file=sys.stderr)
-    raise SystemExit(code)
+    ui.die(f"stt: {message}", code=code)
 
 
 def warn(message: str) -> None:
-    print(f"stt: {message}", file=sys.stderr)
+    ui.warn(f"stt: {message}")
 
 
 def timestamp_now() -> str:
@@ -329,7 +331,7 @@ def poll_transcript(transcript_id: str, api_key: str, interval_seconds: float) -
             return transcript
         if status == "error":
             die(f"transcription failed: {transcript.get('error', 'unknown error')}", code=2)
-        print(f"stt: transcript {transcript_id} status={status}", file=sys.stderr)
+        ui.say(f"stt: transcript {transcript_id} status={status}")
         time.sleep(interval_seconds)
 
 
@@ -688,11 +690,11 @@ def main() -> None:
         input_path = Path(args.input).expanduser()
         if not input_path.is_file():
             die(f"input file not found: {input_path}")
-        print(f"stt: uploading {input_path}", file=sys.stderr)
+        ui.say(f"stt: uploading {input_path}")
         audio_url = upload_local_file(input_path, api_key)
 
     payload = build_transcript_payload(args, audio_url)
-    print("stt: submitting transcript request", file=sys.stderr)
+    ui.say("stt: submitting transcript request")
     submission = request_json("POST", f"{API_BASE_URL}/v2/transcript", api_key, payload=payload)
     transcript_id = submission.get("id")
     if not transcript_id:
@@ -738,7 +740,7 @@ def main() -> None:
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(markdown, encoding="utf-8")
-    print(f"stt: wrote {output_path}", file=sys.stderr)
+    ui.ok(f"stt wrote {output_path}")
 
 
 if __name__ == "__main__":

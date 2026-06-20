@@ -53,9 +53,9 @@ block_active() {
 
 show_state() {
   if block_active; then
-    say "${C_b}State${C_x}  ${C_g}blocked${C_x} — Apple software update hosts resolve to 127.0.0.1"
+    say "$(style_text strong "State")  $(style_text success "blocked") — Apple software update hosts resolve to 127.0.0.1"
   else
-    say "${C_b}State${C_x}  ${C_d}not blocked${C_x} — Apple software update hosts use normal DNS"
+    say "$(style_text strong "State")  $(style_text faint "not blocked") — Apple software update hosts use normal DNS"
   fi
   for d in "${DOMAINS[@]}"; do
     say "  ${d}"
@@ -115,10 +115,10 @@ show_state
 
 if block_active; then
   say ""
-  say "${C_b}Plan${C_x}  ${C_y}unblock${C_x} — remove managed entries from $HOSTS"
+  say "$(style_text strong "Plan")  $(style_text warning "unblock") — remove managed entries from $HOSTS"
 else
   say ""
-  say "${C_b}Plan${C_x}  ${C_y}block${C_x} — add managed entries to $HOSTS"
+  say "$(style_text strong "Plan")  $(style_text warning "block") — add managed entries to $HOSTS"
   for d in "${DOMAINS[@]}"; do
     say "  127.0.0.1 ${d}"
   done

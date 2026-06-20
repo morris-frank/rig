@@ -203,8 +203,9 @@ tag_file() {
     return 0
   fi
   out=$(mktemp "${TMPDIR:-/tmp}/context-tag.XXXXXX")
+  prompt_file=$(mktemp "${TMPDIR:-/tmp}/context-tag-input.XXXXXX")
 
-  llm <<EOF >"$out" &
+  cat >"$prompt_file" <<EOF
 $CONTEXT
 
 ---
@@ -227,10 +228,13 @@ LINE 3: Either the word "Sensitive" or the word "None" (no explanation).
 
 File name: $filename
 EOF
-  spin $! "$filename"
-  wait $! || { cat "$out" >&2; rm -f "$out"; die "llm failed: $filename"; }
+  run_capture_quiet "$filename" "$out" sh -c 'cat "$1" | llm' sh "$prompt_file" || {
+    cat "$out" >&2
+    rm -f "$out" "$prompt_file"
+    die "llm failed: $filename"
+  }
   result=$(cat "$out")
-  rm -f "$out"
+  rm -f "$out" "$prompt_file"
 
   local primary_tag secondary_line sensitive_flag valid=false
   primary_tag=$(echo "$result" | sed -n '1p' | xargs)

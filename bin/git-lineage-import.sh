@@ -127,14 +127,8 @@ choose_repo_mode() {
     *) die "unknown repo mode: $repo_mode" ;;
   esac
   [[ -t 0 ]] || die ".git already exists; rerun with --append or --replace"
-  while true; do
-    printf '%b.git already exists. Append or replace? [a/r] %b' "${C_y}?${C_x} " "${C_x}" >&2
-    local ans; read -r ans </dev/tty || ans=
-    case "$(printf '%s' "$ans" | tr '[:upper:]' '[:lower:]')" in
-      a|append) echo append; return ;;
-      r|replace) echo replace; return ;;
-    esac
-  done
+  choice=$(choose_one ".git already exists" append 1 append replace)
+  echo "$choice"
 }
 
 setup_repo() {

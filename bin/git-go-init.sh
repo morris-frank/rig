@@ -89,7 +89,7 @@ init_node_if_missing() {
 }
 
 choose_github_owner() {
-  local gh_user owners=() org i choice owner default_idx=0 parent_folder
+  local gh_user owners=() org owner default_idx=0 parent_folder default_owner
   gh_user=$(gh api user -q .login)
 
   owners=("$gh_user")
@@ -98,6 +98,7 @@ choose_github_owner() {
   done < <(gh org list 2>/dev/null || true)
 
   parent_folder=$(basename "$(dirname "$(git rev-parse --show-toplevel)")")
+  local i
   for i in "${!owners[@]}"; do
     if [[ "$(printf '%s' "${owners[$i]}" | tr '[:upper:]' '[:lower:]')" \
        == "$(printf '%s' "$parent_folder" | tr '[:upper:]' '[:lower:]')" ]]; then
@@ -106,39 +107,21 @@ choose_github_owner() {
     fi
   done
 
+  default_owner=${owners[$default_idx]}
   for i in "${!owners[@]}"; do
-    local label=${owners[$i]} personal=
-    [[ $i -eq 0 ]] && personal=" (personal)"
-    if [[ $i -eq $default_idx ]]; then
-      printf '  %d) %b%s%s%b\n' "$((i + 1))" "${C_g}${C_b}" "$label" "$personal" "${C_x}" >&2
-    else
-      printf '  %d) %s%s\n' "$((i + 1))" "$label" "$personal" >&2
+    if [[ $i -eq 0 ]]; then
+      owners[$i]="${owners[$i]} (personal)"
     fi
   done
-
-  while true; do
-    printf '%bSelect owner [%d]: %b' "${C_y}?${C_x} " "$((default_idx + 1))" "${C_x}" >&2
-    read -r choice </dev/tty || choice=""
-    choice=${choice:-$((default_idx + 1))}
-    [[ "$choice" =~ ^[0-9]+$ && choice -ge 1 && choice -le ${#owners[@]} ]] && break
-    say "enter a number between 1 and ${#owners[@]}"
-  done
-  owner=${owners[$((choice - 1))]}
-  printf '%s' "$owner"
+  if [[ $default_idx -eq 0 ]]; then
+    default_owner="${default_owner} (personal)"
+  fi
+  owner=$(choose_one "GitHub owner" "$default_owner" "$((default_idx + 1))" "${owners[@]}")
+  printf '%s' "${owner%% (personal)}"
 }
 
 choose_github_visibility() {
-  local choice
-  while true; do
-    printf '%bVisibility: (1) private  (2) public  [1]: %b' "${C_y}?${C_x} " "${C_x}" >&2
-    read -r choice </dev/tty || choice=""
-    choice=${choice:-1}
-    case "$choice" in
-      1) printf '%s' private; return ;;
-      2) printf '%s' public; return ;;
-      *) say "enter 1 or 2" ;;
-    esac
-  done
+  choose_one "Repository visibility" private 1 private public
 }
 
 gh_error_message() {
@@ -176,15 +159,13 @@ create_github_repo() {
     gh_target="$owner/$repo_name"
   fi
 
-  say "${C_b}Creating${C_x} ${C_g}$display_target${C_x} ($visibility)"
+  say "$(style_text strong "Creating") $(style_text success "$display_target") ($visibility)"
   log=$(mktemp "${TMPDIR:-/tmp}/git-go-init.XXXXXX")
-  gh repo create "$gh_target" "--$visibility" --source=. --remote=origin --push >"$log" 2>&1 & pid=$!
-  spin "$pid" "creating GitHub repository"
-  if ! wait "$pid"; then
+  if ! run_capture_quiet "creating GitHub repository" "$log" gh repo create "$gh_target" "--$visibility" --source=. --remote=origin --push; then
     err=$(cat "$log")
     rm -f "$log"
     if [[ "$err" == *"Name already exists"* ]]; then
-      warn "${C_g}$display_target${C_x} already exists on GitHub"
+      warn "$display_target already exists on GitHub"
       if confirm "Connect this folder to the existing repository?"; then
         link_existing_github_repo "$display_target"
       else

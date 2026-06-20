@@ -53,7 +53,7 @@ count_paths() {
 show_path_list() {
   local label=$1 input=${2:-}
   [[ -n "$input" ]] || return 0
-  say "${C_b}${label}:${C_x}"
+  say "$(style_text strong "$label:")"
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
     say "  $(format_faint_path_tail "$path")"
@@ -202,15 +202,19 @@ No markdown.
 PROMPT_EOF
 
 out=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
+in=$(mktemp "${TMPDIR:-/tmp}/git-go-commit-input.XXXXXX")
 git_progress_log suggest "requesting commit message" true 5 5
 {
   printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
   printf -- '--- Diff ---\n%s\n' "$diff_content"
-} | llm "$PROMPT" >"$out" & pid=$!
-spin "$pid" "suggest"
-wait "$pid" || { cat "$out" >&2; rm -f "$out"; die "llm failed"; }
+} >"$in"
+run_capture_quiet "suggest" "$out" sh -c 'cat "$1" | llm "$2"' sh "$in" "$PROMPT" || {
+  cat "$out" >&2
+  rm -f "$out" "$in"
+  die "llm failed"
+}
 msg=$(cat "$out")
-rm -f "$out"
+rm -f "$out" "$in"
 
 msg="${msg//$'\r'/}"
 msg="${msg#"${msg%%[![:space:]]*}"}"
@@ -219,18 +223,17 @@ msg="${msg%"${msg##*[![:space:]]}"}"
 
 $print_only && { printf '%s\n' "$msg"; exit 0; }
 
-say "${C_b}Proposed:${C_x}"
+say "$(style_text strong "Proposed:")"
 printf '%s\n' "$msg" | sed 's/^/  /' >&2
 
 if ! $yes; then
   [[ -t 0 ]] || die "not a tty; use -y or -n"
   while true; do
-    printf '%bCommit? [Y/n/e] %b' "${C_y}?${C_x} " "${C_x}" >&2
-    read -r reply </dev/tty || reply=""
-    case "$(printf '%s' "${reply:-Y}" | tr '[:upper:]' '[:lower:]')" in
-      y|yes) break ;;
-      n|no) say "aborted"; exit 0 ;;
-      e|edit)
+    choice=$(choose_one "Commit message action" Commit 1 Commit Edit Cancel)
+    case "$choice" in
+      Commit) break ;;
+      Cancel) say "aborted"; exit 0 ;;
+      Edit)
         tmp=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
         printf '%s\n' "$msg" >"$tmp"
         "${EDITOR:-vi}" "$tmp" </dev/tty >/dev/tty
@@ -240,10 +243,10 @@ if ! $yes; then
         msg="${msg#"${msg%%[![:space:]]*}"}"
         msg="${msg%"${msg##*[![:space:]]}"}"
         [[ -n "$msg" ]] || die "empty message"
-        say "${C_b}Using:${C_x}"; printf '%s\n' "$msg" | sed 's/^/  /' >&2
+        say "$(style_text strong "Using:")"; printf '%s\n' "$msg" | sed 's/^/  /' >&2
         break
         ;;
-      *) say "answer Y, n, or e" ;;
+      *) say "choose Commit, Edit, or Cancel" ;;
     esac
   done
 fi

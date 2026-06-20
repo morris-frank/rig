@@ -233,22 +233,7 @@ choose_runtime() {
     return 0
   fi
 
-  say "${C_b}Runtime:${C_x}"
-  local i
-  for i in "${!runtimes[@]}"; do
-    printf '  %d) %s\n' "$((i + 1))" "${runtimes[$i]}" >&2
-  done
-
-  while true; do
-    printf '%bSelect runtime [%d]: %b' "${C_y}?${C_x} " "$default_choice" "${C_x}" >&2
-    read -r reply </dev/tty || reply=""
-    reply=${reply:-$default_choice}
-    if [[ "$reply" =~ ^[0-9]+$ && reply -ge 1 && reply -le ${#runtimes[@]} ]]; then
-      printf '%s' "${runtimes[$((reply - 1))]}"
-      return 0
-    fi
-    say "enter a number between 1 and ${#runtimes[@]}"
-  done
+  choose_one "Runtime" "${runtimes[0]}" "$default_choice" "${runtimes[@]}"
 }
 
 activate_existing_python() {
@@ -262,7 +247,7 @@ activate_existing_python() {
   elif $print_activate; then
     print_python_activate "$bin"
   else
-    say_quiet "${C_g}ready${C_x}: mamba activate $env_name  (or: source git-go-env --runtime python --activate-existing)"
+    say_quiet "$(style_text success "ready"): mamba activate $env_name  (or: source git-go-env --runtime python --activate-existing)"
   fi
 }
 
@@ -279,13 +264,13 @@ activate_existing_node() {
   if have_mise_node_config "$repo_root" && command -v mise >/dev/null 2>&1; then
     local shell_name=bash
     [[ -n "${ZSH_VERSION:-}" ]] && shell_name=zsh
-    say_quiet "${C_g}ready${C_x}: eval \"\$(mise activate $shell_name)\""
+    say_quiet "$(style_text success "ready"): eval \"\$(mise activate $shell_name)\""
     return 0
   fi
 
   local nvm_dir=${NVM_DIR:-$HOME/.nvm}
   if have_nvm_config "$repo_root" && [[ -s "$nvm_dir/nvm.sh" ]]; then
-    say_quiet "${C_g}ready${C_x}: source $nvm_dir/nvm.sh && nvm use"
+    say_quiet "$(style_text success "ready"): source $nvm_dir/nvm.sh && nvm use"
     return 0
   fi
 

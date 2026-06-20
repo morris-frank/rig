@@ -2,11 +2,15 @@
 import argparse
 import os
 import re
+import sys
 import time
 from pathlib import Path
 
 import pandas as pd
 from notion_client import Client
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _cli_ui as ui
 
 
 MULTI_HINTS = {
@@ -162,12 +166,12 @@ def main():
 
     if args.dry_run:
         for col, t in inferred.items():
-            print(f"{col}: {t}")
+            ui.say(f"{col}: {t}")
         return
 
     token = os.environ.get("NOTION_TOKEN")
     if not token:
-        raise SystemExit("Missing NOTION_TOKEN")
+        ui.die("Missing NOTION_TOKEN")
 
     notion = Client(auth=token)
 
@@ -192,7 +196,7 @@ def main():
         )
         time.sleep(args.rate_sleep)
 
-    print(db["url"])
+    ui.ok(f"Created Notion database: {db['url']}")
 
 
 if __name__ == "__main__":

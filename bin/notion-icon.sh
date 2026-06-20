@@ -121,14 +121,17 @@ PROMPT="${PROMPT_HEAD}$(cat "$ICONS_FILE")"
 
 concept="$*"
 out=$(mktemp "${TMPDIR:-/tmp}/notion-icon.XXXXXX")
-llm <<EOF >"$out" &
+prompt_file=$(mktemp "${TMPDIR:-/tmp}/notion-icon-input.XXXXXX")
+cat >"$prompt_file" <<EOF
 $PROMPT
 
 INPUT CONCEPT:
 "$concept"
 EOF
-pid=$!
-spin "$pid" "notion-icon"
-wait "$pid" || { cat "$out" >&2; rm -f "$out"; die "llm failed"; }
+run_capture_quiet "notion-icon" "$out" sh -c 'cat "$1" | llm' sh "$prompt_file" || {
+  cat "$out" >&2
+  rm -f "$out" "$prompt_file"
+  die "llm failed"
+}
 cat "$out"
-rm -f "$out"
+rm -f "$out" "$prompt_file"

@@ -65,7 +65,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   fi
 else
   git_progress_log init "not a git repository"
-  say "${C_y}Not a git repository.${C_x}"
+  warn "Not a git repository."
   if $yes; then
     exec git-go-init -y
   elif confirm "Initialize git repository?"; then

@@ -71,7 +71,7 @@ to_encode=()
 for file in "${candidates[@]}"; do should_encode "$file" && to_encode+=("$file"); done
 [[ ${#to_encode[@]} -gt 0 ]] || { say "nothing to encode"; exit 0; }
 
-say "${C_b}Plan${C_x} (${#to_encode[@]}):"
+say "$(style_text strong "Plan") (${#to_encode[@]}):"
 for file in "${to_encode[@]}"; do
   rel=${file#"$input_dir"/}; rel=${rel#/}
   printf '  %s (%s)\n' "$rel" "$(du -h "$file" | cut -f1)" >&2
@@ -83,7 +83,7 @@ mkdir -p "${input_dir}/${OUTPUT_DIR}"
 fail=0
 
 encode_video() {
-  local input_file=$1 base out rel log pid
+  local input_file=$1 base out rel log
   base=$(basename "$input_file")
   out="${input_dir}/${OUTPUT_DIR}/${base%.*}.mp4"
   rel=${input_file#"$input_dir"/}; rel=${rel#/}
@@ -92,21 +92,19 @@ encode_video() {
     -c:a aac -b:a 192k "$out")
 
   if $verbose; then
-    say "${C_d}→${C_x} $rel"
+    say "$(style_text faint "→ $rel")"
     "${ff[@]}" -loglevel info || return 1
   else
     log=$(mktemp "${TMPDIR:-/tmp}/ffmpeg-mobile.XXXXXX")
-    "${ff[@]}" -loglevel error >"$log" 2>&1 & pid=$!
-    spin "$pid" "$rel"
-    wait "$pid" || { cat "$log" >&2; rm -f "$log"; return 1; }
+    run_capture_quiet "$rel" "$log" "${ff[@]}" -loglevel error || { cat "$log" >&2; rm -f "$log"; return 1; }
     rm -f "$log"
   fi
   $trash_after && trash "$input_file"
-  say "${C_g}✓${C_x} $rel"
+  ok "$rel"
 }
 
 for file in "${to_encode[@]}"; do
   encode_video "$file" || fail=$((fail + 1))
 done
 (( fail == 0 )) || die "$fail failed"
-say "${C_g}done${C_x} → ${input_dir}/${OUTPUT_DIR}/"
+ok "done -> ${input_dir}/${OUTPUT_DIR}/"

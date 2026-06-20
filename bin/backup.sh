@@ -89,7 +89,7 @@ fi
 [[ ${#jobs[@]} -gt 0 ]] || die "nothing to run"
 
 # --- confirm
-say "${C_b}Plan${C_x} (${#jobs[@]}):"
+say "$(style_text strong "Plan") (${#jobs[@]}):"
 for j in "${jobs[@]}"; do say "  ${j%%|*}"; done
 confirm_yes "$yes"
 
@@ -99,13 +99,16 @@ run_job() {
   $verbose && cmd+=(-P) || cmd+=(--quiet --stats 0)
 
   if $verbose; then
-    say "${C_d}→${C_x} ${title}"
+    say "$(style_text faint "→ ${title}")"
     "${cmd[@]}" || return 1
   else
-    local log pid; log=$(mktemp "${TMPDIR:-/tmp}/backup.XXXXXX")
-    "${cmd[@]}" >"$log" 2>&1 & pid=$!
-    spin "$pid" "$title"
-    wait "$pid" || { say "${C_r}── rclone ──${C_x}"; cat "$log" >&2; rm -f "$log"; return 1; }
+    local log; log=$(mktemp "${TMPDIR:-/tmp}/backup.XXXXXX")
+    run_capture_quiet "$title" "$log" "${cmd[@]}" || {
+      say "$(style_text danger "── rclone ──")"
+      cat "$log" >&2
+      rm -f "$log"
+      return 1
+    }
     rm -f "$log"
   fi
   ok "$title"
@@ -119,4 +122,4 @@ for j in "${jobs[@]}"; do
 done
 
 (( fail == 0 )) || die "$fail job(s) failed"
-say "${C_g}done${C_x}"
+ok "done"

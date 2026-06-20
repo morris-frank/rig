@@ -1,22 +1,79 @@
 # Shared helpers for ~/.local/bin bash scripts.
 # shellcheck shell=bash
 
-if [[ -t 2 ]]; then
-  C_b=$'\033[1m' C_d=$'\033[2m' C_g=$'\033[32m' C_y=$'\033[33m' C_r=$'\033[31m' C_x=$'\033[0m'
-else
-  C_b= C_d= C_g= C_y= C_r= C_x=
-fi
+C_b= C_d= C_g= C_y= C_r= C_x=
 
-TUI_RESET=$'\033[0m'
-TUI_GLOW_COLORS=(202 208 214 220 214 208)
-TUI_FLOWER_FRAMES=('*' '✱' '✳' '✹' '✸' '✷' '✶' '✺')
-TUI_KEYWORD=${TUI_KEYWORD:-Channelling}
+GUM_BIN=${GUM_BIN:-$(command -v gum 2>/dev/null || true)}
+TUI_KEYWORD=${TUI_KEYWORD:-Maurice}
 
-die() { printf '%b%b\n' "${C_r}✗${C_x} " "$*" >&2; exit 1; }
-say() { printf '%b\n' "$*" >&2; }
-warn() { printf '%b%b\n' "${C_y}!${C_x} " "$*" >&2; }
-ok() { printf '%b%b\n' "${C_g}✓${C_x} " "$*" >&2; }
-skip() { printf '%b%b\n' "${C_d}−${C_x} " "$*" >&2; }
+cli_has_gum() {
+  [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" ]]
+}
+
+cli_can_gum() {
+  cli_has_gum && [[ -t 2 ]]
+}
+
+cli_gum_theme() {
+  export GUM_STYLE_FOREGROUND=252
+  export GUM_CONFIRM_PROMPT_FOREGROUND=214
+  export GUM_CONFIRM_SELECTED_FOREGROUND=16
+  export GUM_CONFIRM_SELECTED_BACKGROUND=214
+  export GUM_CONFIRM_UNSELECTED_FOREGROUND=252
+  export GUM_CONFIRM_UNSELECTED_BACKGROUND=236
+  export GUM_CONFIRM_SHOW_HELP=false
+  export GUM_CHOOSE_CURSOR='› '
+  export GUM_CHOOSE_CURSOR_PREFIX='› '
+  export GUM_CHOOSE_SELECTED_PREFIX='✓ '
+  export GUM_CHOOSE_UNSELECTED_PREFIX='· '
+  export GUM_CHOOSE_CURSOR_FOREGROUND=214
+  export GUM_CHOOSE_SELECTED_FOREGROUND=214
+  export GUM_CHOOSE_HEADER_FOREGROUND=252
+  export GUM_CHOOSE_SHOW_HELP=false
+  export GUM_SPIN_SPINNER=minidot
+  export GUM_SPIN_SPINNER_FOREGROUND=214
+  export GUM_SPIN_TITLE_FOREGROUND=252
+}
+
+cli_gum() {
+  cli_has_gum || die "gum is required on PATH for these CLIs"
+  cli_gum_theme
+  "$GUM_BIN" "$@"
+}
+
+style_plain_fallback() {
+  local kind=${1:-plain} text=${2:-}
+  case "$kind" in
+    strong|faint|success|warning|danger|info|accent)
+      printf '%s' "$text"
+      ;;
+    *) printf '%s' "$text" ;;
+  esac
+}
+
+style_text() {
+  local kind=${1:-plain} text=${2:-}
+  if cli_can_gum; then
+    case "$kind" in
+      strong) cli_gum style --bold --foreground 252 "$text" ;;
+      faint) cli_gum style --faint --foreground 245 "$text" ;;
+      success) cli_gum style --bold --foreground 42 "$text" ;;
+      warning) cli_gum style --bold --foreground 214 "$text" ;;
+      danger) cli_gum style --bold --foreground 196 "$text" ;;
+      info) cli_gum style --foreground 252 "$text" ;;
+      accent) cli_gum style --bold --foreground 220 "$text" ;;
+      *) printf '%s' "$text" ;;
+    esac
+  else
+    style_plain_fallback "$kind" "$text"
+  fi
+}
+
+die() { printf '%s\n' "$(style_text danger "✗ $*")" >&2; exit 1; }
+say() { printf '%s\n' "$*" >&2; }
+warn() { printf '%s\n' "$(style_text warning "! $*")" >&2; }
+ok() { printf '%s\n' "$(style_text success "✓ $*")" >&2; }
+skip() { printf '%s\n' "$(style_text faint "− $*")" >&2; }
 
 format_faint_path_tail() {
   local path=${1:-} head tail
@@ -25,82 +82,15 @@ format_faint_path_tail() {
   if [[ "$path" == */* ]]; then
     head=${path%/*}/
     tail=${path##*/}
-    printf '%s%s%s%s' "${C_d}" "$head" "${C_x}${C_b}" "$tail${C_x}"
+    printf '%s%s' "$(style_text faint "$head")" "$(style_text strong "$tail")"
   else
-    printf '%s%s%s' "${C_b}" "$path" "${C_x}"
+    printf '%s' "$(style_text strong "$path")"
   fi
 }
 
 say_quiet() {
   [[ "${quiet:-false}" == true ]] && return 0
   say "$@"
-}
-
-tui_fg256() {
-  printf '\033[38;5;%sm' "$1"
-}
-
-tui_style() {
-  printf '\033[%sm' "$1"
-}
-
-tui_glow_text() {
-  local text=${1:-$TUI_KEYWORD} tick=${2:-0}
-  local i ch phase color bright rendered=
-
-  if [[ ! -t 2 ]]; then
-    printf '%s' "$text"
-    return 0
-  fi
-
-  for ((i = 0; i < ${#text}; i++)); do
-    ch=${text:i:1}
-    phase=$(((tick - i) % ${#TUI_GLOW_COLORS[@]}))
-    (( phase < 0 )) && phase=$((phase + ${#TUI_GLOW_COLORS[@]}))
-    color=${TUI_GLOW_COLORS[$phase]}
-    if (( phase == 2 || phase == 3 )); then
-      bright=$(tui_style 1)
-    else
-      bright=$(tui_style 22)
-    fi
-    rendered+=$(printf '%s%s%s%s' "$(tui_fg256 "$color")" "$bright" "$ch" "$TUI_RESET")
-  done
-
-  printf '%s' "$rendered"
-}
-
-tui_spinner_frame() {
-  local tick=${1:-0} settled=${2:-false}
-  local frame color
-
-  if $settled; then
-    frame='*'
-    color=214
-  else
-    frame=${TUI_FLOWER_FRAMES[$((tick % ${#TUI_FLOWER_FRAMES[@]}))]}
-    color=${TUI_GLOW_COLORS[$((tick % ${#TUI_GLOW_COLORS[@]}))]}
-  fi
-
-  if [[ ! -t 2 ]]; then
-    printf '%s' "$frame"
-    return 0
-  fi
-
-  printf '%s%s%s%s' "$(tui_fg256 "$color")" "$(tui_style 1)" "$frame" "$TUI_RESET"
-}
-
-tui_keyword_text() {
-  local text=${1:-$TUI_KEYWORD} tick=${2:-0} settled=${3:-false}
-  if [[ ! -t 2 ]]; then
-    printf '%s' "$text"
-    return 0
-  fi
-
-  if $settled; then
-    printf '%s%s%s%s' "$(tui_fg256 214)" "$(tui_style 1)" "$text" "$TUI_RESET"
-  else
-    tui_glow_text "$text" "$tick"
-  fi
 }
 
 tui_terminal_width() {
@@ -151,36 +141,33 @@ tui_pad_plain() {
 }
 
 tui_colorize_field() {
-  local kind=${1:-plain} text=${2:-} tick=${3:-0} settled=${4:-false}
-  if [[ ! -t 2 ]]; then
+  local kind=${1:-plain} text=${2:-}
+  if ! cli_can_gum; then
     printf '%s' "$text"
     return 0
   fi
 
   case "$kind" in
     lead)
-      local spinner keyword
-      spinner=$(tui_spinner_frame "$tick" "$settled")
-      keyword=$(tui_keyword_text "$TUI_KEYWORD" "$tick" "$settled")
-      printf '%s %s' "$spinner" "$keyword"
+      cli_gum style --bold --foreground 220 "✦ $text"
       ;;
     stage)
-      printf '%s%s%s' "$(tui_fg256 252)" "$text" "$TUI_RESET"
+      cli_gum style --foreground 252 "$text"
       ;;
     progress)
-      printf '%s%s%s' "$(tui_fg256 244)" "$text" "$TUI_RESET"
+      cli_gum style --foreground 244 "$text"
       ;;
     status-working)
-      printf '%s%s%s' "$(tui_fg256 81)" "$text" "$TUI_RESET"
+      cli_gum style --foreground 81 "$text"
       ;;
     status-waiting)
-      printf '%s%s%s' "$(tui_fg256 220)" "$text" "$TUI_RESET"
+      cli_gum style --foreground 220 "$text"
       ;;
     detail)
-      printf '%s%s%s' "$(tui_fg256 245)" "$text" "$TUI_RESET"
+      cli_gum style --foreground 245 "$text"
       ;;
     elapsed)
-      printf '%s%s%s' "$(tui_fg256 240)" "$text" "$TUI_RESET"
+      cli_gum style --foreground 240 "$text"
       ;;
     *)
       printf '%s' "$text"
@@ -189,7 +176,7 @@ tui_colorize_field() {
 }
 
 build_log_line() {
-  local tick=0 stage= detail= waiting_on_llm=false elapsed_seconds= current= total= settled=false
+  local tick=0 stage= detail= waiting_on_llm=false elapsed_seconds= current= total=
   local status=working width sep_count remaining
   local lead_width stage_width progress_width status_width detail_width elapsed_width
   local lead_plain stage_plain progress_plain status_plain detail_plain elapsed_plain
@@ -205,7 +192,6 @@ build_log_line() {
       --elapsed-seconds) elapsed_seconds=$2; shift 2 ;;
       --current) current=$2; shift 2 ;;
       --total) total=$2; shift 2 ;;
-      --settled) settled=$2; shift 2 ;;
       *) die "unknown build_log_line arg: $1" ;;
     esac
   done
@@ -217,7 +203,7 @@ build_log_line() {
   width=$(tui_terminal_width)
   (( width < 64 )) && width=64
 
-  lead_plain="* $TUI_KEYWORD"
+  lead_plain="$TUI_KEYWORD"
   stage_plain=
   progress_plain=
   detail_plain=$detail
@@ -275,16 +261,16 @@ build_log_line() {
   status_col=$(tui_pad_plain "$status" "$status_width" left)
   elapsed_col=$(tui_pad_plain "$elapsed_plain" "$elapsed_width" right)
 
-  parts+=("$(tui_colorize_field lead "$lead_col" "$tick" "$settled")")
-  parts+=("$(tui_colorize_field stage "$stage_col" "$tick" "$settled")")
-  parts+=("$(tui_colorize_field progress "$progress_col" "$tick" "$settled")")
+  parts+=("$(tui_colorize_field lead "$lead_col")")
+  parts+=("$(tui_colorize_field stage "$stage_col")")
+  parts+=("$(tui_colorize_field progress "$progress_col")")
   if $waiting_on_llm; then
-    parts+=("$(tui_colorize_field status-waiting "$status_col" "$tick" "$settled")")
+    parts+=("$(tui_colorize_field status-waiting "$status_col")")
   else
-    parts+=("$(tui_colorize_field status-working "$status_col" "$tick" "$settled")")
+    parts+=("$(tui_colorize_field status-working "$status_col")")
   fi
-  parts+=("$(tui_colorize_field detail "$detail_col" "$tick" "$settled")")
-  parts+=("$(tui_colorize_field elapsed "$elapsed_col" "$tick" "$settled")")
+  parts+=("$(tui_colorize_field detail "$detail_col")")
+  parts+=("$(tui_colorize_field elapsed "$elapsed_col")")
 
   rendered=$(printf '%s %s %s %s %s %s' "${parts[0]}" "${parts[1]}" "${parts[2]}" "${parts[3]}" "${parts[4]}" "${parts[5]}")
   printf '%s' "$rendered"
@@ -305,28 +291,22 @@ git_progress_log() {
   local elapsed
   elapsed=$(( $(date +%s) - ${GIT_PROGRESS_STARTED_AT:-$(date +%s)} ))
   if [[ -n "$current" && -n "$total" ]]; then
-    say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed" --current "$current" --total "$total" --settled true)"
+    say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed" --current "$current" --total "$total")"
   else
-    say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed" --settled true)"
+    say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed")"
   fi
   GIT_PROGRESS_TICK=$(( ${GIT_PROGRESS_TICK:-0} + 1 ))
-}
-
-spin() {
-  local pid=$1 label=${2:-} i=0 s='|/-\'
-  [[ "${quiet:-false}" == true ]] && return 0
-  while kill -0 "$pid" 2>/dev/null; do
-    printf '\r%s  %s %s' "${C_d}…${C_x}" "$label" "${s:i++%4:1}" >&2
-    sleep .08
-  done
-  printf '\r\033[K' >&2
 }
 
 confirm() {
   # confirm "Prompt text" — returns 0 on yes, 1 on no/no-tty. Never exits.
   local prompt=${1:-Proceed?}
   [[ -t 0 ]] || return 0
-  printf '%b%s [Y/n] %b' "${C_y}?${C_x} " "$prompt" "${C_x}" >&2
+  if cli_can_gum; then
+    cli_gum confirm --affirmative "Yes" --negative "No" "$prompt"
+    return $?
+  fi
+  printf '? %s [Y/n] ' "$prompt" >&2
   local ans; read -r ans </dev/tty || ans=
   [[ "$(printf '%s' "${ans:-Y}" | tr '[:upper:]' '[:lower:]')" != n* ]]
 }
@@ -335,6 +315,39 @@ confirm_yes() {
   local yes_flag=${1:-false}
   $yes_flag && return 0
   confirm "Proceed?" || { skip "cancelled"; exit 0; }
+}
+
+choose_one() {
+  local prompt=${1:-Choose:} default_choice=${2:-} fallback_index=${3:-1}
+  shift 3
+  local options=("$@")
+  [[ ${#options[@]} -gt 0 ]] || return 1
+
+  if cli_can_gum && [[ -t 0 ]]; then
+    if [[ -n "$default_choice" ]]; then
+      cli_gum choose --limit 1 --selected "$default_choice" --header "$prompt" "${options[@]}"
+    else
+      cli_gum choose --limit 1 --header "$prompt" "${options[@]}"
+    fi
+    return $?
+  fi
+
+  say "$(style_text strong "$prompt")"
+  local i
+  for i in "${!options[@]}"; do
+    printf '  %d) %s\n' "$((i + 1))" "${options[$i]}" >&2
+  done
+
+  while true; do
+    printf '? Select [%d]: ' "$fallback_index" >&2
+    read -r reply </dev/tty || reply=""
+    reply=${reply:-$fallback_index}
+    if [[ "$reply" =~ ^[0-9]+$ && reply -ge 1 && reply -le ${#options[@]} ]]; then
+      printf '%s' "${options[$((reply - 1))]}"
+      return 0
+    fi
+    say "enter a number between 1 and ${#options[@]}"
+  done
 }
 
 require_cmd() {
@@ -359,7 +372,7 @@ count_nonempty_lines() {
 show_path_list_shared() {
   local label=$1 input=${2:-}
   [[ -n "$input" ]] || return 0
-  say "${C_b}${label}:${C_x}"
+  say "$(style_text strong "$label:")"
   while IFS= read -r path; do
     [[ -n "$path" ]] || continue
     say "  $(format_faint_path_tail "$path")"
@@ -438,8 +451,8 @@ show_git_status_summary() {
     branch_line+=" with no remote"
   fi
 
-  say "$(build_log_line --tick 0 --stage status --detail "$detail" --waiting-on-llm false --elapsed-seconds 0 --settled true)"
-  say "${C_b}${branch_line}${C_x}"
+  say "$(build_log_line --tick 0 --stage status --detail "$detail" --waiting-on-llm false --elapsed-seconds 0)"
+  say "$(style_text strong "$branch_line")"
 
   staged=$(git diff --cached --name-only)
   unstaged=$(git diff --name-only --diff-filter=M)
@@ -454,7 +467,7 @@ show_git_status_summary() {
     return 0
   fi
 
-  say "${C_b}Status:${C_x} staged=$staged_count modified=$unstaged_count untracked=$untracked_count"
+  say "$(style_text strong "Status:") staged=$staged_count modified=$unstaged_count untracked=$untracked_count"
   show_path_list_shared "Staged" "$staged"
   show_path_list_shared "Modified" "$unstaged"
   show_path_list_shared "Untracked" "$untracked"
@@ -479,16 +492,35 @@ repo_basename() {
 run_quiet() {
   local title=$1; shift
   if [[ "${verbose:-false}" == true ]]; then
-    say "${C_d}→${C_x} $title"
+    say "$(style_text faint "→ $title")"
     "$@"
     return
   fi
-  local log pid
+  local log
   log=$(mktemp "${TMPDIR:-/tmp}/run-quiet.XXXXXX")
-  "$@" >"$log" 2>&1 & pid=$!
-  spin "$pid" "$title"
-  wait "$pid" || { cat "$log" >&2; rm -f "$log"; return 1; }
+  if cli_can_gum; then
+    cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
+      { cat "$log" >&2; rm -f "$log"; return 1; }
+  else
+    "$@" >"$log" 2>&1 || { cat "$log" >&2; rm -f "$log"; return 1; }
+  fi
   rm -f "$log"
+}
+
+run_capture_quiet() {
+  local title=$1 output_path=$2
+  shift 2
+  if [[ "${verbose:-false}" == true ]]; then
+    say "$(style_text faint "→ $title")"
+    "$@" >"$output_path" 2>&1
+    return
+  fi
+  if cli_can_gum; then
+    cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$output_path" "$@" ||
+      return 1
+  else
+    "$@" >"$output_path" 2>&1 || return 1
+  fi
 }
 
 has_node_project() {
@@ -530,7 +562,7 @@ detect_project_type() {
 }
 
 choose_project_type() {
-  local root=${1:-.} yes_flag=${2:-false} guessed choice
+  local root=${1:-.} yes_flag=${2:-false} guessed default_label
   guessed=$(detect_project_type "$root")
   if $yes_flag || [[ ! -t 0 ]]; then
     case "$guessed" in
@@ -540,27 +572,12 @@ choose_project_type() {
     return 0
   fi
 
-  say "${C_b}Project type:${C_x}"
-  say "  1) bare"
-  say "  2) node"
-  say "  3) python"
   case "$guessed" in
-    bare) choice=1 ;;
-    python) choice=3 ;;
-    *) choice=2 ;;
+    bare) default_label=bare ;;
+    python) default_label=python ;;
+    *) default_label=node ;;
   esac
-
-  while true; do
-    printf '%bSelect type [%s]: %b' "${C_y}?${C_x} " "$choice" "${C_x}" >&2
-    read -r reply </dev/tty || reply=""
-    reply=${reply:-$choice}
-    case "$reply" in
-      1) printf '%s' bare; return 0 ;;
-      2) printf '%s' node; return 0 ;;
-      3) printf '%s' python; return 0 ;;
-      *) say "enter 1, 2, or 3" ;;
-    esac
-  done
+  choose_one "Project type" "$default_label" 2 bare node python
 }
 
 source_repo_dotenv() {
@@ -695,7 +712,7 @@ push_if_remote() {
   if $confirm_push; then
     confirm "Push to $remote?" || { skip "not pushed"; return 0; }
   else
-    say "${C_b}${action_desc}${C_x}"
+    say "$(style_text strong "$action_desc")"
   fi
 
   if [[ -n "$upstream" ]]; then
