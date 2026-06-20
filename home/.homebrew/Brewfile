@@ -202,3 +202,9 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 brew "gum"
 # Cross-shell prompt for astronauts
 brew "starship"
+# Prevents you from committing sensitive information to a git repo
+brew "git-secrets"
+# Secrets scanner built for configurability and speed
+brew "betterleaks"
+# Audit git repos for secrets
+brew "gitleaks"
