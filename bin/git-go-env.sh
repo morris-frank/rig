@@ -83,10 +83,65 @@ mamba_bin() {
   return 1
 }
 
+have_mise_node_config() {
+  local root=${1:-.}
+  [[ -f "$root/mise.toml" || -f "$root/.mise.toml" ]] && return 0
+  [[ -f "$root/.tool-versions" ]] && grep -Eq '^[[:space:]]*node(js)?[[:space:]]' "$root/.tool-versions"
+}
+
+have_nvm_config() {
+  local root=${1:-.}
+  [[ -f "$root/.nvmrc" || -f "$root/.node-version" ]]
+}
+
+env_lock_path() {
+  local root=${1:-.} runtime=${2:-}
+  if [[ -n "$runtime" ]]; then
+    printf '%s/.no-%s-env\n' "$root" "$runtime"
+  else
+    printf '%s/.no-env\n' "$root"
+  fi
+}
+
+env_lock_exists() {
+  local root=${1:-.} runtime=${2:-}
+  [[ -f "$(env_lock_path "$root")" ]] && return 0
+  [[ -n "$runtime" && -f "$(env_lock_path "$root" "$runtime")" ]]
+}
+
+write_env_lock() {
+  local root=${1:-.} runtime=${2:-}
+  local lock_path
+  lock_path=$(env_lock_path "$root" "$runtime")
+  printf 'Created by git-go-env to skip %s environment setup for this repo.\nDelete this file to be prompted again.\n' "${runtime:-runtime}" >"$lock_path"
+  say_quiet "created $(basename "$lock_path")"
+}
+
+clear_env_lock() {
+  local root=${1:-.} runtime=${2:-}
+  rm -f "$(env_lock_path "$root" "$runtime")"
+}
+
 sanitize_env_name() {
   local n
   n=$(printf '%s' "$1" | tr -c '[:alnum:]_-' '_' | sed -E 's/^_+|_+$//g')
   printf '%s' "${n:-repo}"
+}
+
+detect_project_runtimes() {
+  local root=${1:-.} found=false
+  if [[ -f "$root/package.json" || -f "$root/pnpm-lock.yaml" || -f "$root/package-lock.json" || -f "$root/yarn.lock" ]]; then
+    printf '%s\n' node
+    found=true
+  fi
+  if [[ -f "$root/pyproject.toml" || -f "$root/requirements.txt" || -f "$root/environment.yml" || -f "$root/environment.yaml" || -f "$root/conda.yml" || -f "$root/conda.yaml" ]]; then
+    printf '%s\n' python
+    found=true
+  elif find "$root" -maxdepth 1 -type f -name '*.py' -print -quit | grep -q .; then
+    printf '%s\n' python
+    found=true
+  fi
+  $found || printf '%s\n' bare
 }
 
 python_env_exists() {
@@ -194,6 +249,31 @@ print_node_activate() {
   return 1
 }
 
+activate_node_env() {
+  local root=${1:-.}
+  if have_mise_node_config "$root" && command -v mise >/dev/null 2>&1; then
+    eval "$(mise activate bash)" >/dev/null 2>&1 || return 1
+    if mise current node >/dev/null 2>&1 || mise current nodejs >/dev/null 2>&1; then
+      ok "activated node env via mise"
+      return 0
+    fi
+  fi
+
+  if have_nvm_config "$root"; then
+    local nvm_dir=${NVM_DIR:-$HOME/.nvm}
+    if [[ -s "$nvm_dir/nvm.sh" ]]; then
+      # shellcheck disable=SC1090
+      source "$nvm_dir/nvm.sh"
+      if [[ -f "$root/.nvmrc" ]]; then
+        nvm use >/dev/null 2>&1 && { ok "activated node env via nvm"; return 0; }
+      elif [[ -f "$root/.node-version" ]]; then
+        nvm use "$(cat "$root/.node-version")" >/dev/null 2>&1 && { ok "activated node env via nvm"; return 0; }
+      fi
+    fi
+  fi
+  return 1
+}
+
 print_dotenv_activate() {
   local root=$1
   [[ -f "$root/.env" ]] || return 1
@@ -212,7 +292,7 @@ finalize_repo_env() {
 choose_runtime() {
   local root=$1
   local runtimes=()
-  local runtime default_choice=1
+  local runtime
 
   while IFS= read -r runtime; do
     [[ "$runtime" == bare ]] || runtimes+=("$runtime")
@@ -233,7 +313,7 @@ choose_runtime() {
     return 0
   fi
 
-  choose_one "Runtime" "${runtimes[0]}" "$default_choice" "${runtimes[@]}"
+  cli_gum choose --header "Runtime" --selected "${runtimes[0]}" "${runtimes[@]}"
 }
 
 activate_existing_python() {

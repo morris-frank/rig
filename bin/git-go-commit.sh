@@ -37,7 +37,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 require_cmd llm
-require_git_repo
+git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
 git_progress_log detect "repository ready" false 1 5
 if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
   git_progress_log runtime "preparing runtime" false 2 5
@@ -48,6 +48,19 @@ count_paths() {
   local input=${1:-}
   [[ -z "$input" ]] && { printf '0'; return 0; }
   printf '%s\n' "$input" | awk 'NF {count++} END {print count+0}'
+}
+
+format_faint_path_tail() {
+  local path=${1:-} head tail
+  [[ -n "$path" ]] || return 0
+
+  if [[ "$path" == */* ]]; then
+    head=${path%/*}/
+    tail=${path##*/}
+    printf '%s%s' "$(style_text faint "$head")" "$(style_text strong "$tail")"
+  else
+    printf '%s' "$(style_text strong "$path")"
+  fi
 }
 
 show_path_list() {
@@ -229,7 +242,7 @@ printf '%s\n' "$msg" | sed 's/^/  /' >&2
 if ! $yes; then
   [[ -t 0 ]] || die "not a tty; use -y or -n"
   while true; do
-    choice=$(choose_one "Commit message action" Commit 1 Commit Edit Cancel)
+    choice=$(cli_gum choose --header "Commit message action" --selected Commit Commit Edit Cancel)
     case "$choice" in
       Commit) break ;;
       Cancel) say "aborted"; exit 0 ;;

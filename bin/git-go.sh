@@ -53,7 +53,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     fi
   else
     git_progress_log status "no local changes detected" false 4 4
-    if git_has_remote; then
+    if [[ -n "$(git remote 2>/dev/null | head -1)" ]]; then
       if $yes; then
         push_if_remote false
       else

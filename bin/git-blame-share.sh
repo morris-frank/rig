@@ -25,7 +25,7 @@ usage() {
 }
 
 [[ $# -ge 1 ]] || usage
-require_git_repo
+git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
 
 possible_rev="${!#}"
 if git rev-parse --verify "$possible_rev" >/dev/null 2>&1; then

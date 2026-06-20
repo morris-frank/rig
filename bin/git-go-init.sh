@@ -46,6 +46,26 @@ append_unique_lines() {
   done
 }
 
+choose_project_type() {
+  local guessed default_label
+  guessed=$(detect_project_type .)
+  if $yes || [[ ! -t 0 ]]; then
+    case "$guessed" in
+      node|python|bare) printf '%s' "$guessed" ;;
+      *) printf '%s' node ;;
+    esac
+    return 0
+  fi
+
+  case "$guessed" in
+    bare) default_label=bare ;;
+    python) default_label=python ;;
+    *) default_label=node ;;
+  esac
+
+  cli_gum choose --header "Project type" --selected "$default_label" bare node python
+}
+
 apply_gitignore_for_type() {
   local project_type=$1
   append_unique_lines .gitignore ".DS_Store"
@@ -116,12 +136,12 @@ choose_github_owner() {
   if [[ $default_idx -eq 0 ]]; then
     default_owner="${default_owner} (personal)"
   fi
-  owner=$(choose_one "GitHub owner" "$default_owner" "$((default_idx + 1))" "${owners[@]}")
+  owner=$(printf '%s\n' "${owners[@]}" | cli_gum filter --header "GitHub owner" --placeholder "$default_owner" --select-if-one)
   printf '%s' "${owner%% (personal)}"
 }
 
 choose_github_visibility() {
-  choose_one "Repository visibility" private 1 private public
+  cli_gum choose --header "Repository visibility" --selected private private public
 }
 
 gh_error_message() {

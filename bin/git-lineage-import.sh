@@ -127,7 +127,7 @@ choose_repo_mode() {
     *) die "unknown repo mode: $repo_mode" ;;
   esac
   [[ -t 0 ]] || die ".git already exists; rerun with --append or --replace"
-  choice=$(choose_one ".git already exists" append 1 append replace)
+  choice=$(cli_gum choose --header ".git already exists" --selected append append replace)
   echo "$choice"
 }
 

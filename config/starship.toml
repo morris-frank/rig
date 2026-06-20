@@ -1,0 +1,42 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Inserts a blank line between shell prompts
+add_newline = true
+
+# Replace the '❯' symbol in the prompt with '➜'
+[character] # The name of the module we are configuring is 'character'
+success_symbol = '[➜](bold green)' # The 'success_symbol' segment is being set to '➜' with the color 'bold green'
+
+[aws]
+disabled = true
+
+[gcloud]
+disabled = true
+
+[conda]
+disabled = false
+symbol = "env:"
+style = "bold"
+
+[python]
+disabled = true
+symbol = "py:"
+style = "bold green"
+
+[nodejs]
+disabled = false
+symbol = "node:"
+
+[direnv]
+disabled = false
+
+[package]
+disabled = false
+symbol = "{}:"
+style = "bold 208"
+
+[directory]
+truncation_length = 2
+truncate_to_repo = false
+repo_root_style = "bold green"
+before_repo_root_style = "green"

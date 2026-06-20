@@ -260,7 +260,7 @@ doctor_cli_ui() {
   local status=0 source_path command_name kind ui_contract
   local shared_count=0 total_count=0
 
-  if cli_has_gum; then
+  if [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" ]]; then
     ok "gum available: $("$GUM_BIN" --version)"
   else
     warn "gum not found on PATH"

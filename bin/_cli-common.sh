@@ -6,12 +6,8 @@ C_b= C_d= C_g= C_y= C_r= C_x=
 GUM_BIN=${GUM_BIN:-$(command -v gum 2>/dev/null || true)}
 TUI_KEYWORD=${TUI_KEYWORD:-Maurice}
 
-cli_has_gum() {
-  [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" ]]
-}
-
 cli_can_gum() {
-  cli_has_gum && [[ -t 2 ]]
+  [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" && -t 2 ]]
 }
 
 cli_gum_theme() {
@@ -33,10 +29,14 @@ cli_gum_theme() {
   export GUM_SPIN_SPINNER=minidot
   export GUM_SPIN_SPINNER_FOREGROUND=214
   export GUM_SPIN_TITLE_FOREGROUND=252
+  export GUM_LOG_LEVEL_FOREGROUND=214
+  export GUM_LOG_PREFIX_FOREGROUND=214
+  export GUM_LOG_MESSAGE_FOREGROUND=252
+  export GUM_LOG_SEPARATOR_FOREGROUND=240
 }
 
 cli_gum() {
-  cli_has_gum || die "gum is required on PATH for these CLIs"
+  [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" ]] || die "gum is required on PATH for these CLIs"
   cli_gum_theme
   "$GUM_BIN" "$@"
 }
@@ -69,24 +69,24 @@ style_text() {
   fi
 }
 
-die() { printf '%s\n' "$(style_text danger "✗ $*")" >&2; exit 1; }
-say() { printf '%s\n' "$*" >&2; }
-warn() { printf '%s\n' "$(style_text warning "! $*")" >&2; }
-ok() { printf '%s\n' "$(style_text success "✓ $*")" >&2; }
-skip() { printf '%s\n' "$(style_text faint "− $*")" >&2; }
-
-format_faint_path_tail() {
-  local path=${1:-} head tail
-  [[ -n "$path" ]] || return 0
-
-  if [[ "$path" == */* ]]; then
-    head=${path%/*}/
-    tail=${path##*/}
-    printf '%s%s' "$(style_text faint "$head")" "$(style_text strong "$tail")"
+log_message() {
+  local level=${1:-info} prefix=${2:-} text=${3:-}
+  if cli_can_gum; then
+    cli_gum log --level "$level" --prefix "$prefix" "$text" >&2
   else
-    printf '%s' "$(style_text strong "$path")"
+    if [[ -n "$prefix" ]]; then
+      printf '%s %s\n' "$prefix" "$text" >&2
+    else
+      printf '%s\n' "$text" >&2
+    fi
   fi
 }
+
+die() { log_message error "ERR" "$*"; exit 1; }
+say() { printf '%s\n' "$*" >&2; }
+warn() { log_message warn "WARN" "$*"; }
+ok() { log_message info "OK" "$*"; }
+skip() { log_message info "SKIP" "$*"; }
 
 say_quiet() {
   [[ "${quiet:-false}" == true ]] && return 0
@@ -276,17 +276,13 @@ build_log_line() {
   printf '%s' "$rendered"
 }
 
-git_progress_enabled() {
-  [[ "${GIT_GO_PROGRESS:-false}" == true ]]
-}
-
 git_progress_state_reset() {
   GIT_PROGRESS_TICK=0
   GIT_PROGRESS_STARTED_AT=$(date +%s)
 }
 
 git_progress_log() {
-  git_progress_enabled || return 0
+  [[ "${GIT_GO_PROGRESS:-false}" == true ]] || return 0
   local stage=$1 detail=${2:-} waiting=${3:-false} current=${4:-} total=${5:-}
   local elapsed
   elapsed=$(( $(date +%s) - ${GIT_PROGRESS_STARTED_AT:-$(date +%s)} ))
@@ -317,39 +313,6 @@ confirm_yes() {
   confirm "Proceed?" || { skip "cancelled"; exit 0; }
 }
 
-choose_one() {
-  local prompt=${1:-Choose:} default_choice=${2:-} fallback_index=${3:-1}
-  shift 3
-  local options=("$@")
-  [[ ${#options[@]} -gt 0 ]] || return 1
-
-  if cli_can_gum && [[ -t 0 ]]; then
-    if [[ -n "$default_choice" ]]; then
-      cli_gum choose --limit 1 --selected "$default_choice" --header "$prompt" "${options[@]}"
-    else
-      cli_gum choose --limit 1 --header "$prompt" "${options[@]}"
-    fi
-    return $?
-  fi
-
-  say "$(style_text strong "$prompt")"
-  local i
-  for i in "${!options[@]}"; do
-    printf '  %d) %s\n' "$((i + 1))" "${options[$i]}" >&2
-  done
-
-  while true; do
-    printf '? Select [%d]: ' "$fallback_index" >&2
-    read -r reply </dev/tty || reply=""
-    reply=${reply:-$fallback_index}
-    if [[ "$reply" =~ ^[0-9]+$ && reply -ge 1 && reply -le ${#options[@]} ]]; then
-      printf '%s' "${options[$((reply - 1))]}"
-      return 0
-    fi
-    say "enter a number between 1 and ${#options[@]}"
-  done
-}
-
 require_cmd() {
   # require_cmd git jq curl — die if any listed command is missing
   local cmd
@@ -363,78 +326,23 @@ file_size() {
   stat -f%z "$1" 2>/dev/null || stat -c%s "$1"
 }
 
-count_nonempty_lines() {
-  local input=${1:-}
-  [[ -z "$input" ]] && { printf '0'; return 0; }
-  printf '%s\n' "$input" | awk 'NF {count++} END {print count+0}'
-}
-
-show_path_list_shared() {
-  local label=$1 input=${2:-}
-  [[ -n "$input" ]] || return 0
-  say "$(style_text strong "$label:")"
-  while IFS= read -r path; do
-    [[ -n "$path" ]] || continue
-    say "  $(format_faint_path_tail "$path")"
-  done < <(printf '%s\n' "$input")
-}
-
-require_git_repo() {
-  git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
-}
-
-git_has_remote() {
-  [[ -n "$(git remote 2>/dev/null | head -1)" ]]
-}
-
-git_default_remote() {
-  local remote=origin
-  if git remote get-url "$remote" >/dev/null 2>&1; then
-    printf '%s\n' "$remote"
-    return 0
-  fi
-
-  remote=$(git remote 2>/dev/null | head -1)
-  [[ -n "$remote" ]] || return 1
-  printf '%s\n' "$remote"
-}
-
-git_branch_name() {
-  git rev-parse --abbrev-ref HEAD
-}
-
-git_upstream_ref() {
-  git rev-parse --abbrev-ref @{u} 2>/dev/null || true
-}
-
-git_fetch_remote_state() {
-  local remote=${1:-}
-  [[ -n "$remote" ]] || return 1
-  run_quiet "fetch" git fetch --prune "$remote" || die "fetch failed"
-}
-
-git_ahead_behind_counts() {
-  local upstream=${1:-}
-  if [[ -z "$upstream" ]]; then
-    printf '0 0\n'
-    return 0
-  fi
-  git rev-list --left-right --count "${upstream}...HEAD"
-}
-
 show_git_status_summary() {
   local detail=${1:-working tree summary}
   local branch upstream remote ahead behind staged_count unstaged_count untracked_count
   local staged unstaged untracked branch_line
 
-  branch=$(git_branch_name 2>/dev/null || printf 'HEAD')
-  upstream=$(git_upstream_ref)
-  remote=$(git_default_remote 2>/dev/null || true)
+  branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'HEAD')
+  upstream=$(git rev-parse --abbrev-ref @{u} 2>/dev/null || true)
+  if git remote get-url origin >/dev/null 2>&1; then
+    remote=origin
+  else
+    remote=$(git remote 2>/dev/null | head -1 || true)
+  fi
   ahead=0
   behind=0
 
   if [[ -n "$upstream" ]]; then
-    read -r behind ahead < <(git_ahead_behind_counts "$upstream")
+    read -r behind ahead < <(git rev-list --left-right --count "${upstream}...HEAD")
   fi
 
   branch_line="branch $branch"
@@ -458,9 +366,9 @@ show_git_status_summary() {
   unstaged=$(git diff --name-only --diff-filter=M)
   untracked=$(git ls-files --others --exclude-standard)
 
-  staged_count=$(count_nonempty_lines "$staged")
-  unstaged_count=$(count_nonempty_lines "$unstaged")
-  untracked_count=$(count_nonempty_lines "$untracked")
+  staged_count=$(printf '%s\n' "$staged" | awk 'NF {count++} END {print count+0}')
+  unstaged_count=$(printf '%s\n' "$unstaged" | awk 'NF {count++} END {print count+0}')
+  untracked_count=$(printf '%s\n' "$untracked" | awk 'NF {count++} END {print count+0}')
 
   if (( staged_count == 0 && unstaged_count == 0 && untracked_count == 0 )); then
     ok "working tree clean"
@@ -468,9 +376,26 @@ show_git_status_summary() {
   fi
 
   say "$(style_text strong "Status:") staged=$staged_count modified=$unstaged_count untracked=$untracked_count"
-  show_path_list_shared "Staged" "$staged"
-  show_path_list_shared "Modified" "$unstaged"
-  show_path_list_shared "Untracked" "$untracked"
+  local label input path head tail
+  for label in Staged Modified Untracked; do
+    case "$label" in
+      Staged) input=$staged ;;
+      Modified) input=$unstaged ;;
+      Untracked) input=$untracked ;;
+    esac
+    [[ -n "$input" ]] || continue
+    say "$(style_text strong "$label:")"
+    while IFS= read -r path; do
+      [[ -n "$path" ]] || continue
+      if [[ "$path" == */* ]]; then
+        head=${path%/*}/
+        tail=${path##*/}
+        say "  $(style_text faint "$head")$(style_text strong "$tail")"
+      else
+        say "  $(style_text strong "$path")"
+      fi
+    done < <(printf '%s\n' "$input")
+  done
 }
 
 repo_basename() {
@@ -523,61 +448,29 @@ run_capture_quiet() {
   fi
 }
 
-has_node_project() {
-  local root=${1:-.}
-  [[ -f "$root/package.json" || -f "$root/pnpm-lock.yaml" || -f "$root/package-lock.json" || -f "$root/yarn.lock" ]]
-}
-
-has_python_project() {
-  local root=${1:-.}
-  [[ -f "$root/pyproject.toml" || -f "$root/requirements.txt" || -f "$root/environment.yml" || -f "$root/environment.yaml" || -f "$root/conda.yml" || -f "$root/conda.yaml" ]] && return 0
-  find "$root" -maxdepth 1 -type f -name '*.py' -print -quit | grep -q .
-}
-
-detect_project_runtimes() {
-  local root=${1:-.} found=false
-  if has_node_project "$root"; then
-    printf '%s\n' node
-    found=true
-  fi
-  if has_python_project "$root"; then
-    printf '%s\n' python
-    found=true
-  fi
-  $found || printf '%s\n' bare
-}
-
 detect_project_type() {
   local root=${1:-.}
-  local runtimes=()
-  while IFS= read -r runtime; do
-    runtimes+=("$runtime")
-  done < <(detect_project_runtimes "$root")
+  local has_node=false has_python=false
 
-  case "${#runtimes[@]}" in
-    0) printf '%s\n' bare ;;
-    1) printf '%s\n' "${runtimes[0]}" ;;
-    *) printf '%s\n' mixed ;;
-  esac
-}
-
-choose_project_type() {
-  local root=${1:-.} yes_flag=${2:-false} guessed default_label
-  guessed=$(detect_project_type "$root")
-  if $yes_flag || [[ ! -t 0 ]]; then
-    case "$guessed" in
-      node|python|bare) printf '%s' "$guessed" ;;
-      *) printf '%s' node ;;
-    esac
-    return 0
+  if [[ -f "$root/package.json" || -f "$root/pnpm-lock.yaml" || -f "$root/package-lock.json" || -f "$root/yarn.lock" ]]; then
+    has_node=true
   fi
 
-  case "$guessed" in
-    bare) default_label=bare ;;
-    python) default_label=python ;;
-    *) default_label=node ;;
-  esac
-  choose_one "Project type" "$default_label" 2 bare node python
+  if [[ -f "$root/pyproject.toml" || -f "$root/requirements.txt" || -f "$root/environment.yml" || -f "$root/environment.yaml" || -f "$root/conda.yml" || -f "$root/conda.yaml" ]]; then
+    has_python=true
+  elif find "$root" -maxdepth 1 -type f -name '*.py' -print -quit | grep -q .; then
+    has_python=true
+  fi
+
+  if $has_node && $has_python; then
+    printf '%s\n' mixed
+  elif $has_node; then
+    printf '%s\n' node
+  elif $has_python; then
+    printf '%s\n' python
+  else
+    printf '%s\n' bare
+  fi
 }
 
 source_repo_dotenv() {
@@ -595,70 +488,6 @@ source_repo_dotenv() {
   set +a
   [[ $exit_code -eq 0 ]] || return "$exit_code"
   ok "sourced .env"
-}
-
-have_mise_node_config() {
-  local root=${1:-.}
-  [[ -f "$root/mise.toml" || -f "$root/.mise.toml" ]] && return 0
-  [[ -f "$root/.tool-versions" ]] && grep -Eq '^[[:space:]]*node(js)?[[:space:]]' "$root/.tool-versions"
-}
-
-have_nvm_config() {
-  local root=${1:-.}
-  [[ -f "$root/.nvmrc" || -f "$root/.node-version" ]]
-}
-
-env_lock_path() {
-  local root=${1:-.} runtime=${2:-}
-  if [[ -n "$runtime" ]]; then
-    printf '%s/.no-%s-env\n' "$root" "$runtime"
-  else
-    printf '%s/.no-env\n' "$root"
-  fi
-}
-
-env_lock_exists() {
-  local root=${1:-.} runtime=${2:-}
-  [[ -f "$(env_lock_path "$root")" ]] && return 0
-  [[ -n "$runtime" && -f "$(env_lock_path "$root" "$runtime")" ]]
-}
-
-write_env_lock() {
-  local root=${1:-.} runtime=${2:-}
-  local lock_path
-  lock_path=$(env_lock_path "$root" "$runtime")
-  printf 'Created by git-go-env to skip %s environment setup for this repo.\nDelete this file to be prompted again.\n' "${runtime:-runtime}" >"$lock_path"
-  say_quiet "created $(basename "$lock_path")"
-}
-
-clear_env_lock() {
-  local root=${1:-.} runtime=${2:-}
-  rm -f "$(env_lock_path "$root" "$runtime")"
-}
-
-activate_node_env() {
-  local root=${1:-.}
-  if have_mise_node_config "$root" && command -v mise >/dev/null 2>&1; then
-    eval "$(mise activate bash)" >/dev/null 2>&1 || return 1
-    if mise current node >/dev/null 2>&1 || mise current nodejs >/dev/null 2>&1; then
-      ok "activated node env via mise"
-      return 0
-    fi
-  fi
-
-  if have_nvm_config "$root"; then
-    local nvm_dir=${NVM_DIR:-$HOME/.nvm}
-    if [[ -s "$nvm_dir/nvm.sh" ]]; then
-      # shellcheck disable=SC1090
-      source "$nvm_dir/nvm.sh"
-      if [[ -f "$root/.nvmrc" ]]; then
-        nvm use >/dev/null 2>&1 && { ok "activated node env via nvm"; return 0; }
-      elif [[ -f "$root/.node-version" ]]; then
-        nvm use "$(cat "$root/.node-version")" >/dev/null 2>&1 && { ok "activated node env via nvm"; return 0; }
-      fi
-    fi
-  fi
-  return 1
 }
 
 prepare_repo_runtime() {
@@ -683,21 +512,25 @@ push_if_remote() {
   local confirm_push=${1:-true}
   local remote branch upstream ahead behind action_desc
 
-  remote=$(git_default_remote 2>/dev/null || true)
+  if git remote get-url origin >/dev/null 2>&1; then
+    remote=origin
+  else
+    remote=$(git remote 2>/dev/null | head -1 || true)
+  fi
   if [[ -z "$remote" ]]; then
     show_git_status_summary "no remote configured"
     return 0
   fi
 
-  branch=$(git_branch_name)
-  upstream=$(git_upstream_ref)
+  branch=$(git rev-parse --abbrev-ref HEAD)
+  upstream=$(git rev-parse --abbrev-ref @{u} 2>/dev/null || true)
 
-  git_fetch_remote_state "$remote"
+  run_quiet "fetch" git fetch --prune "$remote" || die "fetch failed"
 
   ahead=0
   behind=0
   if [[ -n "$upstream" ]]; then
-    read -r behind ahead < <(git_ahead_behind_counts "$upstream")
+    read -r behind ahead < <(git rev-list --left-right --count "${upstream}...HEAD")
   elif git rev-parse --verify HEAD >/dev/null 2>&1; then
     ahead=$(git rev-list --count HEAD 2>/dev/null || printf '0')
   fi
