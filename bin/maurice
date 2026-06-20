@@ -57,7 +57,17 @@ timestamp() {
 target_path_for() {
 	local source_path="$1"
 	local rel_path="${source_path#$HOME_ROOT/}"
-	printf '%s\n' "$HOME/$rel_path"
+	local target_rel_path="$rel_path"
+
+	if [[ "$rel_path" == .local/bin/* ]]; then
+		local target_dir="${rel_path%/*}"
+		local target_name="${rel_path##*/}"
+		if [[ "$target_name" == *.* ]]; then
+			target_name="${target_name%.*}"
+		fi
+		target_rel_path="$target_dir/$target_name"
+	fi
+	printf '%s\n' "$HOME/$target_rel_path"
 }
 
 confirm_link() {
