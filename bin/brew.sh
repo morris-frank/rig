@@ -52,6 +52,33 @@ main() {
 			say "Running: brew bundle install --global"
 			exec "$real_brew" bundle install --global
 			;;
+		uninstall|remove|rm)
+			local subcommand="$1"
+			local arg bundle_remove_args=()
+			local names=()
+			shift
+			(($# > 0)) || die "brew $subcommand requires at least one package"
+			for arg in "$@"; do
+				case "$arg" in
+					--formula|--formulae)
+						bundle_remove_args+=(--formula)
+						;;
+					--cask|--casks)
+						bundle_remove_args+=(--cask)
+						;;
+					-*) ;;
+					*)
+						names+=("$arg")
+						;;
+				esac
+			done
+			((${#names[@]} > 0)) || die "brew $subcommand requires at least one package name"
+			warn "Intercepting brew $subcommand to keep the global Brewfile in sync."
+			say "Running: brew $subcommand $*"
+			"$real_brew" "$subcommand" "$@"
+			say "Running: brew bundle remove --global ${bundle_remove_args[*]} ${names[*]}"
+			exec "$real_brew" bundle remove --global "${bundle_remove_args[@]}" "${names[@]}"
+			;;
 		*)
 			exec "$real_brew" "$@"
 			;;
