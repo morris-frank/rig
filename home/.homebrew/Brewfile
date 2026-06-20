@@ -192,3 +192,11 @@ vscode "tamasfe.even-better-toml" # TOML support
 vscode "teabyii.ayu" # Ayu theme
 vscode "yoavbls.pretty-ts-errors" # Improved TypeScript errors
 vscode "yzhang.markdown-all-in-one" # Markdown productivity
+
+
+# ------------------------------------------------------------------------------
+# unsorted — these where since added and not yet sorted
+# ------------------------------------------------------------------------------
+
+# Tool for glamorous shell scripts
+brew "gum"
