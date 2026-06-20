@@ -17,7 +17,10 @@ _BIN="$(resolve_script_dir)"
 # shellcheck source=_cli-common.sh
 source "$_BIN/_cli-common.sh"
 
-usage() { say "Usage: notion-icon <concept words…>"; exit 1; }
+usage() {
+  say "Usage: notion-icon <concept words…>"
+  exit 1
+}
 
 [[ $# -ge 1 ]] || usage
 command -v llm >/dev/null || die "llm not in PATH"

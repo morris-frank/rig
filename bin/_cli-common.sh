@@ -44,7 +44,7 @@ cli_gum() {
 style_plain_fallback() {
   local kind=${1:-plain} text=${2:-}
   case "$kind" in
-    strong|faint|success|warning|danger|info|accent)
+    strong | faint | success | warning | danger | info | accent)
       printf '%s' "$text"
       ;;
     *) printf '%s' "$text" ;;
@@ -82,7 +82,10 @@ log_message() {
   fi
 }
 
-die() { log_message error "ERR" "$*"; exit 1; }
+die() {
+  log_message error "ERR" "$*"
+  exit 1
+}
 say() { printf '%s\n' "$*" >&2; }
 warn() { log_message warn "WARN" "$*"; }
 ok() { log_message info "OK" "$*"; }
@@ -108,10 +111,10 @@ tui_terminal_width() {
 tui_trim_plain() {
   local text=${1:-} width=${2:-0}
   local ellipsis='...'
-  (( width <= 0 )) && return 0
-  if (( ${#text} <= width )); then
+  ((width <= 0)) && return 0
+  if ((${#text} <= width)); then
     printf '%s' "$text"
-  elif (( width <= ${#ellipsis} )); then
+  elif ((width <= ${#ellipsis})); then
     printf '%s' "${text:0:width}"
   else
     printf '%s' "${text:0:$((width - ${#ellipsis}))}$ellipsis"
@@ -122,8 +125,8 @@ tui_pad_plain() {
   local text=${1:-} width=${2:-0} align=${3:-left}
   local trimmed pad_len
   trimmed=$(tui_trim_plain "$text" "$width")
-  pad_len=$(( width - ${#trimmed} ))
-  (( pad_len < 0 )) && pad_len=0
+  pad_len=$((width - ${#trimmed}))
+  ((pad_len < 0)) && pad_len=0
 
   case "$align" in
     right)
@@ -185,13 +188,34 @@ build_log_line() {
 
   while [[ $# -gt 0 ]]; do
     case "$1" in
-      --tick) tick=$2; shift 2 ;;
-      --stage) stage=$2; shift 2 ;;
-      --detail) detail=$2; shift 2 ;;
-      --waiting-on-llm) waiting_on_llm=$2; shift 2 ;;
-      --elapsed-seconds) elapsed_seconds=$2; shift 2 ;;
-      --current) current=$2; shift 2 ;;
-      --total) total=$2; shift 2 ;;
+      --tick)
+        tick=$2
+        shift 2
+        ;;
+      --stage)
+        stage=$2
+        shift 2
+        ;;
+      --detail)
+        detail=$2
+        shift 2
+        ;;
+      --waiting-on-llm)
+        waiting_on_llm=$2
+        shift 2
+        ;;
+      --elapsed-seconds)
+        elapsed_seconds=$2
+        shift 2
+        ;;
+      --current)
+        current=$2
+        shift 2
+        ;;
+      --total)
+        total=$2
+        shift 2
+        ;;
       *) die "unknown build_log_line arg: $1" ;;
     esac
   done
@@ -201,7 +225,7 @@ build_log_line() {
   fi
 
   width=$(tui_terminal_width)
-  (( width < 64 )) && width=64
+  ((width < 64)) && width=64
 
   lead_plain="$TUI_KEYWORD"
   stage_plain=
@@ -223,31 +247,31 @@ build_log_line() {
 
   remaining=$((width - sep_count - lead_width - stage_width - progress_width - status_width - detail_width - elapsed_width))
 
-  if (( remaining > 0 )); then
+  if ((remaining > 0)); then
     local add
 
     add=$((24 - lead_width))
-    (( add > remaining )) && add=$remaining
+    ((add > remaining)) && add=$remaining
     lead_width=$((lead_width + add))
     remaining=$((remaining - add))
 
     add=$((16 - stage_width))
-    (( add > remaining )) && add=$remaining
+    ((add > remaining)) && add=$remaining
     stage_width=$((stage_width + add))
     remaining=$((remaining - add))
 
     add=$((10 - progress_width))
-    (( add > remaining )) && add=$remaining
+    ((add > remaining)) && add=$remaining
     progress_width=$((progress_width + add))
     remaining=$((remaining - add))
 
     add=$((18 - status_width))
-    (( add > remaining )) && add=$remaining
+    ((add > remaining)) && add=$remaining
     status_width=$((status_width + add))
     remaining=$((remaining - add))
 
     add=$((8 - elapsed_width))
-    (( add > remaining )) && add=$remaining
+    ((add > remaining)) && add=$remaining
     elapsed_width=$((elapsed_width + add))
     remaining=$((remaining - add))
 
@@ -285,13 +309,13 @@ git_progress_log() {
   [[ "${GIT_GO_PROGRESS:-false}" == true ]] || return 0
   local stage=$1 detail=${2:-} waiting=${3:-false} current=${4:-} total=${5:-}
   local elapsed
-  elapsed=$(( $(date +%s) - ${GIT_PROGRESS_STARTED_AT:-$(date +%s)} ))
+  elapsed=$(($(date +%s) - ${GIT_PROGRESS_STARTED_AT:-$(date +%s)}))
   if [[ -n "$current" && -n "$total" ]]; then
     say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed" --current "$current" --total "$total")"
   else
     say "$(build_log_line --tick "${GIT_PROGRESS_TICK:-0}" --stage "$stage" --detail "$detail" --waiting-on-llm "$waiting" --elapsed-seconds "$elapsed")"
   fi
-  GIT_PROGRESS_TICK=$(( ${GIT_PROGRESS_TICK:-0} + 1 ))
+  GIT_PROGRESS_TICK=$((${GIT_PROGRESS_TICK:-0} + 1))
 }
 
 confirm() {
@@ -303,14 +327,18 @@ confirm() {
     return $?
   fi
   printf '? %s [Y/n] ' "$prompt" >&2
-  local ans; read -r ans </dev/tty || ans=
+  local ans
+  read -r ans </dev/tty || ans=
   [[ "$(printf '%s' "${ans:-Y}" | tr '[:upper:]' '[:lower:]')" != n* ]]
 }
 
 confirm_yes() {
   local yes_flag=${1:-false}
   $yes_flag && return 0
-  confirm "Proceed?" || { skip "cancelled"; exit 0; }
+  confirm "Proceed?" || {
+    skip "cancelled"
+    exit 0
+  }
 }
 
 require_cmd() {
@@ -348,7 +376,7 @@ show_git_status_summary() {
   branch_line="branch $branch"
   if [[ -n "$upstream" ]]; then
     branch_line+=" tracking $upstream"
-    if (( ahead > 0 || behind > 0 )); then
+    if ((ahead > 0 || behind > 0)); then
       branch_line+=" (ahead $ahead, behind $behind)"
     else
       branch_line+=" (up to date)"
@@ -370,7 +398,7 @@ show_git_status_summary() {
   unstaged_count=$(printf '%s\n' "$unstaged" | awk 'NF {count++} END {print count+0}')
   untracked_count=$(printf '%s\n' "$untracked" | awk 'NF {count++} END {print count+0}')
 
-  if (( staged_count == 0 && unstaged_count == 0 && untracked_count == 0 )); then
+  if ((staged_count == 0 && unstaged_count == 0 && untracked_count == 0)); then
     ok "working tree clean"
     return 0
   fi
@@ -415,7 +443,8 @@ repo_basename() {
 }
 
 run_quiet() {
-  local title=$1; shift
+  local title=$1
+  shift
   if [[ "${verbose:-false}" == true ]]; then
     say "$(style_text faint "→ $title")"
     "$@"
@@ -425,9 +454,17 @@ run_quiet() {
   log=$(mktemp "${TMPDIR:-/tmp}/run-quiet.XXXXXX")
   if cli_can_gum; then
     cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
-      { cat "$log" >&2; rm -f "$log"; return 1; }
+      {
+        cat "$log" >&2
+        rm -f "$log"
+        return 1
+      }
   else
-    "$@" >"$log" 2>&1 || { cat "$log" >&2; rm -f "$log"; return 1; }
+    "$@" >"$log" 2>&1 || {
+      cat "$log" >&2
+      rm -f "$log"
+      return 1
+    }
   fi
   rm -f "$log"
 }
@@ -484,9 +521,17 @@ run_git_commit_quiet() {
   log=$(mktemp "${TMPDIR:-/tmp}/git-commit.XXXXXX")
   if cli_can_gum; then
     cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
-      { show_git_commit_failure "$log"; rm -f "$log"; return 1; }
+      {
+        show_git_commit_failure "$log"
+        rm -f "$log"
+        return 1
+      }
   else
-    "$@" >"$log" 2>&1 || { show_git_commit_failure "$log"; rm -f "$log"; return 1; }
+    "$@" >"$log" 2>&1 || {
+      show_git_commit_failure "$log"
+      rm -f "$log"
+      return 1
+    }
   fi
   rm -f "$log"
 }
@@ -578,7 +623,7 @@ push_if_remote() {
     ahead=$(git rev-list --count HEAD 2>/dev/null || printf '0')
   fi
 
-  if (( ahead == 0 )); then
+  if ((ahead == 0)); then
     show_git_status_summary "nothing to push"
     return 0
   fi
@@ -586,7 +631,10 @@ push_if_remote() {
   action_desc="pushing $branch to $remote"
 
   if $confirm_push; then
-    confirm "Push to $remote?" || { skip "not pushed"; return 0; }
+    confirm "Push to $remote?" || {
+      skip "not pushed"
+      return 0
+    }
   else
     say "$(style_text strong "$action_desc")"
   fi

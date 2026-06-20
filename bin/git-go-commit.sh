@@ -28,9 +28,9 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -y|--yes) yes=true ;;
-    -n|--print) print_only=true ;;
-    -h|--help) usage 0 ;;
+    -y | --yes) yes=true ;;
+    -n | --print) print_only=true ;;
+    -h | --help) usage 0 ;;
     *) die "unknown option: $1" ;;
   esac
   shift
@@ -46,7 +46,10 @@ fi
 
 count_paths() {
   local input=${1:-}
-  [[ -z "$input" ]] && { printf '0'; return 0; }
+  [[ -z "$input" ]] && {
+    printf '0'
+    return 0
+  }
   printf '%s\n' "$input" | awk 'NF {count++} END {print count+0}'
 }
 
@@ -137,12 +140,12 @@ fi
 # ── generate diff context ────────────────────────────────────────────────────
 git_progress_log suggest "building diff context" false 4 5
 MAX_FILE_LINES=${GIT_AUTO_COMMIT_MAX_FILE_LINES:-300}
-MAX_FILE_BYTES=${GIT_AUTO_COMMIT_MAX_FILE_BYTES:-50000}     # 50 KB
-MAX_TOTAL_BYTES=${GIT_AUTO_COMMIT_MAX_TOTAL_BYTES:-150000}  # 150 KB
+MAX_FILE_BYTES=${GIT_AUTO_COMMIT_MAX_FILE_BYTES:-50000}    # 50 KB
+MAX_TOTAL_BYTES=${GIT_AUTO_COMMIT_MAX_TOTAL_BYTES:-150000} # 150 KB
 
 format_bytes() {
   local b=$1
-  if (( b < 1024 )); then
+  if ((b < 1024)); then
     printf '%d bytes' "$b"
   else
     printf '%d KB' "$((b / 1024))"
@@ -160,7 +163,7 @@ done < <(git diff --cached --name-only -z)
 
 for file in "${files[@]}"; do
   # Check if we have already exceeded the total limit
-  if (( ${#diff_content} >= MAX_TOTAL_BYTES )); then
+  if ((${#diff_content} >= MAX_TOTAL_BYTES)); then
     truncated_total=true
     break
   fi
@@ -175,13 +178,13 @@ for file in "${files[@]}"; do
     bytes=0
   fi
 
-  if (( lines > MAX_FILE_LINES || bytes > MAX_FILE_BYTES )); then
+  if ((lines > MAX_FILE_LINES || bytes > MAX_FILE_BYTES)); then
     file_diff=$(git diff --cached -- "$file" | head -n "$MAX_FILE_LINES" | head -c "$MAX_FILE_BYTES")
-    
+
     # Determine truncation reason
-    if (( lines > MAX_FILE_LINES && bytes > MAX_FILE_BYTES )); then
+    if ((lines > MAX_FILE_LINES && bytes > MAX_FILE_BYTES)); then
       reason="exceeded line limit ($MAX_FILE_LINES lines) and size limit ($(format_bytes "$MAX_FILE_BYTES"))"
-    elif (( lines > MAX_FILE_LINES )); then
+    elif ((lines > MAX_FILE_LINES)); then
       reason="exceeded line limit ($MAX_FILE_LINES lines)"
     else
       reason="exceeded size limit ($(format_bytes "$MAX_FILE_BYTES"))"
@@ -195,7 +198,7 @@ for file in "${files[@]}"; do
 done
 
 # Enforce hard total byte limit on diff_content
-if (( ${#diff_content} > MAX_TOTAL_BYTES )); then
+if ((${#diff_content} > MAX_TOTAL_BYTES)); then
   truncated_total=true
   diff_content=$(printf '%s' "$diff_content" | head -c "$MAX_TOTAL_BYTES")
 fi
@@ -236,7 +239,10 @@ msg="${msg#"${msg%%[![:space:]]*}"}"
 msg="${msg%"${msg##*[![:space:]]}"}"
 [[ -n "$msg" ]] || die "empty commit message from llm"
 
-$print_only && { printf '%s\n' "$msg"; exit 0; }
+$print_only && {
+  printf '%s\n' "$msg"
+  exit 0
+}
 
 say "$(style_text strong "Proposed:")"
 printf '%s\n' "$msg" | sed 's/^/  /' >&2
@@ -247,7 +253,10 @@ if ! $yes; then
     choice=$(cli_gum choose --header "Commit message action" --selected Commit Commit Edit Cancel)
     case "$choice" in
       Commit) break ;;
-      Cancel) say "aborted"; exit 0 ;;
+      Cancel)
+        say "aborted"
+        exit 0
+        ;;
       Edit)
         tmp=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
         printf '%s\n' "$msg" >"$tmp"
@@ -258,7 +267,8 @@ if ! $yes; then
         msg="${msg#"${msg%%[![:space:]]*}"}"
         msg="${msg%"${msg##*[![:space:]]}"}"
         [[ -n "$msg" ]] || die "empty message"
-        say "$(style_text strong "Using:")"; printf '%s\n' "$msg" | sed 's/^/  /' >&2
+        say "$(style_text strong "Using:")"
+        printf '%s\n' "$msg" | sed 's/^/  /' >&2
         break
         ;;
       *) say "choose Commit, Edit, or Cancel" ;;

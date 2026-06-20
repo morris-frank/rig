@@ -42,9 +42,9 @@ while [[ $# -gt 0 ]]; do
     --media) media=true ;;
     --local) local=true ;;
     --all) all=true ;;
-    -v|--verbose) verbose=true ;;
-    -y|--yes) yes=true ;;
-    -h|--help) usage 0 ;;
+    -v | --verbose) verbose=true ;;
+    -y | --yes) yes=true ;;
+    -h | --help) usage 0 ;;
     *) die "unknown option: $1 (backup -h)" ;;
   esac
   shift
@@ -57,8 +57,8 @@ command -v rclone >/dev/null || die "rclone not in PATH"
 jobs=()
 add() { jobs+=("$1|$2"); }
 
-add "morris-cloud → B2"           "copy|${B2_CLOUD}|B2:morris-cloud"
-add "pictures → immich"           "sync|${PICTURES}|immich:libraries"
+add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud"
+add "pictures → immich" "sync|${PICTURES}|immich:libraries"
 $media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
 
 if $local; then
@@ -76,10 +76,10 @@ if $local; then
 fi
 
 if $all; then
-  [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → B2" "copy|${B2_MOTIONSTILLS}|B2:motionstills" \
-    || skip "motionstills (no source)"
-  [[ -d $B2_MUSEUM ]] && add "morris-museum → B2" "sync|${B2_MUSEUM}|B2:morris-museum" \
-    || skip "morris-museum (no source)"
+  [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → B2" "copy|${B2_MOTIONSTILLS}|B2:motionstills" ||
+    skip "motionstills (no source)"
+  [[ -d $B2_MUSEUM ]] && add "morris-museum → B2" "sync|${B2_MUSEUM}|B2:morris-museum" ||
+    skip "morris-museum (no source)"
   if [[ -d $WD && -w $WD ]]; then
     [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → WD" "copy|${B2_MOTIONSTILLS}|${WD}/motionstills/"
     [[ -d $B2_MUSEUM ]] && add "morris-museum → WD" "sync|${B2_MUSEUM}|${WD}/morris-museum/"
@@ -94,7 +94,8 @@ for j in "${jobs[@]}"; do say "  ${j%%|*}"; done
 confirm_yes "$yes"
 
 run_job() {
-  local title=$1; shift
+  local title=$1
+  shift
   local -a cmd=(rclone "$@")
   $verbose && cmd+=(-P) || cmd+=(--quiet --stats 0)
 
@@ -102,7 +103,8 @@ run_job() {
     say "$(style_text faint "→ ${title}")"
     "${cmd[@]}" || return 1
   else
-    local log; log=$(mktemp "${TMPDIR:-/tmp}/backup.XXXXXX")
+    local log
+    log=$(mktemp "${TMPDIR:-/tmp}/backup.XXXXXX")
     run_capture_quiet "$title" "$log" "${cmd[@]}" || {
       say "$(style_text danger "── rclone ──")"
       cat "$log" >&2
@@ -121,5 +123,5 @@ for j in "${jobs[@]}"; do
   run_job "$title" "$op" "$src" "$dst" || fail=$((fail + 1))
 done
 
-(( fail == 0 )) || die "$fail job(s) failed"
+((fail == 0)) || die "$fail job(s) failed"
 ok "done"

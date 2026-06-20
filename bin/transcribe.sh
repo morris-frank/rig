@@ -18,12 +18,18 @@ _BIN="$(resolve_script_dir)"
 source "$_BIN/_cli-common.sh"
 
 verbose=false
-usage() { say "Usage: transcribe [-v] INPUT_AUDIO [OUTPUT_BASENAME]"; exit "${1:-1}"; }
+usage() {
+  say "Usage: transcribe [-v] INPUT_AUDIO [OUTPUT_BASENAME]"
+  exit "${1:-1}"
+}
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -v|--verbose) verbose=true; shift ;;
-    -h|--help) usage 0 ;;
+    -v | --verbose)
+      verbose=true
+      shift
+      ;;
+    -h | --help) usage 0 ;;
     -*) die "unknown option: $1" ;;
     *) break ;;
   esac
@@ -75,7 +81,7 @@ size_based_chunk_seconds() {
 DURATION=$(duration_seconds_int "$INPUT")
 SIZE_BYTES=$(file_size "$INPUT")
 
-if (( SIZE_BYTES <= MAX_BYTES && DURATION <= MAX_DURATION )); then
+if ((SIZE_BYTES <= MAX_BYTES && DURATION <= MAX_DURATION)); then
   run_quiet "transcribe" transcribe_one "$INPUT" "$OUT_JSON" || die "transcribe failed"
   jq -r '.text' "$OUT_JSON" >"$OUT_TXT"
   ok "$OUT_TXT"
@@ -84,8 +90,8 @@ fi
 
 mkdir -p "$PARTS_DIR"
 SIZE_SAFE_CHUNK=$(size_based_chunk_seconds)
-CHUNK_SECONDS=$(( SIZE_SAFE_CHUNK < TARGET_DURATION ? SIZE_SAFE_CHUNK : TARGET_DURATION ))
-(( CHUNK_SECONDS >= 30 )) || die "chunk too small: ${CHUNK_SECONDS}s"
+CHUNK_SECONDS=$((SIZE_SAFE_CHUNK < TARGET_DURATION ? SIZE_SAFE_CHUNK : TARGET_DURATION))
+((CHUNK_SECONDS >= 30)) || die "chunk too small: ${CHUNK_SECONDS}s"
 
 say "chunk ${CHUNK_SECONDS}s · ${DURATION}s · ${SIZE_BYTES} bytes"
 
@@ -102,13 +108,13 @@ for part in "${PARTS_DIR}"/part_*.m4a; do
   part_txt="${part%.m4a}.txt"
   part_size=$(file_size "$part")
   part_duration=$(duration_seconds_int "$part")
-  (( part_size <= MAX_BYTES )) || die "chunk too large: $part"
-  (( part_duration <= MAX_DURATION )) || die "chunk too long: $part"
+  ((part_size <= MAX_BYTES)) || die "chunk too large: $part"
+  ((part_duration <= MAX_DURATION)) || die "chunk too long: $part"
   run_quiet "$(basename "$part")" transcribe_one "$part" "$part_json" || die "chunk failed: $part"
   jq -r '.text' "$part_json" >"$part_txt"
   cat "$part_txt" >>"$OUT_TXT"
   printf '\n' >>"$OUT_TXT"
-  (( first )) || echo ',' >>"$OUT_JSON"
+  ((first)) || echo ',' >>"$OUT_JSON"
   first=0
   cat "$part_json" >>"$OUT_JSON"
 done

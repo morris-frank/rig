@@ -29,15 +29,16 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -y|--yes) yes=true ;;
-    -h|--help) usage 0 ;;
+    -y | --yes) yes=true ;;
+    -h | --help) usage 0 ;;
     *) die "unknown option: $1" ;;
   esac
   shift
 done
 
 append_unique_lines() {
-  local path=$1; shift
+  local path=$1
+  shift
   touch "$path"
   local item
   for item in "$@"; do
@@ -52,10 +53,10 @@ ensure_betterleaks_files() {
   if [[ -f .pre-commit-config.yaml ]]; then
     if ! grep -Fq 'repo: https://github.com/betterleaks/betterleaks' .pre-commit-config.yaml; then
       if ! grep -Eq '^repos:[[:space:]]*$' .pre-commit-config.yaml; then
-        printf '\n%s\n' 'repos:' >> .pre-commit-config.yaml
+        printf '\n%s\n' 'repos:' >>.pre-commit-config.yaml
       fi
-      printf '\n' >> .pre-commit-config.yaml
-      cat >> .pre-commit-config.yaml <<'EOF'
+      printf '\n' >>.pre-commit-config.yaml
+      cat >>.pre-commit-config.yaml <<'EOF'
   - repo: https://github.com/betterleaks/betterleaks
     rev: v1.0.1
     hooks:
@@ -63,7 +64,7 @@ ensure_betterleaks_files() {
 EOF
     fi
   else
-    cat > .pre-commit-config.yaml <<'EOF'
+    cat >.pre-commit-config.yaml <<'EOF'
 repos:
   - repo: https://github.com/betterleaks/betterleaks
     rev: v1.0.1
@@ -78,7 +79,7 @@ choose_project_type() {
   guessed=$(detect_project_type .)
   if $yes || [[ ! -t 0 ]]; then
     case "$guessed" in
-      node|python|bare) printf '%s' "$guessed" ;;
+      node | python | bare) printf '%s' "$guessed" ;;
       *) printf '%s' node ;;
     esac
     return 0
@@ -107,15 +108,15 @@ apply_gitignore_for_type() {
   if [[ -f ~/.config/git/ignore ]]; then
     while IFS= read -r line; do
       [[ -n "$line" ]] || continue
-      grep -Fqx "$line" .gitignore || printf '%s\n' "$line" >> .gitignore
-    done < ~/.config/git/ignore
+      grep -Fqx "$line" .gitignore || printf '%s\n' "$line" >>.gitignore
+    done <~/.config/git/ignore
   fi
 }
 
 create_pyproject_if_missing() {
   local repo_name=$1
   [[ -f pyproject.toml ]] && return 0
-  cat > pyproject.toml <<EOF
+  cat >pyproject.toml <<EOF
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
@@ -147,8 +148,7 @@ choose_github_owner() {
   parent_folder=$(basename "$(dirname "$(git rev-parse --show-toplevel)")")
   local i
   for i in "${!owners[@]}"; do
-    if [[ "$(printf '%s' "${owners[$i]}" | tr '[:upper:]' '[:lower:]')" \
-       == "$(printf '%s' "$parent_folder" | tr '[:upper:]' '[:lower:]')" ]]; then
+    if [[ "$(printf '%s' "${owners[$i]}" | tr '[:upper:]' '[:lower:]')" == "$(printf '%s' "$parent_folder" | tr '[:upper:]' '[:lower:]')" ]]; then
       default_idx=$i
       break
     fi
@@ -189,7 +189,10 @@ link_existing_github_repo() {
 
 create_github_repo() {
   local owner visibility repo_name gh_user gh_target display_target log err pid
-  [[ -z "$(git remote 2>/dev/null)" ]] || { warn "remote already configured; skipping GitHub create"; return 0; }
+  [[ -z "$(git remote 2>/dev/null)" ]] || {
+    warn "remote already configured; skipping GitHub create"
+    return 0
+  }
 
   require_cmd gh
   gh auth status >/dev/null 2>&1 || die "gh not authenticated; run: gh auth login"
@@ -264,7 +267,7 @@ apply_gitignore_for_type "$project_type"
 ensure_betterleaks_files
 
 if [[ ! -f README.md ]]; then
-  echo "# ${repo_name}" > README.md
+  echo "# ${repo_name}" >README.md
   ok "created README.md with title: ${repo_name}"
 fi
 

@@ -30,8 +30,8 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -y|--yes) yes=true ;;
-    -h|--help) usage 0 ;;
+    -y | --yes) yes=true ;;
+    -h | --help) usage 0 ;;
     *) die "unknown option: $1" ;;
   esac
   shift
@@ -44,7 +44,7 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   prepare_repo_runtime . "$yes" >/dev/null 2>&1
   git_progress_log runtime "runtime prepared" false 2 4
   if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null ||
-     [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]; then
+    [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]; then
     git_progress_log commit "dispatching to git-go-commit" true 3 4
     if $yes; then
       exec env GIT_GO_RUNTIME_READY=1 git-go-commit -y

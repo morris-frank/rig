@@ -54,14 +54,37 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --max-size-mb)
       [[ $# -ge 2 ]] || die "--max-size-mb requires a value"
-      max_size_mb=$2; shift 2 ;;
-    --append)  repo_mode=append; shift ;;
-    --replace) repo_mode=replace; shift ;;
-    --dry-run) dry_run=true; shift ;;
-    -y|--yes)  yes=true; shift ;;
-    -q|--quiet)   quiet=true; shift ;;
-    -v|--verbose) verbose=true; shift ;;
-    -h|--help) usage; exit 0 ;;
+      max_size_mb=$2
+      shift 2
+      ;;
+    --append)
+      repo_mode=append
+      shift
+      ;;
+    --replace)
+      repo_mode=replace
+      shift
+      ;;
+    --dry-run)
+      dry_run=true
+      shift
+      ;;
+    -y | --yes)
+      yes=true
+      shift
+      ;;
+    -q | --quiet)
+      quiet=true
+      shift
+      ;;
+    -v | --verbose)
+      verbose=true
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
     *) die "unknown argument: $1" ;;
   esac
 done
@@ -120,9 +143,15 @@ commit_if_staged() {
 }
 
 choose_repo_mode() {
-  if [[ ! -d .git ]]; then echo init; return; fi
+  if [[ ! -d .git ]]; then
+    echo init
+    return
+  fi
   case "$repo_mode" in
-    append|replace) echo "$repo_mode"; return ;;
+    append | replace)
+      echo "$repo_mode"
+      return
+      ;;
     ask) ;;
     *) die "unknown repo mode: $repo_mode" ;;
   esac

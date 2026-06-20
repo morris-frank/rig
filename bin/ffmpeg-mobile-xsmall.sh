@@ -31,11 +31,11 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -y|--yes) yes=true ;;
+    -y | --yes) yes=true ;;
     --trash) trash_after=true ;;
     --pixel) pixel_only=true ;;
-    -v|--verbose) verbose=true ;;
-    -h|--help) usage 0 ;;
+    -v | --verbose) verbose=true ;;
+    -h | --help) usage 0 ;;
     -*) die "unknown option: $1" ;;
     *)
       [[ "$input_dir" == "." ]] || die "extra arg: $1"
@@ -60,7 +60,8 @@ while IFS= read -r -d '' file; do candidates+=("$file"); done < <(
 should_encode() {
   local file=$1 base rel out
   base=$(basename "$file")
-  rel=${file#"$input_dir"/}; rel=${rel#/}
+  rel=${file#"$input_dir"/}
+  rel=${rel#/}
   [[ "$rel" == "${OUTPUT_DIR}"/* || "$rel" == "${OUTPUT_DIR}" ]] && return 1
   $pixel_only && [[ "$base" != PXL* ]] && return 1
   out="${input_dir}/${OUTPUT_DIR}/${base%.*}.mp4"
@@ -69,11 +70,15 @@ should_encode() {
 
 to_encode=()
 for file in "${candidates[@]}"; do should_encode "$file" && to_encode+=("$file"); done
-[[ ${#to_encode[@]} -gt 0 ]] || { say "nothing to encode"; exit 0; }
+[[ ${#to_encode[@]} -gt 0 ]] || {
+  say "nothing to encode"
+  exit 0
+}
 
 say "$(style_text strong "Plan") (${#to_encode[@]}):"
 for file in "${to_encode[@]}"; do
-  rel=${file#"$input_dir"/}; rel=${rel#/}
+  rel=${file#"$input_dir"/}
+  rel=${rel#/}
   printf '  %s (%s)\n' "$rel" "$(du -h "$file" | cut -f1)" >&2
 done
 
@@ -86,7 +91,8 @@ encode_video() {
   local input_file=$1 base out rel log
   base=$(basename "$input_file")
   out="${input_dir}/${OUTPUT_DIR}/${base%.*}.mp4"
-  rel=${input_file#"$input_dir"/}; rel=${rel#/}
+  rel=${input_file#"$input_dir"/}
+  rel=${rel#/}
   local -a ff=(ffmpeg -hide_banner -i "$input_file" -c:v libx264 -preset medium -crf 23
     -vf "scale='min(1920,iw)':'min(1080,ih)':force_original_aspect_ratio=decrease"
     -c:a aac -b:a 192k "$out")
@@ -96,7 +102,11 @@ encode_video() {
     "${ff[@]}" -loglevel info || return 1
   else
     log=$(mktemp "${TMPDIR:-/tmp}/ffmpeg-mobile.XXXXXX")
-    run_capture_quiet "$rel" "$log" "${ff[@]}" -loglevel error || { cat "$log" >&2; rm -f "$log"; return 1; }
+    run_capture_quiet "$rel" "$log" "${ff[@]}" -loglevel error || {
+      cat "$log" >&2
+      rm -f "$log"
+      return 1
+    }
     rm -f "$log"
   fi
   $trash_after && trash "$input_file"
@@ -106,5 +116,5 @@ encode_video() {
 for file in "${to_encode[@]}"; do
   encode_video "$file" || fail=$((fail + 1))
 done
-(( fail == 0 )) || die "$fail failed"
+((fail == 0)) || die "$fail failed"
 ok "done -> ${input_dir}/${OUTPUT_DIR}/"

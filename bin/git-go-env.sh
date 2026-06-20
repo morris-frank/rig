@@ -61,14 +61,22 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -f|--force) force=true ;;
-    -q|--quiet) quiet=true ;;
-    -y|--yes) yes=true ;;
+    -f | --force) force=true ;;
+    -q | --quiet) quiet=true ;;
+    -y | --yes) yes=true ;;
     --print-activate) print_activate=true ;;
     --activate-existing) activate_existing=true ;;
-    --runtime) runtime_override=$2; shift 2; continue ;;
-    -n|--name|--env-name) env_name_override=$2; shift 2; continue ;;
-    -h|--help)
+    --runtime)
+      runtime_override=$2
+      shift 2
+      continue
+      ;;
+    -n | --name | --env-name)
+      env_name_override=$2
+      shift 2
+      continue
+      ;;
+    -h | --help)
       usage 0
       if $_GIT_GO_ENV_SOURCED; then return 0; else exit 0; fi
       ;;
@@ -78,8 +86,14 @@ while [[ $# -gt 0 ]]; do
 done
 
 mamba_bin() {
-  command -v mamba >/dev/null 2>&1 && { echo mamba; return; }
-  command -v micromamba >/dev/null 2>&1 && { echo micromamba; return; }
+  command -v mamba >/dev/null 2>&1 && {
+    echo mamba
+    return
+  }
+  command -v micromamba >/dev/null 2>&1 && {
+    echo micromamba
+    return
+  }
   return 1
 }
 
@@ -153,7 +167,10 @@ find_python_specs() {
   conda_spec="" req_spec="" pyproject_spec=""
   local f
   for f in "${CONDA_SPECS[@]}"; do
-    [[ -f "$repo_root/$f" ]] && { conda_spec="$repo_root/$f"; break; }
+    [[ -f "$repo_root/$f" ]] && {
+      conda_spec="$repo_root/$f"
+      break
+    }
   done
   [[ -f "$repo_root/requirements.txt" ]] && req_spec="$repo_root/requirements.txt"
   [[ -f "$repo_root/pyproject.toml" ]] && pyproject_spec="$repo_root/pyproject.toml"
@@ -182,7 +199,8 @@ EOF
 }
 
 run_mamba() {
-  local title=$1 bin=$2; shift 2
+  local title=$1 bin=$2
+  shift 2
   if $quiet; then
     "$bin" "$@"
   else
@@ -265,9 +283,15 @@ activate_node_env() {
       # shellcheck disable=SC1090
       source "$nvm_dir/nvm.sh"
       if [[ -f "$root/.nvmrc" ]]; then
-        nvm use >/dev/null 2>&1 && { ok "activated node env via nvm"; return 0; }
+        nvm use >/dev/null 2>&1 && {
+          ok "activated node env via nvm"
+          return 0
+        }
       elif [[ -f "$root/.node-version" ]]; then
-        nvm use "$(cat "$root/.node-version")" >/dev/null 2>&1 && { ok "activated node env via nvm"; return 0; }
+        nvm use "$(cat "$root/.node-version")" >/dev/null 2>&1 && {
+          ok "activated node env via nvm"
+          return 0
+        }
       fi
     fi
   fi
@@ -300,7 +324,10 @@ choose_runtime() {
 
   case "${#runtimes[@]}" in
     0) return 1 ;;
-    1) printf '%s' "${runtimes[0]}"; return 0 ;;
+    1)
+      printf '%s' "${runtimes[0]}"
+      return 0
+      ;;
   esac
 
   if [[ -n "$runtime_override" ]]; then
@@ -365,7 +392,10 @@ create_runtime() {
         return 1
       fi
       local bin
-      bin=$(mamba_bin) || { warn "mamba or micromamba not in PATH"; return 1; }
+      bin=$(mamba_bin) || {
+        warn "mamba or micromamba not in PATH"
+        return 1
+      }
       env_name=$([[ -n "$env_name_override" ]] && sanitize_env_name "$env_name_override" || sanitize_env_name "$(repo_basename "$repo_root")")
       find_python_specs
       if [[ -z "${conda_spec:-}" && -z "${req_spec:-}" && -z "${pyproject_spec:-}" ]]; then
@@ -398,14 +428,20 @@ create_runtime() {
         clear_env_lock "$repo_root" node
         return 0
       fi
-      command -v mise >/dev/null 2>&1 || { warn "mise not found; skipping Node environment setup"; return 1; }
+      command -v mise >/dev/null 2>&1 || {
+        warn "mise not found; skipping Node environment setup"
+        return 1
+      }
       if ! $yes && ! confirm "Create/use Node environment with mise (node@lts)?"; then
         write_env_lock "$repo_root" node
         say_quiet "skipped Node environment"
         return 1
       fi
       run_quiet "configuring node env" mise use -y node@lts || die "mise use failed"
-      activate_existing_node || { warn "node env configured but could not activate it"; return 1; }
+      activate_existing_node || {
+        warn "node env configured but could not activate it"
+        return 1
+      }
       clear_env_lock "$repo_root" node
       ;;
     *)

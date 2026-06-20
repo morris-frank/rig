@@ -30,7 +30,7 @@ git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
 possible_rev="${!#}"
 if git rev-parse --verify "$possible_rev" >/dev/null 2>&1; then
   rev="$possible_rev"
-  author_emails=("${@:1:$(( $# - 1 ))}")
+  author_emails=("${@:1:$(($# - 1))}")
 else
   rev="HEAD"
   author_emails=("$@")
@@ -41,7 +41,10 @@ results="$({
     '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' \
     '*.css' '*.scss' '*.md' '*.sql' '*.sh' '*.py' | while IFS= read -r f; do
     grep -Iq . "$f" || continue
-    git blame --line-porcelain "$rev" -- "$f" | awk -v file="$f" -v emails="$(IFS=\|; echo "${author_emails[*]}")" '
+    git blame --line-porcelain "$rev" -- "$f" | awk -v file="$f" -v emails="$(
+      IFS=\|
+      echo "${author_emails[*]}"
+    )" '
       BEGIN {
         n=split(emails, email_arr, /\|/)
         for (i=1;i<=n;i++) email_map[email_arr[i]]=1

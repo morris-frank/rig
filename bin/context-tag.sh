@@ -17,7 +17,10 @@ _BIN="$(resolve_script_dir)"
 # shellcheck source=_cli-common.sh
 source "$_BIN/_cli-common.sh"
 
-usage() { say "Usage: context-tag <path> [path …]  (file or directory; dirs recursive)"; exit 1; }
+usage() {
+  say "Usage: context-tag <path> [path …]  (file or directory; dirs recursive)"
+  exit 1
+}
 [[ $# -ge 1 ]] || usage
 require_cmd llm tag
 
@@ -242,7 +245,10 @@ EOF
   sensitive_flag=$(echo "$result" | sed -n '3p' | xargs)
 
   for t in "${VALID_TAGS[@]}"; do
-    [[ "$primary_tag" == "$t" ]] && { valid=true; break; }
+    [[ "$primary_tag" == "$t" ]] && {
+      valid=true
+      break
+    }
   done
   [[ "$valid" == true ]] || die "bad primary tag '$primary_tag' for '$filename'"
 
@@ -274,7 +280,10 @@ for arg in "$@"; do
   collect_files "$arg"
 done
 
-[[ ${#files[@]} -gt 0 ]] || { say "no files to tag"; exit 0; }
+[[ ${#files[@]} -gt 0 ]] || {
+  say "no files to tag"
+  exit 0
+}
 
 for path in "${files[@]}"; do
   tag_file "$path"

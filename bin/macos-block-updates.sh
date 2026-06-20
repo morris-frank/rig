@@ -38,8 +38,8 @@ usage() {
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    -y|--yes) yes=true ;;
-    -h|--help) usage 0 ;;
+    -y | --yes) yes=true ;;
+    -h | --help) usage 0 ;;
     *) die "unknown option: $1 (macos-block-updates -h)" ;;
   esac
   shift
