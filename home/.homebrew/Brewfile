@@ -218,3 +218,11 @@ brew "librsvg"
 brew "libpq"
 # Optimized BLAS library
 brew "openblas"
+# GNU awk utility
+brew "gawk"
+# Versatile and fast Unicode/ASCII/ANSI graphics renderer
+brew "chafa"
+# Static analysis and lint tool, for (ba)sh scripts
+brew "shellcheck"
+# Autoformat shell script source code
+brew "shfmt"
