@@ -41,23 +41,7 @@
 # -----------------------------------------------------------------------------
 # Prompt
 # -----------------------------------------------------------------------------
-setopt promptsubst
-autoload -Uz vcs_info
-zstyle ':vcs_info:git:*' formats ' %F{244}⎇ %f%F{220}%b%f'
-zstyle ':vcs_info:*' enable git
-
-precmd() {
-	vcs_info
-	local env_name=''
-	if [[ -n $CONDA_DEFAULT_ENV ]]; then
-		env_name=" %F{244}∈%f%F{111}${CONDA_DEFAULT_ENV}%f"
-	elif [[ -n $VIRTUAL_ENV ]]; then
-		env_name=" %F{244}∈%f%F{111}${VIRTUAL_ENV:t}%f"
-	fi
-
-	RPS1="%F{244}%~%f${vcs_info_msg_0_}${env_name}"
-}
-PROMPT='%(?.%F{green}.%F{red})•%f '
+eval "$(starship init zsh)"
 
 # -----------------------------------------------------------------------------
 # Keymap and navigation
