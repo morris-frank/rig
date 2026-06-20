@@ -33,7 +33,8 @@
 #   atuin                  shell history search
 #
 # Health:
-#   doctor                 check expected CLI tools / paths
+#   maurice zshrc-doctor   check expected CLI tools / paths
+#   maurice brew-health    inspect Homebrew health and cleanup candidates
 #
 # =============================================================================
 
@@ -201,119 +202,3 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 # -----------------------------------------------------------------------------
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
 [[ -f "$HOME/.config/shell/secrets.zsh" ]] && source "$HOME/.config/shell/secrets.zsh"
-
-# -----------------------------------------------------------------------------
-# Doctor
-# -----------------------------------------------------------------------------
-zshrc-doctor() {
-	local missing=0
-
-	local bins=(
-		brew
-		eza
-		bat
-		fd
-		rg
-		fzf
-		zoxide
-		jq
-		yq
-		dust
-		duf
-		entr
-		atuin
-		delta
-		mise
-		micromamba
-		gcloud
-		psql
-		cot
-		cursor
-	)
-
-	echo "CLI tools"
-	echo "---------"
-
-	for bin in "${bins[@]}"; do
-		if command -v "$bin" >/dev/null 2>&1; then
-			printf "✓ %-12s %s\n" "$bin" "$(command -v "$bin")"
-		else
-			printf "✗ %-12s missing\n" "$bin"
-			missing=1
-		fi
-	done
-
-	echo
-	echo "Important paths"
-	echo "---------------"
-
-	local paths=(
-		"$HOME/.local/bin"
-		"/opt/homebrew/bin"
-		"/opt/homebrew/opt/postgresql@15/bin"
-		"$PNPM_HOME"
-		"$MAMBA_ROOT_PREFIX"
-		"$PROJ_DATA"
-		"$HOME/.config/shell/env.zsh"
-		"$HOME/.config/shell/secrets.zsh"
-	)
-
-	for path in "${paths[@]}"; do
-		if [[ -e $path ]]; then
-			printf "✓ %s\n" "$path"
-		else
-			printf "✗ %s\n" "$path"
-			missing=1
-		fi
-	done
-
-	echo
-	echo "Shell integration"
-	echo "-----------------"
-
-	if command -v z >/dev/null 2>&1; then
-		echo "✓ zoxide shell hook loaded"
-	else
-		echo "✗ zoxide shell hook not loaded"
-		missing=1
-	fi
-
-	if command -v micromamba >/dev/null 2>&1 && [[ -n $CONDA_PREFIX ]]; then
-		echo "✓ micromamba env active: $CONDA_PREFIX"
-	elif command -v micromamba >/dev/null 2>&1; then
-		echo "△ micromamba installed, no env active"
-	else
-		echo "✗ micromamba unavailable"
-		missing=1
-	fi
-
-	if [[ $missing -eq 0 ]]; then
-		echo
-		echo "System looks sane."
-	else
-		echo
-		echo "Some checks failed. The machine remains tragically physical."
-		return 1
-	fi
-}
-
-brew-health() {
-  echo "== doctor =="
-  brew doctor
-
-  echo
-  echo "== outdated =="
-  brew outdated
-
-  echo
-  echo "== leaves =="
-  brew leaves
-
-  echo
-  echo "== autoremove candidates =="
-  brew autoremove --dry-run
-
-  echo
-  echo "== cleanup candidates =="
-  brew cleanup --dry-run
-}

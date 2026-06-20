@@ -47,9 +47,9 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
      [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]; then
     git_progress_log commit "dispatching to git-go-commit" true 3 4
     if $yes; then
-      exec env GIT_GO_RUNTIME_READY=1 "$_BIN/git-go-commit" -y
+      exec env GIT_GO_RUNTIME_READY=1 git-go-commit -y
     else
-      exec env GIT_GO_RUNTIME_READY=1 "$_BIN/git-go-commit"
+      exec env GIT_GO_RUNTIME_READY=1 git-go-commit
     fi
   else
     git_progress_log status "no local changes detected" false 4 4
@@ -67,9 +67,9 @@ else
   git_progress_log init "not a git repository"
   say "${C_y}Not a git repository.${C_x}"
   if $yes; then
-    exec "$_BIN/git-go-init" -y
+    exec git-go-init -y
   elif confirm "Initialize git repository?"; then
-    exec "$_BIN/git-go-init"
+    exec git-go-init
   else
     skip "cancelled"
     exit 0

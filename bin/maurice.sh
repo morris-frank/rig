@@ -24,6 +24,8 @@ usage() {
 	cat <<'EOF'
 Usage:
   maurice bootstrap [--link]
+  maurice zshrc-doctor
+  maurice brew-health
   maurice links list
   maurice links doctor
   maurice links apply
@@ -38,10 +40,14 @@ iter_sources() {
 
 	case "$scope" in
 		all)
-			find "$HOME_ROOT" \( -type f -o -type l \) ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' | sort
+			find "$HOME_ROOT" \
+				\( -path '*/__pycache__' -o -name '*.pyc' \) -prune -o \
+				\( -type f -o -type l \) ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print | sort
 			;;
 		bins)
-			find "$HOME_ROOT/.local/bin" \( -type f -o -type l \) ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' | sort
+			find "$HOME_ROOT/.local/bin" \
+				\( -path '*/__pycache__' -o -name '*.pyc' \) -prune -o \
+				\( -type f -o -type l \) ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print | sort
 			;;
 		*)
 			echo "Unknown source scope: $scope" >&2
@@ -52,6 +58,126 @@ iter_sources() {
 
 timestamp() {
 	date +"%Y%m%d-%H%M%S"
+}
+
+zshrc_doctor() {
+	local missing=0
+	local pnpm_home="${PNPM_HOME:-$HOME/Library/pnpm}"
+	local mamba_root_prefix="${MAMBA_ROOT_PREFIX:-$HOME/mamba}"
+	local proj_data="${PROJ_DATA:-/opt/homebrew/opt/proj/share/proj}"
+
+	local bins=(
+		brew
+		eza
+		bat
+		fd
+		rg
+		fzf
+		zoxide
+		jq
+		yq
+		dust
+		duf
+		entr
+		atuin
+		delta
+		mise
+		micromamba
+		gcloud
+		psql
+		cot
+		cursor
+	)
+
+	echo "CLI tools"
+	echo "---------"
+
+	local bin
+	for bin in "${bins[@]}"; do
+		if command -v "$bin" >/dev/null 2>&1; then
+			printf "✓ %-12s %s\n" "$bin" "$(command -v "$bin")"
+		else
+			printf "✗ %-12s missing\n" "$bin"
+			missing=1
+		fi
+	done
+
+	echo
+	echo "Important paths"
+	echo "---------------"
+
+	local paths=(
+		"$HOME/.local/bin"
+		"/opt/homebrew/bin"
+		"/opt/homebrew/opt/postgresql@15/bin"
+		"$pnpm_home"
+		"$mamba_root_prefix"
+		"$proj_data"
+		"$HOME/.config/shell/env.zsh"
+		"$HOME/.config/shell/secrets.zsh"
+	)
+
+	local path
+	for path in "${paths[@]}"; do
+		if [[ -e "$path" ]]; then
+			printf "✓ %s\n" "$path"
+		else
+			printf "✗ %s\n" "$path"
+			missing=1
+		fi
+	done
+
+	echo
+	echo "Shell integration"
+	echo "-----------------"
+
+	if command -v zoxide >/dev/null 2>&1; then
+		echo "△ zoxide installed; shell hook cannot be verified from maurice"
+	else
+		echo "✗ zoxide unavailable"
+		missing=1
+	fi
+
+	if command -v micromamba >/dev/null 2>&1; then
+		if [[ -n "${CONDA_PREFIX:-}" ]]; then
+			echo "✓ micromamba env active: $CONDA_PREFIX"
+		else
+			echo "△ micromamba installed, no env active in this process"
+		fi
+	else
+		echo "✗ micromamba unavailable"
+		missing=1
+	fi
+
+	if [[ $missing -eq 0 ]]; then
+		echo
+		echo "System looks sane."
+	else
+		echo
+		echo "Some checks failed. The machine remains tragically physical."
+		return 1
+	fi
+}
+
+brew_health() {
+	echo "== doctor =="
+	brew doctor
+
+	echo
+	echo "== outdated =="
+	brew outdated
+
+	echo
+	echo "== leaves =="
+	brew leaves
+
+	echo
+	echo "== autoremove candidates =="
+	brew autoremove --dry-run
+
+	echo
+	echo "== cleanup candidates =="
+	brew cleanup --dry-run
 }
 
 target_path_for() {
@@ -219,19 +345,19 @@ bootstrap() {
 	fi
 
 	echo "Linking managed bin scripts into $HOME/.local/bin"
-	"$INSTALL_DIR/home/.local/bin/maurice" bins apply
+	"$INSTALL_DIR/home/.local/bin/maurice.sh" bins apply
 
 	if [[ $run_link -eq 1 ]]; then
-		"$INSTALL_DIR/home/.local/bin/maurice" links apply
+		"$INSTALL_DIR/home/.local/bin/maurice.sh" links apply
 	else
 		echo
 		echo "Installed into $INSTALL_DIR"
 		echo "Managed bins are now linked in:"
 		echo "  $HOME/.local/bin"
 		echo "Inspect link state with:"
-		echo "  $INSTALL_DIR/home/.local/bin/maurice links doctor"
+		echo "  $INSTALL_DIR/home/.local/bin/maurice.sh links doctor"
 		echo "Apply or repair links with:"
-		echo "  $INSTALL_DIR/home/.local/bin/maurice links apply"
+		echo "  $INSTALL_DIR/home/.local/bin/maurice.sh links apply"
 	fi
 }
 
@@ -245,6 +371,14 @@ main() {
 		bootstrap)
 			shift
 			bootstrap "$@"
+			;;
+		zshrc-doctor)
+			shift
+			zshrc_doctor "$@"
+			;;
+		brew-health)
+			shift
+			brew_health "$@"
 			;;
 		links)
 			case "${2:-}" in
