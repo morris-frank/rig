@@ -200,3 +200,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 
 # Tool for glamorous shell scripts
 brew "gum"
+# Cross-shell prompt for astronauts
+brew "starship"
