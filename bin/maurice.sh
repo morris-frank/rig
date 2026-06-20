@@ -24,6 +24,7 @@ usage() {
 	cat <<'EOF'
 Usage:
   maurice bootstrap [--link]
+  maurice add <file>
   maurice zshrc-doctor
   maurice brew-health
   maurice links list
@@ -58,6 +59,44 @@ iter_sources() {
 
 timestamp() {
 	date +"%Y%m%d-%H%M%S"
+}
+
+hash_file() {
+	shasum -a 256 "$1" | awk '{print $1}'
+}
+
+resolve_existing_path() {
+	local input_path="$1"
+	local dir base
+
+	if [[ "$input_path" == /* ]]; then
+		dir="$(cd "$(dirname "$input_path")" && pwd -P)"
+	else
+		dir="$(cd "$(dirname "$input_path")" && pwd -P)"
+	fi
+	base="$(basename "$input_path")"
+	printf '%s/%s\n' "$dir" "$base"
+}
+
+confirm_explicit() {
+	local prompt="$1"
+	local reply
+
+	if [[ ! -t 0 || ! -r /dev/tty ]]; then
+		echo "Interactive confirmation required: $prompt" >&2
+		return 1
+	fi
+
+	printf '%s [y/N] ' "$prompt" >&2
+	read -r reply </dev/tty 2>/dev/null || reply=""
+	case "${reply:-N}" in
+		y|Y|yes|YES)
+			return 0
+			;;
+		*)
+			return 1
+			;;
+	esac
 }
 
 zshrc_doctor() {
@@ -178,6 +217,90 @@ brew_health() {
 	echo
 	echo "== cleanup candidates =="
 	brew cleanup --dry-run
+}
+
+add_tracked_file() {
+	local input_path="${1:-}"
+	local source_path rel_path tracked_path source_hash tracked_hash repo_hash
+
+	[[ -n "$input_path" ]] || {
+		echo "Usage: maurice add <file>" >&2
+		return 1
+	}
+
+	[[ -e "$input_path" || -L "$input_path" ]] || {
+		echo "Missing file: $input_path" >&2
+		return 1
+	}
+
+	source_path="$(resolve_existing_path "$input_path")"
+
+	case "$source_path" in
+		"$HOME"/*) ;;
+		*)
+			echo "Refusing to track path outside \$HOME: $source_path" >&2
+			return 1
+			;;
+	esac
+
+	rel_path="${source_path#$HOME/}"
+	tracked_path="$HOME_ROOT/$rel_path"
+
+	if [[ "$source_path" == "$tracked_path" ]]; then
+		echo "Path is already inside the tracked home tree: $source_path" >&2
+		return 1
+	fi
+
+	mkdir -p "$(dirname "$tracked_path")"
+	cp -f "$source_path" "$tracked_path"
+
+	source_hash="$(hash_file "$source_path")"
+	tracked_hash="$(hash_file "$tracked_path")"
+
+	if [[ "$source_hash" != "$tracked_hash" ]]; then
+		echo "Hash mismatch after copy; refusing to replace source." >&2
+		echo "source  $source_hash" >&2
+		echo "tracked $tracked_hash" >&2
+		return 1
+	fi
+
+	echo "Track file:" >&2
+	echo "  source  $source_path" >&2
+	echo "  tracked $tracked_path" >&2
+	echo "Hashes match:" >&2
+	echo "  $source_hash" >&2
+
+	if ! confirm_explicit "Replace $source_path with symlink to tracked copy?"; then
+		echo "Cancelled." >&2
+		return 1
+	fi
+
+	if [[ -L "$source_path" || -e "$source_path" ]]; then
+		rm -f "$source_path"
+	fi
+	ln -s "$tracked_path" "$source_path"
+
+	if [[ ! -L "$source_path" ]]; then
+		echo "Failed to create symlink at $source_path" >&2
+		return 1
+	fi
+
+	repo_hash="$(hash_file "$tracked_path")"
+	if [[ "$repo_hash" != "$source_hash" ]]; then
+		echo "Tracked file changed unexpectedly after linking." >&2
+		return 1
+	fi
+
+	printf 'TRACKED %s -> %s\n' "$source_path" "$tracked_path"
+
+	if command -v git-go >/dev/null 2>&1; then
+		if confirm_explicit "Run git-go in $REPO_ROOT now?"; then
+			(
+				cd "$REPO_ROOT"
+				exec git-go
+			)
+		fi
+	fi
 }
 
 target_path_for() {
@@ -371,6 +494,10 @@ main() {
 		bootstrap)
 			shift
 			bootstrap "$@"
+			;;
+		add)
+			shift
+			add_tracked_file "$@"
 			;;
 		zshrc-doctor)
 			shift
