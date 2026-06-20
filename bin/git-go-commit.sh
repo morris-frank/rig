@@ -264,7 +264,7 @@ if ! $yes; then
   done
 fi
 
-run_quiet "committing" git commit -m "$msg"
+run_git_commit_quiet "committing" git commit -m "$msg"
 ok "committed"
 
 # ── offer to push if a remote exists ─────────────────────────────────────────

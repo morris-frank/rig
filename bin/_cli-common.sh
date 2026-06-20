@@ -448,6 +448,49 @@ run_capture_quiet() {
   fi
 }
 
+pre_commit_failed_hooks() {
+  awk '
+    /^- hook id:/ {
+      sub(/^- hook id:[[:space:]]*/, "", $0)
+      if (!seen[$0]++) hooks[++count] = $0
+    }
+    END {
+      for (i = 1; i <= count; i++) print hooks[i]
+    }
+  '
+}
+
+show_git_commit_failure() {
+  local log_path=$1 hooks summary
+  hooks=$(pre_commit_failed_hooks <"$log_path" || true)
+  if [[ -n "$hooks" ]]; then
+    summary=$(printf '%s\n' "$hooks" | paste -sd ', ' -)
+    warn "pre-commit failed: $summary"
+  fi
+  cat "$log_path" >&2
+}
+
+run_git_commit_quiet() {
+  local title=$1
+  shift
+
+  if [[ "${verbose:-false}" == true ]]; then
+    say "$(style_text faint "→ $title")"
+    "$@"
+    return
+  fi
+
+  local log
+  log=$(mktemp "${TMPDIR:-/tmp}/git-commit.XXXXXX")
+  if cli_can_gum; then
+    cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
+      { show_git_commit_failure "$log"; rm -f "$log"; return 1; }
+  else
+    "$@" >"$log" 2>&1 || { show_git_commit_failure "$log"; rm -f "$log"; return 1; }
+  fi
+  rm -f "$log"
+}
+
 detect_project_type() {
   local root=${1:-.}
   local has_node=false has_python=false
