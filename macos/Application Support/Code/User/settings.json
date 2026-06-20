@@ -1,0 +1,174 @@
+{
+  "workbench.colorTheme": "Ayu Mirage Bordered",
+  "workbench.preferredLightColorTheme": "Ayu Light Bordered",
+  "workbench.preferredDarkColorTheme": "Ayu Mirage Bordered",
+  "editor.inlineSuggest.enabled": true,
+  "security.workspace.trust.untrustedFiles": "open",
+  "git.autofetch": true,
+  "git.confirmSync": false,
+  "[python]": {
+    "editor.defaultFormatter": "ms-python.black-formatter"
+  },
+  "black-formatter.args": [
+    "--line-length=140"
+  ],
+  "prettier.printWidth": 140,
+  "editor.rulers": [
+    26,
+    80,
+    140
+  ],
+  "editor.minimap.enabled": false,
+  "editor.fontFamily": "Source Code Pro",
+  "editor.fontSize": 13,
+  "editor.renderWhitespace": "all",
+  "breadcrumbs.icons": false,
+  "explorer.autoReveal": false,
+  "workbench.iconTheme": "ayu",
+  "editor.copyWithSyntaxHighlighting": false,
+  "workbench.tree.renderIndentGuides": "none",
+  "files.defaultLanguage": "${activeEditorLanguage}",
+  "git.openRepositoryInParentFolders": "never",
+  "files.exclude": {
+    "**/__pycache__": true,
+    "work-dir": true,
+    "**/cached": true,
+    "**/.pytest_cache": true,
+    "**/*egg-info": true
+  },
+  "jupyter.askForKernelRestart": false,
+  "explorer.confirmDragAndDrop": false,
+  "git.enableSmartCommit": true,
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "workbench.startupEditor": "none",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "typescript.updateImportsOnFileMove.enabled": "never",
+  "javascript.updateImportsOnFileMove.enabled": "never",
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[json]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[html]": {
+    "editor.defaultFormatter": "vscode.html-language-features"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "jupyter.widgetScriptSources": [
+    "jsdelivr.com",
+    "unpkg.com"
+  ],
+  "interactiveWindow.executeWithShiftEnter": true,
+  "redhat.telemetry.enabled": false,
+  "dart.flutterHotReloadOnSave": "allIfDirty",
+  "dart.debugExternalPackageLibraries": false,
+  "dart.debugSdkLibraries": false,
+  "workbench.sideBar.location": "right",
+  "dart.openDevTools": "flutter",
+  "[dockercompose]": {
+    "editor.autoIndent": "advanced",
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.insertSpaces": true,
+    "editor.tabSize": 2
+  },
+  "[firerules code]": {
+    "editor.codeActionsOnSave": {},
+    "editor.formatOnSave": false
+  },
+  "[github-actions-workflow]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml"
+  },
+  "[jsonc]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[shellscript]": {
+    "editor.defaultFormatter": "foxundermoon.shell-format"
+  },
+  "[svg]": {
+    "editor.defaultFormatter": "jock.svg"
+  },
+  "css.validate": false,
+  "cursor.cpp.disabledLanguages": [
+    "plaintext",
+    "markdown",
+    "scminput"
+  ],
+  "cursor.cpp.enablePartialAccepts": true,
+  "cursor.windowSwitcher.sidebarHoverCollapsed": true,
+  "dart.documentation": "summary",
+  "dart.previewFlutterUiGuides": true,
+  "dart.showTodos": true,
+  "debug.showInStatusBar": "never",
+  "editor.codeActionsOnSave": {
+    "source.fixAll": "explicit",
+    "source.organizeImports": "always",
+    "source.sortMembers": "explicit"
+  },
+  "editor.formatOnSave": true,
+  "editor.wrappingStrategy": "advanced",
+  "firebase.coverageFile": "",
+  "formatFiles.runOrganizeImports": true,
+  "git.blame.statusBarItem.enabled": false,
+  "git.pruneOnFetch": true,
+  "gitlens.currentLine.format": "${author} • ${agoOrDate}",
+  "gitlens.heatmap.ageThreshold": 14,
+  "gitlens.hovers.currentLine.over": "line",
+  "gitlens.plusFeatures.enabled": false,
+  "html.format.wrapAttributes": "force-aligned",
+  "less.validate": false,
+  "prettier.configPath": "~/.prettierrc",
+  "prettier.singleAttributePerLine": true,
+  "prettier.trailingComma": "none",
+  "python.terminal.activateEnvInCurrentTerminal": true,
+  "scss.validate": false,
+  "svg.minify.cleanupAttrs": true,
+  "svg.minify.cleanupEnableBackground": true,
+  "svg.minify.cleanupIDs": true,
+  "svg.minify.cleanupNumericValues": true,
+  "svg.minify.collapseGroups": true,
+  "svg.minify.convertStyleToAttrs": true,
+  "svg.minify.inlineStyles": true,
+  "svg.preview.background": "transparent",
+  "svg.preview.mode": "svg",
+  "terminal.integrated.inheritEnv": false,
+  "terminal.integrated.scrollback": 5000,
+  "workbench.editor.enablePreview": false,
+  "workbench.editorAssociations": {
+    "*.svg": "default"
+  },
+  "workbench.secondarySideBar.showLabels": false,
+  "dart.shareDevToolsWithFlutter": false,
+  "todo-tree.general.statusBar": "total",
+  "todo-tree.highlights.useColourScheme": true,
+  "[sql]": {
+    "editor.formatOnSave": false
+  },
+  "git.replaceTagsWhenPull": true,
+  "git.blame.editorDecoration.enabled": true,
+  "gitlens.currentLine.enabled": false,
+  "todo-tree.general.tagGroups": {},
+  "window.autoDetectColorScheme": true,
+  "shellformat.effectLanguages": [
+    "shellscript",
+    "dockerfile",
+    "dotenv",
+    "hosts",
+    "jvmoptions",
+    "ignore",
+    "gitignore",
+    "properties",
+    "spring-boot-properties",
+    "azcli",
+    "bats"
+  ],
+  "editor.accessibilitySupport": "off"
+}

@@ -21,18 +21,41 @@ REPO_URL="${MAURICE_REPO_URL:-https://github.com/morris-frank/.config.git}"
 INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
 # shellcheck source=_cli-common.sh
 source "$SCRIPT_DIR/_cli-common.sh"
+# shellcheck source=_maurice-art.sh
+source "$SCRIPT_DIR/_maurice-art.sh"
 
 usage() {
   cat <<'EOF'
 Usage:
   maurice
   maurice doctor [all|zsh|brew|links|ui]
-  maurice investigate [bins]
-  maurice bootstrap
+  maurice init
   maurice add <file>
-  maurice links list
-  maurice links apply
+  maurice list
+  maurice apply
 EOF
+}
+
+should_show_maurice_intro() {
+  [[ "${MAURICE_NO_ANIMATION:-0}" != "1" ]] || return 1
+  [[ -t 1 ]] || return 1
+}
+
+show_maurice_help_screen() {
+  usage
+}
+
+show_maurice_home_screen() {
+  if should_show_maurice_intro; then
+    maurice_play_intro_once full
+    printf '\033[2J\033[H'
+  fi
+  show_maurice_help_screen
+}
+
+show_maurice_command_banner() {
+  should_show_maurice_intro || return 0
+  maurice_print_command_banner
 }
 
 canonicalize_path() {
@@ -86,7 +109,7 @@ iter_sources() {
   done < <(
     find "$root" \
       \( -path '*/__pycache__' -o -path '*/.git' -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
-      \( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print
+      \( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' ! -name '_maurice-art.sh' -print
   ) | sort -u
 }
 
@@ -227,6 +250,7 @@ iter_cli_sources() {
     ! -name '*.md' \
     ! -name '*.txt' \
     ! -name '_cli-common.sh' \
+    ! -name '_maurice-art.sh' \
     ! -name '_cli_ui.py' \
     -print | sort
 }
@@ -293,18 +317,6 @@ doctor_cli_ui() {
   return "$status"
 }
 
-investigate_bins() {
-  local source_path rel_path command_name target_path kind ui_contract
-  printf '%-16s %-8s %-14s %s\n' "command" "kind" "ui" "source"
-  while IFS= read -r source_path; do
-    rel_path="${source_path#$REPO_ROOT/}"
-    command_name=$(basename "${source_path%.*}")
-    kind=$(cli_runtime_kind "$source_path")
-    ui_contract=$(cli_ui_contract "$source_path")
-    printf '%-16s %-8s %-14s %s\n' "$command_name" "$kind" "$ui_contract" "$rel_path"
-  done < <(iter_cli_sources)
-}
-
 run_doctor() {
   local scope="${1:-all}"
   local status=0
@@ -321,7 +333,7 @@ run_doctor() {
       doctor_cli_ui || status=$?
       echo
       echo "== links =="
-      doctor_links all || status=$?
+      render_links all || status=$?
       ;;
     zsh)
       zshrc_doctor || status=$?
@@ -330,7 +342,7 @@ run_doctor() {
       brew_health || status=$?
       ;;
     links)
-      doctor_links all || status=$?
+      render_links all || status=$?
       ;;
     ui)
       doctor_cli_ui || status=$?
@@ -583,16 +595,6 @@ render_links() {
   )
 }
 
-list_links() {
-  local scope="${1:-all}"
-  render_links "$scope"
-}
-
-doctor_links() {
-  local scope="${1:-all}"
-  render_links "$scope"
-}
-
 backup_target() {
   local target_path="$1"
   local backup_path="$BACKUP_ROOT/$(timestamp)$target_path"
@@ -651,15 +653,15 @@ apply_links() {
   done < <(iter_sources "$scope")
 }
 
-bootstrap() {
+init_maurice() {
   (($# == 0)) || {
     case "${1:-}" in
       -h | --help)
-        printf 'Usage: maurice bootstrap\n'
+        printf 'Usage: maurice init\n'
         return 0
         ;;
       *)
-        echo "Unknown bootstrap argument: $1" >&2
+        echo "Unknown init argument: $1" >&2
         return 1
         ;;
     esac
@@ -679,53 +681,46 @@ bootstrap() {
   fi
 
   echo "Linking managed files into $HOME"
-  "$INSTALL_DIR/home/.local/bin/maurice.sh" links apply
+  "$INSTALL_DIR/home/.local/bin/maurice.sh" apply
 
   echo
   echo "Installed into $INSTALL_DIR"
   echo "Inspect link state with:"
   echo "  $INSTALL_DIR/home/.local/bin/maurice.sh doctor links"
   echo "Repair links with:"
-  echo "  $INSTALL_DIR/home/.local/bin/maurice.sh links apply"
+  echo "  $INSTALL_DIR/home/.local/bin/maurice.sh apply"
 }
 
 main() {
   if (($# == 0)); then
-    usage >&2
-    exit 1
+    show_maurice_home_screen
+    exit 0
   fi
+
+  show_maurice_command_banner
 
   case "${1:-}" in
     doctor)
       shift
       run_doctor "${1:-all}"
       ;;
-    investigate)
-      case "${2:-bins}" in
-        bins) investigate_bins ;;
-        *)
-          usage >&2
-          exit 1
-          ;;
-      esac
-      ;;
-    bootstrap)
+    init)
       shift
-      bootstrap "$@"
+      init_maurice "$@"
       ;;
     add)
       shift
       add_tracked_file "$@"
       ;;
-    links)
-      case "${2:-}" in
-        list) list_links all ;;
-        apply) apply_links all ;;
-        *)
-          usage >&2
-          exit 1
-          ;;
-      esac
+    list)
+      render_links all
+      ;;
+    apply)
+      apply_links all
+      ;;
+    investigate | bootstrap | links)
+      usage >&2
+      exit 1
       ;;
     *)
       usage >&2
