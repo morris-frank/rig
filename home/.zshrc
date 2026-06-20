@@ -73,7 +73,6 @@ bindkey "^[^?" backward-kill-word
 # -----------------------------------------------------------------------------
 # PATH
 # -----------------------------------------------------------------------------
-export PATH="$HOME/.local/bin:$PATH"
 export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
 export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
 
@@ -82,6 +81,7 @@ case ":$PATH:" in
 *":$PNPM_HOME:"*) ;;
 *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
+export PATH="$HOME/.local/bin:$PATH"
 
 # -----------------------------------------------------------------------------
 # Tool shims / version managers
@@ -141,8 +141,6 @@ bashcompinit
 
 [[ -f '/opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo' ]] &&
 	source '/opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo'
-
-export PROJ_DATA="/opt/homebrew/opt/proj/share/proj"
 
 source <(fzf --zsh)
 

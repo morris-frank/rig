@@ -28,33 +28,60 @@ Usage:
   maurice bootstrap [--link]
   maurice add <file>
   maurice links list
-  maurice links doctor
   maurice links apply
   maurice bins list
-  maurice bins doctor
   maurice bins apply
 EOF
 }
 
+canonicalize_path() {
+	local input_path="$1"
+	local dir base
+
+	dir="$(cd "$(dirname "$input_path")" && pwd -P)"
+	base="$(basename "$input_path")"
+	printf '%s/%s\n' "$dir" "$base"
+}
+
+is_ignored_source() {
+	local source_path="$1"
+	local canonical_path canonical_rel
+
+	canonical_path="$(canonicalize_path "$source_path")"
+	case "$canonical_path" in
+		"$REPO_ROOT"/*)
+			canonical_rel="${canonical_path#$REPO_ROOT/}"
+			if [[ -n "$(git -C "$REPO_ROOT" ls-files -ci --exclude-standard --cached --others -- "$canonical_rel" 2>/dev/null)" ]]; then
+				return 0
+			fi
+			;;
+	esac
+
+	return 1
+}
+
 iter_sources() {
 	local scope="${1:-all}"
+	local root
 
 	case "$scope" in
-		all)
-			find "$HOME_ROOT" \
-				\( -path '*/__pycache__' -o -name '*.pyc' \) -prune -o \
-				\( -type f -o -type l \) ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print | sort
-			;;
-		bins)
-			find "$HOME_ROOT/.local/bin" \
-				\( -path '*/__pycache__' -o -name '*.pyc' \) -prune -o \
-				\( -type f -o -type l \) ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print | sort
-			;;
+		all) root="$HOME_ROOT" ;;
+		bins) root="$HOME_ROOT/.local/bin" ;;
 		*)
 			echo "Unknown source scope: $scope" >&2
 			exit 1
 			;;
 	esac
+
+	while IFS= read -r source_path; do
+		if ! is_ignored_source "$source_path"; then
+			printf '%s\n' "$source_path"
+		fi
+	done < <(
+		find -L "$root" \
+			\( -path '*/__pycache__' -o -name '*.pyc' \) -prune -o \
+			-type f ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print
+	) | sort -u
 }
 
 timestamp() {
@@ -103,7 +130,6 @@ zshrc_doctor() {
 	local missing=0
 	local pnpm_home="${PNPM_HOME:-$HOME/Library/pnpm}"
 	local mamba_root_prefix="${MAMBA_ROOT_PREFIX:-$HOME/mamba}"
-	local proj_data="${PROJ_DATA:-/opt/homebrew/opt/proj/share/proj}"
 
 	local bins=(
 		brew
@@ -151,7 +177,6 @@ zshrc_doctor() {
 		"/opt/homebrew/opt/postgresql@15/bin"
 		"$pnpm_home"
 		"$mamba_root_prefix"
-		"$proj_data"
 		"$HOME/.config/shell/env.zsh"
 		"$HOME/.config/shell/secrets.zsh"
 	)
@@ -509,8 +534,8 @@ bootstrap() {
 
 main() {
 	if (($# == 0)); then
-		run_doctor all
-		exit $?
+		usage >&2
+		exit 1
 	fi
 
 	case "${1:-}" in
@@ -529,7 +554,6 @@ main() {
 		links)
 			case "${2:-}" in
 				list) list_links all ;;
-				doctor) doctor_links all ;;
 				apply) apply_links all ;;
 				*) usage >&2; exit 1 ;;
 			esac
@@ -537,7 +561,6 @@ main() {
 		bins)
 			case "${2:-}" in
 				list) list_links bins ;;
-				doctor) doctor_links bins ;;
 				apply) apply_links bins ;;
 				*) usage >&2; exit 1 ;;
 			esac
