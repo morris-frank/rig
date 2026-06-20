@@ -23,10 +23,10 @@ INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
 usage() {
 	cat <<'EOF'
 Usage:
+  maurice
+  maurice doctor [all|zsh|brew|bins|links]
   maurice bootstrap [--link]
   maurice add <file>
-  maurice zshrc-doctor
-  maurice brew-health
   maurice links list
   maurice links doctor
   maurice links apply
@@ -199,24 +199,47 @@ zshrc_doctor() {
 }
 
 brew_health() {
-	echo "== doctor =="
-	brew doctor
+	echo "== brew bundle check --global =="
+	brew bundle check --global
+}
 
-	echo
-	echo "== outdated =="
-	brew outdated
+run_doctor() {
+	local scope="${1:-all}"
+	local status=0
 
-	echo
-	echo "== leaves =="
-	brew leaves
+	case "$scope" in
+		all)
+			echo "== zsh =="
+			zshrc_doctor || status=$?
+			echo
+			echo "== brew =="
+			brew_health || status=$?
+			echo
+			echo "== bins =="
+			doctor_links bins || status=$?
+			echo
+			echo "== links =="
+			doctor_links all || status=$?
+			;;
+		zsh)
+			zshrc_doctor || status=$?
+			;;
+		brew)
+			brew_health || status=$?
+			;;
+		bins)
+			doctor_links bins || status=$?
+			;;
+		links)
+			doctor_links all || status=$?
+			;;
+		*)
+			echo "Unknown doctor scope: $scope" >&2
+			return 1
+			;;
+	esac
 
-	echo
-	echo "== autoremove candidates =="
-	brew autoremove --dry-run
-
-	echo
-	echo "== cleanup candidates =="
-	brew cleanup --dry-run
+	return "$status"
 }
 
 add_tracked_file() {
@@ -486,11 +509,15 @@ bootstrap() {
 
 main() {
 	if (($# == 0)); then
-		usage >&2
-		exit 1
+		run_doctor all
+		exit $?
 	fi
 
 	case "${1:-}" in
+		doctor)
+			shift
+			run_doctor "${1:-all}"
+			;;
 		bootstrap)
 			shift
 			bootstrap "$@"
@@ -498,14 +525,6 @@ main() {
 		add)
 			shift
 			add_tracked_file "$@"
-			;;
-		zshrc-doctor)
-			shift
-			zshrc_doctor "$@"
-			;;
-		brew-health)
-			shift
-			brew_health "$@"
 			;;
 		links)
 			case "${2:-}" in

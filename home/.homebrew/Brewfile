@@ -98,6 +98,23 @@ cask "google-earth-pro" # Geographic visualisation tool
 cask "iina" # Media player
 
 # ------------------------------------------------------------------------------
+# Fonts
+# ------------------------------------------------------------------------------
+
+cask "font-jetbrains-mono-nerd-font"
+cask "font-fira-code-nerd-font"
+cask "font-fira-mono-nerd-font"
+cask "font-geist-mono-nerd-font"
+cask "font-jetbrains-mono-nerd-font"
+cask "font-fira-code-nerd-font"
+cask "font-fira-mono-nerd-font"
+cask "font-geist-mono-nerd-font"
+cask "font-jetbrains-mono-nerd-font"
+cask "font-fira-code-nerd-font"
+cask "font-fira-mono-nerd-font"
+cask "font-geist-mono-nerd-font"
+
+# ------------------------------------------------------------------------------
 # Desktop Applications
 # ------------------------------------------------------------------------------
 
