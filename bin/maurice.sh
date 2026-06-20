@@ -84,9 +84,9 @@ iter_sources() {
 			printf '%s\n' "$source_path"
 		fi
 	done < <(
-		find -L "$root" \
+		find "$root" \
 			\( -path '*/__pycache__' -o -path '*/.git' -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
-			-type f ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print
+			\( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print
 	) | sort -u
 }
 
@@ -444,50 +444,153 @@ target_path_for() {
 	printf '%s\n' "$HOME/$target_rel_path"
 }
 
+source_rel_path_for() {
+	local source_path="$1"
+	printf '%s\n' "${source_path#$HOME_ROOT/}"
+}
+
+target_rel_path_for() {
+	local source_path="$1"
+	local target_path
+	target_path="$(target_path_for "$source_path")"
+	printf '%s\n' "${target_path#$HOME/}"
+}
+
+validate_source_link() {
+	local source_path="$1"
+	local link_target link_dir target_dir target_base resolved_dir resolved_target
+
+	[[ -L "$source_path" ]] || return 0
+
+	link_target="$(readlink "$source_path")"
+	if [[ "$link_target" == /* ]]; then
+		echo "absolute symlink target: $link_target" >&2
+		return 1
+	fi
+
+	link_dir="$(cd "$(dirname "$source_path")" && pwd -P)"
+	target_dir="$(dirname "$link_target")"
+	target_base="$(basename "$link_target")"
+
+	if ! resolved_dir="$(cd "$link_dir" && cd "$target_dir" 2>/dev/null && pwd -P)"; then
+		echo "broken relative symlink target: $link_target" >&2
+		return 1
+	fi
+	resolved_target="$resolved_dir/$target_base"
+
+	if [[ ! -e "$resolved_target" && ! -L "$resolved_target" ]]; then
+		echo "broken relative symlink target: $link_target -> $resolved_target" >&2
+		return 1
+	fi
+
+	case "$resolved_target" in
+		"$REPO_ROOT"/*) ;;
+		*)
+			echo "symlink target escapes repo: $link_target -> $resolved_target" >&2
+			return 1
+			;;
+	esac
+}
+
+validate_managed_sources() {
+	local scope="${1:-all}"
+	local source_path rel_path status=0
+
+	while IFS= read -r source_path; do
+		if [[ -L "$source_path" ]]; then
+			rel_path="$(source_rel_path_for "$source_path")"
+			if ! validate_source_link "$source_path"; then
+				echo "Invalid managed symlink source: $rel_path" >&2
+				status=1
+			fi
+		fi
+	done < <(iter_sources "$scope")
+
+	return "$status"
+}
+
 confirm_link() {
 	local target_path="$1"
 	local source_path="$2"
 	confirm "Link $target_path -> $source_path?"
 }
 
+link_status_for() {
+	local source_path="$1"
+	local target_path current_target
+
+	target_path="$(target_path_for "$source_path")"
+
+	if [[ -L "$source_path" ]] && ! validate_source_link "$source_path" >/dev/null 2>&1; then
+		printf '%s\n' "bad-source-link"
+	elif [[ ! -e "$source_path" ]]; then
+		printf '%s\n' "missing-source"
+	elif [[ -L "$target_path" ]]; then
+		current_target="$(readlink "$target_path")"
+		if [[ "$current_target" == "$source_path" ]]; then
+			printf '%s\n' "linked"
+		elif [[ -e "$target_path" ]]; then
+			printf '%s\n' "wrong-link"
+		else
+			printf '%s\n' "broken-link"
+		fi
+	elif [[ -e "$target_path" ]]; then
+		printf '%s\n' "plain-file"
+	else
+		printf '%s\n' "missing-target"
+	fi
+}
+
+render_link_status() {
+	local status="$1"
+	case "$status" in
+		linked) printf '%s' "" ;;
+		missing-target) printf '%s' "$(style_text warning '[missing] ')" ;;
+		missing-source|bad-source-link|wrong-link|broken-link|plain-file) printf '%s' "$(style_text danger "[$status] ")" ;;
+		*) printf '%s' "$(style_text danger "[$status] ")" ;;
+	esac
+}
+
+render_links() {
+	local scope="${1:-all}"
+	local source_path target_rel source_rel status
+	local prev_parts=()
+	local parts=()
+	local common last_index i indent
+
+	while IFS=$'\t' read -r target_rel source_rel status; do
+		IFS='/' read -r -a parts <<< "$target_rel"
+		last_index=$(( ${#parts[@]} - 1 ))
+		common=0
+
+		while (( common < last_index && common < ${#prev_parts[@]} )); do
+			[[ "${parts[$common]}" == "${prev_parts[$common]}" ]] || break
+			common=$((common + 1))
+		done
+
+		for (( i = common; i < last_index; i++ )); do
+			indent=$(( i * 2 ))
+			printf '%*s%s/\n' "$indent" '' "${parts[$i]}"
+		done
+
+		indent=$(( last_index * 2 ))
+		printf '%*s%s%s%s%s\n' "$indent" '' "$(render_link_status "$status")" "${parts[$last_index]}" "$(style_text faint ' -> ')" "$(style_text faint "$source_rel")"
+		prev_parts=("${parts[@]:0:$last_index}")
+	done < <(
+		while IFS= read -r source_path; do
+			printf '%s\t%s\t%s\n' "$(target_rel_path_for "$source_path")" "$(source_rel_path_for "$source_path")" "$(link_status_for "$source_path")"
+		done < <(iter_sources "$scope") | sort
+	)
+}
+
 list_links() {
 	local scope="${1:-all}"
-	local source_path rel_path target_path
-
-	while IFS= read -r source_path; do
-		rel_path="${source_path#$REPO_ROOT/}"
-		target_path="$(target_path_for "$source_path")"
-		printf '%s -> %s\n' "$rel_path" "$target_path"
-	done < <(iter_sources "$scope")
+	render_links "$scope"
 }
 
 doctor_links() {
 	local scope="${1:-all}"
-	local source_path rel_path target_path current_target status
-
-	while IFS= read -r source_path; do
-		rel_path="${source_path#$REPO_ROOT/}"
-		target_path="$(target_path_for "$source_path")"
-
-		if [[ ! -e "$source_path" ]]; then
-			status="missing-source"
-		elif [[ -L "$target_path" ]]; then
-			current_target="$(readlink "$target_path")"
-			if [[ "$current_target" == "$source_path" ]]; then
-				status="linked"
-			elif [[ -e "$target_path" ]]; then
-				status="wrong-link"
-			else
-				status="broken-link"
-			fi
-		elif [[ -e "$target_path" ]]; then
-			status="plain-file"
-		else
-			status="missing-target"
-		fi
-
-		printf '%-14s %s -> %s\n' "$status" "$rel_path" "$target_path"
-	done < <(iter_sources "$scope")
+	render_links "$scope"
 }
 
 backup_target() {
@@ -503,10 +606,15 @@ apply_links() {
 	local scope="${1:-all}"
 	local source_path target_path current_target
 
+	validate_managed_sources "$scope" || {
+		echo "Refusing to apply managed links until invalid source symlinks are fixed." >&2
+		exit 1
+	}
+
 	while IFS= read -r source_path; do
 		target_path="$(target_path_for "$source_path")"
 
-		if [[ ! -e "$source_path" ]]; then
+		if [[ ! -e "$source_path" && ! -L "$source_path" ]]; then
 			echo "Missing source: $source_path" >&2
 			exit 1
 		fi
@@ -528,6 +636,8 @@ apply_links() {
 
 		if [[ -L "$target_path" ]]; then
 			rm "$target_path"
+		elif [[ -d "$target_path" ]]; then
+			backup_target "$target_path"
 		elif [[ -e "$target_path" ]]; then
 			if cmp -s "$source_path" "$target_path"; then
 				rm "$target_path"

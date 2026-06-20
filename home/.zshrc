@@ -73,6 +73,9 @@ export PATH="$HOME/.local/bin:$PATH"
 # Keep before Python/Node-dependent aliases and functions.
 [[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
+eval "$(direnv hook zsh)"
+
+
 # -----------------------------------------------------------------------------
 # Core aliases
 # -----------------------------------------------------------------------------
