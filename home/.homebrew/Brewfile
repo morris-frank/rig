@@ -1,0 +1,177 @@
+# ------------------------------------------------------------------------------
+# Core CLI Tools
+# ------------------------------------------------------------------------------
+
+brew "atuin" # Improved shell history and sync
+brew "bat" # cat replacement with syntax highlighting
+brew "bitwarden-cli" # Bitwarden password manager CLI
+brew "duf" # Modern df replacement
+brew "dust" # Modern du replacement
+brew "entr" # Run commands when files change
+brew "eza" # Modern ls replacement
+brew "exiftool" # Read and write image metadata
+brew "fd" # Fast, user-friendly find replacement
+brew "fzf" # Fuzzy finder for files, commands, and text
+brew "htop" # Interactive process viewer
+brew "jq" # JSON processor
+brew "pieces-cli" # Pieces knowledge management CLI
+brew "ripgrep" # Fast recursive text search
+brew "shfmt" # Shell script formatter
+brew "sshpass" # Non-interactive SSH password authentication
+brew "tag" # Manage macOS Finder tags
+brew "tmux" # Terminal multiplexer
+brew "trash", link: true # Move files to Trash from the CLI
+brew "visidata" # Terminal spreadsheet and data explorer
+brew "wget" # Download files over HTTP(S)
+brew "yq" # YAML, JSON and structured-data processor
+brew "zoxide" # Smarter cd command
+brew "zsh" # Z shell
+
+uv "llm" # LLM command-line interface
+uv "tavily-cli" # Tavily search CLI
+
+npm "@hubspot/cli" # HubSpot platform CLI
+npm "docx" # DOCX document generation tools
+npm "purgecss" # Remove unused CSS
+npm "stylelint" # CSS linter
+
+# ------------------------------------------------------------------------------
+# Development
+# ------------------------------------------------------------------------------
+
+brew "cmake" # Cross-platform build system
+brew "cocoapods" # Dependency manager for iOS projects
+brew "gh" # GitHub command-line tool
+brew "git" # Distributed version control
+brew "git-delta" # Syntax-highlighted git diffs
+brew "git-extras" # Additional Git commands
+brew "git-lfs" # Large-file support for Git
+brew "gmp" # Arbitrary-precision arithmetic library
+brew "node" # JavaScript runtime
+brew "pkgconf" # Build dependency metadata
+brew "pnpm" # Fast Node.js package manager
+brew "postgresql@15", restart_service: :changed # PostgreSQL database server
+brew "r" # Statistical computing environment
+brew "rust" # Rust programming language
+brew "uv" # Python package and environment manager
+brew "xcodegen" # Generate Xcode projects from YAML
+
+cask "android-studio" # Android development environment
+cask "db-browser-for-sqlite" # SQLite database browser
+cask "iterm2" # Terminal emulator
+cask "powershell@preview" # PowerShell preview release
+cask "visual-studio-code" # Code editor
+
+# ------------------------------------------------------------------------------
+# Cloud & Infrastructure
+# ------------------------------------------------------------------------------
+
+tap "infisical/get-cli", trusted: true
+
+brew "doctl" # DigitalOcean CLI
+brew "infisical/get-cli/infisical" # Infisical secrets management CLI
+brew "rclone" # Sync files to cloud storage
+
+cask "gcloud-cli" # Google Cloud SDK
+cask "mullvad-vpn" # VPN client
+cask "ngrok" # Secure tunnels to localhost
+
+# ------------------------------------------------------------------------------
+# Media, Data & Scientific
+# ------------------------------------------------------------------------------
+
+brew "blockhash" # Perceptual image hashing
+brew "ffmpeg" # Audio and video processing toolkit
+brew "fluid-synth" # SoundFont synthesizer
+brew "id3v2" # Audio tag editor
+brew "imagemagick" # Image manipulation toolkit
+brew "librsvg" # SVG rendering tools
+brew "poppler" # PDF processing utilities
+brew "samtools" # Genomics BAM/CRAM toolkit
+brew "shapelib" # GIS shapefile utilities
+brew "ttfautohint" # TrueType font autohinter
+brew "typst" # Modern typesetting system
+
+cask "blender" # 3D modelling and rendering
+cask "gimp" # Image editor
+cask "google-earth-pro" # Geographic visualisation tool
+cask "iina" # Media player
+
+# ------------------------------------------------------------------------------
+# Desktop Applications
+# ------------------------------------------------------------------------------
+
+cask "adoptopenjdk" # Java Development Kit
+cask "amical" # AI dictation app
+cask "android-file-transfer" # Android file transfer utility
+cask "bluesnooze" # Disable Bluetooth wakeups
+cask "chatgpt" # ChatGPT desktop app
+cask "codex" # OpenAI coding agent
+cask "firefox" # Web browser
+cask "google-chrome" # Web browser
+cask "karabiner-elements" # Keyboard remapping
+cask "localsend" # Local file transfer
+cask "macdroid" # Android integration for macOS
+cask "microsoft-auto-update" # Microsoft update service
+cask "microsoft-outlook" # Email client
+cask "microsoft-teams" # Collaboration platform
+cask "music-decoy" # Music app blocker
+cask "notion" # Notes and workspace
+cask "qlmarkdown" # Markdown Quick Look plugin
+cask "rectangle" # Window management
+cask "slack" # Team chat
+cask "spotify" # Music streaming
+cask "syntax-highlight" # Source code Quick Look plugin
+cask "telegram" # Messaging app
+cask "the-unarchiver" # Archive extraction utility
+cask "tor-browser" # Privacy-focused browser
+cask "transmission" # BitTorrent client
+cask "ukelele" # Keyboard layout editor
+
+# ------------------------------------------------------------------------------
+# VS Code Extensions
+# ------------------------------------------------------------------------------
+
+vscode "anysphere.cursorpyright" # Pyright support for Cursor
+vscode "anysphere.remote-containers" # Remote containers
+vscode "anysphere.remote-ssh" # Remote SSH
+vscode "bradlc.vscode-tailwindcss" # Tailwind CSS support
+vscode "dart-code.dart-code" # Dart language support
+vscode "dart-code.flutter" # Flutter development
+vscode "databricks.neon-local-connect" # Neon local database integration
+vscode "eamodio.gitlens" # Enhanced Git insights
+vscode "ecmel.vscode-html-css" # HTML/CSS intelligence
+vscode "esbenp.prettier-vscode" # Prettier formatter
+vscode "fortran-lang.linter-gfortran" # Fortran linting
+vscode "foxundermoon.shell-format" # Shell formatting
+vscode "gruntfuggly.todo-tree" # TODO explorer
+vscode "james-yu.latex-workshop" # LaTeX tooling
+vscode "jbockle.jbockle-format-files" # Batch formatting
+vscode "jock.svg" # SVG preview
+vscode "me-dutour-mathieu.vscode-firebase" # Firebase integration
+vscode "mechatroner.rainbow-csv" # CSV visualisation
+vscode "ms-azuretools.vscode-containers" # Container tooling
+vscode "ms-azuretools.vscode-docker" # Docker support
+vscode "ms-python.black-formatter" # Black formatter
+vscode "ms-python.debugpy" # Python debugger
+vscode "ms-python.isort" # Import sorting
+vscode "ms-python.python" # Python support
+vscode "ms-toolsai.jupyter-keymap" # Jupyter shortcuts
+vscode "ms-toolsai.jupyter-renderers" # Notebook renderers
+vscode "ms-toolsai.jupyter" # Jupyter notebooks
+vscode "ms-toolsai.vscode-jupyter-cell-tags" # Cell tags
+vscode "ms-toolsai.vscode-jupyter-slideshow" # Notebook slides
+vscode "ms-vscode-remote.vscode-remote-extensionpack" # Remote development
+vscode "ms-vscode.live-server" # Local web server
+vscode "ms-vscode.remote-server" # Remote server support
+vscode "ms-vscode.vscode-typescript-next" # TypeScript nightly
+vscode "mtxr.sqltools" # SQL client
+vscode "njpwerner.autodocstring" # Python docstrings
+vscode "openai.chatgpt" # ChatGPT integration
+vscode "redhat.vscode-yaml" # YAML support
+vscode "streetsidesoftware.code-spell-checker" # Spell checker
+vscode "stylelint.vscode-stylelint" # CSS linting
+vscode "tamasfe.even-better-toml" # TOML support
+vscode "teabyii.ayu" # Ayu theme
+vscode "yoavbls.pretty-ts-errors" # Improved TypeScript errors
+vscode "yzhang.markdown-all-in-one" # Markdown productivity
