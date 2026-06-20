@@ -26,14 +26,12 @@ usage() {
 	cat <<'EOF'
 Usage:
   maurice
-  maurice doctor [all|zsh|brew|bins|links|ui]
+  maurice doctor [all|zsh|brew|links|ui]
   maurice investigate [bins]
-  maurice bootstrap [--link]
+  maurice bootstrap
   maurice add <file>
   maurice links list
   maurice links apply
-  maurice bins list
-  maurice bins apply
 EOF
 }
 
@@ -52,9 +50,15 @@ is_ignored_source() {
 
 	canonical_path="$(canonicalize_path "$source_path")"
 	case "$canonical_path" in
+		"$HOME_ROOT/.local/bin/"*.md)
+			return 0
+			;;
+	esac
+
+	case "$canonical_path" in
 		"$REPO_ROOT"/*)
 			canonical_rel="${canonical_path#$REPO_ROOT/}"
-			if [[ -n "$(git -C "$REPO_ROOT" ls-files -ci --exclude-standard --cached --others -- "$canonical_rel" 2>/dev/null)" ]]; then
+			if git -C "$REPO_ROOT" check-ignore -q "$canonical_rel" 2>/dev/null; then
 				return 0
 			fi
 			;;
@@ -69,7 +73,6 @@ iter_sources() {
 
 	case "$scope" in
 		all) root="$HOME_ROOT" ;;
-		bins) root="$HOME_ROOT/.local/bin" ;;
 		*)
 			echo "Unknown source scope: $scope" >&2
 			exit 1
@@ -82,8 +85,8 @@ iter_sources() {
 		fi
 	done < <(
 		find -L "$root" \
-			\( -path '*/__pycache__' -o -name '*.pyc' \) -prune -o \
-			-type f ! -name '*.md' ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print
+			\( -path '*/__pycache__' -o -path '*/.git' -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
+			-type f ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' -print
 	) | sort -u
 }
 
@@ -317,9 +320,6 @@ run_doctor() {
 			echo "== ui =="
 			doctor_cli_ui || status=$?
 			echo
-			echo "== bins =="
-			doctor_links bins || status=$?
-			echo
 			echo "== links =="
 			doctor_links all || status=$?
 			;;
@@ -328,9 +328,6 @@ run_doctor() {
 			;;
 		brew)
 			brew_health || status=$?
-			;;
-		bins)
-			doctor_links bins || status=$?
 			;;
 		links)
 			doctor_links all || status=$?
@@ -545,15 +542,10 @@ apply_links() {
 }
 
 bootstrap() {
-	local run_link=0
-
-	while (($#)); do
-		case "$1" in
-			--link)
-				run_link=1
-				;;
+	(($# == 0)) || {
+		case "${1:-}" in
 			-h|--help)
-				printf 'Usage: maurice bootstrap [--link]\n'
+				printf 'Usage: maurice bootstrap\n'
 				return 0
 				;;
 			*)
@@ -561,8 +553,7 @@ bootstrap() {
 				return 1
 				;;
 		esac
-		shift
-	done
+	}
 
 	mkdir -p "$(dirname "$INSTALL_DIR")"
 
@@ -577,21 +568,15 @@ bootstrap() {
 		git clone "$REPO_URL" "$INSTALL_DIR"
 	fi
 
-	echo "Linking managed bin scripts into $HOME/.local/bin"
-	"$INSTALL_DIR/home/.local/bin/maurice.sh" bins apply
+	echo "Linking managed files into $HOME"
+	"$INSTALL_DIR/home/.local/bin/maurice.sh" links apply
 
-	if [[ $run_link -eq 1 ]]; then
-		"$INSTALL_DIR/home/.local/bin/maurice.sh" links apply
-	else
-		echo
-		echo "Installed into $INSTALL_DIR"
-		echo "Managed bins are now linked in:"
-		echo "  $HOME/.local/bin"
-		echo "Inspect link state with:"
-		echo "  $INSTALL_DIR/home/.local/bin/maurice.sh links doctor"
-		echo "Apply or repair links with:"
-		echo "  $INSTALL_DIR/home/.local/bin/maurice.sh links apply"
-	fi
+	echo
+	echo "Installed into $INSTALL_DIR"
+	echo "Inspect link state with:"
+	echo "  $INSTALL_DIR/home/.local/bin/maurice.sh doctor links"
+	echo "Repair links with:"
+	echo "  $INSTALL_DIR/home/.local/bin/maurice.sh links apply"
 }
 
 main() {
@@ -623,13 +608,6 @@ main() {
 			case "${2:-}" in
 				list) list_links all ;;
 				apply) apply_links all ;;
-				*) usage >&2; exit 1 ;;
-			esac
-			;;
-		bins)
-			case "${2:-}" in
-				list) list_links bins ;;
-				apply) apply_links bins ;;
 				*) usage >&2; exit 1 ;;
 			esac
 			;;

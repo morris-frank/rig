@@ -103,18 +103,16 @@ notion-import-csv <csv_path> [--db-title TITLE] [--rate-sleep SEC] [--dry-run]
 ### maurice
 
 ```bash
-maurice bootstrap [--link]
-maurice doctor [all|zsh|brew|bins|links|ui]
+maurice bootstrap
+maurice doctor [all|zsh|brew|links|ui]
 maurice investigate bins
 maurice links list|apply
-maurice bins list|apply
 ```
 
-- `bootstrap`: clones or updates the dotfiles checkout, then links the managed bin tools.
+- `bootstrap`: clones or updates the dotfiles checkout, then applies the full managed link set.
 - `doctor ui`: verifies `gum` availability and reports whether each managed CLI is on the shared shell or Python UI path.
 - `investigate bins`: prints the current inventory of managed bin commands, runtime kind, and UI contract.
-- `links`: manages the wider `home/` symlink set.
-- `bins`: manages only the `home/.local/bin` tool links.
+- `links`: manages the tracked `home/` symlink set, including `~/.local/bin` and `~/.codex/memories`.
 
 ---
 
