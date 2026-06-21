@@ -1,4 +1,5 @@
 [env]
+STARSHIP_CONFIG = "{{env.HOME}}/.config/starship/atlas.toml"
 GUM_STYLE_FOREGROUND = "#FAF8F5"
 
 # confirm
