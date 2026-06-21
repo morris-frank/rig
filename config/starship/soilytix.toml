@@ -15,6 +15,9 @@ lime    = "#86eb22"
 border  = "#8fb0a6"
 muted   = "#837e75"
 risk    = "#b14117"
+ink     = "#767676"
+ink_accent = "#4F7A6A"
+ink_warm   = "#8A6A4A"
 
 # ── Prompt layout (powerline) ───────────────────────────────────────
 format = """
@@ -22,14 +25,12 @@ format = """
 $os\
 [](fg:lime bg:title)\
 $directory\
-[](fg:title bg:h3)\
+[](fg:title)\
 $git_branch\
 $git_status\
-[](fg:h3)\
 $fill\
 $nodejs$python$rust$golang$java$c$lua\
 $cmd_duration\
-$time\
 $line_break\
 $character"""
 
@@ -37,9 +38,9 @@ $character"""
 symbol = " "
 
 [character]
-success_symbol = "[s❯](bold lime)"
-error_symbol   = "[s❯](bold risk)"
-vimcmd_symbol  = "[s❮](bold h3)"
+success_symbol = "[S ](bg:lime fg:text bold)[](fg:lime)"
+error_symbol   = "[S ](bg:lime fg:text bold)[](fg:risk)"
+vimcmd_symbol  = "[S ](bg:lime fg:text bold)[](fg:lime)"
 
 # ── Segments ────────────────────────────────────────────────────────
 [os]
@@ -57,72 +58,72 @@ repo_root_style = "bg:title fg:lime bold"
 before_repo_root_style = "bg:title fg:surface"
 
 [git_branch]
-symbol = " "
-style = "bg:h3 fg:surface"
+symbol = " "
+style = "fg:ink"
 format = "[ $symbol$branch ]($style)"
 
 [git_commit]
 tag_symbol = '  '
 
 [git_status]
-style = "bg:h3 fg:surface"
+style = "fg:muted"
 format = "[$all_status$ahead_behind ]($style)"
 
 [cmd_duration]
 min_time = 500
-style = "fg:muted"
+style = "fg:ink"
 format = "[ 󰔟 $duration]($style)"
 
 [time]
-disabled = false
+disabled = true
 time_format = "%R"
-style = "fg:muted"
+style = "fg:ink"
 format = "[  $time ]($style)"
 
 # language versions — lime/teal accent, right-aligned before duration
 [nodejs]
-symbol = " "
-style = "fg:h3"
+symbol = "⬢ "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 [python]
 disabled = true
-symbol = " "
-style = "fg:h3"
+symbol = " "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 [rust]
-symbol = "󱘗 "
-style = "fg:h3"
+symbol = " "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 [golang]
-symbol = " "
-style = "fg:h3"
+symbol = " "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 [java]
-symbol = " "
-style = "fg:h3"
+symbol = " "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 [c]
-symbol = " "
-style = "fg:h3"
+symbol = " "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 [lua]
-symbol = " "
-style = "fg:h3"
+symbol = " "
+style = "fg:ink_accent"
 format = "[ $symbol($version) ]($style)"
 
 # ── Nerd Font symbols (unchanged) ───────────────────────────────────
 [aws]
 disabled = true
-symbol = " "
+symbol = " "
 
 [azure]
-symbol = " "
+symbol = " "
 
 [battery]
 full_symbol = "󰁹 "
@@ -132,58 +133,58 @@ unknown_symbol = "󰂑 "
 empty_symbol = "󰂎 "
 
 [buf]
-symbol = " "
+symbol = " "
 
 [bun]
-symbol = " "
+symbol = " "
 
 [cpp]
-symbol = " "
+symbol = " "
 
 [cmake]
-symbol = " "
+symbol = " "
 
 [cobol]
-symbol = " "
+symbol = " "
 
 [conda]
-symbol = " "
+symbol = " "
 
 [container]
-symbol = " "
+symbol = " "
 
 [crystal]
-symbol = " "
+symbol = " "
 
 [dart]
-symbol = " "
+symbol = " "
 
 [deno]
-symbol = " "
+symbol = " "
 
 [direnv]
-symbol = " "
+symbol = " "
 
 [docker_context]
-symbol = " "
+symbol = " "
 
 [dotnet]
-symbol = " "
+symbol = " "
 
 [elixir]
-symbol = " "
+symbol = " "
 
 [elm]
-symbol = " "
+symbol = " "
 
 [erlang]
-symbol = " "
+symbol = " "
 
 [fennel]
-symbol = " "
+symbol = " "
 
 [fortran]
-symbol = " "
+symbol = "󱈚 "
 
 [fossil_branch]
 symbol = " "
@@ -193,22 +194,22 @@ disabled = true
 symbol = "󱇶 "
 
 [gleam]
-symbol = " "
+symbol = "󰦥 "
 
 [gradle]
-symbol = " "
+symbol = " "
 
 [guix_shell]
-symbol = " "
+symbol = " "
 
 [haskell]
-symbol = " "
+symbol = " "
 
 [haxe]
-symbol = " "
+symbol = " "
 
 [helm]
-symbol = " "
+symbol = "⎈ "
 
 [hg_branch]
 symbol = " "
@@ -217,7 +218,7 @@ symbol = " "
 ssh_symbol = " "
 
 [julia]
-symbol = " "
+symbol = " "
 
 [kotlin]
 symbol = " "
