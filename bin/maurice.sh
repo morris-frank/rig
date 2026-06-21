@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-
+# maurice — manage your local home directory and CLI tools
 set -euo pipefail
 
 resolve_script_dir() {

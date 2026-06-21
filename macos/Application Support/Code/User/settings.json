@@ -109,9 +109,9 @@
   "dart.showTodos": true,
   "debug.showInStatusBar": "never",
   "editor.codeActionsOnSave": {
-    "source.fixAll": "explicit",
-    "source.organizeImports": "always",
-    "source.sortMembers": "explicit"
+    // "source.fixAll": "explicit",
+    // "source.organizeImports": "always",
+    // "source.sortMembers": "explicit"
   },
   "editor.formatOnSave": true,
   "editor.wrappingStrategy": "advanced",

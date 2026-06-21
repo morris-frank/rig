@@ -17,7 +17,7 @@ _BIN="$(resolve_script_dir)"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
 
-MODEL="${ATTRIBUTE_TRANSCRIPT_MODEL:-openrouter/anthropic/claude-sonnet-4.6}"
+MODEL="${ATTRIBUTE_TRANSCRIPT_MODEL:-openrouter/deepseek/deepseek-v4-flash}"
 UNKNOWN_LABEL="${ATTRIBUTE_TRANSCRIPT_UNKNOWN_LABEL:-Unknown}"
 MIN_CONFIDENCE="${ATTRIBUTE_TRANSCRIPT_MIN_CONFIDENCE:-0.65}"
 TRANSCRIPT_HEADING="${ATTRIBUTE_TRANSCRIPT_HEADING:-# Transcript}"

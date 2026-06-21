@@ -1,19 +1,16 @@
 #!/usr/bin/env python3
-# markdown-fix-dates — scan markdown files and ensure date frontmatter matches filename date
+"""markdown-fix-dates — scan markdown files and ensure date frontmatter matches filename date"""
 
 from __future__ import annotations
 
-import argparse
 import os
 import re
-import sys
 from datetime import datetime
 from pathlib import Path
 from typing import NamedTuple
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _cli_ui as ui
-from _cli_ui import C
+import ui
+from ui import C
 
 
 class FileStatus(NamedTuple):

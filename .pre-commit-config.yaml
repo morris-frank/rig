@@ -11,8 +11,3 @@ repos:
         language: system
         args: [--external-sources, --severity=error]
         files: ^home/\.local/bin/.*\.sh$
-      - id: shfmt
-        name: shfmt
-        entry: shfmt -w -i 2 -ci
-        language: system
-        files: ^home/\.local/bin/.*\.sh$

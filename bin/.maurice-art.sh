@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-
-# Internal art/animation helpers for the maurice CLI.
+# .maurice-art.sh — Internal art/animation helpers for the maurice CLI.
 
 MAURICE_SET1_KEYS=(elite-2 blurvision-ascii block-shade ansi-shadow rectangles)
 MAURICE_SET2_KEYS=(script mini small-shadow small-block small-braille rounded box)

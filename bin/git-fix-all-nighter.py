@@ -5,13 +5,10 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
-import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _cli_ui as ui  # noqa: E402
-from _cli_ui import C, confirm, die, ok, say, spin  # noqa: E402
+import ui
+from ui import C, confirm, die, ok, say, spin
 
 FILTER_REPO_CALLBACK = r"""
 from datetime import datetime, timedelta

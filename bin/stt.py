@@ -7,7 +7,6 @@ import argparse
 import json
 import mimetypes
 import os
-import sys
 import time
 import urllib.error
 import urllib.parse
@@ -16,9 +15,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, NoReturn
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _cli_ui as ui
+import ui
 
 
 API_BASE_URL = "https://api.assemblyai.com"
@@ -44,10 +41,7 @@ def parse_args() -> argparse.Namespace:
         prog="stt",
         banner_command="stt",
         banner_subtitle="AssemblyAI to one Markdown note",
-        description=(
-            "Transcribe audio with AssemblyAI and write a single Obsidian-friendly "
-            "Markdown note."
-        ),
+        description=("Transcribe audio with AssemblyAI and write a single Obsidian-friendly " "Markdown note."),
     )
     parser.add_argument("input", help="Local audio/video file path or remote URL")
     parser.add_argument(
@@ -357,11 +351,7 @@ def call_llm_gateway(api_key: str, model: str, prompt: str, max_tokens: int = 12
     if isinstance(content, str):
         return content.strip()
     if isinstance(content, list):
-        text_parts = [
-            part.get("text", "")
-            for part in content
-            if isinstance(part, dict) and part.get("type") == "text"
-        ]
+        text_parts = [part.get("text", "") for part in content if isinstance(part, dict) and part.get("type") == "text"]
         return "\n".join(text_parts).strip()
     die("LLM Gateway response had an unexpected content shape", code=2)
 
@@ -571,7 +561,7 @@ def render_transcript_section(transcript: dict[str, Any]) -> str:
 
 
 def render_key_phrases(transcript: dict[str, Any]) -> str:
-    results = (((transcript.get("auto_highlights_result") or {}).get("results")) or [])
+    results = ((transcript.get("auto_highlights_result") or {}).get("results")) or []
     if not results:
         return "## Key Phrases\n\n_No key phrases returned._"
     lines = ["## Key Phrases", ""]
@@ -604,10 +594,7 @@ def render_sentiment(transcript: dict[str, Any]) -> str:
         return "## Sentiment\n\n_No sentiment analysis returned._"
     counts = Counter(item.get("sentiment") for item in results if item.get("sentiment"))
     lines = ["## Sentiment", ""]
-    lines.append(
-        "- **Counts:** "
-        + ", ".join(f"{label.lower()}={count}" for label, count in sorted(counts.items()))
-    )
+    lines.append("- **Counts:** " + ", ".join(f"{label.lower()}={count}" for label, count in sorted(counts.items())))
     lines.append("")
     for item in results[:20]:
         lines.append(
@@ -632,14 +619,10 @@ def render_topics(transcript: dict[str, Any]) -> str:
         lines.append("")
     for item in detailed[:12]:
         labels = ", ".join(
-            f"{entry.get('label')} ({round(float(entry.get('relevance', 0)) * 100, 1)}%)"
-            for entry in item.get("labels") or []
+            f"{entry.get('label')} ({round(float(entry.get('relevance', 0)) * 100, 1)}%)" for entry in item.get("labels") or []
         )
         stamp = item.get("timestamp") or {}
-        lines.append(
-            f"- [{ms_to_clock(stamp.get('start'))}-{ms_to_clock(stamp.get('end'))}] "
-            f"{labels}: {item.get('text')}"
-        )
+        lines.append(f"- [{ms_to_clock(stamp.get('start'))}-{ms_to_clock(stamp.get('end'))}] " f"{labels}: {item.get('text')}")
     if len(detailed) > 12:
         lines.append(f"- _{len(detailed) - 12} more topic spans omitted from the note._")
     return "\n".join(lines)

@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
+"""notion-import-csv — infer Notion schema from CSV columns and create a database."""
+
+from __future__ import annotations
+
 import os
 import re
-import sys
 import time
 from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import _cli_ui as ui
+import ui
 
 
 pd = None
@@ -24,23 +25,37 @@ def require_pandas():
 
 
 MULTI_HINTS = {
-    "subcategory", "differentiators", "sources", "deployment_modes",
-    "governance_features", "integrations", "key_features",
-    "knowledge_representation", "memory_scope", "memory_write_trigger",
-    "protocol_support", "retrieval_strategy", "runtime_context_injection",
-    "storage_backend", "supported_llm_interfaces", "context_creation_mode"
+    "subcategory",
+    "differentiators",
+    "sources",
+    "deployment_modes",
+    "governance_features",
+    "integrations",
+    "key_features",
+    "knowledge_representation",
+    "memory_scope",
+    "memory_write_trigger",
+    "protocol_support",
+    "retrieval_strategy",
+    "runtime_context_injection",
+    "storage_backend",
+    "supported_llm_interfaces",
+    "context_creation_mode",
 }
 
 SELECT_HINTS = {
-    "category", "context_model", "context_authority_model",
-    "automatic_memory_generation", "collaboration_model", "cost_model",
-    "license", "match_status", "maturity_level"
+    "category",
+    "context_model",
+    "context_authority_model",
+    "automatic_memory_generation",
+    "collaboration_model",
+    "cost_model",
+    "license",
+    "match_status",
+    "maturity_level",
 }
 
-BOOL_HINTS = {
-    "self_hostable", "chatgpt_plus_compatible", "claude_desktop_compatible",
-    "supports_shared_team_memory"
-}
+BOOL_HINTS = {"self_hostable", "chatgpt_plus_compatible", "claude_desktop_compatible", "supports_shared_team_memory"}
 
 URL_HINTS = {"url", "website", "github_repo"}
 
@@ -167,18 +182,17 @@ def main():
 
     df = pandas.read_csv(csv_path).fillna("")
 
-    inferred = {
-        col: infer_type(col, df[col].tolist())
-        for col in df.columns
-    }
+    inferred = {col: infer_type(col, df[col].tolist()) for col in df.columns}
 
     title_cols = [c for c, t in inferred.items() if t == "title"]
     title_col = (
-        "name" if "name" in df.columns
-        else "tool_name" if "tool_name" in df.columns
-        else "title" if "title" in df.columns
-        else title_cols[0] if title_cols
-        else df.columns[0]
+        "name"
+        if "name" in df.columns
+        else (
+            "tool_name"
+            if "tool_name" in df.columns
+            else "title" if "title" in df.columns else title_cols[0] if title_cols else df.columns[0]
+        )
     )
 
     inferred = {col: ("title" if col == title_col else ("rich_text" if t == "title" else t)) for col, t in inferred.items()}
@@ -199,10 +213,7 @@ def main():
 
     notion = Client(auth=token)
 
-    properties = {
-        col: prop_schema(inferred[col], df[col].tolist())
-        for col in df.columns
-    }
+    properties = {col: prop_schema(inferred[col], df[col].tolist()) for col in df.columns}
 
     db = notion.databases.create(
         parent={"type": "workspace", "workspace": True},
@@ -213,10 +224,7 @@ def main():
     for _, row in df.iterrows():
         notion.pages.create(
             parent={"database_id": db["id"]},
-            properties={
-                col: prop_value(inferred[col], row[col])
-                for col in df.columns
-            },
+            properties={col: prop_value(inferred[col], row[col]) for col in df.columns},
         )
         time.sleep(args.rate_sleep)
 

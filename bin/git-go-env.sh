@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# git-go-env — detect repo runtime, activate existing env, or offer to create one
+# git-go-env — detect repo runtime, activate existing env, or offer to create one]
+
 git_go_env_is_sourced() {
   if [[ -n "${BASH_SOURCE[0]:-}" ]]; then
     [[ "${BASH_SOURCE[0]}" != "${0}" ]]
