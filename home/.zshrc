@@ -92,6 +92,9 @@ alias tree='eza --git --tree'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias find='fd '
 
+alias got='git-go '
+alias goty='git-go -y'
+
 alias ..='cd ..'
 alias ...='cd ../..'
 
