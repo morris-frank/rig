@@ -1,8 +1,6 @@
 # Shared helpers for ~/.local/bin bash scripts.
 # shellcheck shell=bash
 
-C_b= C_d= C_g= C_y= C_r= C_x=
-
 GUM_BIN=${GUM_BIN:-$(command -v gum 2>/dev/null || true)}
 TUI_KEYWORD=${TUI_KEYWORD:-Maurice}
 
@@ -41,16 +39,6 @@ cli_gum() {
   "$GUM_BIN" "$@"
 }
 
-style_plain_fallback() {
-  local kind=${1:-plain} text=${2:-}
-  case "$kind" in
-    strong | faint | success | warning | danger | info | accent)
-      printf '%s' "$text"
-      ;;
-    *) printf '%s' "$text" ;;
-  esac
-}
-
 style_text() {
   local kind=${1:-plain} text=${2:-}
   if cli_can_gum; then
@@ -65,7 +53,7 @@ style_text() {
       *) printf '%s' "$text" ;;
     esac
   else
-    style_plain_fallback "$kind" "$text"
+    printf '%s' "$text"
   fi
 }
 

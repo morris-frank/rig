@@ -27,7 +27,7 @@ WD="/Volumes/Morris WD"
 TIDOREVILLE="tidoreville:/mnt/tidoreville_hdd/Pictures"
 
 # --- parse
-media=false local=false all=false verbose=false yes=false
+media=false use_local=false all=false verbose=false yes=false
 usage() {
   say "Usage: backup [options]"
   say "  default: morris-cloud→B2, pictures→immich"
@@ -40,7 +40,7 @@ usage() {
 while [[ $# -gt 0 ]]; do
   case $1 in
     --media) media=true ;;
-    --local) local=true ;;
+    --local) use_local=true ;;
     --all) all=true ;;
     -v | --verbose) verbose=true ;;
     -y | --yes) yes=true ;;
@@ -49,7 +49,7 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
-$all && media=true && local=true
+$all && media=true && use_local=true
 
 command -v rclone >/dev/null || die "rclone not in PATH"
 
@@ -61,7 +61,7 @@ add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud"
 add "pictures → immich" "sync|${PICTURES}|immich:libraries"
 $media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
 
-if $local; then
+if $use_local; then
   if ping -c 1 -t 1 tidoreville.local &>/dev/null; then
     add "pictures → tidoreville" "copy|${PICTURES}/|${TIDOREVILLE}"
   else
