@@ -1,0 +1,43 @@
+#compdef maurice
+
+# Completion for the `maurice` dotfiles CLI.
+# Lives on $fpath via the entry added in ~/.zshrc; refreshed by `maurice init`.
+
+_maurice() {
+  local curcontext="$curcontext" state line
+  local -a commands
+
+  commands=(
+    'doctor:Run environment health checks'
+    'init:Clone/update the config repo and link managed files'
+    'add:Track a file and replace it with a symlink'
+    'list:Show managed link state'
+    'apply:Create or repair managed symlinks'
+    'cowork:Build the .plugin bundle for Claude CoWork'
+    'claude:Install the plugin into Claude Code via marketplace'
+  )
+
+  _arguments -C \
+    '1: :->command' \
+    '*:: :->args'
+
+  case $state in
+    command)
+      _describe -t commands 'maurice command' commands
+      ;;
+    args)
+      case $line[1] in
+        doctor)
+          local -a scopes
+          scopes=(all zsh brew links ui)
+          _describe -t scopes 'doctor scope' scopes
+          ;;
+        add)
+          _files
+          ;;
+      esac
+      ;;
+  esac
+}
+
+_maurice "$@"
