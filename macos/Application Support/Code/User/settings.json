@@ -1,6 +1,6 @@
 {
-  "workbench.colorTheme": "Gruvbox Dark Hard"
-  "workbench.preferredLightColorTheme": "Gruvbox Light Hard",
+  "workbench.colorTheme": "Gruvbox Dark Hard",
+  "workbench.preferredLightColorTheme": "Cursor Light",
   "workbench.preferredDarkColorTheme": "Gruvbox Dark Hard",
   "editor.inlineSuggest.enabled": true,
   "security.workspace.trust.untrustedFiles": "open",
