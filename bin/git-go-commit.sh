@@ -44,15 +44,6 @@ if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
   prepare_repo_runtime . "$yes" >/dev/null 2>&1
 fi
 
-count_paths() {
-  local input=${1:-}
-  [[ -z "$input" ]] && {
-    printf '0'
-    return 0
-  }
-  printf '%s\n' "$input" | awk 'NF {count++} END {print count+0}'
-}
-
 format_faint_path_tail() {
   local path=${1:-} head tail
   [[ -n "$path" ]] || return 0
@@ -67,13 +58,15 @@ format_faint_path_tail() {
 }
 
 show_path_list() {
-  local label=$1 input=${2:-}
-  [[ -n "$input" ]] || return 0
+  local label=$1
+  shift
+  (($# > 0)) || return 0
   say "$(style_text strong "$label:")"
-  while IFS= read -r path; do
+  local path
+  for path in "$@"; do
     [[ -n "$path" ]] || continue
     say "  $(format_faint_path_tail "$path")"
-  done < <(printf '%s\n' "$input")
+  done
 }
 
 pluralize() {
@@ -88,20 +81,28 @@ pluralize() {
 # ── auto-stage if nothing is staged ──────────────────────────────────────────
 if [[ -z "$(git diff --cached --name-only)" ]]; then
   git_progress_log stage "auto-staging tracked and untracked changes" false 3 5
-  deleted=$(git ls-files --deleted)
-  mods=$(git diff --name-only --diff-filter=M)
-  new_files=$(git ls-files --others --exclude-standard)
-  deleted_count=$(count_paths "$deleted")
-  mods_count=$(count_paths "$mods")
-  new_count=$(count_paths "$new_files")
+  deleted=()
+  mods=()
+  new_files=()
+  while IFS= read -r -d '' path; do
+    deleted+=("$path")
+  done < <(git ls-files --deleted -z)
+  while IFS= read -r -d '' path; do
+    mods+=("$path")
+  done < <(git diff --name-only --diff-filter=M -z)
+  while IFS= read -r -d '' path; do
+    new_files+=("$path")
+  done < <(git ls-files --others --exclude-standard -z)
+  deleted_count=${#deleted[@]}
+  mods_count=${#mods[@]}
+  new_count=${#new_files[@]}
 
-  [[ -n "$deleted" || -n "$mods" || -n "$new_files" ]] || die "nothing to stage or commit"
+  ((deleted_count > 0 || mods_count > 0 || new_count > 0)) || die "nothing to stage or commit"
 
-  if [[ -n "$deleted" ]]; then
-    show_path_list "Deletions ($(pluralize "$deleted_count" file))" "$deleted"
+  if ((deleted_count > 0)); then
+    show_path_list "Deletions ($(pluralize "$deleted_count" file))" "${deleted[@]}"
     if $yes || confirm "Stage $(pluralize "$deleted_count" deletion deletions)?"; then
-      printf '%s\n' "$deleted" | while IFS= read -r path; do
-        [[ -n "$path" ]] || continue
+      for path in "${deleted[@]}"; do
         git add -A -- "$path"
       done
       ok "staged $(pluralize "$deleted_count" deletion deletions)"
@@ -110,11 +111,10 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
     fi
   fi
 
-  if [[ -n "$mods" ]]; then
-    show_path_list "Modifications ($(pluralize "$mods_count" file))" "$mods"
+  if ((mods_count > 0)); then
+    show_path_list "Modifications ($(pluralize "$mods_count" file))" "${mods[@]}"
     if $yes || confirm "Stage $(pluralize "$mods_count" modification modifications)?"; then
-      printf '%s\n' "$mods" | while IFS= read -r path; do
-        [[ -n "$path" ]] || continue
+      for path in "${mods[@]}"; do
         git add -- "$path"
       done
       ok "staged $(pluralize "$mods_count" modification modifications)"
@@ -123,10 +123,12 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
     fi
   fi
 
-  if [[ -n "$new_files" ]]; then
-    show_path_list "New Files ($(pluralize "$new_count" file))" "$new_files"
+  if ((new_count > 0)); then
+    show_path_list "New Files ($(pluralize "$new_count" file))" "${new_files[@]}"
     if $yes || confirm "Stage $(pluralize "$new_count" new file "new files")?"; then
-      run_quiet "staging new files" bash -c 'git ls-files --others --exclude-standard -z | xargs -0 git add --'
+      for path in "${new_files[@]}"; do
+        git add -- "$path"
+      done
       ok "staged $(pluralize "$new_count" new file "new files")"
     else
       skip "skipped new files"
