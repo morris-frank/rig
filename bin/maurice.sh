@@ -50,6 +50,7 @@ show_maurice_home_screen() {
     maurice_play_intro_once full
     printf '\033[2J\033[H'
   fi
+  show_maurice_command_banner
   show_maurice_help_screen
 }
 

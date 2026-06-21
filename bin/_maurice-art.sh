@@ -145,18 +145,15 @@ maurice_art_width() {
 
 maurice_render_art() {
   local art=${1:-} color=${2:-252} layout=${3:-cli}
-  local cols lines height width top_pad left_pad line
+  local lines height top_pad left_pad line
 
-  cols=$(maurice_tty_cols)
   lines=$(maurice_tty_lines)
   height=$(maurice_art_height "$art")
-  width=$(maurice_art_width "$art")
   top_pad=0
   left_pad=0
 
   if [[ "$layout" == full ]]; then
     ((lines > height)) && top_pad=$(((lines - height) / 2))
-    ((cols > width)) && left_pad=$(((cols - width) / 2))
     printf '\033[2J\033[H'
   fi
 
