@@ -586,20 +586,8 @@ source_repo_dotenv() {
 }
 
 prepare_repo_runtime() {
-  local root=${1:-.} yes_flag=${2:-false}
-  local used_git_go_env=false
-  if [[ -x "$_BIN/git-go-env" ]]; then
-    used_git_go_env=true
-    if ! source "$_BIN/git-go-env" --activate-existing -q; then
-      if $yes_flag; then
-        "$_BIN/git-go-env" --yes -q || true
-      else
-        "$_BIN/git-go-env" -q || true
-      fi
-      source "$_BIN/git-go-env" --activate-existing -q || true
-    fi
-  fi
-  $used_git_go_env || source_repo_dotenv "$root" || true
+  local root=${1:-.}
+  source_repo_dotenv "$root" || true
 }
 
 push_if_remote() {

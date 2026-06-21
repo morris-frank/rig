@@ -22,7 +22,7 @@ git_progress_state_reset
 
 usage() {
   say "Usage: git-go-init [-y] [-h]"
-  say "  Initialize repo, optional README and Python env, optional GitHub remote"
+  say "  Initialize repo, optional README and GitHub remote"
   say "  -y  skip confirmation prompts (including GitHub create)"
   exit "${1:-0}"
 }
@@ -240,21 +240,11 @@ case "$project_type" in
   node)
     git_progress_log runtime "setting up node project" false 3 5
     init_node_if_missing
-    if $yes; then
-      "$_BIN/git-go-env" --runtime node -q --yes || true
-    else
-      "$_BIN/git-go-env" --runtime node -q || true
-    fi
     source_repo_dotenv . || true
     ;;
   python)
     git_progress_log runtime "setting up python project" false 3 5
     create_pyproject_if_missing "$repo_name"
-    if $yes; then
-      "$_BIN/git-go-env" --runtime python -q --yes || true
-    else
-      "$_BIN/git-go-env" --runtime python -q || true
-    fi
     source_repo_dotenv . || true
     ;;
   *)
