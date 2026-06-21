@@ -40,8 +40,10 @@ def timestamp_now() -> str:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
+    parser = ui.parser(
         prog="stt",
+        banner_command="stt",
+        banner_subtitle="AssemblyAI to one Markdown note",
         description=(
             "Transcribe audio with AssemblyAI and write a single Obsidian-friendly "
             "Markdown note."
@@ -676,6 +678,8 @@ def render_speaker_identification(args: argparse.Namespace) -> str:
 
 def main() -> None:
     args = parse_args()
+    if ui.should_show_banner():
+        ui.print_banner("stt", "AssemblyAI to one Markdown note")
     api_key = os.environ.get("ASSEMBLYAI_API_KEY")
     if not api_key:
         die("ASSEMBLYAI_API_KEY is not set", code=2)

@@ -1,36 +1,55 @@
 # Shared helpers for ~/.local/bin bash scripts.
 # shellcheck shell=bash
 
+CLI_COMMON_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
+CLI_THEME_FILE=${CLI_THEME_FILE:-"$CLI_COMMON_DIR/.cli-theme.env"}
+if [[ -f "$CLI_THEME_FILE" ]]; then
+  set -a
+  # shellcheck source=.cli-theme.env
+  source "$CLI_THEME_FILE"
+  set +a
+fi
+
 GUM_BIN=${GUM_BIN:-$(command -v gum 2>/dev/null || true)}
 TUI_KEYWORD=${TUI_KEYWORD:-Maurice}
+CLI_COLOR_STRONG=${CLI_COLOR_STRONG:-252}
+CLI_COLOR_FAINT=${CLI_COLOR_FAINT:-245}
+CLI_COLOR_SUCCESS=${CLI_COLOR_SUCCESS:-42}
+CLI_COLOR_WARNING=${CLI_COLOR_WARNING:-214}
+CLI_COLOR_DANGER=${CLI_COLOR_DANGER:-196}
+CLI_COLOR_INFO=${CLI_COLOR_INFO:-252}
+CLI_COLOR_ACCENT=${CLI_COLOR_ACCENT:-220}
+CLI_COLOR_PROGRESS=${CLI_COLOR_PROGRESS:-244}
+CLI_COLOR_WORKING=${CLI_COLOR_WORKING:-81}
+CLI_COLOR_ELAPSED=${CLI_COLOR_ELAPSED:-240}
 
 cli_can_gum() {
   [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" && -t 2 ]]
 }
 
 cli_gum_theme() {
-  export GUM_STYLE_FOREGROUND=252
-  export GUM_CONFIRM_PROMPT_FOREGROUND=214
-  export GUM_CONFIRM_SELECTED_FOREGROUND=16
-  export GUM_CONFIRM_SELECTED_BACKGROUND=214
-  export GUM_CONFIRM_UNSELECTED_FOREGROUND=252
-  export GUM_CONFIRM_UNSELECTED_BACKGROUND=236
-  export GUM_CONFIRM_SHOW_HELP=false
-  export GUM_CHOOSE_CURSOR='› '
-  export GUM_CHOOSE_CURSOR_PREFIX='› '
-  export GUM_CHOOSE_SELECTED_PREFIX='✓ '
-  export GUM_CHOOSE_UNSELECTED_PREFIX='· '
-  export GUM_CHOOSE_CURSOR_FOREGROUND=214
-  export GUM_CHOOSE_SELECTED_FOREGROUND=214
-  export GUM_CHOOSE_HEADER_FOREGROUND=252
-  export GUM_CHOOSE_SHOW_HELP=false
-  export GUM_SPIN_SPINNER=minidot
-  export GUM_SPIN_SPINNER_FOREGROUND=214
-  export GUM_SPIN_TITLE_FOREGROUND=252
-  export GUM_LOG_LEVEL_FOREGROUND=214
-  export GUM_LOG_PREFIX_FOREGROUND=214
-  export GUM_LOG_MESSAGE_FOREGROUND=252
-  export GUM_LOG_SEPARATOR_FOREGROUND=240
+  export GUM_STYLE_FOREGROUND=${GUM_STYLE_FOREGROUND:-$CLI_COLOR_STRONG}
+  export GUM_CONFIRM_PROMPT_FOREGROUND=${GUM_CONFIRM_PROMPT_FOREGROUND:-$CLI_COLOR_WARNING}
+  export GUM_CONFIRM_SELECTED_FOREGROUND=${GUM_CONFIRM_SELECTED_FOREGROUND:-16}
+  export GUM_CONFIRM_SELECTED_BACKGROUND=${GUM_CONFIRM_SELECTED_BACKGROUND:-$CLI_COLOR_WARNING}
+  export GUM_CONFIRM_UNSELECTED_FOREGROUND=${GUM_CONFIRM_UNSELECTED_FOREGROUND:-$CLI_COLOR_STRONG}
+  export GUM_CONFIRM_UNSELECTED_BACKGROUND=${GUM_CONFIRM_UNSELECTED_BACKGROUND:-236}
+  export GUM_CONFIRM_SHOW_HELP=${GUM_CONFIRM_SHOW_HELP:-false}
+  export GUM_CHOOSE_CURSOR="${GUM_CHOOSE_CURSOR_SYMBOL:->} "
+  export GUM_CHOOSE_CURSOR_PREFIX="${GUM_CHOOSE_CURSOR_SYMBOL:->} "
+  export GUM_CHOOSE_SELECTED_PREFIX="${GUM_CHOOSE_SELECTED_SYMBOL:-+} "
+  export GUM_CHOOSE_UNSELECTED_PREFIX="${GUM_CHOOSE_UNSELECTED_SYMBOL:--} "
+  export GUM_CHOOSE_CURSOR_FOREGROUND=${GUM_CHOOSE_CURSOR_FOREGROUND:-$CLI_COLOR_WARNING}
+  export GUM_CHOOSE_SELECTED_FOREGROUND=${GUM_CHOOSE_SELECTED_FOREGROUND:-$CLI_COLOR_WARNING}
+  export GUM_CHOOSE_HEADER_FOREGROUND=${GUM_CHOOSE_HEADER_FOREGROUND:-$CLI_COLOR_STRONG}
+  export GUM_CHOOSE_SHOW_HELP=${GUM_CHOOSE_SHOW_HELP:-false}
+  export GUM_SPIN_SPINNER=${GUM_SPIN_SPINNER:-minidot}
+  export GUM_SPIN_SPINNER_FOREGROUND=${GUM_SPIN_SPINNER_FOREGROUND:-$CLI_COLOR_WARNING}
+  export GUM_SPIN_TITLE_FOREGROUND=${GUM_SPIN_TITLE_FOREGROUND:-$CLI_COLOR_STRONG}
+  export GUM_LOG_LEVEL_FOREGROUND=${GUM_LOG_LEVEL_FOREGROUND:-$CLI_COLOR_WARNING}
+  export GUM_LOG_PREFIX_FOREGROUND=${GUM_LOG_PREFIX_FOREGROUND:-$CLI_COLOR_WARNING}
+  export GUM_LOG_MESSAGE_FOREGROUND=${GUM_LOG_MESSAGE_FOREGROUND:-$CLI_COLOR_STRONG}
+  export GUM_LOG_SEPARATOR_FOREGROUND=${GUM_LOG_SEPARATOR_FOREGROUND:-$CLI_COLOR_ELAPSED}
 }
 
 cli_gum() {
@@ -43,13 +62,13 @@ style_text() {
   local kind=${1:-plain} text=${2:-}
   if cli_can_gum; then
     case "$kind" in
-      strong) cli_gum style --bold --foreground 252 "$text" ;;
-      faint) cli_gum style --faint --foreground 245 "$text" ;;
-      success) cli_gum style --bold --foreground 42 "$text" ;;
-      warning) cli_gum style --bold --foreground 214 "$text" ;;
-      danger) cli_gum style --bold --foreground 196 "$text" ;;
-      info) cli_gum style --foreground 252 "$text" ;;
-      accent) cli_gum style --bold --foreground 220 "$text" ;;
+      strong) cli_gum style --bold --foreground "$CLI_COLOR_STRONG" "$text" ;;
+      faint) cli_gum style --faint --foreground "$CLI_COLOR_FAINT" "$text" ;;
+      success) cli_gum style --bold --foreground "$CLI_COLOR_SUCCESS" "$text" ;;
+      warning) cli_gum style --bold --foreground "$CLI_COLOR_WARNING" "$text" ;;
+      danger) cli_gum style --bold --foreground "$CLI_COLOR_DANGER" "$text" ;;
+      info) cli_gum style --foreground "$CLI_COLOR_INFO" "$text" ;;
+      accent) cli_gum style --bold --foreground "$CLI_COLOR_ACCENT" "$text" ;;
       *) printf '%s' "$text" ;;
     esac
   else
@@ -140,25 +159,25 @@ tui_colorize_field() {
 
   case "$kind" in
     lead)
-      cli_gum style --bold --foreground 220 "✦ $text"
+      cli_gum style --bold --foreground "$CLI_COLOR_ACCENT" "✦ $text"
       ;;
     stage)
-      cli_gum style --foreground 252 "$text"
+      cli_gum style --foreground "$CLI_COLOR_STRONG" "$text"
       ;;
     progress)
-      cli_gum style --foreground 244 "$text"
+      cli_gum style --foreground "$CLI_COLOR_PROGRESS" "$text"
       ;;
     status-working)
-      cli_gum style --foreground 81 "$text"
+      cli_gum style --foreground "$CLI_COLOR_WORKING" "$text"
       ;;
     status-waiting)
-      cli_gum style --foreground 220 "$text"
+      cli_gum style --foreground "$CLI_COLOR_ACCENT" "$text"
       ;;
     detail)
-      cli_gum style --foreground 245 "$text"
+      cli_gum style --foreground "$CLI_COLOR_FAINT" "$text"
       ;;
     elapsed)
-      cli_gum style --foreground 240 "$text"
+      cli_gum style --foreground "$CLI_COLOR_ELAPSED" "$text"
       ;;
     *)
       printf '%s' "$text"

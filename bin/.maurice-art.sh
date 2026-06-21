@@ -4,7 +4,11 @@
 
 MAURICE_SET1_KEYS=(elite-2 blurvision-ascii block-shade ansi-shadow rectangles)
 MAURICE_SET2_KEYS=(script mini small-shadow small-block small-braille rounded box)
-MAURICE_PALETTE=(214 180 151 115 109 252)
+if [[ -n "${CLI_COLOR_MAURICE_PALETTE:-}" ]]; then
+  IFS=',' read -r -a MAURICE_PALETTE <<<"$CLI_COLOR_MAURICE_PALETTE"
+else
+  MAURICE_PALETTE=(214 180 151 115 109 252)
+fi
 
 maurice_art() {
   case "${1:-}" in

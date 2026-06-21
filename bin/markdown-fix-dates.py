@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import re
 import sys
@@ -23,42 +24,18 @@ class FileStatus(NamedTuple):
     extracted_date: str | None
 
 
-def usage(exit_code: int = 0) -> None:
-    ui.say("Usage: markdown-fix-dates [path] [-y|--yes] [-d|--dry-run] [-h|--help]")
-    ui.say("  path         Relative path to scan (default: current directory)")
-    ui.say("  -y, --yes    skip confirmation prompt")
-    ui.say("  -d, --dry-run only scan and report, do not patch")
-    ui.say("  -h, --help   show this help")
-    sys.exit(exit_code)
-
-
 def parse_args() -> tuple[str, bool, bool]:
-    args = sys.argv[1:]
-
-    if "-h" in args or "--help" in args:
-        usage(0)
-
-    yes = False
-    dry_run = False
-    path = "."
-
-    positional_args = []
-    for arg in args:
-        if arg in ("-y", "--yes"):
-            yes = True
-        elif arg in ("-d", "--dry-run"):
-            dry_run = True
-        elif arg.startswith("-"):
-            ui.die(f"unknown option: {arg}\nTry 'markdown-fix-dates --help' for more information.")
-        else:
-            positional_args.append(arg)
-
-    if len(positional_args) > 1:
-        ui.die("too many arguments\nTry 'markdown-fix-dates --help' for more information.")
-    elif len(positional_args) == 1:
-        path = positional_args[0]
-
-    return path, yes, dry_run
+    parser = ui.parser(
+        prog="markdown-fix-dates",
+        banner_command="markdown-fix-dates",
+        banner_subtitle="Scan Markdown frontmatter against filename dates",
+        description="Scan Markdown files and patch missing frontmatter date properties from filename prefixes.",
+    )
+    parser.add_argument("path", nargs="?", default=".", help="relative path to scan (default: current directory)")
+    parser.add_argument("-y", "--yes", action="store_true", help="skip confirmation prompt")
+    parser.add_argument("-d", "--dry-run", action="store_true", help="only scan and report, do not patch")
+    args = parser.parse_args()
+    return args.path, args.yes, args.dry_run
 
 
 def extract_date_from_filename(filename: str) -> str | None:
@@ -317,6 +294,8 @@ def confirm_and_patch(report: dict, auto_confirm: bool = False) -> None:
 
 def main() -> int:
     path_str, yes, dry_run = parse_args()
+    if ui.should_show_banner():
+        ui.print_banner("markdown-fix-dates", "Scan Markdown frontmatter against filename dates")
 
     target_path = Path(path_str).resolve()
 

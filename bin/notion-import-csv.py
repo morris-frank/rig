@@ -1,16 +1,26 @@
 #!/usr/bin/env python3
-import argparse
 import os
 import re
 import sys
 import time
 from pathlib import Path
 
-import pandas as pd
-from notion_client import Client
-
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _cli_ui as ui
+
+
+pd = None
+
+
+def require_pandas():
+    global pd
+    if pd is None:
+        try:
+            import pandas as pandas_module
+        except ModuleNotFoundError as exc:
+            ui.die(f"Missing dependency: {exc.name}")
+        pd = pandas_module
+    return pd
 
 
 MULTI_HINTS = {
@@ -102,6 +112,7 @@ def prop_schema(t, values):
 
 
 def prop_value(t, value):
+    pandas = require_pandas()
     value = "" if pd.isna(value) else str(value).strip()
 
     if t == "title":
@@ -132,7 +143,12 @@ def prop_value(t, value):
 
 
 def parse_args():
-    p = argparse.ArgumentParser()
+    p = ui.parser(
+        prog="notion-import-csv",
+        banner_command="notion-import-csv",
+        banner_subtitle="Infer Notion schema from CSV columns",
+        description="Create a Notion database from CSV with inferred property types.",
+    )
     p.add_argument("csv_path")
     p.add_argument("--db-title", default=None)
     p.add_argument("--rate-sleep", type=float, default=0.35)
@@ -142,11 +158,14 @@ def parse_args():
 
 def main():
     args = parse_args()
+    if ui.should_show_banner():
+        ui.print_banner("notion-import-csv", "Infer Notion schema from CSV columns")
+    pandas = require_pandas()
 
     csv_path = Path(args.csv_path)
     db_title = args.db_title or csv_path.stem.replace("_", " ").replace("-", " ").title()
 
-    df = pd.read_csv(csv_path).fillna("")
+    df = pandas.read_csv(csv_path).fillna("")
 
     inferred = {
         col: infer_type(col, df[col].tolist())
@@ -172,6 +191,11 @@ def main():
     token = os.environ.get("NOTION_TOKEN")
     if not token:
         ui.die("Missing NOTION_TOKEN")
+
+    try:
+        from notion_client import Client
+    except ModuleNotFoundError as exc:
+        ui.die(f"Missing dependency: {exc.name}")
 
     notion = Client(auth=token)
 

@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import argparse
 import os
 import subprocess
 import sys
@@ -11,6 +10,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _cli_ui as ui  # noqa: E402
 from _cli_ui import C, confirm, die, ok, say, spin  # noqa: E402
 
 FILTER_REPO_CALLBACK = r"""
@@ -69,11 +69,18 @@ def confirm_yes(yes: bool) -> None:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__.strip())
+    p = ui.parser(
+        prog="git-fix-all-nighter",
+        banner_command="git-fix-all-nighter",
+        banner_subtitle="Retimestamp recent night-window commits",
+        description=__doc__.strip(),
+    )
     p.add_argument("repo", type=Path, help="path to git repository")
     p.add_argument("-v", "--verbose", action="store_true", help="show git-filter-repo output")
     p.add_argument("-y", "--yes", action="store_true", help="skip confirmation")
     args = p.parse_args()
+    if ui.should_show_banner():
+        ui.print_banner("git-fix-all-nighter", "Retimestamp recent night-window commits")
 
     repo = args.repo.resolve()
     if not (repo / ".git").exists():
