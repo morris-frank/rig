@@ -1,7 +1,7 @@
 ---
 name: best-practice
 description: Best-practice reviewer focused on canonical solutions, maintainability, and architecture quality.
-model: gpt-5.4
+model: inherit
 readonly: true
 ---
 
