@@ -42,7 +42,8 @@ normalize_repo_arg() {
 github_owner_repo_from_arg() {
   local repo
   repo=$(normalize_repo_arg "$1")
-  repo=${repo%.git}
+  repo=${repo%%\?*}
+  repo=${repo%%#*}
 
   case "$repo" in
     git@github.com:*)
@@ -58,8 +59,8 @@ github_owner_repo_from_arg() {
 
   repo=${repo#/}
   repo=${repo%/}
-  if [[ "$repo" =~ ^([^/]+)/([^/]+)$ ]]; then
-    printf '%s/%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+  if [[ "$repo" =~ ^([^/]+)/([^/]+)(/.*)?$ ]]; then
+    printf '%s/%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]%.git}"
     return 0
   fi
   return 1
@@ -74,7 +75,9 @@ clone_or_enter_repo() {
   owner=${owner_repo%%/*}
   repo=${owner_repo##*/}
   clone_url=$(normalize_repo_arg "$repo_arg")
-  if [[ "$clone_url" != *://* && "$clone_url" != git@github.com:* ]]; then
+  if [[ "$clone_url" == git@github.com:* ]]; then
+    clone_url="git@github.com:$owner_repo.git"
+  else
     clone_url="https://github.com/$owner_repo.git"
   fi
 

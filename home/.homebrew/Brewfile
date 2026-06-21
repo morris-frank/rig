@@ -226,3 +226,4 @@ brew "chafa"
 brew "shellcheck"
 # Autoformat shell script source code
 brew "shfmt"
+cask "font-bigblue-terminal-nerd-font"
