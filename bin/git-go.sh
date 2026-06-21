@@ -22,21 +22,109 @@ yes=false
 git_progress_state_reset
 
 usage() {
-  say "Usage: git-go [-y] [-h]"
+  say "Usage: git-go [-y] [-h] [github-url|owner/repo]"
   say "  Auto-commit with confirmation, or auto-initialize if not a git repo"
+  say "  With a GitHub repo, clone into \$HOME/code/<owner>/<repo> first"
   say "  -y  push/commit without prompt"
   say "  -h  show this help"
   exit "${1:-0}"
 }
 
+normalize_repo_arg() {
+  local repo=$1
+  if [[ "$repo" == \[*\]\(*\) ]]; then
+    repo=${repo#*\(}
+    repo=${repo%\)}
+  fi
+  printf '%s' "$repo"
+}
+
+github_owner_repo_from_arg() {
+  local repo
+  repo=$(normalize_repo_arg "$1")
+  repo=${repo%.git}
+
+  case "$repo" in
+    git@github.com:*)
+      repo=${repo#git@github.com:}
+      ;;
+    https://github.com/* | http://github.com/* | ssh://git@github.com/*)
+      repo=${repo#*github.com/}
+      ;;
+    github.com/*)
+      repo=${repo#github.com/}
+      ;;
+  esac
+
+  repo=${repo#/}
+  repo=${repo%/}
+  if [[ "$repo" =~ ^([^/]+)/([^/]+)$ ]]; then
+    printf '%s/%s' "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}"
+    return 0
+  fi
+  return 1
+}
+
+clone_or_enter_repo() {
+  local repo_arg=$1 owner_repo owner repo clone_url base_dir parent_dir dest
+
+  owner_repo=$(github_owner_repo_from_arg "$repo_arg") ||
+    die "expected GitHub repo as URL or owner/repo: $repo_arg"
+
+  owner=${owner_repo%%/*}
+  repo=${owner_repo##*/}
+  clone_url=$(normalize_repo_arg "$repo_arg")
+  if [[ "$clone_url" != *://* && "$clone_url" != git@github.com:* ]]; then
+    clone_url="https://github.com/$owner_repo.git"
+  fi
+
+  base_dir=${GIT_GO_CLONE_BASE:-"$HOME/code"}
+  parent_dir="$base_dir/$owner"
+  dest="$parent_dir/$repo"
+
+  git_progress_log clone "target=$dest"
+  if [[ -e "$dest" ]]; then
+    warn "clone target already exists: $dest"
+    if [[ -d "$dest" && -z "$(find "$dest" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null)" ]]; then
+      ok "target is empty; cloning into it"
+    elif [[ -d "$dest/.git" ]]; then
+      if $yes || confirm "Use existing checkout at $dest?"; then
+        cd "$dest"
+        ok "using existing checkout"
+        return 0
+      fi
+      skip "cancelled"
+      exit 0
+    else
+      die "target exists and is not an empty directory or git checkout: $dest"
+    fi
+  fi
+
+  mkdir -p "$parent_dir"
+  run_quiet "cloning $owner_repo" git clone "$clone_url" "$dest" || die "clone failed"
+  cd "$dest"
+  ok "cloned into $dest"
+}
+
+repo_arg=
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -y | --yes) yes=true ;;
     -h | --help) usage 0 ;;
-    *) die "unknown option: $1" ;;
+    -*)
+      die "unknown option: $1"
+      ;;
+    *)
+      [[ -z "$repo_arg" ]] || die "only one repository argument is supported"
+      repo_arg=$1
+      ;;
   esac
   shift
 done
+
+if [[ -n "$repo_arg" ]]; then
+  clone_or_enter_repo "$repo_arg"
+fi
 
 if git rev-parse --git-dir >/dev/null 2>&1; then
   git_progress_log detect "repository found"
