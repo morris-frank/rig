@@ -16,6 +16,7 @@ resolve_script_dir() {
 _BIN="$(resolve_script_dir)"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
+enable_git_go_error_report
 
 yes=false print_only=false
 git_progress_state_reset
@@ -229,9 +230,8 @@ git_progress_log suggest "requesting commit message" true 5 5
   printf -- '--- Diff ---\n%s\n' "$diff_content"
 } >"$in"
 run_capture_quiet "suggest" "$out" sh -c 'cat "$1" | llm "$2"' sh "$in" "$PROMPT" || {
-  cat "$out" >&2
   rm -f "$out" "$in"
-  die "llm failed"
+  git_go_error_report 1 "$LINENO" "llm failed"
 }
 msg=$(cat "$out")
 rm -f "$out" "$in"

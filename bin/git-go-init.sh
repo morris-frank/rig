@@ -16,6 +16,7 @@ resolve_script_dir() {
 _BIN="$(resolve_script_dir)"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
+enable_git_go_error_report
 
 yes=false
 git_progress_state_reset

@@ -433,6 +433,82 @@ show_git_status_summary() {
   done
 }
 
+format_command_line() {
+  local arg
+  local rendered=()
+  for arg in "$@"; do
+    printf -v arg '%q' "$arg"
+    rendered+=("$arg")
+  done
+  printf '%s' "${rendered[*]}"
+}
+
+show_command_failure() {
+  local title=$1 log_path=$2
+  shift 2
+
+  GIT_GO_LAST_FAILED_STEP="$title"
+  GIT_GO_LAST_FAILED_COMMAND="$(format_command_line "$@")"
+
+  warn "$title failed: $GIT_GO_LAST_FAILED_COMMAND"
+  if [[ -s "$log_path" ]]; then
+    cat "$log_path" >&2
+  else
+    warn "$title produced no output"
+  fi
+}
+
+git_go_error_report() {
+  local status=$1 line_no=$2 command=${3:-unknown}
+  local root branch
+
+  [[ "$status" == 0 ]] && return 0
+  [[ "${GIT_GO_ERROR_REPORTING:-0}" == 1 ]] && exit "$status"
+  export GIT_GO_ERROR_REPORTING=1
+  trap - ERR
+
+  warn "git-go failed with exit $status"
+  if [[ -n "${GIT_GO_LAST_FAILED_STEP:-}" ]]; then
+    say "$(style_text strong "Failed step:") $GIT_GO_LAST_FAILED_STEP"
+  fi
+  if [[ -n "${GIT_GO_LAST_FAILED_COMMAND:-}" ]]; then
+    say "$(style_text strong "Failed command:") $GIT_GO_LAST_FAILED_COMMAND"
+  fi
+  say "$(style_text strong "Command:") $command"
+  say "$(style_text strong "Line:") $line_no"
+  say "$(style_text strong "Cwd:") $PWD"
+
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+    branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+    [[ -n "$root" ]] && say "$(style_text strong "Repo:") $root"
+    [[ -n "$branch" ]] && say "$(style_text strong "Branch:") $branch"
+
+    say "$(style_text strong "--- git status --short --branch ---")"
+    git status --short --branch >&2 || true
+
+    say "$(style_text strong "--- staged diff stat ---")"
+    git diff --cached --stat >&2 || true
+
+    say "$(style_text strong "--- unstaged diff stat ---")"
+    git diff --stat >&2 || true
+
+    say "$(style_text strong "--- recent commits ---")"
+    if git rev-parse --verify HEAD >/dev/null 2>&1; then
+      git --no-pager log --oneline -3 >&2 || true
+    else
+      say "No commits yet."
+    fi
+  fi
+
+  exit "$status"
+}
+
+enable_git_go_error_report() {
+  set -E
+  trap 'git_go_error_report "$?" "$LINENO" "$BASH_COMMAND"' ERR
+}
+
 repo_basename() {
   local root=${1:-.} url path
   if url=$(git -C "$root" remote get-url origin 2>/dev/null); then
@@ -462,13 +538,13 @@ run_quiet() {
   if cli_can_gum; then
     cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
       {
-        cat "$log" >&2
+        show_command_failure "$title" "$log" "$@"
         rm -f "$log"
         return 1
       }
   else
     "$@" >"$log" 2>&1 || {
-      cat "$log" >&2
+      show_command_failure "$title" "$log" "$@"
       rm -f "$log"
       return 1
     }
@@ -486,9 +562,15 @@ run_capture_quiet() {
   fi
   if cli_can_gum; then
     cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$output_path" "$@" ||
-      return 1
+      {
+        show_command_failure "$title" "$output_path" "$@"
+        return 1
+      }
   else
-    "$@" >"$output_path" 2>&1 || return 1
+    "$@" >"$output_path" 2>&1 || {
+      show_command_failure "$title" "$output_path" "$@"
+      return 1
+    }
   fi
 }
 
@@ -511,7 +593,6 @@ show_git_commit_failure() {
     summary=$(printf '%s\n' "$hooks" | paste -sd ', ' -)
     warn "pre-commit failed: $summary"
   fi
-  cat "$log_path" >&2
 }
 
 run_git_commit_quiet() {
@@ -529,12 +610,14 @@ run_git_commit_quiet() {
   if cli_can_gum; then
     cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
       {
+        show_command_failure "$title" "$log" "$@"
         show_git_commit_failure "$log"
         rm -f "$log"
         return 1
       }
   else
     "$@" >"$log" 2>&1 || {
+      show_command_failure "$title" "$log" "$@"
       show_git_commit_failure "$log"
       rm -f "$log"
       return 1
