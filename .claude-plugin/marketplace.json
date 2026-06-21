@@ -1,0 +1,15 @@
+{
+  "name": "morris-frank-config",
+  "description": "Maurice Frank's personal skills and agents, packaged as an installable plugin.",
+  "owner": {
+    "name": "Maurice Frank",
+    "email": "maurice@soilytix.com"
+  },
+  "plugins": [
+    {
+      "name": "morris-frank",
+      "source": "./plugin",
+      "description": "Maurice Frank's personal toolkit of skills and agents — Soilytix house-style writing, research workflows, code review, and decision-framing helpers."
+    }
+  ]
+}

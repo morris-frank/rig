@@ -1,0 +1,12 @@
+{
+  "name": "morris-frank",
+  "version": "0.1.0",
+  "description": "Maurice Frank's personal toolkit of skills and agents — Soilytix house-style writing, research workflows, code review, and decision-framing helpers.",
+  "author": {
+    "name": "Maurice Frank",
+    "email": "maurice@soilytix.com"
+  },
+  "repository": "https://github.com/morris-frank/config",
+  "license": "MIT",
+  "keywords": ["soilytix", "skills", "agents", "research", "code-review", "writing"]
+}
