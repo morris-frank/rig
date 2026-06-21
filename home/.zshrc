@@ -112,7 +112,7 @@ fi
 # -----------------------------------------------------------------------------
 # Completions
 # -----------------------------------------------------------------------------
-fpath=("$HOME/.local/share/git" $fpath)
+fpath=("$HOME/.local/share/git" "$HOME/.local/share/zsh/completions" $fpath)
 
 autoload -Uz compinit
 compinit
