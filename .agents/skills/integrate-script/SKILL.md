@@ -1,1 +1,0 @@
-../../../integrate-script.skill.md
