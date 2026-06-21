@@ -1,3 +1,9 @@
+---
+name: author-psychological-profiling-full
+description: Extended variant of the author psychological profiling workflow with the full methodological, ethical, and deliverable framework intact. Use when the shorter `author-psychological-profiling` skill is too compressed for the task and a more forensic, protocol-heavy analysis is wanted.
+group: discourse-analysis
+---
+
 # Discourse Analysis for Author Psychological Profiling
 
 ## 1. Agent Role & Mandate

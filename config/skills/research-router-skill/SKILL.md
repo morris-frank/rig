@@ -1,6 +1,7 @@
 ---
 name: research-router-skill
 description: Route broad or ambiguous life-sciences research requests to the right skills, normalize core entities, optionally parallelize independent evidence gathering with subagents when available, and synthesize a concise evidence-backed answer. Use when a user asks a general life-sciences question that could span multiple sources or analysis types.
+group: research-routing
 ---
 
 ## Research Router

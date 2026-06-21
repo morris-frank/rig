@@ -1,3 +1,9 @@
+---
+name: context-lake-categorization
+description: Categorize files in the context lake using the defined primary tags, secondary tags, and sensitivity rules. Use when classifying internal documents so they can be routed, filtered, and shared correctly.
+group: information-organization
+---
+
 # Context lake _ Categorization instructions
 
 Every file in the context lake receives one primary tag and, where applicable, any number of secondary tags. The full collection is internal-only regardless of flag status. The sensitivity flag marks a further restriction: files that should not be shared even at management level.

@@ -1,6 +1,7 @@
 ---
 name: author-psychological-profiling
 description: Build a text-grounded psycholinguistic profile for one target author in a document or transcript set. Use when the user wants a rigorous discourse analysis of how a person thinks, frames, and reasons from their writing.
+group: discourse-analysis
 ---
 
 # Discourse Analysis for Author Psychological Profiling

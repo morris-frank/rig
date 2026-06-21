@@ -1,13 +1,9 @@
-# LGM - extraction template
+---
+name: lgm-extraction-template
+description: Extract structured metadata from a large genomic model paper using a strict no-inference schema. Use when reviewing LGM papers or related foundation-model literature and the output needs exact fields, benchmark numbers, and training details.
+group: literature-extraction
+---
 
-Created by: Quentin Ferry
-Created time: May 18, 2026 2:07 PM
-Last edited time: May 18, 2026 2:07 PM
-Tags: large genomic model, prompt, review, template
-
-# Schema
-
-```markdown
 Parse the attached paper and package the information using the schema below. Follow these rules:
 - Every field must be addressed. If the paper does not report something, write `"Not reported"`.
 - Do not infer or estimate values the paper does not explicitly state.
@@ -67,7 +63,6 @@ Parse the attached paper and package the information using the schema below. Fol
 ```
 
 If the parameter count is missing from the paper, perform a web search to get that information.
-```
 
 ---
 

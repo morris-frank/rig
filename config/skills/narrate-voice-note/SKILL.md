@@ -1,6 +1,7 @@
 ---
 name: narrate-voice-note
 description: Rewrite a raw voice-note transcript into a clear, natural, first-person narrative that still sounds like the speaker telling a story. Use whenever the user hands over a dictation, voice memo, or speech-to-text dump and wants it cleaned into readable prose — including phrasing like "clean up this voice note", "rewrite this transcript", "turn this dictation into a journal entry", "make this readable but keep my voice", or any row pulled from a daily voice-note log (e.g. "The Daily"). Trigger even when the user only pastes a messy transcript and asks to "fix" or "tidy" it, since the intent is narrative cleanup, not summarising.
+group: narrative-rewriting
 ---
 
 # Narrate Voice Note

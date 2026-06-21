@@ -1,6 +1,7 @@
 ---
 name: simplify-code
 description: Reviews a repo or large code area for dead code, duplication, over-engineering, low-value features, verbose tests, and replaceable bespoke code. Use when asked for a simplification review, dead code audit, complexity reduction pass, or "what can we delete" analysis. Do not trigger for routine refactors, bug fixes, formatting cleanup, or performance work.
+group: code-simplification
 ---
 
 # Simplify codebase

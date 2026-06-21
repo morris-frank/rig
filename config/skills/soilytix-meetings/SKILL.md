@@ -1,3 +1,9 @@
+---
+name: soilytix-meetings
+description: Summarize internal Soilytix meetings into a consistent structure with decisions, action items, risks, open questions, and topic notes while preserving attribution discipline and team vocabulary. Use for Soilytix meeting transcripts or notes that need a crisp operational recap.
+group: meeting-summaries
+---
+
 # Soilytix Meetings
 
 Area of use: Notion AI Meeting Notes summary instruction

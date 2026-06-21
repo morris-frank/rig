@@ -1,6 +1,7 @@
 ---
 name: mental-modal
 description: Infer persistent mental modes and thought patterns from a concatenated transcript set for one named participant. Use when the user wants a concise cognition-style summary rather than a meeting recap.
+group: discourse-analysis
 ---
 
 Parse the concatenated transcripts from the file and summarize the mental modes, thought patterns, and ways of thinking exhibited by Maurice, one of the senior engineers or leaders who is participating in the meetings.

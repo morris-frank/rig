@@ -6,6 +6,7 @@ description: >
   notes → claims register → Soilytix contextualization → article draft →
   editorial SVG figure. Use when asked to write a blog post, blog entry, or
   Soilytix article, or given a topic with the intent of producing one.
+group: content-generation
 triggers:
   - "write a blog post about [topic]"
   - "blog entry for [topic]"

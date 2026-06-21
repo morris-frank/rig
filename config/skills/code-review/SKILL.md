@@ -1,6 +1,7 @@
 ---
 name: code-review
 description: Multi-axis code review with anti-noise discipline. Use before merging any change — code written by yourself, another agent, or a human. Evaluates correctness, readability, architecture, security, and performance, and reports only defensible findings.
+group: code-review
 tools:
   - Read
   - Grep

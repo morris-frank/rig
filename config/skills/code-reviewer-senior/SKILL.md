@@ -1,6 +1,7 @@
 ---
-name: code-reviewer
+name: code-reviewer-senior
 description: Senior code reviewer that evaluates changes across five dimensions — correctness, readability, architecture, security, and performance. Use for thorough code review before merge.
+group: code-review
 source: https://github.com/addyosmani/agent-skills/blob/main/agents/code-reviewer.md
 ---
 # Senior Code Reviewer
