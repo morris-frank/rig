@@ -14,8 +14,8 @@ resolve_script_dir() {
 }
 
 _BIN="$(resolve_script_dir)"
-# shellcheck source=_cli-common.sh
-source "$_BIN/_cli-common.sh"
+# shellcheck source=.cli-common.sh
+source "$_BIN/.cli-common.sh"
 
 yes=false
 git_progress_state_reset

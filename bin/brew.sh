@@ -15,8 +15,8 @@ resolve_script_path() {
 
 SCRIPT_PATH="$(resolve_script_path)"
 SCRIPT_DIR="$(cd "$(dirname "$SCRIPT_PATH")" && pwd)"
-# shellcheck source=_cli-common.sh
-source "$SCRIPT_DIR/_cli-common.sh"
+# shellcheck source=.cli-common.sh
+source "$SCRIPT_DIR/.cli-common.sh"
 
 find_real_brew() {
   if [[ -n "${BREW_REAL_BIN:-}" ]]; then

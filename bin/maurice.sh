@@ -19,10 +19,10 @@ BACKUP_ROOT="$REPO_ROOT/backups"
 HOME_ROOT="$REPO_ROOT/home"
 REPO_URL="${MAURICE_REPO_URL:-https://github.com/morris-frank/.config.git}"
 INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
-# shellcheck source=_cli-common.sh
-source "$SCRIPT_DIR/_cli-common.sh"
-# shellcheck source=_maurice-art.sh
-source "$SCRIPT_DIR/_maurice-art.sh"
+# shellcheck source=.cli-common.sh
+source "$SCRIPT_DIR/.cli-common.sh"
+# shellcheck source=.maurice-art.sh
+source "$SCRIPT_DIR/.maurice-art.sh"
 
 usage() {
   cat <<'EOF'
@@ -77,6 +77,9 @@ is_ignored_source() {
     "$HOME_ROOT/.local/bin/"*.md)
       return 0
       ;;
+    "$HOME_ROOT/.local/bin/."*)
+      return 0
+      ;;
   esac
 
   case "$canonical_path" in
@@ -110,7 +113,7 @@ iter_sources() {
   done < <(
     find "$root" \
       \( -path '*/__pycache__' -o -path '*/.git' -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
-      \( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' ! -name '_cli-common.sh' ! -name '_maurice-art.sh' -print
+      \( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' -print
   ) | sort -u
 }
 
@@ -248,11 +251,9 @@ brew_health() {
 
 iter_cli_sources() {
   find "$HOME_ROOT/.local/bin" -maxdepth 1 -type f \
+    ! -name '.*' \
     ! -name '*.md' \
     ! -name '*.txt' \
-    ! -name '_cli-common.sh' \
-    ! -name '_maurice-art.sh' \
-    ! -name '_cli_ui.py' \
     -print | sort
 }
 
@@ -270,7 +271,7 @@ cli_ui_contract() {
   kind=$(cli_runtime_kind "$source_path")
   case "$kind" in
     shell)
-      grep -Fq '_cli-common.sh' "$source_path" && printf '%s\n' shared-shell || printf '%s\n' custom-shell
+      grep -Fq '.cli-common.sh' "$source_path" && printf '%s\n' shared-shell || printf '%s\n' custom-shell
       ;;
     python)
       grep -Fq '_cli_ui' "$source_path" && printf '%s\n' shared-python || printf '%s\n' custom-python

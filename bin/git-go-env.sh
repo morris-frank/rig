@@ -39,8 +39,8 @@ resolve_script_dir() {
 }
 
 _BIN="$(resolve_script_dir)"
-# shellcheck source=_cli-common.sh
-source "$_BIN/_cli-common.sh"
+# shellcheck source=.cli-common.sh
+source "$_BIN/.cli-common.sh"
 
 CONDA_SPECS=(environment.yml environment.yaml conda.yml conda.yaml)
 

@@ -2,7 +2,7 @@
 
 Personal CLI tools managed from this repo.
 
-Shared helpers: `_cli-common.sh` (bash, gum-backed), `_cli_ui.py` (Python, gum-backed).
+Shared helpers: `.cli-common.sh` (bash, gum-backed), `.cli_ui.py` (Python, gum-backed).
 
 Core dependency: `gum` is the shared interface layer for prompts, theming, and spinners across managed CLIs.
 
