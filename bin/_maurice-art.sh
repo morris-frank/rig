@@ -2,8 +2,8 @@
 
 # Internal art/animation helpers for the maurice CLI.
 
-MAURICE_SET1_KEYS=(elite-2 rounded blurvision-ascii block-shade ansi-shadow)
-MAURICE_SET2_KEYS=(script mini small-shadow small-block small-braille rectangles box)
+MAURICE_SET1_KEYS=(elite-2 blurvision-ascii block-shade ansi-shadow rectangles)
+MAURICE_SET2_KEYS=(script mini small-shadow small-block small-braille rounded box)
 MAURICE_PALETTE=(214 180 151 115 109 252)
 
 maurice_art() {
