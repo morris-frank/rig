@@ -537,10 +537,8 @@ candidates = set(context.get("candidates", []))
 items = response.get("attributions")
 if not isinstance(items, list):
     raise SystemExit("llm response missing 'attributions'")
-if len(items) != len(blocks):
-    raise SystemExit(f"expected {len(blocks)} attributions, got {len(items)}")
 
-normalized = []
+by_index = {}
 seen_indexes = set()
 for item in items:
     index = item.get("index")
@@ -565,17 +563,31 @@ for item in items:
     if not force and speaker != unknown_label and confidence < threshold:
         speaker = unknown_label
 
-    normalized.append(
-        {
+    by_index[index] = {
+        "index": index,
+        "speaker": speaker,
+        "confidence": confidence,
+        "rationale": rationale,
+        "text": blocks[index],
+    }
+
+missing_indexes = [index for index in range(len(blocks)) if index not in by_index]
+if missing_indexes:
+    print(
+        f"warning: expected {len(blocks)} attributions, got {len(items)}; "
+        f"marking {len(missing_indexes)} missing block(s) as {unknown_label}",
+        file=sys.stderr,
+    )
+    for index in missing_indexes:
+        by_index[index] = {
             "index": index,
-            "speaker": speaker,
-            "confidence": confidence,
-            "rationale": rationale,
+            "speaker": unknown_label,
+            "confidence": 0,
+            "rationale": "model omitted this block",
             "text": blocks[index],
         }
-    )
 
-normalized.sort(key=lambda item: item["index"])
+normalized = [by_index[index] for index in range(len(blocks))]
 Path(out_path).write_text(json.dumps({"attributions": normalized}, ensure_ascii=False, indent=2), encoding="utf-8")
 PY
 
@@ -617,4 +629,6 @@ fi
 say "$(build_log_line --tick 4 --stage write --detail "writing note" --waiting-on-llm false --elapsed-seconds 0 --current 4 --total 4)"
 cp "$rendered_note" "$OUTPUT_PATH"
 ok "wrote $OUTPUT_PATH"
-[[ -n "${JSON_OUT:-}" ]] && ok "wrote $JSON_OUT"
+if [[ -n "${JSON_OUT:-}" ]]; then
+  ok "wrote $JSON_OUT"
+fi

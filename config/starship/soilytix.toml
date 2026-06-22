@@ -1,398 +1,154 @@
-"$schema" = 'https://starship.rs/config-schema.json'
+"$schema" = "https://starship.rs/config-schema.json"
 
 add_newline = true
 palette = "soilytix"
 
-# ── Soilytix palette ────────────────────────────────────────────────
-[palettes.soilytix]
-surface = "#fdfefc"
-text    = "#29332e"
-title   = "#3e4641"
-h2      = "#1a4f8a"
-h3      = "#0f7a65"
-mint    = "#00ff87"
-lime    = "#86eb22"
-border  = "#8fb0a6"
-muted   = "#837e75"
-risk    = "#b14117"
-ink     = "#767676"
-ink_accent = "#4F7A6A"
-ink_warm   = "#8A6A4A"
 
-# ── Prompt layout (powerline) ───────────────────────────────────────
 format = """
-[](lime)\
-$os\
-[](fg:lime bg:title)\
+[ S ](bg:lime fg:text bold)\
 $directory\
-[](fg:title)\
 $git_branch\
 $git_status\
 $fill\
-$nodejs$python$rust$golang$java$c$lua\
+$pixi\
+$direnv\
+$nix_shell\
+$docker_context\
+$kubernetes\
+$aws\
+$gcloud\
+$azure\
 $cmd_duration\
 $line_break\
 $character"""
 
+# ── Soilytix palette ────────────────────────────────────────────────
+
+[palettes.soilytix]
+surface = "#fdfefc"
+text = "#29332e"
+title = "#3e4641"
+h2 = "#1a4f8a"
+h3 = "#0f7a65"
+mint = "#00ff87"
+lime = "#86eb22"
+border = "#8fb0a6"
+muted = "#837e75"
+risk = "#b14117"
+ink = "#767676"
+ink_accent = "#4F7A6A"
+ink_warm = "#8A6A4A"
+
+# ── Prompt layout ───────────────────────────────────────────────────
+
+
 [fill]
 symbol = " "
 
-[character]
-success_symbol = "[S ](bg:lime fg:text bold)[](fg:lime)"
-error_symbol   = "[S ](bg:lime fg:text bold)[](fg:risk)"
-vimcmd_symbol  = "[S ](bg:lime fg:text bold)[](fg:lime)"
+# ── Prompt character ────────────────────────────────────────────────
 
-# ── Segments ────────────────────────────────────────────────────────
-[os]
-disabled = false
-style = "bg:lime fg:text bold"
+[character]
+success_symbol = "[❯](bold ink_accent)"
+error_symbol = "[❯](bold risk)"
+vimcmd_symbol = "[❮](bold lime)"
+
+# ── Directory ───────────────────────────────────────────────────────
 
 [directory]
-style = "bg:title fg:surface"
+style = "fg:lime bold"
 format = "[ $path ]($style)"
-read_only = " 󰌾"
-read_only_style = "bg:title fg:risk"
+read_only = "󰌾"
+read_only_style = "fg:risk"
 truncation_length = 3
 truncate_to_repo = true
-repo_root_style = "bg:title fg:lime bold"
-before_repo_root_style = "bg:title fg:surface"
+repo_root_style = "bg:lime fg:text"
+before_repo_root_style = "fg:surface"
+
+# ── Git ─────────────────────────────────────────────────────────────
 
 [git_branch]
 symbol = " "
 style = "fg:ink"
 format = "[ $symbol$branch ]($style)"
 
-[git_commit]
-tag_symbol = '  '
-
 [git_status]
 style = "fg:muted"
 format = "[$all_status$ahead_behind ]($style)"
 
-[cmd_duration]
-min_time = 500
-style = "fg:ink"
-format = "[ 󰔟 $duration]($style)"
+[git_commit]
+tag_symbol = "  "
 
-[time]
-disabled = true
-time_format = "%R"
-style = "fg:ink"
-format = "[  $time ]($style)"
-
-# language versions — lime/teal accent, right-aligned before duration
-[nodejs]
-symbol = "⬢ "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-[python]
-disabled = true
-symbol = " "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-[rust]
-symbol = " "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-[golang]
-symbol = " "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-[java]
-symbol = " "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-[c]
-symbol = " "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-[lua]
-symbol = " "
-style = "fg:ink_accent"
-format = "[ $symbol($version) ]($style)"
-
-# ── Nerd Font symbols (unchanged) ───────────────────────────────────
-[aws]
-disabled = true
-symbol = " "
-
-[azure]
-symbol = " "
-
-[battery]
-full_symbol = "󰁹 "
-charging_symbol = "󰂄 "
-discharging_symbol = "󰂃 "
-unknown_symbol = "󰂑 "
-empty_symbol = "󰂎 "
-
-[buf]
-symbol = " "
-
-[bun]
-symbol = " "
-
-[cpp]
-symbol = " "
-
-[cmake]
-symbol = " "
-
-[cobol]
-symbol = " "
-
-[conda]
-symbol = " "
-
-[container]
-symbol = " "
-
-[crystal]
-symbol = " "
-
-[dart]
-symbol = " "
-
-[deno]
-symbol = " "
-
-[direnv]
-symbol = " "
-
-[docker_context]
-symbol = " "
-
-[dotnet]
-symbol = " "
-
-[elixir]
-symbol = " "
-
-[elm]
-symbol = " "
-
-[erlang]
-symbol = " "
-
-[fennel]
-symbol = " "
-
-[fortran]
-symbol = "󱈚 "
-
-[fossil_branch]
-symbol = " "
-
-[gcloud]
-disabled = true
-symbol = "󱇶 "
-
-[gleam]
-symbol = "󰦥 "
-
-[gradle]
-symbol = " "
-
-[guix_shell]
-symbol = " "
-
-[haskell]
-symbol = " "
-
-[haxe]
-symbol = " "
-
-[helm]
-symbol = "⎈ "
-
-[hg_branch]
-symbol = " "
-
-[hostname]
-ssh_symbol = " "
-
-[julia]
-symbol = " "
-
-[kotlin]
-symbol = " "
-
-[kubernetes]
-symbol = "󱃾 "
-
-[maven]
-symbol = " "
-
-[memory_usage]
-symbol = "󰍛 "
-
-[meson]
-symbol = "󰔷 "
-
-[mojo]
-symbol = "󰈸 "
-
-[nats]
-symbol = " "
-
-[netns]
-symbol = "󰛳 "
-
-[nim]
-symbol = " "
-
-[nix_shell]
-symbol = " "
-
-[ocaml]
-symbol = " "
-
-[odin]
-symbol = "󰟢 "
-
-[opa]
-symbol = " "
-
-[openstack]
-symbol = " "
-
-[os.symbols]
-AIX = " "
-AlmaLinux = " "
-Alpaquita = " "
-Alpine = " "
-ALTLinux = " "
-Amazon = " "
-Android = " "
-AOSC = " "
-Arch = " "
-Artix = " "
-Bluefin = " "
-CachyOS = " "
-CentOS = " "
-Debian = " "
-DragonFly = " "
-Elementary = " "
-Emscripten = " "
-EndeavourOS = " "
-Fedora = " "
-FreeBSD = " "
-Garuda = " "
-Gentoo = " "
-HardenedBSD = "󰞌 "
-Illumos = " "
-InstantOS = " "
-Ios = "󰀷 "
-Kali = " "
-Linux = " "
-Mabox = " "
-Macos = " "
-Manjaro = " "
-Mariner = " "
-MidnightBSD = " "
-Mint = " "
-NetBSD = " "
-NixOS = " "
-Nobara = " "
-OpenBSD = " "
-OpenCloudOS = " "
-openEuler = " "
-openSUSE = " "
-OracleLinux = "󰺡 "
-PikaOS = " "
-Pop = " "
-Raspbian = " "
-Redhat = "󱄛 "
-RedHatEnterprise = "󱄛 "
-Redox = "󰀘 "
-RockyLinux = " "
-Solus = " "
-SUSE = " "
-Ubuntu = " "
-Ultramarine = " "
-Unknown = " "
-Uos = " "
-Void = " "
-Windows = "󰍲 "
-Zorin = " "
-
-[package]
-symbol = "󰏗 "
-
-[perl]
-symbol = " "
-
-[php]
-symbol = " "
-
-[pijul_channel]
-symbol = " "
+# ── Environment managers ────────────────────────────────────────────
 
 [pixi]
 symbol = "󰏗 "
+style = "fg:lime"
 
-[pulumi]
-symbol = " "
+[direnv]
+symbol = " "
+style = "fg:border"
 
-[purescript]
-symbol = " "
+[nix_shell]
+symbol = " "
+style = "fg:border"
 
-[raku]
-symbol = "󱖊 "
+# ── Cloud / Containers ──────────────────────────────────────────────
 
-[red]
-symbol = "󱍼 "
+[docker_context]
+symbol = " "
+style = "fg:h3"
 
-[rlang]
-symbol = "󰟔 "
+[kubernetes]
+symbol = "󱃾 "
+style = "fg:h3"
 
-[ruby]
-symbol = " "
+[aws]
+symbol = " "
+style = "fg:h2"
 
-[scala]
-symbol = " "
+[gcloud]
+symbol = "󱇶 "
+style = "fg:h2"
 
-[shlvl]
-symbol = "󰹍 "
+[azure]
+symbol = " "
+style = "fg:h2"
 
-[singularity]
-symbol = " "
+# ── Timing ──────────────────────────────────────────────────────────
 
-[solidity]
-symbol = " "
+[cmd_duration]
+min_time = 500
+style = "fg:muted"
+format = "[󰔟 $duration]($style)"
 
-[spack]
-symbol = " "
+# ── Disabled modules ────────────────────────────────────────────────
 
-[status]
-symbol = " "
+[os]
+disabled = true
 
-[sudo]
-symbol = " "
+[conda]
+disabled = true
 
-[swift]
-symbol = " "
+[python]
+disabled = true
 
-[terraform]
-symbol = " "
+[nodejs]
+disabled = true
 
-[vlang]
-symbol = " "
+[rust]
+disabled = true
 
-[typst]
-symbol = " "
+[golang]
+disabled = true
 
-[vagrant]
-symbol = " "
+[java]
+disabled = true
 
-[xmake]
-symbol = " "
+[c]
+disabled = true
 
-[zig]
-symbol = " "
+[cpp]
+disabled = true
+
+[package]
+disabled = true
