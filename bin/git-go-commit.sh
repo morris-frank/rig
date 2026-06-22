@@ -17,7 +17,6 @@ _BIN="$(resolve_script_dir)"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
 enable_git_go_error_report
-export GIT_PAGER=cat
 
 yes=false print_only=false
 git_progress_state_reset
@@ -104,7 +103,9 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
   if ((deleted_count > 0)); then
     show_path_list "Deletions ($(pluralize "$deleted_count" file))" "${deleted[@]}"
     if $yes || confirm "Stage $(pluralize "$deleted_count" deletion deletions)?"; then
-      printf '%s\0' "${deleted[@]}" | xargs -0 git add -A --
+      for path in "${deleted[@]}"; do
+        git add -A -- "$path"
+      done
       ok "staged $(pluralize "$deleted_count" deletion deletions)"
     else
       skip "skipped deletions"
@@ -114,7 +115,9 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
   if ((mods_count > 0)); then
     show_path_list "Modifications ($(pluralize "$mods_count" file))" "${mods[@]}"
     if $yes || confirm "Stage $(pluralize "$mods_count" modification modifications)?"; then
-      printf '%s\0' "${mods[@]}" | xargs -0 git add --
+      for path in "${mods[@]}"; do
+        git add -- "$path"
+      done
       ok "staged $(pluralize "$mods_count" modification modifications)"
     else
       skip "skipped modifications"
@@ -124,7 +127,9 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
   if ((new_count > 0)); then
     show_path_list "New Files ($(pluralize "$new_count" file))" "${new_files[@]}"
     if $yes || confirm "Stage $(pluralize "$new_count" new file "new files")?"; then
-      printf '%s\0' "${new_files[@]}" | xargs -0 git add --
+      for path in "${new_files[@]}"; do
+        git add -- "$path"
+      done
       ok "staged $(pluralize "$new_count" new file "new files")"
     else
       skip "skipped new files"
@@ -150,6 +155,14 @@ format_bytes() {
   fi
 }
 
+truncate_file_by_lines_and_bytes() {
+  local input=$1 max_lines=$2 max_bytes=$3 lines_tmp
+  lines_tmp=$(mktemp "${TMPDIR:-/tmp}/git-go-commit-lines.XXXXXX")
+  head -n "$max_lines" "$input" >"$lines_tmp"
+  head -c "$max_bytes" "$lines_tmp"
+  rm -f "$lines_tmp"
+}
+
 diff_content=""
 truncated_total=false
 
@@ -166,9 +179,12 @@ for file in "${files[@]}"; do
     break
   fi
 
+  diff_tmp=$(mktemp "${TMPDIR:-/tmp}/git-go-commit-diff.XXXXXX")
+  git diff --cached -- "$file" >"$diff_tmp"
+
   # Get diff stats for this file
   lines=0 bytes=0
-  if read -r lines bytes < <(git diff --cached -- "$file" | wc -l -c); then
+  if read -r lines bytes < <(wc -l -c <"$diff_tmp"); then
     lines=${lines:-0}
     bytes=${bytes:-0}
   else
@@ -177,7 +193,7 @@ for file in "${files[@]}"; do
   fi
 
   if ((lines > MAX_FILE_LINES || bytes > MAX_FILE_BYTES)); then
-    file_diff=$(git diff --cached -- "$file" | head -n "$MAX_FILE_LINES" | head -c "$MAX_FILE_BYTES")
+    file_diff=$(truncate_file_by_lines_and_bytes "$diff_tmp" "$MAX_FILE_LINES" "$MAX_FILE_BYTES")
 
     # Determine truncation reason
     if ((lines > MAX_FILE_LINES && bytes > MAX_FILE_BYTES)); then
@@ -189,16 +205,20 @@ for file in "${files[@]}"; do
     fi
     file_diff+=$'\n'"... [diff truncated for $file: $reason]"
   else
-    file_diff=$(git diff --cached -- "$file")
+    file_diff=$(cat "$diff_tmp")
   fi
+  rm -f "$diff_tmp"
 
   diff_content+="$file_diff"$'\n\n'
 done
 
 # Enforce hard total byte limit on diff_content
 if ((${#diff_content} > MAX_TOTAL_BYTES)); then
+  total_tmp=$(mktemp "${TMPDIR:-/tmp}/git-go-commit-total.XXXXXX")
   truncated_total=true
-  diff_content=$(printf '%s' "$diff_content" | head -c "$MAX_TOTAL_BYTES")
+  printf '%s' "$diff_content" >"$total_tmp"
+  diff_content=$(head -c "$MAX_TOTAL_BYTES" "$total_tmp")
+  rm -f "$total_tmp"
 fi
 
 if $truncated_total; then
