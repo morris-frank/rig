@@ -308,14 +308,32 @@ iter_sources() {
       ;;
   esac
 
-  while IFS= read -r source_path; do
-    if ! is_ignored_source "$source_path"; then
-      printf '%s\n' "$source_path"
-    fi
-  done < <(
-    find "$root" \
-      \( -path '*/__pycache__' -o -path '*/.git' -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
-      \( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' -print
+  # Directories containing a .link-as-dir marker are linked whole instead of
+  # having their individual files traversed and linked separately.
+  local dir_links=()
+  while IFS= read -r marker; do
+    dir_links+=("$(dirname "$marker")")
+  done < <(find "$root" ! -path '*/.git/*' ! -path '*/__pycache__/*' -name '.link-as-dir')
+
+  local prune_args=()
+  local dir_link
+  for dir_link in "${dir_links[@]}"; do
+    prune_args+=(-path "$dir_link" -prune -o)
+  done
+
+  (
+    for dir_link in "${dir_links[@]}"; do
+      is_ignored_source "$dir_link" || printf '%s\n' "$dir_link"
+    done
+
+    while IFS= read -r source_path; do
+      is_ignored_source "$source_path" || printf '%s\n' "$source_path"
+    done < <(
+      find "$root" \
+        \( -path '*/__pycache__' -o -path '*/.git' -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
+        "${prune_args[@]}" \
+        \( -type f -o -type l \) ! -name '.DS_Store' ! -name '.gitignore' ! -name '.link-as-dir' -print
+    )
   ) | sort -u
 }
 

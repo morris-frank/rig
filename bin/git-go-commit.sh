@@ -17,6 +17,7 @@ _BIN="$(resolve_script_dir)"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
 enable_git_go_error_report
+export GIT_PAGER=cat
 
 yes=false print_only=false
 git_progress_state_reset
@@ -103,9 +104,7 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
   if ((deleted_count > 0)); then
     show_path_list "Deletions ($(pluralize "$deleted_count" file))" "${deleted[@]}"
     if $yes || confirm "Stage $(pluralize "$deleted_count" deletion deletions)?"; then
-      for path in "${deleted[@]}"; do
-        git add -A -- "$path"
-      done
+      printf '%s\0' "${deleted[@]}" | xargs -0 git add -A --
       ok "staged $(pluralize "$deleted_count" deletion deletions)"
     else
       skip "skipped deletions"
@@ -115,9 +114,7 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
   if ((mods_count > 0)); then
     show_path_list "Modifications ($(pluralize "$mods_count" file))" "${mods[@]}"
     if $yes || confirm "Stage $(pluralize "$mods_count" modification modifications)?"; then
-      for path in "${mods[@]}"; do
-        git add -- "$path"
-      done
+      printf '%s\0' "${mods[@]}" | xargs -0 git add --
       ok "staged $(pluralize "$mods_count" modification modifications)"
     else
       skip "skipped modifications"
@@ -127,9 +124,7 @@ if [[ -z "$(git diff --cached --name-only)" ]]; then
   if ((new_count > 0)); then
     show_path_list "New Files ($(pluralize "$new_count" file))" "${new_files[@]}"
     if $yes || confirm "Stage $(pluralize "$new_count" new file "new files")?"; then
-      for path in "${new_files[@]}"; do
-        git add -- "$path"
-      done
+      printf '%s\0' "${new_files[@]}" | xargs -0 git add --
       ok "staged $(pluralize "$new_count" new file "new files")"
     else
       skip "skipped new files"

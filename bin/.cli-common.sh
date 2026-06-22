@@ -62,13 +62,13 @@ style_text() {
   local kind=${1:-plain} text=${2:-}
   if cli_can_gum; then
     case "$kind" in
-      strong) cli_gum style --bold --foreground "$CLI_COLOR_STRONG" "$text" ;;
-      faint) cli_gum style --faint --foreground "$CLI_COLOR_FAINT" "$text" ;;
-      success) cli_gum style --bold --foreground "$CLI_COLOR_SUCCESS" "$text" ;;
-      warning) cli_gum style --bold --foreground "$CLI_COLOR_WARNING" "$text" ;;
-      danger) cli_gum style --bold --foreground "$CLI_COLOR_DANGER" "$text" ;;
-      info) cli_gum style --foreground "$CLI_COLOR_INFO" "$text" ;;
-      accent) cli_gum style --bold --foreground "$CLI_COLOR_ACCENT" "$text" ;;
+      strong) cli_gum style --bold --foreground "$CLI_COLOR_STRONG" -- "$text" ;;
+      faint) cli_gum style --faint --foreground "$CLI_COLOR_FAINT" -- "$text" ;;
+      success) cli_gum style --bold --foreground "$CLI_COLOR_SUCCESS" -- "$text" ;;
+      warning) cli_gum style --bold --foreground "$CLI_COLOR_WARNING" -- "$text" ;;
+      danger) cli_gum style --bold --foreground "$CLI_COLOR_DANGER" -- "$text" ;;
+      info) cli_gum style --foreground "$CLI_COLOR_INFO" -- "$text" ;;
+      accent) cli_gum style --bold --foreground "$CLI_COLOR_ACCENT" -- "$text" ;;
       *) printf '%s' "$text" ;;
     esac
   else
@@ -159,25 +159,25 @@ tui_colorize_field() {
 
   case "$kind" in
     lead)
-      cli_gum style --bold --foreground "$CLI_COLOR_ACCENT" "✦ $text"
+      cli_gum style --bold --foreground "$CLI_COLOR_ACCENT" -- "✦ $text"
       ;;
     stage)
-      cli_gum style --foreground "$CLI_COLOR_STRONG" "$text"
+      cli_gum style --foreground "$CLI_COLOR_STRONG" -- "$text"
       ;;
     progress)
-      cli_gum style --foreground "$CLI_COLOR_PROGRESS" "$text"
+      cli_gum style --foreground "$CLI_COLOR_PROGRESS" -- "$text"
       ;;
     status-working)
-      cli_gum style --foreground "$CLI_COLOR_WORKING" "$text"
+      cli_gum style --foreground "$CLI_COLOR_WORKING" -- "$text"
       ;;
     status-waiting)
-      cli_gum style --foreground "$CLI_COLOR_ACCENT" "$text"
+      cli_gum style --foreground "$CLI_COLOR_ACCENT" -- "$text"
       ;;
     detail)
-      cli_gum style --foreground "$CLI_COLOR_FAINT" "$text"
+      cli_gum style --foreground "$CLI_COLOR_FAINT" -- "$text"
       ;;
     elapsed)
-      cli_gum style --foreground "$CLI_COLOR_ELAPSED" "$text"
+      cli_gum style --foreground "$CLI_COLOR_ELAPSED" -- "$text"
       ;;
     *)
       printf '%s' "$text"
@@ -485,13 +485,13 @@ git_go_error_report() {
     [[ -n "$branch" ]] && say "$(style_text strong "Branch:") $branch"
 
     say "$(style_text strong "--- git status --short --branch ---")"
-    git status --short --branch >&2 || true
+    git --no-pager status --short --branch >&2 || true
 
     say "$(style_text strong "--- staged diff stat ---")"
-    git diff --cached --stat >&2 || true
+    git --no-pager diff --cached --stat >&2 || true
 
     say "$(style_text strong "--- unstaged diff stat ---")"
-    git diff --stat >&2 || true
+    git --no-pager diff --stat >&2 || true
 
     say "$(style_text strong "--- recent commits ---")"
     if git rev-parse --verify HEAD >/dev/null 2>&1; then
