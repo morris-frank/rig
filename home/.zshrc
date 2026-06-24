@@ -92,6 +92,8 @@ alias tree='eza --git --tree'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias find='fd '
 
+alias g='git '
+alias gs='git status '
 alias got='git-go '
 alias goty='git-go -y'
 

@@ -239,3 +239,15 @@ cask "font-liberation"
 cask "font-junicode"
 cask "font-atkynson-mono-nerd-font"
 cask "font-atkinson-hyperlegible-next"
+# Change macOS audio source from the command-line
+brew "switchaudio-osx"
+# Cross-platform library for audio I/O
+brew "portaudio"
+# Virtual Audio Driver
+cask "blackhole-2ch"
+# Handy way to save and run project-specific commands
+brew "just"
+cask "font-syne"
+cask "font-manrope"
+cask "font-work-sans"
+cask "font-josefin-sans"

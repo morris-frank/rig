@@ -10,6 +10,7 @@
 	required = true
 [alias]
 	cleanup = !git fetch --prune && git branch --merged | grep -vE \"^\\*|main|master|develop\" | xargs git branch -d
+	s = status
 [core]
     pager = delta
 [interactive]
