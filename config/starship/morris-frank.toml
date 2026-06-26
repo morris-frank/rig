@@ -1,0 +1,157 @@
+"$schema" = "https://starship.rs/config-schema.json"
+
+add_newline = true
+palette = "morris-frank"
+
+format = """
+[ MF ](bg:earth fg:ink bold)\
+$directory\
+$git_branch\
+$git_status\
+$fill\
+$pixi\
+$direnv\
+$nix_shell\
+$docker_context\
+$kubernetes\
+$aws\
+$gcloud\
+$azure\
+$cmd_duration\
+$line_break\
+$character"""
+
+# ── Atlas palette ───────────────────────────────────────────────────
+
+[palettes.morris-frank]
+alabaster = "#FAF8F5"
+linen = "#F3EFEA"
+sand = "#EAE4DA"
+stone = "#DCD4C7"
+clay = "#B8AC9D"
+warmgray = "#8C7E72"
+earth = "#51463E"
+charcoal = "#2D2825"
+terracotta = "#D78A7A"
+terracotta_light = "#F5D6D0"
+glacier = "#7E9688"
+glacier_light = "#C4D3CB"
+ochre = "#A78D73"
+slate = "#4A3E36"
+ink = "#767676"
+ink_accent = "#4F7A6A"
+ink_warm = "#8A6A4A"
+
+# ── Prompt layout ───────────────────────────────────────────────────
+
+
+[fill]
+symbol = " "
+
+# ── Prompt character ────────────────────────────────────────────────
+
+[character]
+success_symbol = "[❯](bold ink_accent)"
+error_symbol = "[❯](bold risk)"
+vimcmd_symbol = "[❮](bold earth)"
+
+# ── Directory ───────────────────────────────────────────────────────
+
+[directory]
+style = "fg:earth bold"
+format = "[ $path ]($style)"
+read_only = "󰌾"
+read_only_style = "fg:risk"
+truncation_length = 3
+truncate_to_repo = true
+repo_root_style = "bg:earth fg:ink"
+before_repo_root_style = "fg:surface"
+
+# ── Git ─────────────────────────────────────────────────────────────
+
+[git_branch]
+symbol = " "
+style = "fg:ink"
+format = "[ $symbol$branch ]($style)"
+
+[git_status]
+style = "fg:muted"
+format = "[$all_status$ahead_behind ]($style)"
+
+[git_commit]
+tag_symbol = "  "
+
+# ── Environment managers ────────────────────────────────────────────
+
+[pixi]
+symbol = "󰏗 "
+style = "fg:earth"
+
+[direnv]
+symbol = " "
+style = "fg:border"
+
+[nix_shell]
+symbol = " "
+style = "fg:border"
+
+# ── Cloud / Containers ──────────────────────────────────────────────
+
+[docker_context]
+symbol = " "
+style = "fg:h3"
+
+[kubernetes]
+symbol = "󱃾 "
+style = "fg:h3"
+
+[aws]
+symbol = " "
+style = "fg:h2"
+
+[gcloud]
+symbol = "󱇶 "
+style = "fg:h2"
+
+[azure]
+symbol = " "
+style = "fg:h2"
+
+# ── Timing ──────────────────────────────────────────────────────────
+
+[cmd_duration]
+min_time = 500
+style = "fg:muted"
+format = "[󰔟 $duration]($style)"
+
+# ── Disabled modules ────────────────────────────────────────────────
+
+[os]
+disabled = true
+
+[conda]
+disabled = true
+
+[python]
+disabled = true
+
+[nodejs]
+disabled = true
+
+[rust]
+disabled = true
+
+[golang]
+disabled = true
+
+[java]
+disabled = true
+
+[c]
+disabled = true
+
+[cpp]
+disabled = true
+
+[package]
+disabled = true

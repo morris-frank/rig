@@ -251,3 +251,13 @@ cask "font-syne"
 cask "font-manrope"
 cask "font-work-sans"
 cask "font-josefin-sans"
+cask "font-sf-pro"
+cask "font-sf-mono-nerd-font-ligaturized"
+# Virtual Audio Driver
+cask "blackhole-2ch"
+# Virtual Audio Driver
+cask "blackhole-2ch"
+# Terraform
+brew "hashicorp/tap/terraform"
+# Set of tools to manage resources and applications hosted on Google Cloud
+cask "google-cloud-sdk"

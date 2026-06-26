@@ -1,5 +1,5 @@
 [env]
-STARSHIP_CONFIG = "{{env.HOME}}/.config/starship/atlas.toml"
+STARSHIP_CONFIG = "{{env.HOME}}/.config/starship/morris-frank.toml"
 GUM_STYLE_FOREGROUND = "#FAF8F5"
 
 # confirm
@@ -31,4 +31,4 @@ GUM_LOG_PREFIX_FOREGROUND = "#D78A7A"
 GUM_LOG_MESSAGE_FOREGROUND = "#FAF8F5"
 GUM_LOG_SEPARATOR_FOREGROUND = "#8C7E72"
 
-UV_MANAGED_PYTHON=true
+UV_MANAGED_PYTHON = true
