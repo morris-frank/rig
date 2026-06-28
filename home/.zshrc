@@ -1,42 +1,6 @@
 # =============================================================================
 # ~/.zshrc
 # =============================================================================
-#
-# Cheat-sheet
-# -----------
-# Navigation:
-#   c foo                  fuzzy jump with zoxide
-#   zi                     interactive zoxide picker
-#   .. / ...               up one / two dirs
-#
-# Files:
-#   ls                     eza -la --git
-#   l                      eza
-#   tree                   eza --tree --git
-#   cat file               bat file
-#   find pattern           fd pattern
-#
-# Search / data:
-#   rg foo                 fast recursive grep, respects .gitignore
-#   curl ... | jq '.'      JSON
-#   yq '.foo' file.yml     YAML
-#
-# Git:
-#   delta                  configured as git pager if enabled in ~/.gitconfig
-#
-# System:
-#   dust                   disk usage by directory
-#   duf                    filesystem usage
-#
-# Workflow:
-#   find . -name '*.py' | entr pytest
-#   atuin                  shell history search
-#
-# Health:
-#   maurice zshrc-doctor   check expected CLI tools / paths
-#   maurice brew-health    inspect Homebrew health and cleanup candidates
-#
-# =============================================================================
 
 # -----------------------------------------------------------------------------
 # Prompt
@@ -86,6 +50,7 @@ alias cot='cot --new '
 alias obs='obsidian '
 
 alias l='eza'
+alias ll='eza -la --git'
 alias ls='eza -la --git'
 alias tree='eza --git --tree'
 
