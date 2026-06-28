@@ -45,6 +45,10 @@ if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
   prepare_repo_runtime . "$yes" >/dev/null 2>&1
 fi
 
+if command -v mise >/dev/null 2>&1 && mise tasks 2>/dev/null | grep -q '^format\b'; then
+  run_quiet "formatting" mise run format
+fi
+
 format_faint_path_tail() {
   local path=${1:-} head tail
   [[ -n "$path" ]] || return 0

@@ -94,7 +94,13 @@ die() {
   exit 1
 }
 say() { printf '%s\n' "$*" >&2; }
-warn() { log_message warn "WARN" "$*"; }
+warn() {
+  if cli_can_gum; then
+    cli_gum log --level warn "$*" >&2
+  else
+    printf 'WARN %s\n' "$*" >&2
+  fi
+}
 ok() { log_message info "OK" "$*"; }
 skip() { log_message info "SKIP" "$*"; }
 
@@ -467,37 +473,17 @@ git_go_error_report() {
   export GIT_GO_ERROR_REPORTING=1
   trap - ERR
 
-  warn "git-go failed with exit $status"
-  if [[ -n "${GIT_GO_LAST_FAILED_STEP:-}" ]]; then
-    say "$(style_text strong "Failed step:") $GIT_GO_LAST_FAILED_STEP"
-  fi
-  if [[ -n "${GIT_GO_LAST_FAILED_COMMAND:-}" ]]; then
-    say "$(style_text strong "Failed command:") $GIT_GO_LAST_FAILED_COMMAND"
-  fi
-  say "$(style_text strong "Command:") $command"
-  say "$(style_text strong "Line:") $line_no"
-  say "$(style_text strong "Cwd:") $PWD"
-
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    root=$(git rev-parse --show-toplevel 2>/dev/null || true)
-    branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
-    [[ -n "$root" ]] && say "$(style_text strong "Repo:") $root"
-    [[ -n "$branch" ]] && say "$(style_text strong "Branch:") $branch"
-
-    say "$(style_text strong "--- git status --short --branch ---")"
-    git --no-pager status --short --branch >&2 || true
-
-    say "$(style_text strong "--- staged diff stat ---")"
-    git --no-pager diff --cached --stat >&2 || true
-
-    say "$(style_text strong "--- unstaged diff stat ---")"
-    git --no-pager diff --stat >&2 || true
-
-    say "$(style_text strong "--- recent commits ---")"
-    if git rev-parse --verify HEAD >/dev/null 2>&1; then
-      git --no-pager log --oneline -3 >&2 || true
-    else
-      say "No commits yet."
+  if [[ -z "${GIT_GO_LAST_FAILED_STEP:-}" ]]; then
+    warn "git-go failed with exit $status"
+    say "$(style_text strong "Command:") $command"
+    say "$(style_text strong "Line:") $line_no"
+    say "$(style_text strong "Cwd:") $PWD"
+    if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+      local root branch
+      root=$(git rev-parse --show-toplevel 2>/dev/null || true)
+      branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+      [[ -n "$root" ]] && say "$(style_text strong "Repo:") $root"
+      [[ -n "$branch" ]] && say "$(style_text strong "Branch:") $branch"
     fi
   fi
 
@@ -610,14 +596,16 @@ run_git_commit_quiet() {
   if cli_can_gum; then
     cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log" "$@" ||
       {
-        show_command_failure "$title" "$log" "$@"
+        GIT_GO_LAST_FAILED_STEP="$title"
+        GIT_GO_LAST_FAILED_COMMAND="$(format_command_line "$@")"
         show_git_commit_failure "$log"
         rm -f "$log"
         return 1
       }
   else
     "$@" >"$log" 2>&1 || {
-      show_command_failure "$title" "$log" "$@"
+      GIT_GO_LAST_FAILED_STEP="$title"
+      GIT_GO_LAST_FAILED_COMMAND="$(format_command_line "$@")"
       show_git_commit_failure "$log"
       rm -f "$log"
       return 1
