@@ -50,7 +50,7 @@ All shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (t
 
 ### git-go suite
 
-`git-go` is the main entry point: it detects whether the cwd is a git repo and dispatches to either `git-go-init` (first-time setup) or `git-go-commit` (conventional commit via `llm` CLI). `git-go-commit` auto-stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. `goty` (alias for `git-go -y`) skips all prompts.
+`git-go` is the main entry point: it detects whether the cwd is a git repo and dispatches to either `git-go-init` (first-time setup) or `git-go-commit` (conventional commit via `llm` CLI). `git-go-commit` auto-stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. `goty` (alias for `git-go -y`) skips all prompts. `git-go-status` (alias `gots`) gives a global, recency-filtered overview of all repos under `~/code/<owner>/` and can fuzzy-pick one with fzf (`-p`) for `cd "$(gots -p)"`.
 
 ### Claude plugin
 
