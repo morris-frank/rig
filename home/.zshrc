@@ -61,7 +61,7 @@ alias g='git '
 alias gs='git status '
 alias got='git-go '
 alias goty='git-go -y'
-alias gots='git-go-status'
+alias gots='cd "$(git-go-status -p)"'
 
 alias ..='cd ..'
 alias ...='cd ../..'
