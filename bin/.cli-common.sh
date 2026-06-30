@@ -581,6 +581,114 @@ show_git_commit_failure() {
   fi
 }
 
+show_pre_commit_failure() {
+  local log_path=$1 title=${2:-pre-commit}
+  GIT_GO_LAST_FAILED_STEP="$title"
+  GIT_GO_LAST_FAILED_COMMAND="pre-commit run"
+  show_git_commit_failure "$log_path"
+  if [[ -s "$log_path" ]]; then
+    cat "$log_path" >&2
+  fi
+}
+
+pre_commit_fixup_unstaged_overlap() {
+  # pre-commit stashes unstaged changes; hook auto-fixes on the same file roll back on conflict.
+  local auto_stage=${1:-false}
+  local path overlap=()
+
+  while IFS= read -r -d '' path; do
+    git diff --quiet -- "$path" 2>/dev/null || overlap+=("$path")
+  done < <(git diff --cached --name-only -z)
+
+  ((${#overlap[@]} == 0)) && return 0
+
+  if $auto_stage; then
+    ok "staging unstaged changes in files being committed"
+  else
+    warn "unstaged changes overlap with staged files:"
+    for path in "${overlap[@]}"; do
+      say "  $path"
+    done
+    confirm "Stage overlapping changes and continue?" || die "pre-commit aborted"
+  fi
+
+  for path in "${overlap[@]}"; do
+    git add -- "$path"
+  done
+}
+
+pre_commit_log_has_real_failures() {
+  local log_path=$1
+  grep -q "Stashed changes conflicted with hook auto-fixes" "$log_path" && return 0
+  grep -qE 'Found [0-9]+ diagnostic|^[[:space:]]*error\[' "$log_path" && return 0
+  grep -qE '^- exit code:' "$log_path" && return 0
+  return 1
+}
+
+pre_commit_log_has_hook_fixes() {
+  local log_path=$1
+  grep -q "files were modified by this hook" "$log_path"
+}
+
+run_pre_commit_capture() {
+  local title=$1 log_path=$2
+  shift 2
+
+  if [[ "${verbose:-false}" == true ]]; then
+    say "$(style_text faint "→ $title")"
+    "$@" >"$log_path" 2>&1
+    return $?
+  fi
+
+  if cli_can_gum; then
+    cli_gum spin --title "$title" --show-error -- sh -c 'out=$1; shift; "$@" >"$out" 2>&1' sh "$log_path" "$@" ||
+      return 1
+  else
+    "$@" >"$log_path" 2>&1 || return 1
+  fi
+}
+
+run_pre_commit_on_staged() {
+  local auto_stage=${1:-false}
+  [[ -f .pre-commit-config.yaml ]] || return 0
+  command -v pre-commit >/dev/null 2>&1 || die "pre-commit config present but pre-commit is not on PATH"
+
+  pre_commit_fixup_unstaged_overlap "$auto_stage"
+
+  local attempt=0 log
+  while ((attempt < 5)); do
+    attempt=$((attempt + 1))
+    log=$(mktemp "${TMPDIR:-/tmp}/pre-commit.XXXXXX")
+
+    if run_pre_commit_capture "pre-commit" "$log" pre-commit run; then
+      rm -f "$log"
+      return 0
+    fi
+
+    if pre_commit_log_has_real_failures "$log"; then
+      show_pre_commit_failure "$log"
+      rm -f "$log"
+      return 1
+    fi
+
+    if pre_commit_log_has_hook_fixes "$log" || ! git diff --quiet; then
+      rm -f "$log"
+      ok "pre-commit applied fixes; re-staging"
+      while IFS= read -r -d '' path; do
+        git add -- "$path"
+      done < <(git diff --cached --name-only -z)
+      git add -u
+      continue
+    fi
+
+    show_pre_commit_failure "$log"
+    rm -f "$log"
+    return 1
+  done
+
+  die "pre-commit kept modifying files; review changes and try again"
+}
+
 run_git_commit_quiet() {
   local title=$1
   shift
