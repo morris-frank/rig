@@ -787,7 +787,7 @@ push_if_remote() {
   branch=$(git rev-parse --abbrev-ref HEAD)
   upstream=$(git rev-parse --abbrev-ref @{u} 2>/dev/null || true)
 
-  run_quiet "fetch" git fetch --prune "$remote" || die "fetch failed"
+  run_quiet "fetch" git fetch --prune --no-write-fetch-head "$remote" || die "fetch failed"
 
   ahead=0
   behind=0
@@ -814,7 +814,9 @@ push_if_remote() {
   fi
 
   if [[ -n "$upstream" ]]; then
-    run_quiet "pull --rebase" git pull --rebase --autostash || die "rebase failed"
+    if ((behind > 0)); then
+      run_quiet "rebase" git rebase --autostash "$upstream" || die "rebase failed"
+    fi
     run_quiet "push" git push || die "push failed"
   else
     run_quiet "push" git push -u "$remote" "$branch" || die "push failed"
