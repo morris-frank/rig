@@ -39,9 +39,9 @@ done
 
 require_cmd llm
 git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
-git_progress_log detect "repository ready" false 1 6
+git_progress_log detect "repository ready" false 1 7
 if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
-  git_progress_log runtime "preparing runtime" false 2 6
+  git_progress_log runtime "preparing runtime" false 2 7
   prepare_repo_runtime . "$yes" >/dev/null 2>&1
 fi
 
@@ -85,7 +85,7 @@ pluralize() {
 
 # ── auto-stage if nothing is staged ──────────────────────────────────────────
 if [[ -z "$(git diff --cached --name-only)" ]]; then
-  git_progress_log stage "auto-staging tracked and untracked changes" false 3 6
+  git_progress_log stage "auto-staging tracked and untracked changes" false 3 7
   deleted=()
   mods=()
   new_files=()
@@ -145,12 +145,17 @@ fi
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── pre-commit on staged files (fail before LLM) ─────────────────────────────
-git_progress_log hooks "running pre-commit on staged files" false 4 6
+git_progress_log hooks "running pre-commit on staged files" false 4 7
 run_pre_commit_on_staged "$yes" || die "pre-commit failed"
 # ─────────────────────────────────────────────────────────────────────────────
 
+# ── full push/test gate (fail before LLM and commit) ─────────────────────────
+git_progress_log gate "running pre-push and tests" false 5 7
+run_full_flow_gate || die "full-flow gate failed"
+# ─────────────────────────────────────────────────────────────────────────────
+
 # ── generate diff context ────────────────────────────────────────────────────
-git_progress_log suggest "building diff context" false 5 6
+git_progress_log suggest "building diff context" false 6 7
 MAX_FILE_LINES=${GIT_AUTO_COMMIT_MAX_FILE_LINES:-300}
 MAX_FILE_BYTES=${GIT_AUTO_COMMIT_MAX_FILE_BYTES:-50000}    # 50 KB
 MAX_TOTAL_BYTES=${GIT_AUTO_COMMIT_MAX_TOTAL_BYTES:-150000} # 150 KB
@@ -248,7 +253,7 @@ PROMPT_EOF
 
 out=$(mktemp "${TMPDIR:-/tmp}/git-go-commit.XXXXXX")
 in=$(mktemp "${TMPDIR:-/tmp}/git-go-commit-input.XXXXXX")
-git_progress_log suggest "requesting commit message" true 6 6
+git_progress_log suggest "requesting commit message" true 7 7
 {
   printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
   printf -- '--- Diff ---\n%s\n' "$diff_content"

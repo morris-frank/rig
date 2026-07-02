@@ -582,9 +582,9 @@ show_git_commit_failure() {
 }
 
 show_pre_commit_failure() {
-  local log_path=$1 title=${2:-pre-commit}
+  local log_path=$1 title=${2:-pre-commit} command_desc=${3:-pre-commit run}
   GIT_GO_LAST_FAILED_STEP="$title"
-  GIT_GO_LAST_FAILED_COMMAND="pre-commit run"
+  GIT_GO_LAST_FAILED_COMMAND="$command_desc"
   show_git_commit_failure "$log_path"
   if [[ -s "$log_path" ]]; then
     cat "$log_path" >&2
@@ -687,6 +687,33 @@ run_pre_commit_on_staged() {
   done
 
   die "pre-commit kept modifying files; review changes and try again"
+}
+
+mise_task_exists() {
+  local task=$1
+  command -v mise >/dev/null 2>&1 || return 1
+  mise tasks 2>/dev/null | awk '{print $1}' | grep -Fxq "$task"
+}
+
+run_full_flow_gate() {
+  local log
+
+  if [[ -f .pre-commit-config.yaml ]]; then
+    command -v pre-commit >/dev/null 2>&1 || die "pre-commit config present but pre-commit is not on PATH"
+
+    log=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
+    if run_pre_commit_capture "pre-push" "$log" pre-commit run --hook-stage pre-push --all-files; then
+      rm -f "$log"
+    else
+      show_pre_commit_failure "$log" "pre-push" "pre-commit run --hook-stage pre-push --all-files"
+      rm -f "$log"
+      return 1
+    fi
+  fi
+
+  if mise_task_exists test; then
+    run_quiet "tests" mise run test || die "tests failed"
+  fi
 }
 
 run_git_commit_quiet() {
