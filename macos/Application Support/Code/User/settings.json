@@ -170,5 +170,6 @@
     "azcli",
     "bats"
   ],
-  "editor.accessibilitySupport": "off"
+  "editor.accessibilitySupport": "off",
+  "cursor.composer.showEmptyStateTips": false
 }

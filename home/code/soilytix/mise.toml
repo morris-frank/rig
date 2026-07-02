@@ -25,6 +25,8 @@ GUM_LOG_LEVEL_FOREGROUND = "#86eb22"
 GUM_LOG_PREFIX_FOREGROUND = "#0f7a65"
 GUM_LOG_MESSAGE_FOREGROUND = "#fdfefc"
 GUM_LOG_SEPARATOR_FOREGROUND = "#837e75"
+env_shell_expand = "true"
+PROJECT_ID = "ee-soilytix"
 
 [tools]
 python = "3.12"

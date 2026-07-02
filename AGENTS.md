@@ -59,3 +59,5 @@ All shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (t
 ### Skills
 
 Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file; `maurice cowork` / `maurice claude` will pick it up automatically.
+
+## Imported Claude Cowork project instructions
