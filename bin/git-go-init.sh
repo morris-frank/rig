@@ -48,33 +48,6 @@ append_unique_lines() {
   done
 }
 
-ensure_betterleaks_files() {
-  touch .betterleaksignore
-
-  if [[ -f .pre-commit-config.yaml ]]; then
-    if ! grep -Fq 'repo: https://github.com/betterleaks/betterleaks' .pre-commit-config.yaml; then
-      if ! grep -Eq '^repos:[[:space:]]*$' .pre-commit-config.yaml; then
-        printf '\n%s\n' 'repos:' >>.pre-commit-config.yaml
-      fi
-      printf '\n' >>.pre-commit-config.yaml
-      cat >>.pre-commit-config.yaml <<'EOF'
-  - repo: https://github.com/betterleaks/betterleaks
-    rev: v1.0.1
-    hooks:
-      - id: betterleaks
-EOF
-    fi
-  else
-    cat >.pre-commit-config.yaml <<'EOF'
-repos:
-  - repo: https://github.com/betterleaks/betterleaks
-    rev: v1.0.1
-    hooks:
-      - id: betterleaks
-EOF
-  fi
-}
-
 choose_project_type() {
   local guessed default_label
   guessed=$(detect_project_type .)
@@ -255,7 +228,6 @@ case "$project_type" in
 esac
 
 apply_gitignore_for_type "$project_type"
-ensure_betterleaks_files
 
 if [[ ! -f README.md ]]; then
   echo "# ${repo_name}" >README.md

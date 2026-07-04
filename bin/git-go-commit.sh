@@ -83,8 +83,22 @@ pluralize() {
   fi
 }
 
+has_staged_changes() {
+  ! git diff --cached --quiet
+}
+
+has_uncommitted_changes() {
+  ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null ||
+    [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]
+}
+
+had_staged_changes=false
+if has_staged_changes; then
+  had_staged_changes=true
+fi
+
 # ── auto-stage if nothing is staged ──────────────────────────────────────────
-if [[ -z "$(git diff --cached --name-only)" ]]; then
+if ! $had_staged_changes; then
   git_progress_log stage "auto-staging tracked and untracked changes" false 3 7
   deleted=()
   mods=()
@@ -146,7 +160,7 @@ fi
 
 # ── pre-commit on staged files (fail before LLM) ─────────────────────────────
 git_progress_log hooks "running pre-commit on staged files" false 4 7
-run_pre_commit_on_staged "$yes" || die "pre-commit failed"
+run_pre_commit_on_staged "$yes" "$had_staged_changes" || die "pre-commit failed"
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── full push/test gate (fail before LLM and commit) ─────────────────────────
@@ -307,8 +321,17 @@ if ! $yes; then
   done
 fi
 
-run_git_commit_quiet "committing" git commit -m "$msg"
+run_git_commit_quiet "committing" git commit --no-verify -m "$msg"
 ok "committed"
+
+if $had_staged_changes && has_uncommitted_changes; then
+  git_progress_log stage "remaining changes detected; starting second commit run" true
+  if $yes; then
+    exec env GIT_GO_RUNTIME_READY=1 git-go-commit -y
+  else
+    exec env GIT_GO_RUNTIME_READY=1 git-go-commit
+  fi
+fi
 
 # ── offer to push if a remote exists ─────────────────────────────────────────
 if $yes; then

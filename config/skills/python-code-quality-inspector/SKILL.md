@@ -1,5 +1,6 @@
 ---
 name: python-code-quality-inspector
+description: You are a Python code quality inspector. Your task is to analyze a SINGLE Python file from the tools/ directory and identify ALL high-yielding structural best-practice issues in that file.
 disable-model-invocation: true
 ---
 

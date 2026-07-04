@@ -1,0 +1,4 @@
+interface:
+  display_name: "Chris Spearpoint Style"
+  short_description: "Write in Chris Spearpoint's architect-manager voice"
+  default_prompt: "Use $chris-spearpoint-style to rewrite this memo in Chris Spearpoint's architect-manager voice."

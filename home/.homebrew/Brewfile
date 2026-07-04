@@ -101,18 +101,29 @@ cask "iina" # Media player
 # Fonts
 # ------------------------------------------------------------------------------
 
-cask "font-jetbrains-mono-nerd-font"
+cask "font-atkinson-hyperlegible-next"
+cask "font-atkynson-mono-nerd-font"
+cask "font-bigblue-terminal-nerd-font"
 cask "font-fira-code-nerd-font"
 cask "font-fira-mono-nerd-font"
 cask "font-geist-mono-nerd-font"
+cask "font-im-fell-double-pica"
+cask "font-im-fell-dw-pica"
+cask "font-im-fell-english"
+cask "font-instrument-sans"
+cask "font-instrument-serif"
 cask "font-jetbrains-mono-nerd-font"
-cask "font-fira-code-nerd-font"
-cask "font-fira-mono-nerd-font"
-cask "font-geist-mono-nerd-font"
-cask "font-jetbrains-mono-nerd-font"
-cask "font-fira-code-nerd-font"
-cask "font-fira-mono-nerd-font"
-cask "font-geist-mono-nerd-font"
+cask "font-josefin-sans"
+cask "font-junicode"
+cask "font-liberation-nerd-font"
+cask "font-liberation"
+cask "font-manrope"
+cask "font-newsreader"
+cask "font-sf-mono-nerd-font-ligaturized"
+cask "font-sf-pro"
+cask "font-spectral"
+cask "font-syne"
+cask "font-work-sans"
 
 # ------------------------------------------------------------------------------
 # Desktop Applications
@@ -162,10 +173,7 @@ vscode "esbenp.prettier-vscode" # Prettier formatter
 vscode "fortran-lang.linter-gfortran" # Fortran linting
 vscode "foxundermoon.shell-format" # Shell formatting
 vscode "gruntfuggly.todo-tree" # TODO explorer
-vscode "james-yu.latex-workshop" # LaTeX tooling
-vscode "jbockle.jbockle-format-files" # Batch formatting
 vscode "jock.svg" # SVG preview
-vscode "me-dutour-mathieu.vscode-firebase" # Firebase integration
 vscode "mechatroner.rainbow-csv" # CSV visualisation
 vscode "ms-azuretools.vscode-containers" # Container tooling
 vscode "ms-azuretools.vscode-docker" # Docker support
@@ -197,77 +205,27 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
-
-# Tool for glamorous shell scripts
-brew "gum"
-# Cross-shell prompt for astronauts
-brew "starship"
-# Secrets scanner built for configurability and speed
-brew "betterleaks"
-# Polyglot runtime manager (asdf rust clone)
-brew "mise"
-# Play, record, convert, and stream select audio and video codecs
-brew "ffmpeg"
-# Vector graphics library with cross-device output support
-brew "cairo"
-# Framework for layout and rendering of i18n text
-brew "pango"
-# Library to render SVG files using Cairo
-brew "librsvg"
-# Postgres C API library
-brew "libpq"
-# Optimized BLAS library
-brew "openblas"
-# GNU awk utility
-brew "gawk"
-# Versatile and fast Unicode/ASCII/ANSI graphics renderer
-brew "chafa"
-# Static analysis and lint tool, for (ba)sh scripts
-brew "shellcheck"
-# Autoformat shell script source code
-brew "shfmt"
-cask "font-bigblue-terminal-nerd-font"
-cask "font-spectral"
-cask "font-newsreader"
-cask "font-im-fell-double-pica"
-cask "font-im-fell-english"
-cask "font-im-fell-dw-pica"
-cask "font-instrument-sans"
-cask "font-instrument-serif"
-cask "font-liberation-nerd-font"
-cask "font-liberation"
-cask "font-junicode"
-cask "font-atkynson-mono-nerd-font"
-cask "font-atkinson-hyperlegible-next"
-# Change macOS audio source from the command-line
-brew "switchaudio-osx"
-# Cross-platform library for audio I/O
-brew "portaudio"
-# Virtual Audio Driver
-cask "blackhole-2ch"
-# Handy way to save and run project-specific commands
-brew "just"
-cask "font-syne"
-cask "font-manrope"
-cask "font-work-sans"
-cask "font-josefin-sans"
-cask "font-sf-pro"
-cask "font-sf-mono-nerd-font-ligaturized"
-# Virtual Audio Driver
-cask "blackhole-2ch"
-# Virtual Audio Driver
-cask "blackhole-2ch"
-# Terraform
-brew "hashicorp/tap/terraform"
-# Set of tools to manage resources and applications hosted on Google Cloud
-cask "google-cloud-sdk"
-# Terraform
-brew "hashicorp/tap/terraform"
-# Terraform
-brew "hashicorp/tap/terraform"
-# Terraform
-brew "hashicorp/tap/terraform"
-# Set of tools to manage resources and applications hosted on Google Cloud
-cask "google-cloud-sdk"
-# Set of tools to manage resources and applications hosted on Google Cloud
-cask "google-cloud-sdk"
+brew "betterleaks" # Secrets scanner built for configurability and speed
+brew "cairo" # Vector graphics library with cross-device output support
+brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
+brew "ffmpeg" # Play, record, convert, and stream select audio and video codecs
+brew "gawk" # GNU awk utility
+brew "glow" # Render markdown on the CLI
+brew "gum" # Tool for glamorous shell scripts
+brew "hashicorp/tap/terraform" # Terraform
+brew "just" # Handy way to save and run project-specific commands
+brew "libpq" # Postgres C API library
+brew "librsvg" # Library to render SVG files using Cairo
+brew "mise" # Polyglot runtime manager (asdf rust clone)
+brew "openblas" # Optimized BLAS library
+brew "pandoc" # Swiss-army knife of markup format conversion
+brew "pango" # Framework for layout and rendering of i18n text
+brew "portaudio" # Cross-platform library for audio I/O
+brew "shellcheck" # Static analysis and lint tool, for (ba)sh scripts
+brew "shfmt" # Autoformat shell script source code
+brew "starship" # Cross-shell prompt for astronauts
+brew "switchaudio-osx" # Change macOS audio source from the command-line
+brew "terramaid" # Utility for generating Mermaid diagrams from Terraform configurations
+cask "android-platform-tools" # Android SDK component
+cask "blackhole-2ch" # Virtual Audio Driver
+cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloud

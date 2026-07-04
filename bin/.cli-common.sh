@@ -594,6 +594,7 @@ show_pre_commit_failure() {
 pre_commit_fixup_unstaged_overlap() {
   # pre-commit stashes unstaged changes; hook auto-fixes on the same file roll back on conflict.
   local auto_stage=${1:-false}
+  local preserve_staged_only=${2:-false}
   local path overlap=()
 
   while IFS= read -r -d '' path; do
@@ -601,6 +602,14 @@ pre_commit_fixup_unstaged_overlap() {
   done < <(git diff --cached --name-only -z)
 
   ((${#overlap[@]} == 0)) && return 0
+
+  if $preserve_staged_only; then
+    warn "leaving overlapping unstaged changes for the next commit run"
+    for path in "${overlap[@]}"; do
+      say "  $path"
+    done
+    return 0
+  fi
 
   if $auto_stage; then
     ok "staging unstaged changes in files being committed"
@@ -650,10 +659,14 @@ run_pre_commit_capture() {
 
 run_pre_commit_on_staged() {
   local auto_stage=${1:-false}
+  local preserve_staged_only=${2:-false}
   [[ -f .pre-commit-config.yaml ]] || return 0
-  command -v pre-commit >/dev/null 2>&1 || die "pre-commit config present but pre-commit is not on PATH"
+  if ! command -v pre-commit >/dev/null 2>&1; then
+    skip "pre-commit config present but pre-commit is not on PATH"
+    return 0
+  fi
 
-  pre_commit_fixup_unstaged_overlap "$auto_stage"
+  pre_commit_fixup_unstaged_overlap "$auto_stage" "$preserve_staged_only"
 
   local attempt=0 log
   while ((attempt < 5)); do
@@ -699,15 +712,17 @@ run_full_flow_gate() {
   local log
 
   if [[ -f .pre-commit-config.yaml ]]; then
-    command -v pre-commit >/dev/null 2>&1 || die "pre-commit config present but pre-commit is not on PATH"
-
-    log=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
-    if run_pre_commit_capture "pre-push" "$log" pre-commit run --hook-stage pre-push --all-files; then
-      rm -f "$log"
+    if ! command -v pre-commit >/dev/null 2>&1; then
+      skip "pre-push skipped; pre-commit is not on PATH"
     else
-      show_pre_commit_failure "$log" "pre-push" "pre-commit run --hook-stage pre-push --all-files"
-      rm -f "$log"
-      return 1
+      log=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
+      if run_pre_commit_capture "pre-push" "$log" pre-commit run --hook-stage pre-push --all-files; then
+        rm -f "$log"
+      else
+        show_pre_commit_failure "$log" "pre-push" "pre-commit run --hook-stage pre-push --all-files"
+        rm -f "$log"
+        return 1
+      fi
     fi
   fi
 
