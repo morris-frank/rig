@@ -373,7 +373,10 @@ show_git_status_summary() {
   local staged unstaged untracked branch_line
 
   branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'HEAD')
-  upstream=$(git rev-parse --abbrev-ref @{u} 2>/dev/null || true)
+  upstream=
+  if git rev-parse --verify --quiet @{u} >/dev/null; then
+    upstream=$(git rev-parse --abbrev-ref @{u})
+  fi
   if git remote get-url origin >/dev/null 2>&1; then
     remote=origin
   else
@@ -826,8 +829,15 @@ push_if_remote() {
     return 0
   fi
 
-  branch=$(git rev-parse --abbrev-ref HEAD)
-  upstream=$(git rev-parse --abbrev-ref @{u} 2>/dev/null || true)
+  branch=$(git symbolic-ref --quiet --short HEAD || true)
+  if [[ -z "$branch" ]]; then
+    branch=${GIT_GO_PUSH_BRANCH:-}
+  fi
+  [[ -n "$branch" ]] || die "detached HEAD; create a branch or set GIT_GO_PUSH_BRANCH before pushing"
+  upstream=
+  if git rev-parse --verify --quiet @{u} >/dev/null; then
+    upstream=$(git rev-parse --abbrev-ref @{u})
+  fi
 
   run_quiet "fetch" git fetch --prune --no-write-fetch-head "$remote" || die "fetch failed"
 
@@ -861,7 +871,7 @@ push_if_remote() {
     fi
     run_quiet "push" git push || die "push failed"
   else
-    run_quiet "push" git push -u "$remote" "$branch" || die "push failed"
+    run_quiet "push" git push -u "$remote" "HEAD:refs/heads/$branch" || die "push failed"
   fi
   ok "pushed to $remote"
 }

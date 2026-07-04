@@ -153,11 +153,16 @@ gh_error_message() {
 }
 
 link_existing_github_repo() {
-  local display_target=$1 remote_url
+  local display_target=$1 remote_url branch
   remote_url=$(gh repo view "$display_target" --json url -q .url) ||
     die "could not find $display_target on GitHub"
+  branch=$(git symbolic-ref --quiet --short HEAD || true)
+  if [[ -z "$branch" ]]; then
+    branch=${GIT_GO_PUSH_BRANCH:-}
+  fi
+  [[ -n "$branch" ]] || die "detached HEAD; create a branch or set GIT_GO_PUSH_BRANCH before pushing"
   run_quiet "adding origin" git remote add origin "$remote_url"
-  run_quiet "push" git push -u origin HEAD || die "push failed"
+  run_quiet "push" git push -u origin "HEAD:refs/heads/$branch" || die "push failed"
   ok "connected to $display_target"
 }
 
