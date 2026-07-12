@@ -272,7 +272,7 @@ git_progress_log suggest "requesting commit message" true 7 7
   printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
   printf -- '--- Diff ---\n%s\n' "$diff_content"
 } >"$in"
-run_capture_quiet "suggest" "$out" sh -c 'cat "$1" | llm "$2"' sh "$in" "$PROMPT" || {
+run_capture_quiet "suggest" "$out" sh -c 'iconv -f utf-8 -t utf-8 -c "$1" | llm "$2"' sh "$in" "$PROMPT" || {
   rm -f "$out" "$in"
   git_go_error_report 1 "$LINENO" "llm failed"
 }
