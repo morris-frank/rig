@@ -369,8 +369,7 @@ confirm_explicit() {
   confirm "$prompt"
 }
 
-zshrc_doctor() {
-  local missing=0
+check_zsh_doctor() {
   local pnpm_home="${PNPM_HOME:-$HOME/Library/pnpm}"
   local mamba_root_prefix="${MAMBA_ROOT_PREFIX:-$HOME/mamba}"
 
@@ -397,22 +396,10 @@ zshrc_doctor() {
     cursor
   )
 
-  echo "CLI tools"
-  echo "---------"
-
   local bin
   for bin in "${bins[@]}"; do
-    if command -v "$bin" >/dev/null 2>&1; then
-      printf "✓ %-12s %s\n" "$bin" "$(command -v "$bin")"
-    else
-      printf "✗ %-12s missing\n" "$bin"
-      missing=1
-    fi
+    command -v "$bin" >/dev/null 2>&1 || _doctor_issue "missing CLI tool: $bin"
   done
-
-  echo
-  echo "Important paths"
-  echo "---------------"
 
   local paths=(
     "$HOME/.local/bin"
@@ -426,49 +413,19 @@ zshrc_doctor() {
 
   local path
   for path in "${paths[@]}"; do
-    if [[ -e "$path" ]]; then
-      printf "✓ %s\n" "$path"
-    else
-      printf "✗ %s\n" "$path"
-      missing=1
-    fi
+    [[ -e "$path" ]] || _doctor_issue "missing path: $path"
   done
 
-  echo
-  echo "Shell integration"
-  echo "-----------------"
+  command -v zoxide >/dev/null 2>&1 || _doctor_issue "zoxide unavailable"
 
-  if command -v zoxide >/dev/null 2>&1; then
-    echo "△ zoxide installed; shell hook cannot be verified from maurice"
-  else
-    echo "✗ zoxide unavailable"
-    missing=1
-  fi
-
-  if command -v micromamba >/dev/null 2>&1; then
-    if [[ -n "${CONDA_PREFIX:-}" ]]; then
-      echo "✓ micromamba env active: $CONDA_PREFIX"
-    else
-      echo "△ micromamba installed, no env active in this process"
-    fi
-  else
-    echo "✗ micromamba unavailable"
-    missing=1
-  fi
-
-  if [[ $missing -eq 0 ]]; then
-    echo
-    echo "System looks sane."
-  else
-    echo
-    echo "Some checks failed. The machine remains tragically physical."
-    return 1
-  fi
+  command -v micromamba >/dev/null 2>&1 || _doctor_issue "micromamba unavailable"
 }
 
-brew_health() {
-  echo "== brew bundle check --global =="
-  brew bundle check --global
+check_brew_health() {
+  local out
+  if ! out="$(brew bundle check --global 2>&1)"; then
+    _doctor_issue "brew bundle check --global failed:"$'\n'"$out"
+  fi
 }
 
 iter_cli_sources() {
@@ -500,81 +457,73 @@ cli_ui_contract() {
   esac
 }
 
-doctor_cli_ui() {
-  local status=0 source_path command_name kind ui_contract
-  local shared_count=0 total_count=0
+check_cli_ui() {
+  local source_path command_name kind ui_contract
 
   if [[ -n "${GUM_BIN:-}" && -x "${GUM_BIN:-}" ]]; then
-    ok "gum available: $("$GUM_BIN" --version)"
+    :
   else
-    warn "gum not found on PATH"
-    status=1
+    _doctor_issue "gum not found on PATH"
   fi
 
   while IFS= read -r source_path; do
-    ((total_count += 1))
     kind=$(cli_runtime_kind "$source_path")
     ui_contract=$(cli_ui_contract "$source_path")
     command_name=$(basename "$source_path")
     [[ "$command_name" == *.* ]] && command_name="${command_name%.*}"
     case "$ui_contract" in
-      shared-shell | shared-python)
-        ((shared_count += 1))
-        printf '%-16s %-8s %s\n' "$command_name" "$kind" "$ui_contract"
-        ;;
-      *)
-        printf '%-16s %-8s %s\n' "$command_name" "$kind" "$ui_contract"
-        status=1
-        ;;
+      shared-shell | shared-python) ;;
+      *) _doctor_issue "$command_name ($kind) not on shared CLI theme path: $ui_contract" ;;
     esac
   done < <(iter_cli_sources)
+}
 
-  if [[ $shared_count -eq $total_count ]]; then
-    ok "all $total_count managed CLIs are on the shared CLI theme path"
-  else
-    warn "$shared_count/$total_count managed CLIs use the shared CLI theme path"
-  fi
+_doctor_issue() {
+  _doctor_issues+=("$*")
+}
 
-  return "$status"
+check_doctor_links() {
+  local source_path status target_rel source_rel
+  while IFS= read -r source_path; do
+    status="$(link_status_for "$source_path")"
+    [[ "$status" == "linked" ]] && continue
+    target_rel="$(target_rel_path_for "$source_path")"
+    source_rel="$(source_rel_path_for "$source_path")"
+    _doctor_issue "[$status] $target_rel -> $source_rel"
+  done < <(iter_sources all)
 }
 
 run_doctor() {
   local scope="${1:-all}"
-  local status=0
+  local -a _doctor_issues=()
 
   case "$scope" in
     all)
-      echo "== zsh =="
-      zshrc_doctor || status=$?
-      echo
-      echo "== brew =="
-      brew_health || status=$?
-      echo
-      echo "== ui =="
-      doctor_cli_ui || status=$?
-      echo
-      echo "== links =="
-      render_links all || status=$?
+      check_zsh_doctor
+      check_brew_health
+      check_cli_ui
+      check_doctor_links
       ;;
-    zsh)
-      zshrc_doctor || status=$?
-      ;;
-    brew)
-      brew_health || status=$?
-      ;;
-    links)
-      render_links all || status=$?
-      ;;
-    ui)
-      doctor_cli_ui || status=$?
-      ;;
+    zsh) check_zsh_doctor ;;
+    brew) check_brew_health ;;
+    links) check_doctor_links ;;
+    ui) check_cli_ui ;;
     *)
       echo "Unknown doctor scope: $scope" >&2
       return 1
       ;;
   esac
 
-  return "$status"
+  if ((${#_doctor_issues[@]} == 0)); then
+    ok "All clear."
+    return 0
+  fi
+
+  local issue
+  for issue in "${_doctor_issues[@]}"; do
+    warn "$issue"
+  done
+  return 1
 }
 
 add_tracked_file() {
