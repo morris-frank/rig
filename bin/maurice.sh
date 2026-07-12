@@ -1018,6 +1018,25 @@ cmd_claude() {
   ok "Installed $plugin_name@$market_name (restart Claude Code to load it)"
 }
 
+cmd_status() {
+  require_cmd git-go-status git-go
+
+  local repo_path
+  repo_path=$(git-go-status -p "$@") || exit $?
+  [[ -n "$repo_path" ]] || exit 0
+
+  local action=cd
+  if [[ -t 0 ]]; then
+    action=$(cli_gum choose --header "$(basename "$repo_path") — next action" --selected cd cd commit)
+  fi
+
+  if [[ "$action" == commit ]]; then
+    (cd "$repo_path" && git-go -y) || warn "commit in $repo_path failed"
+  fi
+
+  printf '%s\n' "$repo_path"
+}
+
 main() {
   if (($# == 0)); then
     show_maurice_home_screen
@@ -1053,8 +1072,7 @@ main() {
       ;;
     status | s)
       shift
-      require_cmd git-go-status
-      exec git-go-status -p "$@"
+      cmd_status "$@"
       ;;
     commit | c)
       shift
