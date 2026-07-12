@@ -238,6 +238,8 @@ Usage:
   maurice apply
   maurice cowork
   maurice claude
+  maurice status | s
+  maurice commit | c
 EOF
 }
 
@@ -1048,6 +1050,16 @@ main() {
       ;;
     claude)
       cmd_claude
+      ;;
+    status | s)
+      shift
+      require_cmd git-go-status
+      exec git-go-status -p "$@"
+      ;;
+    commit | c)
+      shift
+      require_cmd git-go
+      exec git-go -y "$@"
       ;;
     investigate | bootstrap | links)
       usage >&2

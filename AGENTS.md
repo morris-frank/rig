@@ -22,6 +22,10 @@ maurice claude            # register marketplace + install via claude CLI
 
 # Bootstrap (fresh machine)
 maurice init              # clone repo and apply all symlinks
+
+# Daily git workflow (also via the `m` shell function)
+maurice commit            # auto-stage, generate a Conventional Commit message via `llm`, commit, push — `m c`
+maurice status            # fzf-pick a repo under ~/code/<owner>/ and cd into it — `m s`
 ```
 
 ## Linting / pre-commit
@@ -50,7 +54,9 @@ All shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (t
 
 ### git-go suite
 
-`git-go` is the main entry point: it detects whether the cwd is a git repo and dispatches to either `git-go-init` (first-time setup) or `git-go-commit` (conventional commit via `llm` CLI). `git-go-commit` auto-stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. `goty` (alias for `git-go -y`) skips all prompts. `git-go-status` (alias `gots`) gives a global, recency-filtered overview of all repos under `~/code/<owner>/` and can fuzzy-pick one with fzf (`-p`) for `cd "$(gots -p)"`.
+`git-go` is the main entry point: it detects whether the cwd is a git repo and dispatches to either `git-go-init` (first-time setup) or `git-go-commit` (conventional commit via `llm` CLI). `git-go-commit` auto-stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. `git-go-status` gives a global, recency-filtered overview of all repos under `~/code/<owner>/` and can fuzzy-pick one with fzf (`-p`).
+
+The suite is reached through `maurice`, not invoked directly: `maurice commit`/`m c` runs `git-go -y` (skip all prompts), and `maurice status`/`m s` runs `git-go-status -p` and `cd`s into the picked repo. `m` is a `.zshrc` shell function (`home/.zshrc`) that special-cases `s`/`status` to do the `cd` — a subprocess can't change its parent shell's directory — and forwards every other subcommand straight through to `maurice`.
 
 ### Claude plugin
 

@@ -65,9 +65,18 @@ alias find='fd '
 
 alias g='git '
 alias gs='git status '
-alias got='git-go '
-alias goty='git-go -y'
-alias gots='cd "$(git-go-status -p)"'
+
+m() {
+  case "$1" in
+    s|status)
+      shift
+      cd "$(maurice status "$@")" || return
+      ;;
+    *)
+      maurice "$@"
+      ;;
+  esac
+}
 
 alias ..='cd ..'
 alias ...='cd ../..'

@@ -15,6 +15,10 @@ _maurice() {
     'apply:Create or repair managed symlinks'
     'cowork:Build the .plugin bundle for Claude CoWork'
     'claude:Install the plugin into Claude Code via marketplace'
+    'status:Pick a repo under ~/code via fzf and print its path'
+    's:Pick a repo under ~/code via fzf and print its path'
+    'commit:Auto-commit (and push) the current repo'
+    'c:Auto-commit (and push) the current repo'
   )
 
   _arguments -C \
