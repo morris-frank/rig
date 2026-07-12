@@ -449,7 +449,7 @@ cli_ui_contract() {
       grep -Fq '.cli-common.sh' "$source_path" && printf '%s\n' shared-shell || printf '%s\n' custom-shell
       ;;
     python)
-      grep -Fq '_cli_ui' "$source_path" && printf '%s\n' shared-python || printf '%s\n' custom-python
+      grep -Eq '^(import ui|from ui import)' "$source_path" && printf '%s\n' shared-python || printf '%s\n' custom-python
       ;;
     *)
       printf '%s\n' unmanaged
