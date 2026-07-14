@@ -39,6 +39,7 @@ done
 
 require_cmd llm
 git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
+cd "$(git rev-parse --show-toplevel)"
 git_progress_log detect "repository ready" false 1 7
 if [[ "${GIT_GO_RUNTIME_READY:-}" != 1 ]]; then
   git_progress_log runtime "preparing runtime" false 2 7
