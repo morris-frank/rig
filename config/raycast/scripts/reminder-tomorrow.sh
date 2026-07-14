@@ -2,7 +2,7 @@
 
 # Required parameters:
 # @raycast.schemaVersion 1
-# @raycast.title Reminder at Next 10 AM
+# @raycast.title Reminder tomorrow 10 AM
 # @raycast.mode silent
 
 # Optional parameters:
