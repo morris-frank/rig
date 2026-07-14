@@ -30,7 +30,7 @@ TIDOREVILLE="tidoreville:/mnt/tidoreville_hdd/Pictures"
 media=false use_local=false all=false verbose=false yes=false
 usage() {
   say "Usage: backup [options]"
-  say "  default: morris-cloud→B2, pictures→immich"
+  say "  default: morris-cloud→B2, pictures→immich (each confirmed separately)"
   say "  --media  morris-media→B2 (+ WD with --local)"
   say "  --local  tidoreville (if up), morris-cloud→WD"
   say "  --all    --media --local + motionstills/museum if present"
@@ -56,9 +56,16 @@ command -v rclone >/dev/null || die "rclone not in PATH"
 # --- jobs (title|rclone args…)
 jobs=()
 add() { jobs+=("$1|$2"); }
+pick() {
+  # pick "title" — true if job should run (asks unless -y)
+  $yes && return 0
+  confirm "Run: $1?"
+}
 
-add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud"
-add "pictures → immich" "sync|${PICTURES}|immich:libraries"
+pick "morris-cloud → B2" && add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud" || skip "morris-cloud → B2"
+pick "pictures → immich" && add "pictures → immich" "sync|${PICTURES}|immich:libraries" || skip "pictures → immich"
+default_count=${#jobs[@]}
+
 $media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
 
 if $use_local; then
@@ -88,10 +95,12 @@ fi
 
 [[ ${#jobs[@]} -gt 0 ]] || die "nothing to run"
 
-# --- confirm
-say "$(style_text strong "Plan") (${#jobs[@]}):"
-for j in "${jobs[@]}"; do say "  ${j%%|*}"; done
-confirm_yes "$yes"
+# --- confirm extras (media/local/all jobs) as a group; defaults were picked above
+if ((${#jobs[@]} > default_count)); then
+  say "$(style_text strong "Plan") (${#jobs[@]}):"
+  for j in "${jobs[@]}"; do say "  ${j%%|*}"; done
+  confirm_yes "$yes"
+fi
 
 run_job() {
   local title=$1
