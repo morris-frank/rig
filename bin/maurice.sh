@@ -974,13 +974,15 @@ cmd_status() {
   repo_path=$(git-go-status -p "$@") || exit $?
   [[ -n "$repo_path" ]] || exit 0
 
-  local action=cd
+  local action=enter
   if [[ -t 0 ]]; then
-    action=$(cli_gum choose --header "$(basename "$repo_path") — next action" --selected cd cd commit)
+    action=$(cli_gum choose --header "$(basename "$repo_path") — next action" --selected enter enter commit)
   fi
 
   if [[ "$action" == commit ]]; then
     (cd "$repo_path" && git-go -y) || warn "commit in $repo_path failed"
+  else
+    git -C "$repo_path" status >&2
   fi
 
   printf '%s\n' "$repo_path"
