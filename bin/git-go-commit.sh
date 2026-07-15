@@ -288,12 +288,25 @@ git_progress_log suggest "requesting commit message" true 7 7
   printf -- '--- Diff Stat ---\n%s\n\n' "$stat_output"
   printf -- '--- Diff ---\n%s\n' "$diff_content"
 } >"$in"
-run_capture_quiet "suggest" "$out" sh -c 'iconv -f utf-8 -t utf-8 -c "$1" | llm "$2"' sh "$in" "$PROMPT" || {
-  rm -f "$out" "$in"
+
+# Strip invalid UTF-8 before handing the diff to llm: a stray non-UTF-8 byte in
+# a staged file (or a binary blob) otherwise crashes llm's stdin decode. macOS
+# `iconv -f utf-8 -t utf-8 -c` is unreliable here — it passes trailing invalid
+# lead bytes through and exits non-zero — so scrub with Python, falling back to
+# iconv only when python3 is unavailable.
+clean=$(mktemp "${TMPDIR:-/tmp}/git-go-commit-clean.XXXXXX")
+if command -v python3 >/dev/null 2>&1; then
+  python3 -c 'import sys; sys.stdout.buffer.write(open(sys.argv[1], "rb").read().decode("utf-8", "ignore").encode("utf-8"))' "$in" >"$clean"
+else
+  iconv -f utf-8 -t utf-8 -c "$in" >"$clean" 2>/dev/null || true
+fi
+
+run_capture_quiet "suggest" "$out" sh -c 'llm "$2" <"$1"' sh "$clean" "$PROMPT" || {
+  rm -f "$out" "$in" "$clean"
   git_go_error_report 1 "$LINENO" "llm failed"
 }
 msg=$(cat "$out")
-rm -f "$out" "$in"
+rm -f "$out" "$in" "$clean"
 
 msg="${msg//$'\r'/}"
 msg="${msg#"${msg%%[![:space:]]*}"}"

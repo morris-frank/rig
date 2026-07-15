@@ -236,3 +236,4 @@ cask "font-consolas-for-powerline"
 brew "fswatch"
 # Audit git repos for secrets
 brew "gitleaks"
+cask "font-et-book"
