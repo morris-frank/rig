@@ -239,7 +239,7 @@ Usage:
   maurice cowork
   maurice claude
   maurice status | s
-  maurice commit | c [-i|--interactive] [-p|--no-push]
+  maurice commit | c [-i|--interactive] [-p|--no-push] [-t|--no-test] [-f|--force]
 EOF
 }
 
@@ -1048,6 +1048,8 @@ main() {
         case "$1" in
           -i | --interactive) commit_yes=false ;;
           -p | --no-push | --skip-push) commit_args+=(--no-push) ;;
+          -t | --no-test | --skip-test | --skip-tests) commit_args+=(--no-test) ;;
+          -f | --force) commit_args+=(--force) ;;
           *) commit_args+=("$1") ;;
         esac
         shift

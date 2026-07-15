@@ -20,14 +20,18 @@ enable_git_go_error_report
 
 yes=false
 no_push=false
+no_test=false
+force=false
 git_progress_state_reset
 
 usage() {
-  say "Usage: git-go [-y] [--no-push] [-h] [github-url|owner/repo]"
+  say "Usage: git-go [-y] [--no-push] [--no-test] [-f] [-h] [github-url|owner/repo]"
   say "  Auto-commit with confirmation, or auto-initialize if not a git repo"
   say "  With a GitHub repo, clone into \$HOME/code/<owner>/<repo> first"
   say "  -y  push/commit without prompt"
   say "  --no-push  skip pushing entirely"
+  say "  --no-test  skip pre-push + test gate (still run pre-commit hooks)"
+  say "  -f/--force  skip all hooks and tests"
   say "  -h  show this help"
   exit "${1:-0}"
 }
@@ -116,6 +120,8 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -y | --yes) yes=true ;;
     --no-push) no_push=true ;;
+    --no-test | --skip-test | --skip-tests) no_test=true ;;
+    -f | --force) force=true ;;
     -h | --help) usage 0 ;;
     -*)
       die "unknown option: $1"
@@ -144,6 +150,8 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
     commit_args=()
     $yes && commit_args+=(-y)
     $no_push && commit_args+=(--no-push)
+    $no_test && commit_args+=(--no-test)
+    $force && commit_args+=(--force)
     exec env GIT_GO_RUNTIME_READY=1 git-go-commit "${commit_args[@]+"${commit_args[@]}"}"
   else
     git_progress_log status "no local changes detected" false 4 4

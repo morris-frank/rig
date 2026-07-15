@@ -54,7 +54,7 @@ All shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (t
 
 ### git-go suite
 
-`git-go` is the main entry point: it detects whether the cwd is a git repo and dispatches to either `git-go-init` (first-time setup) or `git-go-commit` (conventional commit via `llm` CLI). `git-go-commit` auto-stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. `git-go-status` gives a global, recency-filtered overview of all repos under `~/code/<owner>/` and can fuzzy-pick one with fzf (`-p`).
+`git-go` is the main entry point: it detects whether the cwd is a git repo and dispatches to either `git-go-init` (first-time setup) or `git-go-commit` (conventional commit via `llm` CLI). `git-go-commit` auto-stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. Before generating the message it runs two gates: pre-commit hooks on staged files, then a pre-push + `mise run test` gate. `--no-test` skips the second gate but keeps the pre-commit hooks; `-f`/`--force` skips both. These flags flow through `maurice commit` (`-t`/`--no-test`, `-f`/`--force`) and `git-go`. `git-go-status` gives a global, recency-filtered overview of all repos under `~/code/<owner>/` and can fuzzy-pick one with fzf (`-p`).
 
 The suite is reached through `maurice`, not invoked directly: `maurice commit`/`m c` runs `git-go -y` (skip all prompts), and `maurice status`/`m s` runs `git-go-status -p` and `cd`s into the picked repo. `m` is a `.zshrc` shell function (`home/.zshrc`) that special-cases `s`/`status` to do the `cd` — a subprocess can't change its parent shell's directory — and forwards every other subcommand straight through to `maurice`.
 

@@ -18,12 +18,14 @@ _BIN="$(resolve_script_dir)"
 source "$_BIN/.cli-common.sh"
 enable_git_go_error_report
 
-yes=false print_only=false no_push=false
+yes=false print_only=false no_push=false no_test=false force=false
 git_progress_state_reset
 
 usage() {
-  say "Usage: git-go-commit [-y] [-n] [--no-push] [-h]"
+  say "Usage: git-go-commit [-y] [-n] [--no-push] [--no-test] [-f] [-h]"
   say "  -y commit without prompt · -n message only · --no-push skip pushing"
+  say "  --no-test skip pre-push + test gate (still run pre-commit hooks)"
+  say "  -f/--force skip all hooks and tests"
   exit "${1:-0}"
 }
 
@@ -32,6 +34,8 @@ while [[ $# -gt 0 ]]; do
     -y | --yes) yes=true ;;
     -n | --print) print_only=true ;;
     --no-push) no_push=true ;;
+    --no-test | --skip-test | --skip-tests) no_test=true ;;
+    -f | --force) force=true ;;
     -h | --help) usage 0 ;;
     *) die "unknown option: $1" ;;
   esac
@@ -161,13 +165,23 @@ fi
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── pre-commit on staged files (fail before LLM) ─────────────────────────────
-git_progress_log hooks "running pre-commit on staged files" false 4 7
-run_pre_commit_on_staged "$yes" "$had_staged_changes" || die "pre-commit failed"
+if $force; then
+  git_progress_log hooks "skipping pre-commit hooks (--force)" false 4 7
+  warn "skipping pre-commit hooks (--force)"
+else
+  git_progress_log hooks "running pre-commit on staged files" false 4 7
+  run_pre_commit_on_staged "$yes" "$had_staged_changes" || die "pre-commit failed"
+fi
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── full push/test gate (fail before LLM and commit) ─────────────────────────
-git_progress_log gate "running pre-push and tests" false 5 7
-run_full_flow_gate || die "full-flow gate failed"
+if $force || $no_test; then
+  git_progress_log gate "skipping pre-push and tests ($($force && echo --force || echo --no-test))" false 5 7
+  warn "skipping pre-push and test gate ($($force && echo --force || echo --no-test))"
+else
+  git_progress_log gate "running pre-push and tests" false 5 7
+  run_full_flow_gate || die "full-flow gate failed"
+fi
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── generate diff context ────────────────────────────────────────────────────
@@ -387,6 +401,8 @@ if $had_staged_changes && has_uncommitted_changes; then
   next_args=()
   $yes && next_args+=(-y)
   $no_push && next_args+=(--no-push)
+  $no_test && next_args+=(--no-test)
+  $force && next_args+=(--force)
   exec env GIT_GO_RUNTIME_READY=1 git-go-commit "${next_args[@]+"${next_args[@]}"}"
 fi
 
