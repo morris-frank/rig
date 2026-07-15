@@ -322,7 +322,56 @@ if ! $yes; then
   done
 fi
 
-run_git_commit_quiet "committing" git commit --no-verify -m "$msg"
+# ── off-hours commit timestamp smoothing ─────────────────────────────────────
+# Late-night runs (00:30-07:00) get their commit date smoothed onto a plausible
+# daytime anchor instead of the real wall-clock time.
+compute_smoothed_commit_epoch() {
+  local now_hour now_min now_minutes
+  now_hour=$((10#$(date +%H)))
+  now_min=$((10#$(date +%M)))
+  now_minutes=$((now_hour * 60 + now_min))
+  ((now_minutes >= 30 && now_minutes < 420)) || return 1
+
+  local head_epoch
+  head_epoch=$(git log -1 --format=%ct 2>/dev/null) || return 1
+  [[ -n "$head_epoch" ]] || return 1
+
+  local today today_epoch yesterday prev_day_1500_epoch anchor_epoch
+  today=$(date +%Y-%m-%d)
+  today_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S" "$today 00:00:00" +%s)
+  yesterday=$(date -j -f %s "$((today_epoch - 86400))" +%Y-%m-%d)
+  prev_day_1500_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S" "$yesterday 15:00:00" +%s)
+
+  if ((head_epoch >= today_epoch)); then
+    # last commit itself landed after midnight (or in the future): recover with a morning anchor
+    local morning_start morning_end
+    morning_start=$(date -j -f "%Y-%m-%d %H:%M:%S" "$today 06:30:00" +%s)
+    morning_end=$(date -j -f "%Y-%m-%d %H:%M:%S" "$today 08:30:00" +%s)
+    anchor_epoch=$((morning_start + RANDOM % (morning_end - morning_start + 1)))
+  elif ((head_epoch < prev_day_1500_epoch)); then
+    local afternoon_end
+    afternoon_end=$(date -j -f "%Y-%m-%d %H:%M:%S" "$yesterday 17:00:00" +%s)
+    anchor_epoch=$((prev_day_1500_epoch + RANDOM % (afternoon_end - prev_day_1500_epoch + 1)))
+  else
+    anchor_epoch=$head_epoch
+  fi
+
+  # 15-70 minutes after the anchor
+  printf '%s' "$((anchor_epoch + 900 + RANDOM % 3301))"
+}
+
+smoothed_epoch="" commit_date="" commit_in_future=false
+if smoothed_epoch=$(compute_smoothed_commit_epoch); then
+  ((smoothed_epoch > $(date +%s))) && commit_in_future=true
+  commit_date=$(date -j -f %s "$smoothed_epoch" "+%Y-%m-%dT%H:%M:%S")
+fi
+# ─────────────────────────────────────────────────────────────────────────────
+
+if [[ -n "$commit_date" ]]; then
+  run_git_commit_quiet "committing" env GIT_AUTHOR_DATE="$commit_date" GIT_COMMITTER_DATE="$commit_date" git commit --no-verify -m "$msg"
+else
+  run_git_commit_quiet "committing" git commit --no-verify -m "$msg"
+fi
 ok "committed"
 
 if $had_staged_changes && has_uncommitted_changes; then
@@ -335,9 +384,13 @@ if $had_staged_changes && has_uncommitted_changes; then
 fi
 
 # ── offer to push if a remote exists ─────────────────────────────────────────
-if $yes; then
-  push_if_remote false
+if $commit_in_future; then
+  skip "commit timestamp is in the future; keeping this local (not pushing)"
 else
-  push_if_remote true
+  if $yes; then
+    push_if_remote false
+  else
+    push_if_remote true
+  fi
 fi
 # ─────────────────────────────────────────────────────────────────────────────
