@@ -18,12 +18,12 @@ _BIN="$(resolve_script_dir)"
 source "$_BIN/.cli-common.sh"
 enable_git_go_error_report
 
-yes=false print_only=false
+yes=false print_only=false no_push=false
 git_progress_state_reset
 
 usage() {
-  say "Usage: git-go-commit [-y] [-n] [-h]"
-  say "  -y commit without prompt · -n message only"
+  say "Usage: git-go-commit [-y] [-n] [--no-push] [-h]"
+  say "  -y commit without prompt · -n message only · --no-push skip pushing"
   exit "${1:-0}"
 }
 
@@ -31,6 +31,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     -y | --yes) yes=true ;;
     -n | --print) print_only=true ;;
+    --no-push) no_push=true ;;
     -h | --help) usage 0 ;;
     *) die "unknown option: $1" ;;
   esac
@@ -376,16 +377,17 @@ ok "committed"
 
 if $had_staged_changes && has_uncommitted_changes; then
   git_progress_log stage "remaining changes detected; starting second commit run" true
-  if $yes; then
-    exec env GIT_GO_RUNTIME_READY=1 git-go-commit -y
-  else
-    exec env GIT_GO_RUNTIME_READY=1 git-go-commit
-  fi
+  next_args=()
+  $yes && next_args+=(-y)
+  $no_push && next_args+=(--no-push)
+  exec env GIT_GO_RUNTIME_READY=1 git-go-commit "${next_args[@]+"${next_args[@]}"}"
 fi
 
 # ── offer to push if a remote exists ─────────────────────────────────────────
 if $commit_in_future; then
   skip "commit timestamp is in the future; keeping this local (not pushing)"
+elif $no_push; then
+  skip "push skipped (--no-push)"
 else
   if $yes; then
     push_if_remote false

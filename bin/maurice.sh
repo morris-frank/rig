@@ -239,7 +239,7 @@ Usage:
   maurice cowork
   maurice claude
   maurice status | s
-  maurice commit | c
+  maurice commit | c [-i|--interactive] [-p|--no-push]
 EOF
 }
 
@@ -1028,7 +1028,21 @@ main() {
     commit | c)
       shift
       require_cmd git-go
-      exec git-go -y "$@"
+      local commit_yes=true
+      local commit_args=()
+      while [[ $# -gt 0 ]]; do
+        case "$1" in
+          -i | --interactive) commit_yes=false ;;
+          -p | --no-push | --skip-push) commit_args+=(--no-push) ;;
+          *) commit_args+=("$1") ;;
+        esac
+        shift
+      done
+      if $commit_yes; then
+        exec git-go -y "${commit_args[@]+"${commit_args[@]}"}"
+      else
+        exec git-go "${commit_args[@]+"${commit_args[@]}"}"
+      fi
       ;;
     investigate | bootstrap | links)
       usage >&2

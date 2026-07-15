@@ -19,13 +19,15 @@ source "$_BIN/.cli-common.sh"
 enable_git_go_error_report
 
 yes=false
+no_push=false
 git_progress_state_reset
 
 usage() {
-  say "Usage: git-go [-y] [-h] [github-url|owner/repo]"
+  say "Usage: git-go [-y] [--no-push] [-h] [github-url|owner/repo]"
   say "  Auto-commit with confirmation, or auto-initialize if not a git repo"
   say "  With a GitHub repo, clone into \$HOME/code/<owner>/<repo> first"
   say "  -y  push/commit without prompt"
+  say "  --no-push  skip pushing entirely"
   say "  -h  show this help"
   exit "${1:-0}"
 }
@@ -113,6 +115,7 @@ repo_arg=
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -y | --yes) yes=true ;;
+    --no-push) no_push=true ;;
     -h | --help) usage 0 ;;
     -*)
       die "unknown option: $1"
@@ -138,15 +141,16 @@ if git rev-parse --git-dir >/dev/null 2>&1; then
   if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null ||
     [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]; then
     git_progress_log commit "dispatching to git-go-commit" true 3 4
-    if $yes; then
-      exec env GIT_GO_RUNTIME_READY=1 git-go-commit -y
-    else
-      exec env GIT_GO_RUNTIME_READY=1 git-go-commit
-    fi
+    commit_args=()
+    $yes && commit_args+=(-y)
+    $no_push && commit_args+=(--no-push)
+    exec env GIT_GO_RUNTIME_READY=1 git-go-commit "${commit_args[@]+"${commit_args[@]}"}"
   else
     git_progress_log status "no local changes detected" false 4 4
     if [[ -n "$(git remote 2>/dev/null | head -1)" ]]; then
-      if $yes; then
+      if $no_push; then
+        skip "push skipped (--no-push)"
+      elif $yes; then
         push_if_remote false
       else
         push_if_remote true
