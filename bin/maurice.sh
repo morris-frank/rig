@@ -244,8 +244,9 @@ EOF
 }
 
 should_show_maurice_intro() {
+  local fd=${1:-1}
   [[ "${MAURICE_NO_ANIMATION:-0}" != "1" ]] || return 1
-  [[ -t 1 ]] || return 1
+  [[ -t "$fd" ]] || return 1
 }
 
 show_maurice_help_screen() {
@@ -262,8 +263,13 @@ show_maurice_home_screen() {
 }
 
 show_maurice_command_banner() {
-  should_show_maurice_intro || return 0
-  maurice_print_command_banner
+  local fd=${1:-1}
+  should_show_maurice_intro "$fd" || return 0
+  if ((fd == 1)); then
+    maurice_print_command_banner
+  else
+    maurice_print_command_banner >&"$fd"
+  fi
 }
 
 canonicalize_path() {
@@ -970,6 +976,10 @@ cmd_claude() {
 cmd_status() {
   require_cmd git-go-status git-go
 
+  # stdout carries the picked path for the caller's `cd`, so draw the banner
+  # on stderr (the terminal) above the fzf picker.
+  show_maurice_command_banner 2
+
   local repo_path
   repo_path=$(git-go-status -p "$@") || exit $?
   [[ -n "$repo_path" ]] || exit 0
@@ -994,7 +1004,11 @@ main() {
     exit 0
   fi
 
-  show_maurice_command_banner
+  # status draws its own banner on stderr (stdout is captured for `cd`)
+  case "${1:-}" in
+    status | s) ;;
+    *) show_maurice_command_banner ;;
+  esac
 
   case "${1:-}" in
     doctor)

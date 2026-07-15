@@ -121,6 +121,70 @@ tui_terminal_width() {
   fi
 }
 
+cli_query_terminal_background() {
+  # Ask the terminal for its background colour via OSC 11; echo light|dark.
+  # Restores tty state, uses a short timeout, and defaults to dark on any failure.
+  [[ -t 2 && -r /dev/tty ]] || {
+    printf 'dark'
+    return 0
+  }
+  command -v stty >/dev/null 2>&1 || {
+    printf 'dark'
+    return 0
+  }
+
+  local saved reply
+  saved=$(stty -g </dev/tty 2>/dev/null) || {
+    printf 'dark'
+    return 0
+  }
+  stty raw -echo min 0 time 2 </dev/tty 2>/dev/null || {
+    printf 'dark'
+    return 0
+  }
+  printf '\033]11;?\033\\' >/dev/tty
+  reply=$(dd if=/dev/tty bs=64 count=1 2>/dev/null || true)
+  stty "$saved" </dev/tty 2>/dev/null || true
+
+  if [[ "$reply" =~ rgb:([0-9a-fA-F]{2})[0-9a-fA-F]*/([0-9a-fA-F]{2})[0-9a-fA-F]*/([0-9a-fA-F]{2}) ]]; then
+    local r=$((16#${BASH_REMATCH[1]})) g=$((16#${BASH_REMATCH[2]})) b=$((16#${BASH_REMATCH[3]}))
+    (((r * 299 + g * 587 + b * 114) / 1000 > 127)) && {
+      printf 'light'
+      return 0
+    }
+  fi
+  printf 'dark'
+}
+
+cli_terminal_background() {
+  # Echo "light" or "dark" for the active terminal, cached per process.
+  # Override with CLI_THEME / MAURICE_THEME; else read COLORFGBG; else query
+  # the terminal via OSC 11; else default to dark.
+  if [[ -n "${CLI_TERMINAL_BACKGROUND:-}" ]]; then
+    printf '%s' "$CLI_TERMINAL_BACKGROUND"
+    return 0
+  fi
+
+  local theme=${CLI_THEME:-${MAURICE_THEME:-}} bg=dark
+  case "$theme" in
+    light | dark) bg=$theme ;;
+    *)
+      if [[ -n "${COLORFGBG:-}" ]]; then
+        local idx=${COLORFGBG##*;}
+        if [[ "$idx" =~ ^[0-9]+$ ]] && ((idx == 7 || idx >= 9)); then
+          bg=light
+        fi
+      else
+        bg=$(cli_query_terminal_background)
+      fi
+      ;;
+  esac
+
+  CLI_TERMINAL_BACKGROUND=$bg
+  export CLI_TERMINAL_BACKGROUND
+  printf '%s' "$bg"
+}
+
 tui_trim_plain() {
   local text=${1:-} width=${2:-0}
   local ellipsis='...'

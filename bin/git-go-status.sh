@@ -248,7 +248,11 @@ if $pick; then
   done < <(sort -t"$tab" -k1 -rn "$records")
 
   preview_cmd='git -C {2} log --oneline -8 2>/dev/null; echo; git -C {2} status -sb 2>/dev/null'
-  fzf_colors='fg:252,bg:236,hl:214,fg+:252,bg+:238,hl+:214,info:240,prompt:214,pointer:214,marker:42,header:252'
+  # theme-aware palette: adapt to the terminal's background instead of assuming dark
+  case "$(cli_terminal_background)" in
+    light) fzf_colors='fg:238,bg:254,hl:166,fg+:232,bg+:252,hl+:166,info:244,prompt:166,pointer:166,marker:28,header:238' ;;
+    *) fzf_colors='fg:252,bg:236,hl:214,fg+:252,bg+:238,hl+:214,info:240,prompt:214,pointer:214,marker:42,header:252' ;;
+  esac
 
   selection=$(printf '%s\n' "${pick_lines[@]}" \
     | fzf --delimiter="$tab" --with-nth=1 \
