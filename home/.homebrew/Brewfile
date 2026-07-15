@@ -237,3 +237,7 @@ brew "fswatch"
 # Audit git repos for secrets
 brew "gitleaks"
 cask "font-et-book"
+# Word processor
+cask "microsoft-word"
+# Presentation software
+cask "microsoft-powerpoint"
