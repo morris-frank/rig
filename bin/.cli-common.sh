@@ -724,6 +724,19 @@ run_pre_commit_capture() {
   fi
 }
 
+# Sets the caller's PRE_COMMIT array to the command used to run pre-commit.
+# In mise-scaffolded repos the `language: system` hooks exec mise-managed
+# binaries (ruff, ty, gitleaks, shfmt, …); running pre-commit through
+# `mise exec` puts those on PATH from mise.toml. Without it, `m c` from any
+# shell that didn't load `mise activate` (i.e. non-interactive zsh, where the
+# mise shims never reach PATH) fails with "Executable `<tool>` not found".
+set_pre_commit_cmd() {
+  PRE_COMMIT=(pre-commit)
+  if command -v mise >/dev/null 2>&1 && [[ -f mise.toml || -f .mise.toml ]]; then
+    PRE_COMMIT=(mise exec -- pre-commit)
+  fi
+}
+
 run_pre_commit_on_staged() {
   local auto_stage=${1:-false}
   local preserve_staged_only=${2:-false}
@@ -733,6 +746,9 @@ run_pre_commit_on_staged() {
     return 0
   fi
 
+  local -a PRE_COMMIT
+  set_pre_commit_cmd
+
   pre_commit_fixup_unstaged_overlap "$auto_stage" "$preserve_staged_only"
 
   local attempt=0 log
@@ -740,7 +756,7 @@ run_pre_commit_on_staged() {
     attempt=$((attempt + 1))
     log=$(mktemp "${TMPDIR:-/tmp}/pre-commit.XXXXXX")
 
-    if run_pre_commit_capture "pre-commit" "$log" pre-commit run; then
+    if run_pre_commit_capture "pre-commit" "$log" "${PRE_COMMIT[@]}" run; then
       rm -f "$log"
       return 0
     fi
@@ -782,8 +798,10 @@ run_full_flow_gate() {
     if ! command -v pre-commit >/dev/null 2>&1; then
       skip "pre-push skipped; pre-commit is not on PATH"
     else
+      local -a PRE_COMMIT
+      set_pre_commit_cmd
       log=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
-      if run_pre_commit_capture "pre-push" "$log" pre-commit run --hook-stage pre-push --all-files; then
+      if run_pre_commit_capture "pre-push" "$log" "${PRE_COMMIT[@]}" run --hook-stage pre-push --all-files; then
         rm -f "$log"
       else
         show_pre_commit_failure "$log" "pre-push" "pre-commit run --hook-stage pre-push --all-files"
