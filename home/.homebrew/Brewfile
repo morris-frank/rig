@@ -232,3 +232,5 @@ cask "gcloud-cli" # Set of tools to manage resources and applications hosted on 
 cask "font-ibm-plex-mono"
 cask "font-ibm-plex-sans"
 cask "font-consolas-for-powerline"
+# Monitor a directory for changes and run a shell command
+brew "fswatch"
