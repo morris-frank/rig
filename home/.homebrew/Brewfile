@@ -228,4 +228,6 @@ brew "switchaudio-osx" # Change macOS audio source from the command-line
 brew "terramaid" # Utility for generating Mermaid diagrams from Terraform configurations
 cask "android-platform-tools" # Android SDK component
 cask "blackhole-2ch" # Virtual Audio Driver
-cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloud
+cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloudcask "font-ibm-plex"
+cask "font-ibm-plex-mono"
+cask "font-ibm-plex-sans"
