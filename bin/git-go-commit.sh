@@ -326,16 +326,22 @@ fi
 # ── off-hours commit timestamp smoothing ─────────────────────────────────────
 # Late-night runs (00:30-07:00) get their commit date smoothed onto a plausible
 # daytime anchor instead of the real wall-clock time.
+#
+# "Don't smooth" is signalled by printing nothing and returning 0 — never by a
+# non-zero return. This runs inside a command-substitution subshell that (under
+# `set -E`) inherits the ERR trap, and bash does not suppress that trap for a
+# non-zero return there even in an `if` condition, so a `return 1` would trip
+# git_go_error_report and print a spurious "git-go failed" warning.
 compute_smoothed_commit_epoch() {
   local now_hour now_min now_minutes
   now_hour=$((10#$(date +%H)))
   now_min=$((10#$(date +%M)))
   now_minutes=$((now_hour * 60 + now_min))
-  ((now_minutes >= 30 && now_minutes < 420)) || return 1
+  ((now_minutes >= 30 && now_minutes < 420)) || return 0
 
   local head_epoch
-  head_epoch=$(git log -1 --format=%ct 2>/dev/null) || return 1
-  [[ -n "$head_epoch" ]] || return 1
+  head_epoch=$(git log -1 --format=%ct 2>/dev/null) || return 0
+  [[ -n "$head_epoch" ]] || return 0
 
   local today today_epoch yesterday prev_day_1500_epoch anchor_epoch
   today=$(date +%Y-%m-%d)
@@ -362,7 +368,8 @@ compute_smoothed_commit_epoch() {
 }
 
 smoothed_epoch="" commit_date="" commit_in_future=false
-if smoothed_epoch=$(compute_smoothed_commit_epoch); then
+smoothed_epoch=$(compute_smoothed_commit_epoch)
+if [[ -n "$smoothed_epoch" ]]; then
   ((smoothed_epoch > $(date +%s))) && commit_in_future=true
   commit_date=$(date -j -f %s "$smoothed_epoch" "+%Y-%m-%dT%H:%M:%S")
 fi
