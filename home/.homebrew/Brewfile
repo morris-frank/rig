@@ -231,3 +231,4 @@ cask "blackhole-2ch" # Virtual Audio Driver
 cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloudcask "font-ibm-plex"
 cask "font-ibm-plex-mono"
 cask "font-ibm-plex-sans"
+cask "font-consolas-for-powerline"
