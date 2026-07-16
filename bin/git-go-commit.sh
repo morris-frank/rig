@@ -352,13 +352,37 @@ fi
 
 # ── off-hours commit timestamp smoothing ─────────────────────────────────────
 # Late-night runs (00:30-07:00) get their commit date smoothed onto a plausible
-# daytime anchor instead of the real wall-clock time.
+# daytime anchor instead of the real wall-clock time. The result is guaranteed
+# strictly after the parent and outside the night window [22:00, 07:00); a burst
+# that overflows the evening rolls to the next morning, and git-go-retime (run
+# after the commit) re-lays such an overflowing chain back across daytime.
 #
 # "Don't smooth" is signalled by printing nothing and returning 0 — never by a
 # non-zero return. This runs inside a command-substitution subshell that (under
 # `set -E`) inherits the ERR trap, and bash does not suppress that trap for a
 # non-zero return there even in an `if` condition, so a `return 1` would trip
 # git_go_error_report and print a spurious "git-go failed" warning.
+
+# Push an epoch out of the night window [22:00, 07:00) to the next daytime start
+# (07:00 + up to 90 min). Always moves forward, so commit ordering is preserved.
+snap_epoch_out_of_night() {
+  local e=$1 h day day_epoch next_day base
+  h=$((10#$(date -j -f %s "$e" +%H)))
+  if ((h >= 22)); then
+    day=$(date -j -f %s "$e" +%Y-%m-%d)
+    day_epoch=$(date -j -f "%Y-%m-%d %H:%M:%S" "$day 00:00:00" +%s)
+    next_day=$(date -j -f %s "$((day_epoch + 86400))" +%Y-%m-%d)
+    base=$(date -j -f "%Y-%m-%d %H:%M:%S" "$next_day 07:00:00" +%s)
+    printf '%s' "$((base + RANDOM % 5401))"
+  elif ((h < 7)); then
+    day=$(date -j -f %s "$e" +%Y-%m-%d)
+    base=$(date -j -f "%Y-%m-%d %H:%M:%S" "$day 07:00:00" +%s)
+    printf '%s' "$((base + RANDOM % 5401))"
+  else
+    printf '%s' "$e"
+  fi
+}
+
 compute_smoothed_commit_epoch() {
   local now_hour now_min now_minutes
   now_hour=$((10#$(date +%H)))
@@ -379,7 +403,7 @@ compute_smoothed_commit_epoch() {
   if ((head_epoch >= today_epoch)); then
     # last commit itself landed after midnight (or in the future): recover with a morning anchor
     local morning_start morning_end
-    morning_start=$(date -j -f "%Y-%m-%d %H:%M:%S" "$today 06:30:00" +%s)
+    morning_start=$(date -j -f "%Y-%m-%d %H:%M:%S" "$today 07:00:00" +%s)
     morning_end=$(date -j -f "%Y-%m-%d %H:%M:%S" "$today 08:30:00" +%s)
     anchor_epoch=$((morning_start + RANDOM % (morning_end - morning_start + 1)))
   elif ((head_epoch < prev_day_1500_epoch)); then
@@ -390,14 +414,16 @@ compute_smoothed_commit_epoch() {
     anchor_epoch=$head_epoch
   fi
 
-  # 15-70 minutes after the anchor
-  printf '%s' "$((anchor_epoch + 900 + RANDOM % 3301))"
+  # 15-70 minutes after the anchor, kept strictly after the parent and off-night
+  local smoothed=$((anchor_epoch + 900 + RANDOM % 3301))
+  ((smoothed > head_epoch)) || smoothed=$((head_epoch + 900 + RANDOM % 3301))
+  smoothed=$(snap_epoch_out_of_night "$smoothed")
+  printf '%s' "$smoothed"
 }
 
 smoothed_epoch="" commit_date="" commit_in_future=false
 smoothed_epoch=$(compute_smoothed_commit_epoch)
 if [[ -n "$smoothed_epoch" ]]; then
-  ((smoothed_epoch > $(date +%s))) && commit_in_future=true
   commit_date=$(date -j -f %s "$smoothed_epoch" "+%Y-%m-%dT%H:%M:%S")
 fi
 # ─────────────────────────────────────────────────────────────────────────────
@@ -418,6 +444,19 @@ if $had_staged_changes && has_uncommitted_changes; then
   $force && next_args+=(--force)
   exec env GIT_GO_RUNTIME_READY=1 git-go-commit "${next_args[@]+"${next_args[@]}"}"
 fi
+
+# ── auto-realign any off-hours drift before deciding to push ─────────────────
+# The smoother guards each commit on its own; a burst can still overflow into the
+# night or the future. git-go-retime re-lays the unpushed chain across daytime
+# (a no-op when it is already clean), so the pushed history stays ordered.
+if [[ -n "$smoothed_epoch" ]] && command -v git-go-retime >/dev/null 2>&1; then
+  git-go-retime -y --quiet . || warn "git-go-retime failed; leaving timestamps as-is"
+fi
+# recompute future-ness from the (possibly realigned) HEAD
+commit_in_future=false
+head_committer_epoch=$(git log -1 --format=%ct 2>/dev/null || printf '0')
+((head_committer_epoch > $(date +%s))) && commit_in_future=true
+# ─────────────────────────────────────────────────────────────────────────────
 
 # ── offer to push if a remote exists ─────────────────────────────────────────
 if $commit_in_future; then
