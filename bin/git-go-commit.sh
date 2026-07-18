@@ -464,10 +464,12 @@ if $commit_in_future; then
 elif $no_push; then
   skip "push skipped (--no-push)"
 else
+  # The pre-push gate already ran this session (or was explicitly skipped via
+  # --no-test/--force), so skip hook verification on the real push.
   if $yes; then
-    push_if_remote false
+    push_if_remote false true
   else
-    push_if_remote true
+    push_if_remote true true
   fi
 fi
 # ─────────────────────────────────────────────────────────────────────────────

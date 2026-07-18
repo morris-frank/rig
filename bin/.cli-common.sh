@@ -793,6 +793,10 @@ mise_task_exists() {
 
 run_full_flow_gate() {
   local log
+  # Let the repo's pre-push hook own its test policy. Only fall back to a
+  # direct `mise run test` when no pre-push hook ran — otherwise a repo whose
+  # pre-push hook already runs the suite (e.g. `mise run test`) runs it twice.
+  local pre_push_ran=false
 
   if [[ -f .pre-commit-config.yaml ]]; then
     if ! command -v pre-commit >/dev/null 2>&1; then
@@ -803,6 +807,7 @@ run_full_flow_gate() {
       log=$(mktemp "${TMPDIR:-/tmp}/pre-push.XXXXXX")
       if run_pre_commit_capture "pre-push" "$log" "${PRE_COMMIT[@]}" run --hook-stage pre-push --all-files; then
         rm -f "$log"
+        pre_push_ran=true
       else
         show_pre_commit_failure "$log" "pre-push" "pre-commit run --hook-stage pre-push --all-files"
         rm -f "$log"
@@ -811,7 +816,7 @@ run_full_flow_gate() {
     fi
   fi
 
-  if mise_task_exists test; then
+  if ! $pre_push_ran && mise_task_exists test; then
     run_quiet "tests" mise run test || die "tests failed"
   fi
 }
@@ -897,9 +902,14 @@ prepare_repo_runtime() {
 }
 
 push_if_remote() {
-  # push_if_remote [confirm_push] — fetch, push when ahead, else show styled status
+  # push_if_remote [confirm_push] [no_verify] — fetch, push when ahead, else show styled status.
+  # Pass no_verify=true only when the pre-push gate has already run this session
+  # (git-go-commit), so the real push doesn't re-run the same hooks a third time.
   local confirm_push=${1:-true}
+  local no_verify=${2:-false}
   local remote branch upstream ahead behind action_desc
+  local -a verify_flag=()
+  $no_verify && verify_flag=(--no-verify)
 
   if git remote get-url origin >/dev/null 2>&1; then
     remote=origin
@@ -951,9 +961,9 @@ push_if_remote() {
     if ((behind > 0)); then
       run_quiet "rebase" git rebase --autostash "$upstream" || die "rebase failed"
     fi
-    run_quiet "push" git push || die "push failed"
+    run_quiet "push" git push "${verify_flag[@]+"${verify_flag[@]}"}" || die "push failed"
   else
-    run_quiet "push" git push -u "$remote" "HEAD:refs/heads/$branch" || die "push failed"
+    run_quiet "push" git push "${verify_flag[@]+"${verify_flag[@]}"}" -u "$remote" "HEAD:refs/heads/$branch" || die "push failed"
   fi
   ok "pushed to $remote"
 }
