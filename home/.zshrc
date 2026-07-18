@@ -61,7 +61,7 @@ alias ls='eza -la --git'
 alias tree='eza --git --tree'
 
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
-alias find='fd '
+# alias find='fd '
 
 alias g='git '
 alias gs='git status '

@@ -171,5 +171,6 @@
     "bats"
   ],
   "editor.accessibilitySupport": "off",
-  "cursor.composer.showEmptyStateTips": false
+  "cursor.composer.showEmptyStateTips": false,
+  "security.promptForLocalFileProtocolHandling": false
 }
