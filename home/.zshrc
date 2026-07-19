@@ -78,7 +78,7 @@ m() {
   esac
 }
 
-alias l='luigi '
+# alias l='luigi '
 alias ..='cd ..'
 alias ...='cd ../..'
 
@@ -124,7 +124,7 @@ bashcompinit
 compdef g=git
 compdef ga=git
 compdef m maurice
-compdef _luigi_completion l
+# compdef _luigi_completion l
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
 	source '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'
