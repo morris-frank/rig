@@ -5,6 +5,7 @@
 <dt><kbd>⌘</kbd> + <kbd>\\</kbd></dt><dd>Left sidebar</dd>
 <dt><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>\\</kbd></dt><dd>Right sidebar</dd>
 <dt><kbd>⌥</kbd> + <kbd>\\</kbd></dt><dd>Terminal</dd>
+<dt><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>,</kbd></dt><dd>Copy link / path</dd>
 
 ## Covered apps
 - ChatGPT Desktop
@@ -54,6 +55,8 @@
 | `com.apple.finder`                                              | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>\\</kbd> | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>P</kbd> |
 | `com.spotify.client`                                            | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>\\</kbd> | <kbd>⌥</kbd> + <kbd>⇧</kbd> + <kbd>R</kbd> |
 | `com.coteditor.CotEditor`                                       | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>\\</kbd> | <kbd>⌘</kbd> + <kbd>I</kbd>                |
+| **Copy link / path — <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>,</kbd>** |                                             |                                            |
+| `com.apple.finder`                                              | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>,</kbd>  | <kbd>⌥</kbd> + <kbd>⌘</kbd> + <kbd>C</kbd> |
 | **Terminal — <kbd>⌥</kbd> + <kbd>\`</kbd>**                     |                                             |                                            |
 | `com.todesktop.230313mzl4w4u92`                                 | <kbd>⌥</kbd> + <kbd>\`</kbd>                | <kbd>⌘</kbd> + <kbd>J</kbd>                |
 | `com.anthropic.claudefordesktop`                                | <kbd>⌥</kbd> + <kbd>\`</kbd>                | <kbd>⌥</kbd> + <kbd>'</kbd>                |
