@@ -26,6 +26,11 @@ maurice init              # clone repo and apply all symlinks
 # Daily git workflow (also via the `m` shell function)
 maurice commit            # auto-stage, generate a Conventional Commit message via `llm`, commit, push — `m c`
 maurice status            # fzf-pick a repo under ~/code/<owner>/ and cd into it — `m s`
+
+# Run a saved prompt template on a file via the `llm` CLI
+maurice llm rephrase file.md   # run the `rephrase` template, write file.rephrase.md
+maurice llm file.md            # pick a template interactively, then run it
+maurice llm list               # list available templates
 ```
 
 ## Linting / pre-commit
@@ -67,5 +72,9 @@ The suite is reached through `maurice`, not invoked directly: `maurice commit`/`
 ### Skills
 
 Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file; `maurice cowork` / `maurice claude` will pick it up automatically.
+
+### llm templates
+
+`maurice llm` (`cmd_llm` in `maurice.sh`) is a thin wrapper over the `llm` CLI that runs a saved prompt template on a file. Templates live in `home/.config/llm-prompts/prompts/<name>.md` (linked to `~/.config/llm-prompts/prompts/`; override the root with `MAURICE_LLM_DIR`). Each template is a prompt body with an optional leading `---` frontmatter block setting `model:` (default `gemini`, overridable via `MAURICE_LLM_MODEL`), `style:`, and `suffix:` directives. `style:` resolves against `home/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path, and is passed as the `llm --sf` system fragment. `maurice llm <template> <file>` runs it and writes `<file>`'s output alongside it as `<stem>.<suffix>.<ext>` (suffix defaults to the template name); `maurice llm <file>` picks a template via `gum choose` first; `maurice llm` / `maurice llm list` lists templates. The config dir is deliberately kept out of the `~/.config/maurice` clone target used by `maurice init`.
 
 ## Imported Claude Cowork project instructions

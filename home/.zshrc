@@ -78,6 +78,7 @@ m() {
   esac
 }
 
+alias l='luigi '
 alias ..='cd ..'
 alias ...='cd ../..'
 
@@ -119,6 +120,11 @@ compinit
 
 autoload -Uz bashcompinit
 bashcompinit
+
+compdef g=git
+compdef ga=git
+compdef m maurice
+compdef _luigi_completion l
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
 	source '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'

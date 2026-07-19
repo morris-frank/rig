@@ -19,6 +19,7 @@ _maurice() {
     's:Pick a repo under ~/code via fzf and print its path'
     'commit:Auto-commit (and push) the current repo'
     'c:Auto-commit (and push) the current repo'
+    'llm:Run a prompt template on a file via the llm CLI'
   )
 
   _arguments -C \
@@ -38,6 +39,24 @@ _maurice() {
           ;;
         add)
           _files
+          ;;
+        llm)
+          local prompts_dir=${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}/prompts
+          local -a templates
+          templates=(list)
+          if [[ -d $prompts_dir ]]; then
+            local f
+            for f in $prompts_dir/*.md(N) $prompts_dir/*.txt(N); do
+              templates+=("${${f:t}:r}")
+            done
+          fi
+          if (( CURRENT == 2 )); then
+            _alternative \
+              "templates:template:(($templates))" \
+              'files:file:_files'
+          else
+            _files
+          fi
           ;;
       esac
       ;;

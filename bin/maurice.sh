@@ -23,6 +23,8 @@ MARKETPLACE_MANIFEST="$REPO_ROOT/.claude-plugin/marketplace.json"
 DIST_DIR="$REPO_ROOT/dist"
 REPO_URL="${MAURICE_REPO_URL:-https://github.com/morris-frank/.config.git}"
 INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
+LLM_DIR="${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}"
+LLM_MODEL_DEFAULT="${MAURICE_LLM_MODEL:-gemini}"
 # shellcheck source=.cli-common.sh
 source "$SCRIPT_DIR/.cli-common.sh"
 
@@ -240,6 +242,7 @@ Usage:
   maurice claude
   maurice status | s
   maurice commit | c [-i|--interactive] [-p|--no-push] [-t|--no-test] [-f|--force]
+  maurice llm <template> <file> | <file> | list
 EOF
 }
 
@@ -973,6 +976,181 @@ cmd_claude() {
   ok "Installed $plugin_name@$market_name (restart Claude Code to load it)"
 }
 
+llm_prompts_dir() { printf '%s\n' "$LLM_DIR/prompts"; }
+llm_styles_dir() { printf '%s\n' "$LLM_DIR/styles"; }
+
+llm_template_names() {
+  # Emit each template's base name (filename without extension), sorted.
+  local dir file name
+  dir="$(llm_prompts_dir)"
+  [[ -d "$dir" ]] || return 0
+  while IFS= read -r file; do
+    name="$(basename "$file")"
+    printf '%s\n' "${name%.*}"
+  done < <(find "$dir" -maxdepth 1 -type f \( -name '*.md' -o -name '*.txt' \) | sort)
+}
+
+llm_template_path() {
+  # Resolve a template name to its file path, or empty if none exists.
+  local name="$1" dir ext
+  dir="$(llm_prompts_dir)"
+  for ext in md txt; do
+    if [[ -f "$dir/$name.$ext" ]]; then
+      printf '%s\n' "$dir/$name.$ext"
+      return 0
+    fi
+  done
+  return 1
+}
+
+llm_resolve_style() {
+  # Resolve a style directive to a path: absolute/~ used as-is, otherwise
+  # looked up (with or without .md) under the styles dir.
+  local style="$1" dir cand
+  [[ -n "$style" ]] || return 0
+  case "$style" in
+    /*) printf '%s\n' "$style"; return 0 ;;
+    "~"/*) printf '%s\n' "$HOME/${style#\~/}"; return 0 ;;
+  esac
+  dir="$(llm_styles_dir)"
+  for cand in "$dir/$style" "$dir/$style.md"; do
+    [[ -f "$cand" ]] && { printf '%s\n' "$cand"; return 0; }
+  done
+  printf '%s\n' "$dir/$style"
+}
+
+# Parse a template file into LLM_TPL_MODEL / LLM_TPL_STYLE / LLM_TPL_SUFFIX /
+# LLM_TPL_PROMPT. An optional leading `---` frontmatter block sets key: value
+# directives (model, style, suffix); everything after it is the prompt body.
+llm_parse_template() {
+  local file="$1" template="$2"
+  LLM_TPL_MODEL="$LLM_MODEL_DEFAULT"
+  LLM_TPL_STYLE=""
+  LLM_TPL_SUFFIX="$template"
+  LLM_TPL_PROMPT=""
+
+  # A leading `---` opens an optional frontmatter block of key: value
+  # directives; everything after it (or the whole file, if absent) is the prompt.
+  local line in_fm=false first=true key val
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    if $first; then
+      first=false
+      if [[ "$line" == "---" ]]; then
+        in_fm=true
+        continue
+      fi
+    fi
+    if $in_fm; then
+      if [[ "$line" == "---" ]]; then
+        in_fm=false
+        continue
+      fi
+      key="${line%%:*}"
+      val="${line#*:}"
+      key="${key// /}"
+      val="${val#"${val%%[![:space:]]*}"}"
+      case "$key" in
+        model) [[ -n "$val" ]] && LLM_TPL_MODEL="$val" ;;
+        style) LLM_TPL_STYLE="$val" ;;
+        suffix) [[ -n "$val" ]] && LLM_TPL_SUFFIX="$val" ;;
+      esac
+      continue
+    fi
+    LLM_TPL_PROMPT+="$line"$'\n'
+  done <"$file"
+
+  # Trim trailing whitespace/newlines from the prompt.
+  LLM_TPL_PROMPT="${LLM_TPL_PROMPT%"${LLM_TPL_PROMPT##*[![:space:]]}"}"
+}
+
+llm_output_path() {
+  # myfile.md + suffix rephrase -> myfile.rephrase.md ; no extension -> myfile.rephrase
+  local file="$1" suffix="$2" dir base stem ext
+  dir="$(dirname "$file")"
+  base="$(basename "$file")"
+  if [[ "$base" == *.* ]]; then
+    stem="${base%.*}"
+    ext="${base##*.}"
+    printf '%s/%s.%s.%s\n' "$dir" "$stem" "$suffix" "$ext"
+  else
+    printf '%s/%s.%s\n' "$dir" "$base" "$suffix"
+  fi
+}
+
+cmd_llm() {
+  require_cmd llm
+
+  case "${1:-}" in
+    -h | --help)
+      cat <<'EOF'
+Usage:
+  maurice llm <template> <file>   run a named prompt template on a file
+  maurice llm <file>              pick a template interactively, then run it
+  maurice llm list                list available prompt templates
+
+Templates live in ~/.config/llm-prompts/prompts/<name>.md
+Output is written next to the file as <name>.<template>.<ext>
+EOF
+      return 0
+      ;;
+    list | "")
+      local names
+      names="$(llm_template_names)"
+      [[ -n "$names" ]] || die "no templates found in $(llm_prompts_dir)"
+      printf '%s\n' "$names"
+      return 0
+      ;;
+  esac
+
+  local template="" file=""
+  if (($# >= 2)); then
+    template="$1"
+    file="$2"
+  else
+    file="$1"
+  fi
+
+  [[ -f "$file" ]] || die "file not found: $file"
+
+  if [[ -z "$template" ]]; then
+    local names
+    names="$(llm_template_names)"
+    [[ -n "$names" ]] || die "no templates found in $(llm_prompts_dir)"
+    if [[ -t 0 ]]; then
+      template="$(cli_gum choose --header "prompt for $(basename "$file")" <<<"$names")" || exit 0
+    else
+      die "no template given and no interactive terminal to pick one"
+    fi
+  fi
+  [[ -n "$template" ]] || exit 0
+
+  local tpl_path
+  tpl_path="$(llm_template_path "$template")" || die "unknown template: $template (try 'maurice llm list')"
+
+  local LLM_TPL_MODEL LLM_TPL_STYLE LLM_TPL_SUFFIX LLM_TPL_PROMPT
+  llm_parse_template "$tpl_path" "$template"
+  [[ -n "$LLM_TPL_PROMPT" ]] || die "template has no prompt body: $tpl_path"
+
+  local out
+  out="$(llm_output_path "$file" "$LLM_TPL_SUFFIX")"
+
+  local -a args=("$LLM_TPL_PROMPT" -m "$LLM_TPL_MODEL")
+  if [[ -n "$LLM_TPL_STYLE" ]]; then
+    local style_path
+    style_path="$(llm_resolve_style "$LLM_TPL_STYLE")"
+    [[ -f "$style_path" ]] || die "style file not found: $style_path"
+    args+=(--sf "$style_path")
+  fi
+  args+=(-f "$file")
+
+  ok "$template ($LLM_TPL_MODEL) -> $out"
+  llm "${args[@]}" >"$out" || {
+    rm -f "$out"
+    die "llm failed"
+  }
+  ok "wrote $out"
+}
+
 cmd_status() {
   require_cmd git-go-status git-go
 
@@ -1038,6 +1216,10 @@ main() {
     status | s)
       shift
       cmd_status "$@"
+      ;;
+    llm)
+      shift
+      cmd_llm "$@"
       ;;
     commit | c)
       shift
