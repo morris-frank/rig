@@ -86,8 +86,16 @@ clip() {
 }
 
 soilytix-file-inbox() {
-    mv $1 '/Users/mfr/b2/morris-cloud/docs/work/Soilytix/_inbox/'
-    
+  local source="$1"
+  local filename="${source:t}"
+  local inbox='/Users/mfr/b2/morris-cloud/docs/work/Soilytix/_inbox'
+  local target="$filename"
+
+  if [[ ! "$filename" =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} ' ]]; then
+    target="$(date +%F) $filename"
+  fi
+
+  mv -- "$source" "$inbox/$target"
 }
 
 

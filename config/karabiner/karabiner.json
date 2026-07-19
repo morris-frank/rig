@@ -443,12 +443,12 @@
                                 ],
                                 "from": {
                                     "key_code": "comma",
-                                    "modifiers": { "mandatory": ["shift", "command"] }
+                                    "modifiers": { "mandatory": ["left_command", "left_shift"] }
                                 },
                                 "to": [
                                     {
                                         "key_code": "c",
-                                        "modifiers": ["option", "command"]
+                                        "modifiers": ["left_command", "left_option"]
                                     }
                                 ],
                                 "type": "basic"
