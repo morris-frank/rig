@@ -38,6 +38,34 @@ find_real_brew() {
   die "Could not find the real brew binary"
 }
 
+# Resolve the global Brewfile the same way `brew bundle --global` does.
+global_brewfile() {
+  if [[ -n "${HOMEBREW_BUNDLE_FILE_GLOBAL:-}" ]]; then
+    printf '%s\n' "$HOMEBREW_BUNDLE_FILE_GLOBAL"
+  elif [[ -f "$HOME/.homebrew/Brewfile" ]]; then
+    printf '%s\n' "$HOME/.homebrew/Brewfile"
+  else
+    printf '%s\n' "$HOME/.Brewfile"
+  fi
+}
+
+# True if $2 is already listed as a brew/cask entry in the Brewfile at $1,
+# matching either the full token or its base name after any tap prefix.
+brewfile_has() {
+  local file="$1" name="$2"
+  [[ -f "$file" ]] || return 1
+  awk -v name="$name" '
+    /^[[:space:]]*(brew|cask)[[:space:]]+"/ {
+      s = index($0, "\"")
+      rest = substr($0, s + 1)
+      tok = substr(rest, 1, index(rest, "\"") - 1)
+      n = split(tok, parts, "/")
+      if (tok == name || parts[n] == name) { found = 1; exit }
+    }
+    END { exit(found ? 0 : 1) }
+  ' "$file"
+}
+
 main() {
   local real_brew
   real_brew="$(find_real_brew)"
@@ -47,8 +75,26 @@ main() {
       shift
       (($# > 0)) || die "brew install requires at least one package"
       warn "Intercepting brew install to keep the global Brewfile in sync."
-      say "Running: brew bundle add --global $*"
-      "$real_brew" bundle add --global "$@"
+      local brewfile arg add_flags=() names_to_add=()
+      brewfile="$(global_brewfile)"
+      for arg in "$@"; do
+        case "$arg" in
+          -*) add_flags+=("$arg") ;;
+          *)
+            if brewfile_has "$brewfile" "$arg"; then
+              skip "$arg already in the global Brewfile"
+            else
+              names_to_add+=("$arg")
+            fi
+            ;;
+        esac
+      done
+      if ((${#names_to_add[@]} > 0)); then
+        say "Running: brew bundle add --global ${add_flags[*]} ${names_to_add[*]}"
+        "$real_brew" bundle add --global "${add_flags[@]}" "${names_to_add[@]}"
+      else
+        say "Nothing new to add to the global Brewfile."
+      fi
       say "Running: brew bundle install --global"
       exec "$real_brew" bundle install --global
       ;;

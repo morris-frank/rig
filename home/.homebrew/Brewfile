@@ -1,66 +1,89 @@
 # ------------------------------------------------------------------------------
-# Core CLI Tools
+# Core CLI Tools and dev tooling
 # ------------------------------------------------------------------------------
 
 brew "atuin" # Improved shell history and sync
 brew "bat" # cat replacement with syntax highlighting
+brew "betterleaks" # Secrets scanner built for configurability and speed
 brew "bitwarden-cli" # Bitwarden password manager CLI
+brew "cairo" # Vector graphics library with cross-device output support
+brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
+brew "cmake" # Cross-platform build system
+brew "cmark" # Strongly specified, highly compatible implementation of Markdown
+brew "cocoapods" # Dependency manager for iOS projects
 brew "duf" # Modern df replacement
 brew "dust" # Modern du replacement
 brew "entr" # Run commands when files change
-brew "eza" # Modern ls replacement
 brew "exiftool" # Read and write image metadata
+brew "eza" # Modern ls replacement
 brew "fd" # Fast, user-friendly find replacement
+brew "fswatch"# Monitor a directory for changes and run a shell command
 brew "fzf" # Fuzzy finder for files, commands, and text
+brew "gawk" # GNU awk utility
+brew "gh" # GitHub command-line tool
+brew "git-delta" # Syntax-highlighted git diffs
+brew "git-extras" # Additional Git commands
+brew "git-lfs" # Large-file support for Git
+brew "git" # Distributed version control
+brew "gitleaks" # Audit git repos for secrets
+brew "glow" # Render markdown on the CLI
+brew "gmp" # Arbitrary-precision arithmetic library
+brew "gum" # Tool for glamorous shell scripts
+brew "hashicorp/tap/terraform" # Terraform
 brew "htop" # Interactive process viewer
 brew "jq" # JSON processor
+brew "just" # Handy way to save and run project-specific commands
+brew "libpq" # Postgres C API library
+brew "librsvg" # Library to render SVG files using Cairo
+brew "libtiff" # TIFF library and utilities
+brew "mise" # Polyglot runtime manager (asdf rust clone)
+brew "node" # JavaScript runtime
+brew "openblas" # Optimized BLAS library
+brew "pandoc" # Swiss-army knife of markup format conversion
+brew "pango" # Framework for layout and rendering of i18n text
 brew "pieces-cli" # Pieces knowledge management CLI
+brew "pkgconf" # Build dependency metadata
+brew "pnpm" # Fast Node.js package manager
+brew "portaudio" # Cross-platform library for audio I/O
+brew "postgresql@15", restart_service: :changed # PostgreSQL database server
+brew "r" # Statistical computing environment
 brew "ripgrep" # Fast recursive text search
-brew "shfmt" # Shell script formatter
+brew "rust" # Rust programming language
+brew "shellcheck" # Static analysis and lint tool, for (ba)sh scripts
+brew "shfmt" # Autoformat shell script source code
 brew "sshpass" # Non-interactive SSH password authentication
+brew "starship" # Cross-shell prompt for astronauts
+brew "switchaudio-osx" # Change macOS audio source from the command-line
 brew "tag" # Manage macOS Finder tags
+brew "terramaid" # Utility for generating Mermaid diagrams from Terraform configurations
 brew "tmux" # Terminal multiplexer
 brew "trash", link: true # Move files to Trash from the CLI
+brew "uv" # Python package and environment manager
 brew "visidata" # Terminal spreadsheet and data explorer
+brew "webp" # Image format providing lossless and lossy compression for web images
 brew "wget" # Download files over HTTP(S)
+brew "xcodegen" # Generate Xcode projects from YAML
 brew "yq" # YAML, JSON and structured-data processor
+brew "yt-dlp" # Feature-rich command-line audio/video downloader
 brew "zoxide" # Smarter cd command
 brew "zsh" # Z shell
 
-uv "llm" # LLM command-line interface
-uv "tavily-cli" # Tavily search CLI
+
+cask "blackhole-2ch" # Virtual Audio Driver
+cask "db-browser-for-sqlite" # SQLite database browser
+cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloud
+cask "iterm2" # Terminal emulator
+cask "markdown-preview" # Markdown previewer with bundled Quick Look extension
+cask "powershell@preview" # PowerShell preview release
+cask "visual-studio-code" # Code editor
 
 npm "@hubspot/cli" # HubSpot platform CLI
 npm "docx" # DOCX document generation tools
 npm "purgecss" # Remove unused CSS
 npm "stylelint" # CSS linter
 
-# ------------------------------------------------------------------------------
-# Development
-# ------------------------------------------------------------------------------
-
-brew "cmake" # Cross-platform build system
-brew "cocoapods" # Dependency manager for iOS projects
-brew "gh" # GitHub command-line tool
-brew "git" # Distributed version control
-brew "git-delta" # Syntax-highlighted git diffs
-brew "git-extras" # Additional Git commands
-brew "git-lfs" # Large-file support for Git
-brew "gmp" # Arbitrary-precision arithmetic library
-brew "node" # JavaScript runtime
-brew "pkgconf" # Build dependency metadata
-brew "pnpm" # Fast Node.js package manager
-brew "postgresql@15", restart_service: :changed # PostgreSQL database server
-brew "r" # Statistical computing environment
-brew "rust" # Rust programming language
-brew "uv" # Python package and environment manager
-brew "xcodegen" # Generate Xcode projects from YAML
-
-cask "android-studio" # Android development environment
-cask "db-browser-for-sqlite" # SQLite database browser
-cask "iterm2" # Terminal emulator
-cask "powershell@preview" # PowerShell preview release
-cask "visual-studio-code" # Code editor
+uv "llm" # LLM command-line interface
+uv "tavily-cli" # Tavily search CLI
 
 # ------------------------------------------------------------------------------
 # Cloud & Infrastructure
@@ -104,9 +127,14 @@ cask "iina" # Media player
 cask "font-atkinson-hyperlegible-next"
 cask "font-atkynson-mono-nerd-font"
 cask "font-bigblue-terminal-nerd-font"
+cask "font-consolas-for-powerline"
+cask "font-et-book"
+cask "font-fantasque-sans-mono-nerd-font"
 cask "font-fira-code-nerd-font"
 cask "font-fira-mono-nerd-font"
 cask "font-geist-mono-nerd-font"
+cask "font-ibm-plex-mono"
+cask "font-ibm-plex-sans"
 cask "font-im-fell-double-pica"
 cask "font-im-fell-dw-pica"
 cask "font-im-fell-english"
@@ -143,6 +171,8 @@ cask "macdroid" # Android integration for macOS
 cask "microsoft-auto-update" # Microsoft update service
 cask "microsoft-outlook" # Email client
 cask "microsoft-teams" # Collaboration platform
+cask "microsoft-word" # Word processor
+cask "microsoft-powerpoint" # Presentation software
 cask "music-decoy" # Music app blocker
 cask "notion" # Notes and workspace
 cask "qlmarkdown" # Markdown Quick Look plugin
@@ -205,41 +235,4 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
-brew "betterleaks" # Secrets scanner built for configurability and speed
-brew "cairo" # Vector graphics library with cross-device output support
-brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
-brew "ffmpeg" # Play, record, convert, and stream select audio and video codecs
-brew "gawk" # GNU awk utility
-brew "glow" # Render markdown on the CLI
-brew "gum" # Tool for glamorous shell scripts
-brew "hashicorp/tap/terraform" # Terraform
-brew "just" # Handy way to save and run project-specific commands
-brew "libpq" # Postgres C API library
-brew "librsvg" # Library to render SVG files using Cairo
-brew "mise" # Polyglot runtime manager (asdf rust clone)
-brew "openblas" # Optimized BLAS library
-brew "pandoc" # Swiss-army knife of markup format conversion
-brew "pango" # Framework for layout and rendering of i18n text
-brew "portaudio" # Cross-platform library for audio I/O
-brew "shellcheck" # Static analysis and lint tool, for (ba)sh scripts
-brew "shfmt" # Autoformat shell script source code
-brew "starship" # Cross-shell prompt for astronauts
-brew "switchaudio-osx" # Change macOS audio source from the command-line
-brew "terramaid" # Utility for generating Mermaid diagrams from Terraform configurations
-cask "android-platform-tools" # Android SDK component
-cask "blackhole-2ch" # Virtual Audio Driver
-cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloudcask "font-ibm-plex"
-cask "font-ibm-plex-mono"
-cask "font-ibm-plex-sans"
-cask "font-consolas-for-powerline"
-# Monitor a directory for changes and run a shell command
-brew "fswatch"
-# Audit git repos for secrets
-brew "gitleaks"
-cask "font-et-book"
-# Word processor
-cask "microsoft-word"
-# Presentation software
-cask "microsoft-powerpoint"
-# Feature-rich command-line audio/video downloader
-brew "yt-dlp"
+
