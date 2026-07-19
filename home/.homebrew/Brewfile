@@ -241,3 +241,5 @@ cask "font-et-book"
 cask "microsoft-word"
 # Presentation software
 cask "microsoft-powerpoint"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
