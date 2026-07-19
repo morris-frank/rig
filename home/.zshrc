@@ -123,7 +123,7 @@ bashcompinit
 
 compdef g=git
 compdef ga=git
-compdef m maurice
+# compdef m maurice
 # compdef _luigi_completion l
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
