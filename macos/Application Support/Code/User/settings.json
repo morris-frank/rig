@@ -69,7 +69,6 @@
   "dart.flutterHotReloadOnSave": "allIfDirty",
   "dart.debugExternalPackageLibraries": false,
   "dart.debugSdkLibraries": false,
-  "workbench.sideBar.location": "right",
   "dart.openDevTools": "flutter",
   "[dockercompose]": {
     "editor.autoIndent": "advanced",
@@ -172,5 +171,6 @@
   ],
   "editor.accessibilitySupport": "off",
   "cursor.composer.showEmptyStateTips": false,
-  "security.promptForLocalFileProtocolHandling": false
+  "security.promptForLocalFileProtocolHandling": false,
+  "cursor.composer.textSizeScale": 0.85
 }
