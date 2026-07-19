@@ -987,7 +987,7 @@ llm_template_names() {
   while IFS= read -r file; do
     name="$(basename "$file")"
     printf '%s\n' "${name%.*}"
-  done < <(find "$dir" -maxdepth 1 -type f \( -name '*.md' -o -name '*.txt' \) | sort)
+  done < <(find -L "$dir" -maxdepth 1 -type f \( -name '*.md' -o -name '*.txt' \) | sort)
 }
 
 llm_template_path() {

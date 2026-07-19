@@ -269,7 +269,9 @@ say "$(style_text strong "Active projects")$(style_text faint " — $base_dir")"
 say ""
 
 header_col=42
-while IFS=$'\t' read -r ts owner_repo mine branch_line dirty status_line age_label reason; do
+print_record() {
+  local ts=$1 owner_repo=$2 mine=$3 branch_line=$4 dirty=$5 status_line=$6 age_label=$7 reason=$8
+  local head_plain pad spaces mine_str stale_str
   head_plain="$owner_repo"
   pad=$((header_col - ${#head_plain}))
   ((pad < 2)) && pad=2
@@ -290,7 +292,34 @@ while IFS=$'\t' read -r ts owner_repo mine branch_line dirty status_line age_lab
     say "  $(style_text success "clean")"
   fi
   say ""
+}
+
+pin_age_seconds=$((5 * 86400))
+pinned_records=$(mktemp "${TMPDIR:-/tmp}/git-go-status-pinned.XXXXXX")
+rest_records=$(mktemp "${TMPDIR:-/tmp}/git-go-status-rest.XXXXXX")
+trap 'rm -f "$records" "$pinned_records" "$rest_records"' EXIT
+
+while IFS=$'\t' read -r ts owner_repo mine branch_line dirty status_line age_label reason; do
+  if ((dirty == 1 && now - ts <= pin_age_seconds)); then
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+      "$ts" "$owner_repo" "$mine" "$branch_line" "$dirty" "$status_line" "$age_label" "$reason" >>"$pinned_records"
+  else
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+      "$ts" "$owner_repo" "$mine" "$branch_line" "$dirty" "$status_line" "$age_label" "$reason" >>"$rest_records"
+  fi
 done < <(sort -t$'\t' -k1 -rn "$records")
+
+if [[ -s "$pinned_records" ]]; then
+  while IFS=$'\t' read -r ts owner_repo mine branch_line dirty status_line age_label reason; do
+    print_record "$ts" "$owner_repo" "$mine" "$branch_line" "$dirty" "$status_line" "$age_label" "$reason"
+  done <"$pinned_records"
+  say "$(style_text faint "---")"
+  say ""
+fi
+
+while IFS=$'\t' read -r ts owner_repo mine branch_line dirty status_line age_label reason; do
+  print_record "$ts" "$owner_repo" "$mine" "$branch_line" "$dirty" "$status_line" "$age_label" "$reason"
+done <"$rest_records"
 
 summary="$total_shown shown"
 $show_all || summary+=" · $total_stale stale hidden (-a)"
