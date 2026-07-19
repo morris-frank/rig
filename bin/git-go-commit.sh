@@ -89,79 +89,163 @@ pluralize() {
   fi
 }
 
-has_staged_changes() {
-  ! git diff --cached --quiet
+# ── plan how staged / unstaged / new changes map onto commits ────────────────
+# Three buckets can be present at once: already-staged changes (S), unstaged
+# tracked modifications and deletions (U), and untracked new files (N). When
+# ≥2 are present on an interactive run we offer a menu to split them across
+# separate commits; a single non-empty bucket (or a non-interactive run) falls
+# through to one commit, as before. A multi-commit pick is executed one group
+# per run: this run commits the first group and re-execs itself with the rest
+# handed forward via GIT_GO_COMMIT_PLAN, so each commit still gets its own
+# pre-commit / gate / message / timestamp pass and the final run pushes once.
+staged_present=false
+git diff --cached --quiet || staged_present=true
+
+unstaged=()
+while IFS= read -r -d '' path; do unstaged+=("$path"); done < <(git diff --name-only -z)
+new_files=()
+while IFS= read -r -d '' path; do new_files+=("$path"); done < <(git ls-files --others --exclude-standard -z)
+
+present=""
+$staged_present && present+="S"
+((${#unstaged[@]} > 0)) && present+="U"
+((${#new_files[@]} > 0)) && present+="N"
+[[ -n "$present" ]] || die "nothing to stage or commit"
+
+describe_group() {
+  local g=$1 out=""
+  [[ $g == *S* ]] && out+="staged"
+  [[ $g == *U* ]] && {
+    [[ -n "$out" ]] && out+="+"
+    out+="unstaged"
+  }
+  [[ $g == *N* ]] && {
+    [[ -n "$out" ]] && out+="+"
+    out+="new"
+  }
+  printf '%s' "$out"
 }
 
-has_uncommitted_changes() {
-  ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null ||
-    [[ -n "$(git ls-files -o --exclude-standard 2>/dev/null)" ]]
+plan_sig() {
+  local IFS='|'
+  printf '%s' "$*"
 }
 
-had_staged_changes=false
-if has_staged_changes; then
-  had_staged_changes=true
+# build_plan <all|two|three> — fill PLAN with group tokens for the strategy,
+# dropping empty groups so 2-bucket cases collapse cleanly.
+build_plan() {
+  local strategy=$1 g1=""
+  PLAN=()
+  case $strategy in
+    all) PLAN=("$present") ;;
+    two)
+      [[ $present == *S* ]] && g1+="S"
+      [[ $present == *U* ]] && g1+="U"
+      [[ -n "$g1" ]] && PLAN+=("$g1")
+      [[ $present == *N* ]] && PLAN+=("N")
+      ;;
+    three)
+      [[ $present == *S* ]] && PLAN+=("S")
+      [[ $present == *U* ]] && PLAN+=("U")
+      [[ $present == *N* ]] && PLAN+=("N")
+      ;;
+  esac
+  return 0
+}
+
+plan_label() {
+  local groups=("$@") n=$# out="" i
+  if ((n == 1)); then
+    printf 'one commit — %s' "$(describe_group "${groups[0]}")"
+    return
+  fi
+  for i in "${!groups[@]}"; do
+    ((i > 0)) && out+=" · "
+    out+="$(describe_group "${groups[$i]}")"
+  done
+  printf '%d commits — %s' "$n" "$out"
+}
+
+# choose_plan — present the distinct strategies and set PLAN to the pick.
+choose_plan() {
+  local -a labels=() sigs=()
+  local strat sig s dup
+  for strat in all two three; do
+    build_plan "$strat"
+    sig=$(plan_sig "${PLAN[@]}")
+    dup=false
+    for s in ${sigs[@]+"${sigs[@]}"}; do
+      [[ "$s" == "$sig" ]] && dup=true && break
+    done
+    $dup && continue
+    sigs+=("$sig")
+    labels+=("$(plan_label "${PLAN[@]}")")
+  done
+  if ((${#labels[@]} <= 1)); then
+    build_plan all
+    return
+  fi
+  local choice i
+  choice=$(cli_gum choose --header "How should these changes be committed?" "${labels[@]}")
+  [[ -n "$choice" ]] || die "no commit split selected"
+  for i in "${!labels[@]}"; do
+    if [[ "${labels[$i]}" == "$choice" ]]; then
+      IFS='|' read -ra PLAN <<<"${sigs[$i]}"
+      return
+    fi
+  done
+  die "unrecognised commit split"
+}
+
+# stage_bucket_group <letters> — stage exactly that group's files (S is already
+# in the index, so only U and N add anything).
+stage_bucket_group() {
+  local group=$1
+  [[ $group == *U* ]] && ((${#unstaged[@]} > 0)) && git add -A -- "${unstaged[@]}"
+  [[ $group == *N* ]] && ((${#new_files[@]} > 0)) && git add -- "${new_files[@]}"
+  return 0
+}
+
+# ── resolve the plan for this run ────────────────────────────────────────────
+PLAN=()
+if [[ -n "${GIT_GO_COMMIT_PLAN:-}" ]]; then
+  # continuation of an earlier split — take the remaining groups verbatim
+  IFS='|' read -ra PLAN <<<"$GIT_GO_COMMIT_PLAN"
+elif $print_only; then
+  # message only: reflect whatever is already staged, else everything
+  if $staged_present; then PLAN=("S"); else build_plan all; fi
+elif ((${#present} >= 2)) && [[ -t 0 ]]; then
+  git_progress_log stage "choosing commit split" false 3 7
+  choose_plan
+else
+  build_plan all
 fi
 
-# ── auto-stage if nothing is staged ──────────────────────────────────────────
-if ! $had_staged_changes; then
-  git_progress_log stage "auto-staging tracked and untracked changes" false 3 7
-  deleted=()
-  mods=()
-  new_files=()
-  while IFS= read -r -d '' path; do
-    deleted+=("$path")
-  done < <(git ls-files --deleted -z)
-  while IFS= read -r -d '' path; do
-    mods+=("$path")
-  done < <(git diff --name-only --diff-filter=M -z)
-  while IFS= read -r -d '' path; do
-    new_files+=("$path")
-  done < <(git ls-files --others --exclude-standard -z)
-  deleted_count=${#deleted[@]}
-  mods_count=${#mods[@]}
-  new_count=${#new_files[@]}
+# Drop groups whose buckets are absent (defensive against a stale env plan).
+_filtered=()
+for _g in ${PLAN[@]+"${PLAN[@]}"}; do
+  keep=false
+  [[ $_g == *S* && $present == *S* ]] && keep=true
+  [[ $_g == *U* && $present == *U* ]] && keep=true
+  [[ $_g == *N* && $present == *N* ]] && keep=true
+  $keep && _filtered+=("$_g")
+done
+((${#_filtered[@]} > 0)) || die "nothing to commit"
+PLAN=("${_filtered[@]}")
 
-  ((deleted_count > 0 || mods_count > 0 || new_count > 0)) || die "nothing to stage or commit"
+this_group=${PLAN[0]}
+remaining=()
+((${#PLAN[@]} > 1)) && remaining=("${PLAN[@]:1}")
+preserve_for_later=false
+((${#remaining[@]} > 0)) && preserve_for_later=true
 
-  if ((deleted_count > 0)); then
-    show_path_list "Deletions ($(pluralize "$deleted_count" file))" "${deleted[@]}"
-    if $yes || confirm "Stage $(pluralize "$deleted_count" deletion deletions)?"; then
-      for path in "${deleted[@]}"; do
-        git add -A -- "$path"
-      done
-      ok "staged $(pluralize "$deleted_count" deletion deletions)"
-    else
-      skip "skipped deletions"
-    fi
-  fi
+git_progress_log stage "staging $(describe_group "$this_group")" false 3 7
+stage_bucket_group "$this_group"
 
-  if ((mods_count > 0)); then
-    show_path_list "Modifications ($(pluralize "$mods_count" file))" "${mods[@]}"
-    if $yes || confirm "Stage $(pluralize "$mods_count" modification modifications)?"; then
-      for path in "${mods[@]}"; do
-        git add -- "$path"
-      done
-      ok "staged $(pluralize "$mods_count" modification modifications)"
-    else
-      skip "skipped modifications"
-    fi
-  fi
-
-  if ((new_count > 0)); then
-    show_path_list "New Files ($(pluralize "$new_count" file))" "${new_files[@]}"
-    if $yes || confirm "Stage $(pluralize "$new_count" new file "new files")?"; then
-      for path in "${new_files[@]}"; do
-        git add -- "$path"
-      done
-      ok "staged $(pluralize "$new_count" new file "new files")"
-    else
-      skip "skipped new files"
-    fi
-  fi
-
-  [[ -n "$(git diff --cached --name-only)" ]] || die "nothing staged"
-fi
+staged_now=()
+while IFS= read -r -d '' path; do staged_now+=("$path"); done < <(git diff --cached --name-only -z)
+((${#staged_now[@]} > 0)) || die "nothing staged"
+show_path_list "Staging $(describe_group "$this_group") ($(pluralize "${#staged_now[@]}" file))" "${staged_now[@]}"
 # ─────────────────────────────────────────────────────────────────────────────
 
 # ── pre-commit on staged files (fail before LLM) ─────────────────────────────
@@ -170,7 +254,7 @@ if $force; then
   warn "skipping pre-commit hooks (--force)"
 else
   git_progress_log hooks "running pre-commit on staged files" false 4 7
-  run_pre_commit_on_staged "$yes" "$had_staged_changes" || die "pre-commit failed"
+  run_pre_commit_on_staged "$yes" "$preserve_for_later" || die "pre-commit failed"
 fi
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -435,14 +519,15 @@ else
 fi
 ok "committed"
 
-if $had_staged_changes && has_uncommitted_changes; then
-  git_progress_log stage "remaining changes detected; starting second commit run" true
+if ((${#remaining[@]} > 0)); then
+  git_progress_log stage "remaining changes; starting next commit run" true
   next_args=()
   $yes && next_args+=(-y)
   $no_push && next_args+=(--no-push)
   $no_test && next_args+=(--no-test)
   $force && next_args+=(--force)
-  exec env GIT_GO_RUNTIME_READY=1 git-go-commit "${next_args[@]+"${next_args[@]}"}"
+  exec env GIT_GO_RUNTIME_READY=1 GIT_GO_COMMIT_PLAN="$(plan_sig "${remaining[@]}")" \
+    git-go-commit "${next_args[@]+"${next_args[@]}"}"
 fi
 
 # ── auto-realign any off-hours drift before deciding to push ─────────────────

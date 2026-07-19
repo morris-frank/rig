@@ -11,6 +11,7 @@
 [alias]
 	cleanup = !git fetch --prune && git branch --merged | grep -vE \"^\\*|main|master|develop\" | xargs git branch -d
 	s = status
+	l = log
 [core]
     pager = delta
 [interactive]

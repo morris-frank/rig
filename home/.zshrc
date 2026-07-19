@@ -85,6 +85,12 @@ clip() {
     pbcopy < "$1"
 }
 
+soilytix-file-inbox() {
+    mv $1 '/Users/mfr/b2/morris-cloud/docs/work/Soilytix/_inbox/'
+    
+}
+
+
 # -----------------------------------------------------------------------------
 # Navigation
 # -----------------------------------------------------------------------------
@@ -138,3 +144,6 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 [[ -f "$HOME/.config/shell/secrets.zsh" ]] && source "$HOME/.config/shell/secrets.zsh"
 
 fpath+=~/.zfunc; autoload -Uz compinit; compinit
+
+
+
