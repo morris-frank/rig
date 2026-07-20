@@ -1,6 +1,6 @@
 ---
 name: meeting-insights-analyzer
-description: Analyzes meeting transcripts and recordings to uncover behavioral patterns, communication insights, and actionable feedback. Identifies when you avoid conflict, use filler words, dominate conversations, or miss opportunities to listen. Perfect for professionals seeking to improve their communication and leadership skills.
+description: Analyzes meeting transcripts and recordings to uncover behavioral patterns, communication insights, and actionable feedback. Defaults to team/meeting-level analysis (patterns across all participants); switches to a structured Maurice-contribution-and-mentoring mode only when the request is specifically about Maurice's own contribution (e.g. mentioned on a Notion transcript page, "how did I show up in this meeting"). Identifies conflict avoidance, filler words, dominant speakers, or missed listening opportunities.
 ---
 
 # Meeting Insights Analyzer
@@ -16,6 +16,7 @@ This skill transforms your meeting transcripts into actionable insights about yo
 - Tracking improvement in communication skills over time
 - Preparing for performance reviews with concrete examples
 - Coaching team members on their communication style
+- Writing a structured contribution-and-mentoring summary for Maurice specifically, when @-mentioned on a Notion transcript page or asked directly for one (see "Modes" below)
 
 ## What This Skill Does
 
@@ -38,6 +39,30 @@ This skill transforms your meeting transcripts into actionable insights about yo
    - How to improve
 
 4. **Trend Tracking**: Compares patterns over time when analyzing multiple meetings
+
+## Modes
+
+This skill runs in one of two modes. Pick the mode from the shape of the request — do not default to the Maurice-specific mode just because Maurice is a participant in the transcript.
+
+### General / Team Mode (default)
+
+Use this whenever the request is about the meeting, the team, or communication patterns in general — not specifically about Maurice's own performance. Examples of what stays in this mode:
+
+- "What do these transcripts tell us about the team?"
+- "Analyze all meetings in this folder and tell me when I avoided conflict." (a first-person ask about patterns, still analyzed generically per the "Instructions" below)
+- "Compare my facilitation style between these two meeting folders."
+- Any open-ended folder-of-transcripts analysis without an explicit "write this up as my contribution summary" ask.
+
+Output is a markdown summary returned directly in the conversation (see "General / Team Mode Instructions" below). Nothing is written to Notion in this mode.
+
+### Maurice Contribution Mode (contextual)
+
+Switch into this mode only when the request specifically targets Maurice's own contribution and its reception by others — not team behavior in general. Triggers:
+
+- The skill is invoked because it was @-mentioned on a Notion meeting transcript / meeting note page.
+- An explicit ask like "summarize my contribution in this meeting", "how did I come across / show up in this meeting", "write my contribution summary for last week's transcripts", or "prep this for my mentoring advisor".
+
+If the trigger is ambiguous (e.g. "how did I do in these meetings" without further context), ask which mode is wanted rather than guessing — the two modes produce very different artifacts (a returned summary vs. a Notion database entry).
 
 ## How to Use
 
@@ -74,9 +99,9 @@ Analyze all transcripts in this folder and:
 5. Show examples of good active listening
 ```
 
-## Instructions
+## General / Team Mode Instructions
 
-When a user requests meeting analysis:
+When a user requests general/team meeting analysis (see "Modes" above):
 
 1. **Discover Available Data**
    - Scan the folder for transcript files (.txt, .md, .vtt, .srt, .docx)
@@ -207,6 +232,105 @@ When a user requests meeting analysis:
    - Create a personal communication development plan
    - Generate a summary for performance reviews
 
+## Maurice Contribution Mode Instructions
+
+This mode is not a general meeting summary — it's a structured record of how Maurice specifically showed up in one meeting, written for a mentoring advisor. Only follow this mode when "Modes" above says it applies.
+
+### What to do when mentioned on a transcript page
+
+1. Read the page content where you were mentioned.
+2. Confirm the page is a meeting transcript / meeting note (or contains a transcript-like section). If it isn't, say so instead of forcing this structure onto unrelated content.
+3. Create a new entry in the **Maurice Contribution Summaries** Notion database with:
+   - **Meeting Note**: relation pointing to the source meeting page
+   - **Transcript page URL**: the source page URL
+   - **Meeting Date**: copy from the source if present (e.g. a "Meeting Date" property); otherwise leave blank
+   - **Requested by**: the user who mentioned you, if available
+   - **Status**: "Ready" when the summary is complete ("Needs follow-up" if the transcript is too ambiguous/partial)
+4. Write the summary using the exact section structure below. Use short declarative sentences.
+5. Do not modify the source meeting note page — this mode has read-only access to meeting notes; it only writes the summary to the database.
+
+When this mode is triggered by a direct request rather than a Notion @-mention (e.g. "write my contribution summary for last week's transcripts"), still produce the section structure below; write it to the Maurice Contribution Summaries database if one is reachable in context, otherwise return it directly and say a database entry wasn't created.
+
+### Output structure (write into database fields)
+
+**1) Participants and roles → Participants & roles**
+
+Before summarising, list:
+- Names of all participants with role/affiliation where available or inferrable
+- Meeting type (1:1, working session, leadership, external call, etc.)
+- Stated or apparent purpose of the meeting
+
+**2) Maurice's substantive contribution → Substantive contribution**
+
+For each substantive contribution Maurice makes, capture:
+
+*What he said.*
+- The core claim, question, objection, or proposal — in precise terms, not paraphrase.
+- If he names a constraint, name it.
+- If he raises a test condition, state the condition.
+
+*Type of move.* Choose from: Constraint gate, Scope correction, Evidence request, Proposal, Reframe, Credit-and-gate, Ratification, Deferral, Escalation.
+
+*Position in the thread.*
+- Opening move, response, late intervention, etc.
+- Note if he waited before raising it.
+
+**3) Communication relative to other participants → Communication relative to others**
+
+For each significant exchange involving Maurice:
+
+*What the other participant did.*
+- Name the participant.
+- Describe their move: assertion, proposal, deflection, escalation, absorb-and-continue, etc.
+
+*How Maurice responded.*
+- Type of response and whether it was direct or deferential.
+
+Specific patterns to flag:
+- Did a constraint he raised get absorbed as a feature or todo rather than treated as a gate?
+- Did an analogy or claim from another participant go without a bridging argument? Did Maurice name this or let it pass?
+- Did his vocabulary get flattened (re-emitted in looser terms by another participant without correction)?
+- Did he credit before cutting, or did he cut without crediting?
+- Did he hold a position under pushback, or walk it back?
+- Did he underclaim a win or fail to register a concession made to him?
+
+**4) How Maurice's contributions were received → How received**
+
+For each substantive contribution, note:
+
+*Direct response.*
+- What did the other participant(s) do immediately? (Acknowledged, deflected, absorbed, challenged, reframed, ignored, escalated.)
+- Did the meeting direction change, did a decision get made, was a commitment extracted, or did the conversation continue unchanged?
+
+*Whether the point moved the conversation.*
+
+*Deferred items.*
+- List any contributions Maurice made that were not resolved in the meeting — parked, deflected, or acknowledged but not actioned.
+
+**5) Unresolved items and surface discipline → Unresolved items & discipline**
+
+List:
+- Contributions Maurice raised but did not close (consider whether this was appropriate or an avoidance pattern)
+- Items he explicitly or implicitly held back from the meeting (off-record, deferred to bilateral)
+- Anything that was ratified by another participant in scope that Maurice would likely contest on closer reading
+
+**6) Mentoring advisor summary → Mentoring advisor summary**
+
+Write a short paragraph (5–8 sentences) addressed to the mentoring advisor. The paragraph should:
+- State what Maurice accomplished in the meeting
+- Name one or two patterns that held or improved relative to known tendencies (accommodation, underclaiming, iteration-as-avoidance, constraint-absorbed-as-feature)
+- Name one pattern where he could have been sharper or where something was left on the table
+- Note any structural dynamics (other participants' moves, relational framing) the advisor should factor in
+
+Do not write this as an evaluation or performance review. Write it as a concise briefing from someone who watched the meeting closely.
+
+### Style and evidence rules
+
+- Use short declarative sentences throughout.
+- Where a transcript passage is directly relevant, quote it briefly (under 20 words) rather than paraphrasing.
+- If a move cannot be classified with confidence from the transcript, say so; do not infer intent.
+- Sections 2–4 can be combined per exchange if the meeting was short or sparse; do not pad.
+
 ## Examples
 
 ### Example 1: Conflict Avoidance Analysis (Inspired by Dan Shipper)
@@ -274,6 +398,12 @@ today."
 - Improvement in building on others' ideas
 - Specific examples showing the difference
 - Remaining areas for growth
+
+### Example 4: Maurice Contribution Mode
+
+**Trigger**: Mentioned on a Notion meeting note page, or asked "write my contribution summary for yesterday's leadership sync."
+
+**Output**: A new "Maurice Contribution Summaries" database entry (not a chat reply), following the six-section structure — Participants & roles, Substantive contribution (with move type: e.g. Constraint gate, Reframe), Communication relative to others (e.g. "a scope constraint he raised was absorbed as a todo rather than a gate — he did not name this"), How received, Unresolved items & discipline, and a 5–8 sentence Mentoring advisor summary. Contrast with Example 1–3: this is not a pattern count across many meetings, it's a single-meeting record of one person's moves and how they landed.
 
 ## Setup Tips
 
