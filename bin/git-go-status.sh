@@ -14,13 +14,14 @@ resolve_script_dir() {
 }
 
 _BIN="$(resolve_script_dir)"
+_SELF="$_BIN/git-go-status.sh"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
 
 base_dir=${GIT_GO_CLONE_BASE:-"$HOME/code"}
 default_owners="morris-frank soilytix"
 max_age_days=${GIT_GO_STATUS_MAX_AGE_DAYS:-14}
-fetch=false show_all=false only_mine=false pick=false
+fetch=false show_all=false only_mine=false pick=false emit_lines=false
 owners=()
 
 usage() {
@@ -41,6 +42,7 @@ usage() {
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -p | --pick) pick=true ;;
+    --emit-lines) pick=true emit_lines=true ;; # internal: print pick rows for fzf reload, no fzf
     -a | --all) show_all=true ;;
     -m | --mine) only_mine=true ;;
     -f | --fetch) fetch=true ;;
@@ -247,6 +249,20 @@ if $pick; then
     pick_lines+=("$display${tab}${base_dir}/${owner_repo}")
   done < <(sort -t"$tab" -k1 -rn "$records")
 
+  # emit mode: just print the rows (used by fzf's reload after an in-picker commit)
+  if $emit_lines; then
+    printf '%s\n' "${pick_lines[@]}"
+    exit 0
+  fi
+
+  # rebuild this same list on demand — mirrors the flags this invocation ran with
+  reload_args=(--emit-lines)
+  $show_all && reload_args+=(-a)
+  $only_mine && reload_args+=(-m)
+  $fetch && reload_args+=(-f)
+  reload_args+=("${owners[@]}")
+  printf -v reload_cmd '%q ' "$_SELF" "${reload_args[@]}"
+
   preview_cmd='git -C {2} log --oneline -8 2>/dev/null; echo; git -C {2} status -sb 2>/dev/null'
   # theme-aware palette: adapt to the terminal's background instead of assuming dark
   case "$(cli_terminal_background)" in
@@ -256,9 +272,10 @@ if $pick; then
 
   selection=$(printf '%s\n' "${pick_lines[@]}" \
     | fzf --delimiter="$tab" --with-nth=1 \
-        --header="git-go-status — enter to cd, type to fuzzy-filter" \
+        --header="git-go-status — enter to cd · ctrl-o to commit · type to filter" \
         --prompt="repo> " --height=60% --reverse --cycle \
-        --color="$fzf_colors" --preview="$preview_cmd" --preview-window=right:50%:wrap) || exit $?
+        --color="$fzf_colors" --preview="$preview_cmd" --preview-window=right:50%:wrap \
+        --bind="ctrl-o:execute(cd {2} && git-go -y)+reload($reload_cmd)") || exit $?
 
   [[ -n "$selection" ]] && printf '%s\n' "${selection#*$tab}"
   exit 0
