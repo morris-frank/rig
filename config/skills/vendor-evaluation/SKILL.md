@@ -107,9 +107,58 @@ Identify the relevant function head and the administering owner at the start of 
 9. **Plan the rollout** — onboarding owner, training, migration plan if replacing an incumbent, success criteria at 30/90/180 days, renewal calendar with the notice deadline.
 10. **Document & register** — write the decision memo and **update the vendor list and RoPA**; store the scorecard, weights, and qualitative notes with the contract.
 
+## Output filing (Soilytix vault — required)
+
+Every deliverable this skill produces — vendor evaluation, market overview,
+recommendation, or lighter service note — is written as a **Markdown note in
+`eng/vendors/`**. Not chat-only, not `.docx`, not `.typ`. `eng/vendors/` is a
+deliberately flat `scheme: none` folder (see [[eng/vendors/index]]): files sit at
+the root and orientation comes from tags, not subfolders.
+
+**Filename:** `YYYY-MM-DD Title.md` — date-prefixed with the *meaningful* date
+(per normalize-note, not today's date), human-readable title, `.md` extension.
+E.g. `2026-07-18 Datadog — observability vendor eval.md`,
+`2026-07-19 Workforce IAM and IGA — market overview.md`.
+
+**Frontmatter** must satisfy the normalize-note contract *and* the `eng/vendors`
+folder card. Emit YAML in a `---` block (never inline body text):
+
+```yaml
+---
+type: reference          # normalize-note: vendor research files as `reference`
+tags:
+  - soilytix             # base (folder card)
+  - vendors              # base (folder card)
+  - <kind>               # exactly ONE: vendor-eval | market-overview | recommendation | service-note
+  - <area>               # one OR MORE: observability | identity | meeting-notes | cloud |
+                         #   ai-research | doc-ingestion | agent-memory | coding-tools | tts
+                         #   (+ data-stack layer sub-tags where relevant)
+date: YYYY-MM-DD         # meaningful date; partial precision OK; leave empty if unknown — never today's date
+description: "..."       # optional one-line orientation
+---
+```
+
+- **Kind (exactly one):** `vendor-eval` = deep dive on one named product ·
+  `market-overview` = landscape survey across players · `recommendation` =
+  cross-vendor comparison that lands a pick · `service-note` = lighter single-tool screen.
+- **Area (one or more):** reuse an existing area tag when one fits. **Adding a new
+  area tag is a confirmed act** — surface it and get confirmation, don't invent it
+  (same discipline as growing the taxonomy). In unattended/batch mode, do not invent
+  a new area; use the closest existing one and flag it in the run summary.
+- **Body starts at H2** (normalize-note): the title lives in the filename +
+  frontmatter, not a body H1. Match the house pattern — open with a `> [!question]`
+  callout carrying the vendor/scope line, the Phase 0 gate note, and the weighted
+  dimensions.
+- Do **not** hand-write `notion_*` sync keys — those are added by KB sync, not by
+  this skill.
+
+After writing, the note flows through the normal `file-note`/`normalize-note`
+workflow; run `normalize-note` if any contract key fell back to a sentinel.
+
 ## Output format
 
-A Soilytix vendor evaluation package includes:
+A Soilytix vendor evaluation is delivered as a Markdown note in `eng/vendors/`
+(see Output filing above) whose body includes:
 
 - **Need brief** — problem, success criteria, constraints, compliance profile.
 - **Phase 0 gate result** — PASS (EU) / PASS (US, SCC+TIA+DPF) / FAIL, with the transfer mechanism.

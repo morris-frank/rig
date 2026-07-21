@@ -64,7 +64,10 @@ alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gru
 # alias find='fd '
 
 alias g='git '
+alias gd='git diff '
+alias gadd='git add -A '
 alias gs='git status '
+alias gc='git commit -m '
 
 m() {
   case "$1" in
@@ -123,6 +126,9 @@ bashcompinit
 
 compdef g=git
 compdef ga=git
+compdef gd=git
+compdef gc=git
+compdef gadd=git
 # compdef m maurice
 # compdef _luigi_completion l
 
