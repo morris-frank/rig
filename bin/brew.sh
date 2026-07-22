@@ -90,8 +90,8 @@ main() {
         esac
       done
       if ((${#names_to_add[@]} > 0)); then
-        say "Running: brew bundle add --global ${add_flags[*]} ${names_to_add[*]}"
-        "$real_brew" bundle add --global "${add_flags[@]}" "${names_to_add[@]}"
+        say "Running: brew bundle add --global ${add_flags[*]:-} ${names_to_add[*]}"
+        "$real_brew" bundle add --global ${add_flags[@]+"${add_flags[@]}"} "${names_to_add[@]}"
       else
         say "Nothing new to add to the global Brewfile."
       fi
@@ -122,8 +122,8 @@ main() {
       warn "Intercepting brew $subcommand to keep the global Brewfile in sync."
       say "Running: brew $subcommand $*"
       "$real_brew" "$subcommand" "$@"
-      say "Running: brew bundle remove --global ${bundle_remove_args[*]} ${names[*]}"
-      exec "$real_brew" bundle remove --global "${bundle_remove_args[@]}" "${names[@]}"
+      say "Running: brew bundle remove --global ${bundle_remove_args[*]:-} ${names[*]}"
+      exec "$real_brew" bundle remove --global ${bundle_remove_args[@]+"${bundle_remove_args[@]}"} "${names[@]}"
       ;;
     *)
       exec "$real_brew" "$@"

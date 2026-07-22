@@ -1169,10 +1169,12 @@ cmd_status() {
 
   if [[ "$action" == commit ]]; then
     (cd "$repo_path" && git-go -y) || warn "commit in $repo_path failed"
-  else
-    git -C "$repo_path" status >&2
+    # back to the picker instead of cd-ing; the eventual `enter` prints the path
+    cmd_status "$@"
+    return
   fi
 
+  git -C "$repo_path" status >&2
   printf '%s\n' "$repo_path"
 }
 

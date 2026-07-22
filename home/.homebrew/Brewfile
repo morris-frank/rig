@@ -236,3 +236,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
 
+# Command-line shell and scripting language
+brew "powershell"
