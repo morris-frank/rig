@@ -25,6 +25,8 @@ REPO_URL="${MAURICE_REPO_URL:-https://github.com/morris-frank/.config.git}"
 INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
 LLM_DIR="${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}"
 LLM_MODEL_DEFAULT="${MAURICE_LLM_MODEL:-gemini}"
+LLM_BACKEND_DEFAULT="${MAURICE_LLM_BACKEND:-claude}"
+LLM_INSTRUCTION_DEFAULT="Apply the skill given in your system instructions to the provided file content. Return only the result, with no preamble or commentary."
 # shellcheck source=.cli-common.sh
 source "$SCRIPT_DIR/.cli-common.sh"
 
@@ -1037,14 +1039,16 @@ llm_resolve_style() {
 }
 
 # Parse a skill's SKILL.md into LLM_TPL_MODEL / LLM_TPL_STYLE / LLM_TPL_SUFFIX /
-# LLM_TPL_PROMPT. The leading `---` frontmatter block may set key: value
-# directives (model, style, suffix); any other keys (name, description, group)
-# are ignored. Everything after the frontmatter is the prompt body.
+# LLM_TPL_BACKEND / LLM_TPL_PROMPT. The leading `---` frontmatter block may set
+# key: value directives (model, style, suffix, backend); any other keys (name,
+# description, group) are ignored. Everything after the frontmatter is the
+# prompt body, which becomes the model's system prompt.
 llm_parse_template() {
   local file="$1" template="$2"
   LLM_TPL_MODEL="$LLM_MODEL_DEFAULT"
   LLM_TPL_STYLE=""
   LLM_TPL_SUFFIX="$template"
+  LLM_TPL_BACKEND=""
   LLM_TPL_PROMPT=""
 
   # A leading `---` opens an optional frontmatter block of key: value
@@ -1071,6 +1075,7 @@ llm_parse_template() {
         model) [[ -n "$val" ]] && LLM_TPL_MODEL="$val" ;;
         style) LLM_TPL_STYLE="$val" ;;
         suffix) [[ -n "$val" ]] && LLM_TPL_SUFFIX="$val" ;;
+        backend) [[ -n "$val" ]] && LLM_TPL_BACKEND="$val" ;;
       esac
       continue
     fi
@@ -1095,20 +1100,56 @@ llm_output_path() {
   fi
 }
 
-cmd_llm() {
-  require_cmd llm
+llm_user_prompt() {
+  # The user turn: the default instruction plus any --add additions.
+  local extra="$1" prompt="$LLM_INSTRUCTION_DEFAULT"
+  [[ -n "$extra" ]] && prompt+=$'\n\n'"$extra"
+  printf '%s' "$prompt"
+}
 
+llm_run_claude() {
+  # Run the skill through the local `claude -p`: the skill body is appended to
+  # claude's system prompt; the user turn + file content are piped on stdin.
+  local system="$1" user="$2" file="$3" model="$4"
+  local -a args=(-p --append-system-prompt "$system")
+  [[ -n "$model" ]] && args+=(--model "$model")
+  {
+    printf '%s\n\n--- FILE: %s ---\n' "$user" "$(basename "$file")"
+    cat "$file"
+  } | claude "${args[@]}"
+}
+
+llm_run_via_llm() {
+  # Run the skill through the `llm` CLI (OpenRouter/Gemini etc.): the skill body
+  # is the system prompt (-s), the file is attached as a fragment (-f), and an
+  # optional style file is added as a further system fragment (--sf).
+  local system="$1" user="$2" file="$3" model="$4" style_path="$5"
+  local -a args=("$user" -m "$model" -s "$system")
+  [[ -n "$style_path" ]] && args+=(--sf "$style_path")
+  args+=(-f "$file")
+  llm "${args[@]}"
+}
+
+cmd_llm() {
   case "${1:-}" in
     -h | --help)
       cat <<'EOF'
 Usage:
-  maurice llm <skill> <file>   run a named skill on a file
-  maurice llm <file>           pick a skill interactively, then run it
-  maurice llm list             list available skills
+  maurice llm [opts] <skill> <file>   run a named skill on a file
+  maurice llm [opts] <file>           pick a skill interactively, then run it
+  maurice llm list                    list available skills
 
-Skills are read from <root>/<name>/SKILL.md across ~/.config/skills and the
-soilytix claude-plugin general/engineering skill dirs (override with
-MAURICE_SKILL_DIRS). Output is written next to the file as <name>.<skill>.<ext>
+Options:
+  --via claude|llm   backend to run through (default: claude)
+  -m, --model NAME   model override (claude model, or llm/OpenRouter model)
+  -a, --add TEXT     extra instruction appended to the prompt (repeatable)
+
+The skill's SKILL.md body is used as the system prompt; a default instruction
+plus any --add text is the user prompt; the file is attached. `claude` runs the
+local `claude -p`; `llm` runs the `llm` CLI (OpenRouter/Gemini). Skills are read
+from <root>/<name>/SKILL.md across ~/.config/skills and the soilytix
+claude-plugin general/engineering skill dirs (override with MAURICE_SKILL_DIRS).
+Output is written next to the file as <name>.<skill>.<ext>.
 EOF
       return 0
       ;;
@@ -1121,13 +1162,26 @@ EOF
       ;;
   esac
 
+  local flag_backend="" flag_model="" extra=""
+  local -a pos=()
+  while (($#)); do
+    case "$1" in
+      --via | -b | --backend) flag_backend="${2:-}"; shift 2 ;;
+      -m | --model) flag_model="${2:-}"; shift 2 ;;
+      -a | --add) [[ -n "$extra" ]] && extra+=$'\n\n'; extra+="${2:-}"; shift 2 ;;
+      --) shift; while (($#)); do pos+=("$1"); shift; done ;;
+      -*) die "unknown flag: $1 (see 'maurice llm -h')" ;;
+      *) pos+=("$1"); shift ;;
+    esac
+  done
+
   local skill="" file=""
-  if (($# >= 2)); then
-    skill="$1"
-    file="$2"
-  else
-    file="$1"
-  fi
+  case ${#pos[@]} in
+    2) skill="${pos[0]}"; file="${pos[1]}" ;;
+    1) file="${pos[0]}" ;;
+    0) die "no file given (see 'maurice llm -h')" ;;
+    *) die "too many arguments (see 'maurice llm -h')" ;;
+  esac
 
   [[ -f "$file" ]] || die "file not found: $file"
 
@@ -1146,27 +1200,47 @@ EOF
   local tpl_path
   tpl_path="$(llm_skill_path "$skill")" || die "unknown skill: $skill (try 'maurice llm list')"
 
-  local LLM_TPL_MODEL LLM_TPL_STYLE LLM_TPL_SUFFIX LLM_TPL_PROMPT
+  local LLM_TPL_MODEL LLM_TPL_STYLE LLM_TPL_SUFFIX LLM_TPL_BACKEND LLM_TPL_PROMPT
   llm_parse_template "$tpl_path" "$skill"
   [[ -n "$LLM_TPL_PROMPT" ]] || die "skill has no prompt body: $tpl_path"
 
-  local out
-  out="$(llm_output_path "$file" "$LLM_TPL_SUFFIX")"
+  # Backend: built-in default -> frontmatter -> CLI flag.
+  local backend="$LLM_BACKEND_DEFAULT"
+  [[ -n "$LLM_TPL_BACKEND" ]] && backend="$LLM_TPL_BACKEND"
+  [[ -n "$flag_backend" ]] && backend="$flag_backend"
+  case "$backend" in
+    claude | llm) ;;
+    *) die "unknown backend: $backend (use 'claude' or 'llm')" ;;
+  esac
+  require_cmd "$backend"
 
-  local -a args=("$LLM_TPL_PROMPT" -m "$LLM_TPL_MODEL")
+  local style_path=""
   if [[ -n "$LLM_TPL_STYLE" ]]; then
-    local style_path
     style_path="$(llm_resolve_style "$LLM_TPL_STYLE")"
     [[ -f "$style_path" ]] || die "style file not found: $style_path"
-    args+=(--sf "$style_path")
   fi
-  args+=(-f "$file")
 
-  ok "$skill ($LLM_TPL_MODEL) -> $out"
-  llm "${args[@]}" >"$out" || {
-    rm -f "$out"
-    die "llm failed"
-  }
+  local out user system
+  out="$(llm_output_path "$file" "$LLM_TPL_SUFFIX")"
+  user="$(llm_user_prompt "$extra")"
+  system="$LLM_TPL_PROMPT"
+
+  if [[ "$backend" == claude ]]; then
+    # `claude` has no system-fragment flag, so fold any style into the system prompt.
+    [[ -n "$style_path" ]] && system+=$'\n\n'"$(cat "$style_path")"
+    ok "$skill [claude:${flag_model:-default}] -> $out"
+    llm_run_claude "$system" "$user" "$file" "$flag_model" >"$out" || {
+      rm -f "$out"
+      die "claude failed"
+    }
+  else
+    local model="${flag_model:-$LLM_TPL_MODEL}"
+    ok "$skill [llm:$model] -> $out"
+    llm_run_via_llm "$system" "$user" "$file" "$model" "$style_path" >"$out" || {
+      rm -f "$out"
+      die "llm failed"
+    }
+  fi
   ok "wrote $out"
 }
 

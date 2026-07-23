@@ -27,10 +27,12 @@ maurice init              # clone repo and apply all symlinks
 maurice commit            # auto-stage, generate a Conventional Commit message via `llm`, commit, push — `m c`
 maurice status            # fzf-pick a repo under ~/code/<owner>/ and cd into it — `m s`
 
-# Run a skill on a file via the `llm` CLI
-maurice llm rewrite-text file.md   # run the `rewrite-text` skill, write file.rewrite-text.md
-maurice llm file.md                # pick a skill interactively, then run it
-maurice llm list                   # list available skills
+# Run a skill on a file (skill body = system prompt, file attached)
+maurice llm rewrite-text file.md              # run via local `claude -p` (default), write file.rewrite-text.md
+maurice llm --via llm rewrite-text file.md    # run via the `llm` CLI (OpenRouter/Gemini) instead
+maurice llm meeting-insights notes.md -a "Treat Maurice as the primary speaker"  # add to the prompt
+maurice llm file.md                           # pick a skill interactively, then run it
+maurice llm list                              # list available skills
 ```
 
 ## Linting / pre-commit
@@ -75,6 +77,10 @@ Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, creat
 
 ### llm skills
 
-`maurice llm` (`cmd_llm` in `maurice.sh`) is a thin wrapper over the `llm` CLI that runs a **skill** on a file — the skill's `SKILL.md` body is used as the prompt. Skills are discovered as `<root>/<name>/SKILL.md` across three roots searched in priority order (first match wins on name collisions): `~/.config/skills` (this repo's `home/.config/skills`), `~/code/soilytix/claude-plugin/general/skills`, and `~/code/soilytix/claude-plugin/engineering/skills`. Override the root list with `MAURICE_SKILL_DIRS` (colon-separated). `llm_skill_names` walks the roots and emits a sorted, de-duplicated name list; `llm_skill_path` resolves a name to its `SKILL.md`. `llm_parse_template` strips the leading `---` frontmatter block and uses everything after it as the prompt body; frontmatter keys `model:` (default `gemini`, overridable via `MAURICE_LLM_MODEL`), `style:`, and `suffix:` are honored if present, and skill-specific keys (`name`, `description`, `group`) are ignored. `style:` resolves against `~/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path, and is passed as the `llm --sf` system fragment. `maurice llm <skill> <file>` runs it and writes `<file>`'s output alongside it as `<stem>.<suffix>.<ext>` (suffix defaults to the skill name); `maurice llm <file>` picks a skill via `gum choose` first; `maurice llm` / `maurice llm list` lists skills.
+`maurice llm` (`cmd_llm` in `maurice.sh`) runs a **skill** on a file through one of two backends. The skill's `SKILL.md` body is used as the **system prompt**; the user prompt is a fixed default instruction (`LLM_INSTRUCTION_DEFAULT`, roughly "apply the skill to the provided file content") plus any `-a`/`--add` text (repeatable, joined with blank lines); the file is attached. `llm_user_prompt` assembles the user turn.
+
+Two backends, selected by precedence built-in default → frontmatter `backend:` → `--via`/`-b` flag: **`claude`** (the default, `LLM_BACKEND_DEFAULT`, overridable via `MAURICE_LLM_BACKEND`) runs the local `claude -p` with the skill body in `--append-system-prompt` and the user turn + file content piped on stdin (`llm_run_claude`); **`llm`** runs the `llm` CLI (OpenRouter/Gemini etc.) with the skill body as the system prompt (`-s`), the file as a fragment (`-f`), and the user prompt as the positional arg (`llm_run_via_llm`). `-m`/`--model` overrides the model (a claude model for the claude backend, or an `llm`/OpenRouter model); the `llm` backend otherwise uses the frontmatter `model:` (default `gemini`, overridable via `MAURICE_LLM_MODEL`) while the claude backend uses claude's configured default. `require_cmd` only checks the chosen backend's binary.
+
+Skills are discovered as `<root>/<name>/SKILL.md` across three roots searched in priority order (first match wins on name collisions): `~/.config/skills` (this repo's `home/.config/skills`), `~/code/soilytix/claude-plugin/general/skills`, and `~/code/soilytix/claude-plugin/engineering/skills`. Override the root list with `MAURICE_SKILL_DIRS` (colon-separated). `llm_skill_names` walks the roots and emits a sorted, de-duplicated name list; `llm_skill_path` resolves a name to its `SKILL.md`. `llm_parse_template` strips the leading `---` frontmatter block and uses everything after it as the system-prompt body; frontmatter keys `model:`, `style:`, `suffix:`, and `backend:` are honored if present, and skill-specific keys (`name`, `description`, `group`) are ignored. `style:` resolves against `~/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path; for the `llm` backend it becomes an extra `--sf` system fragment, and for the claude backend its contents are folded onto the end of the system prompt (claude has no system-fragment flag). `maurice llm <skill> <file>` writes `<file>`'s output alongside it as `<stem>.<suffix>.<ext>` (suffix defaults to the skill name); `maurice llm <file>` picks a skill via `gum choose` first; `maurice llm` / `maurice llm list` lists skills.
 
 ## Imported Claude Cowork project instructions
