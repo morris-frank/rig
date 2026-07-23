@@ -116,16 +116,16 @@ deliberately flat `scheme: none` folder (see [[eng/vendors/index]]): files sit a
 the root and orientation comes from tags, not subfolders.
 
 **Filename:** `YYYY-MM-DD Title.md` — date-prefixed with the *meaningful* date
-(per normalize-note, not today's date), human-readable title, `.md` extension.
+(per obsidian-note, not today's date), human-readable title, `.md` extension.
 E.g. `2026-07-18 Datadog — observability vendor eval.md`,
 `2026-07-19 Workforce IAM and IGA — market overview.md`.
 
-**Frontmatter** must satisfy the normalize-note contract *and* the `eng/vendors`
+**Frontmatter** must satisfy the obsidian-note contract *and* the `eng/vendors`
 folder card. Emit YAML in a `---` block (never inline body text):
 
 ```yaml
 ---
-type: reference          # normalize-note: vendor research files as `reference`
+type: reference          # obsidian-note: vendor research files as `reference`
 tags:
   - soilytix             # base (folder card)
   - vendors              # base (folder card)
@@ -145,15 +145,15 @@ description: "..."       # optional one-line orientation
   area tag is a confirmed act** — surface it and get confirmation, don't invent it
   (same discipline as growing the taxonomy). In unattended/batch mode, do not invent
   a new area; use the closest existing one and flag it in the run summary.
-- **Body starts at H2** (normalize-note): the title lives in the filename +
+- **Body starts at H2** (obsidian-note): the title lives in the filename +
   frontmatter, not a body H1. Match the house pattern — open with a `> [!question]`
   callout carrying the vendor/scope line, the Phase 0 gate note, and the weighted
   dimensions.
 - Do **not** hand-write `notion_*` sync keys — those are added by KB sync, not by
   this skill.
 
-After writing, the note flows through the normal `file-note`/`normalize-note`
-workflow; run `normalize-note` if any contract key fell back to a sentinel.
+After writing, the note flows through the normal `obsidian-note` file/format
+workflow; run its Format operation if any contract key fell back to a sentinel.
 
 ## Output format
 

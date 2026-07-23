@@ -976,30 +976,47 @@ cmd_claude() {
   ok "Installed $plugin_name@$market_name (restart Claude Code to load it)"
 }
 
-llm_prompts_dir() { printf '%s\n' "$LLM_DIR/prompts"; }
 llm_styles_dir() { printf '%s\n' "$LLM_DIR/styles"; }
 
-llm_template_names() {
-  # Emit each template's base name (filename without extension), sorted.
-  local dir file name
-  dir="$(llm_prompts_dir)"
-  [[ -d "$dir" ]] || return 0
-  while IFS= read -r file; do
-    name="$(basename "$file")"
-    printf '%s\n' "${name%.*}"
-  done < <(find -L "$dir" -maxdepth 1 -type f \( -name '*.md' -o -name '*.txt' \) | sort)
+# Roots searched for skills, in priority order (first match wins on name
+# collisions). Each holds <name>/SKILL.md subdirectories. Override with
+# MAURICE_SKILL_DIRS (colon-separated).
+llm_skill_dirs() {
+  if [[ -n "${MAURICE_SKILL_DIRS:-}" ]]; then
+    printf '%s\n' "${MAURICE_SKILL_DIRS//:/$'\n'}"
+    return 0
+  fi
+  printf '%s\n' \
+    "${XDG_CONFIG_HOME:-$HOME/.config}/skills" \
+    "$HOME/code/soilytix/claude-plugin/general/skills" \
+    "$HOME/code/soilytix/claude-plugin/engineering/skills"
 }
 
-llm_template_path() {
-  # Resolve a template name to its file path, or empty if none exists.
-  local name="$1" dir ext
-  dir="$(llm_prompts_dir)"
-  for ext in md txt; do
-    if [[ -f "$dir/$name.$ext" ]]; then
-      printf '%s\n' "$dir/$name.$ext"
+llm_skill_names() {
+  # Emit each skill's name (the directory holding its SKILL.md) across all
+  # roots, sorted and de-duplicated.
+  local dir sub name
+  {
+    while IFS= read -r dir; do
+      [[ -d "$dir" ]] || continue
+      for sub in "$dir"/*/; do
+        [[ -f "${sub}SKILL.md" ]] || continue
+        name="$(basename "$sub")"
+        printf '%s\n' "$name"
+      done
+    done < <(llm_skill_dirs)
+  } | sort -u
+}
+
+llm_skill_path() {
+  # Resolve a skill name to its SKILL.md, first matching root wins.
+  local name="$1" dir
+  while IFS= read -r dir; do
+    if [[ -f "$dir/$name/SKILL.md" ]]; then
+      printf '%s\n' "$dir/$name/SKILL.md"
       return 0
     fi
-  done
+  done < <(llm_skill_dirs)
   return 1
 }
 
@@ -1019,9 +1036,10 @@ llm_resolve_style() {
   printf '%s\n' "$dir/$style"
 }
 
-# Parse a template file into LLM_TPL_MODEL / LLM_TPL_STYLE / LLM_TPL_SUFFIX /
-# LLM_TPL_PROMPT. An optional leading `---` frontmatter block sets key: value
-# directives (model, style, suffix); everything after it is the prompt body.
+# Parse a skill's SKILL.md into LLM_TPL_MODEL / LLM_TPL_STYLE / LLM_TPL_SUFFIX /
+# LLM_TPL_PROMPT. The leading `---` frontmatter block may set key: value
+# directives (model, style, suffix); any other keys (name, description, group)
+# are ignored. Everything after the frontmatter is the prompt body.
 llm_parse_template() {
   local file="$1" template="$2"
   LLM_TPL_MODEL="$LLM_MODEL_DEFAULT"
@@ -1084,19 +1102,20 @@ cmd_llm() {
     -h | --help)
       cat <<'EOF'
 Usage:
-  maurice llm <template> <file>   run a named prompt template on a file
-  maurice llm <file>              pick a template interactively, then run it
-  maurice llm list                list available prompt templates
+  maurice llm <skill> <file>   run a named skill on a file
+  maurice llm <file>           pick a skill interactively, then run it
+  maurice llm list             list available skills
 
-Templates live in ~/.config/llm-prompts/prompts/<name>.md
-Output is written next to the file as <name>.<template>.<ext>
+Skills are read from <root>/<name>/SKILL.md across ~/.config/skills and the
+soilytix claude-plugin general/engineering skill dirs (override with
+MAURICE_SKILL_DIRS). Output is written next to the file as <name>.<skill>.<ext>
 EOF
       return 0
       ;;
     list | "")
       local names
-      names="$(llm_template_names)"
-      [[ -n "$names" ]] || die "no templates found in $(llm_prompts_dir)"
+      names="$(llm_skill_names)"
+      [[ -n "$names" ]] || die "no skills found in any skill dir"
       printf '%s\n' "$names"
       return 0
       ;;
