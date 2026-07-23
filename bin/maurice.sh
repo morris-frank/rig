@@ -242,7 +242,7 @@ Usage:
   maurice claude
   maurice status | s
   maurice commit | c [-i|--interactive] [-p|--no-push] [-t|--no-test] [-f|--force]
-  maurice llm <template> <file> | <file> | list
+  maurice llm <skill> <file> | <file> | list
 EOF
 }
 
@@ -1121,9 +1121,9 @@ EOF
       ;;
   esac
 
-  local template="" file=""
+  local skill="" file=""
   if (($# >= 2)); then
-    template="$1"
+    skill="$1"
     file="$2"
   else
     file="$1"
@@ -1131,24 +1131,24 @@ EOF
 
   [[ -f "$file" ]] || die "file not found: $file"
 
-  if [[ -z "$template" ]]; then
+  if [[ -z "$skill" ]]; then
     local names
-    names="$(llm_template_names)"
-    [[ -n "$names" ]] || die "no templates found in $(llm_prompts_dir)"
+    names="$(llm_skill_names)"
+    [[ -n "$names" ]] || die "no skills found in any skill dir"
     if [[ -t 0 ]]; then
-      template="$(cli_gum choose --header "prompt for $(basename "$file")" <<<"$names")" || exit 0
+      skill="$(cli_gum choose --header "skill for $(basename "$file")" <<<"$names")" || exit 0
     else
-      die "no template given and no interactive terminal to pick one"
+      die "no skill given and no interactive terminal to pick one"
     fi
   fi
-  [[ -n "$template" ]] || exit 0
+  [[ -n "$skill" ]] || exit 0
 
   local tpl_path
-  tpl_path="$(llm_template_path "$template")" || die "unknown template: $template (try 'maurice llm list')"
+  tpl_path="$(llm_skill_path "$skill")" || die "unknown skill: $skill (try 'maurice llm list')"
 
   local LLM_TPL_MODEL LLM_TPL_STYLE LLM_TPL_SUFFIX LLM_TPL_PROMPT
-  llm_parse_template "$tpl_path" "$template"
-  [[ -n "$LLM_TPL_PROMPT" ]] || die "template has no prompt body: $tpl_path"
+  llm_parse_template "$tpl_path" "$skill"
+  [[ -n "$LLM_TPL_PROMPT" ]] || die "skill has no prompt body: $tpl_path"
 
   local out
   out="$(llm_output_path "$file" "$LLM_TPL_SUFFIX")"
@@ -1162,7 +1162,7 @@ EOF
   fi
   args+=(-f "$file")
 
-  ok "$template ($LLM_TPL_MODEL) -> $out"
+  ok "$skill ($LLM_TPL_MODEL) -> $out"
   llm "${args[@]}" >"$out" || {
     rm -f "$out"
     die "llm failed"
