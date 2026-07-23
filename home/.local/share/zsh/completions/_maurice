@@ -1,6 +1,6 @@
-#compdef maurice
+#compdef maurice m
 
-# Completion for the `maurice` dotfiles CLI.
+# Completion for the `maurice` dotfiles CLI (and its `m` shell-function alias).
 # Lives on $fpath via the entry added in ~/.zshrc; refreshed by `maurice init`.
 
 _maurice() {
@@ -19,7 +19,7 @@ _maurice() {
     's:Pick a repo under ~/code via fzf and print its path'
     'commit:Auto-commit (and push) the current repo'
     'c:Auto-commit (and push) the current repo'
-    'llm:Run a prompt template on a file via the llm CLI'
+    'llm:Run a skill on a file (claude or llm backend)'
   )
 
   _arguments -C \
@@ -41,26 +41,79 @@ _maurice() {
           _files
           ;;
         llm)
-          local prompts_dir=${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}/prompts
-          local -a templates
-          templates=(list)
-          if [[ -d $prompts_dir ]]; then
-            local f
-            for f in $prompts_dir/*.md(N) $prompts_dir/*.txt(N); do
-              templates+=("${${f:t}:r}")
-            done
-          fi
-          if (( CURRENT == 2 )); then
-            _alternative \
-              "templates:template:(($templates))" \
-              'files:file:_files'
-          else
-            _files
-          fi
+          _maurice_llm
           ;;
       esac
       ;;
   esac
+}
+
+_maurice_llm() {
+  # Reached from the parent's `*:: :->args` state, so $words[1] is "llm" and the
+  # first argument after it is at $CURRENT 2 (see the parent's `CURRENT`-based
+  # dispatch). Options may appear anywhere; positionals are <skill> then <file>.
+
+  # Completing the value of a flag that takes one.
+  case ${words[CURRENT-1]} in
+    --via | -b | --backend) compadd claude llm; return ;;
+    -m | --model | -a | --add) return ;; # free-form, nothing to suggest
+  esac
+
+  # Completing a flag itself.
+  if [[ ${words[CURRENT]} == -* ]]; then
+    local -a opts
+    opts=(
+      '--via:backend to run through (claude|llm)'
+      '-b:backend to run through (claude|llm)'
+      '-m:model override'
+      '--model:model override'
+      '-a:extra instruction appended to the prompt'
+      '--add:extra instruction appended to the prompt'
+    )
+    _describe -t options 'llm option' opts
+    return
+  fi
+
+  # Count positional (non-flag) words already given after "llm", skipping the
+  # value that each value-taking flag consumes.
+  local -i i posn=0
+  for (( i = 2; i < CURRENT; i++ )); do
+    case ${words[i]} in
+      --via | -b | --backend | -m | --model | -a | --add) (( i++ )) ;;
+      -*) ;;
+      *) (( posn++ )) ;;
+    esac
+  done
+
+  if (( posn > 0 )); then
+    _files # a positional skill is already present -> complete the file
+    return
+  fi
+
+  # First positional: a skill name (or a file, for the interactive-pick form).
+  # Skill names mirror llm_skill_dirs / llm_skill_names in maurice.sh.
+  local -a roots skills
+  if [[ -n ${MAURICE_SKILL_DIRS:-} ]]; then
+    roots=(${(s.:.)MAURICE_SKILL_DIRS})
+  else
+    roots=(
+      ${XDG_CONFIG_HOME:-$HOME/.config}/skills
+      $HOME/code/soilytix/claude-plugin/general/skills
+      $HOME/code/soilytix/claude-plugin/engineering/skills
+    )
+  fi
+  skills=(list)
+  local root d
+  for root in $roots; do
+    for d in $root/*/SKILL.md(N); do
+      skills+=("${d:h:t}")
+    done
+  done
+  skills=(${(u)skills})
+
+  _alternative \
+    'skills:skill:compadd -a skills' \
+    'files:file:_files'
 }
 
 _maurice "$@"
