@@ -1089,16 +1089,30 @@ llm_parse_template() {
 
 llm_output_path() {
   # myfile.md + suffix rephrase -> myfile.rephrase.md ; no extension -> myfile.rephrase
-  local file="$1" suffix="$2" dir base stem ext
+  local file="$1" suffix="$2" dir base stem ext out_path
   dir="$(dirname "$file")"
   base="$(basename "$file")"
   if [[ "$base" == *.* ]]; then
     stem="${base%.*}"
     ext="${base##*.}"
-    printf '%s/%s.%s.%s\n' "$dir" "$stem" "$suffix" "$ext"
+    out_path="$dir/$stem.$suffix.$ext"
   else
-    printf '%s/%s.%s\n' "$dir" "$base" "$suffix"
+    out_path="$dir/$base.$suffix"
   fi
+
+  if [[ -e "$out_path" ]]; then
+    local i=1
+    while [[ -e "$out_path" ]]; do
+      if [[ "$base" == *.* ]]; then
+        out_path="$dir/$stem.$suffix.$i.$ext"
+      else
+        out_path="$dir/$base.$suffix.$i"
+      fi
+      ((i++))
+    done
+  fi
+
+  printf '%s\n' "$out_path"
 }
 
 llm_user_prompt() {
