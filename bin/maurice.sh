@@ -1165,15 +1165,15 @@ Usage:
   maurice llm list                       list available skills
 
 Options:
-  --via claude|llm   backend to run through (default: claude)
-  -m, --model NAME   model override (claude model, or llm/OpenRouter model)
+  --via claude|or    backend to run through (default: claude)
+  -m, --model NAME   model override (claude model, or OpenRouter model)
   -s, --style PATH   style override (default: rewrite-text/SKILL.md)
   -a, --add TEXT     extra instruction appended to the prompt (repeatable)
   -l, --log          create a log file sidecar with the exact prompt and model
 
 The skill's SKILL.md body is used as the system prompt; a default instruction
 plus any --add text is the user prompt; the file is attached. `claude` runs the
-local `claude -p`; `llm` runs the `llm` CLI (OpenRouter/Gemini). Skills are read
+local `claude -p`; `or` runs the `llm` CLI (OpenRouter). Skills are read
 from <root>/<name>/SKILL.md across ~/.config/skills and the soilytix
 claude-plugin general/engineering skill dirs (override with MAURICE_SKILL_DIRS).
 Output is written next to the file as <name>.<skill>.<ext>.
@@ -1250,10 +1250,15 @@ EOF
   [[ -n "$LLM_TPL_BACKEND" ]] && backend="$LLM_TPL_BACKEND"
   [[ -n "$flag_backend" ]] && backend="$flag_backend"
   case "$backend" in
-    claude | llm) ;;
-    *) die "unknown backend: $backend (use 'claude' or 'llm')" ;;
+    claude | or) ;;
+    *) die "unknown backend: $backend (use 'claude' or 'or')" ;;
   esac
-  require_cmd "$backend"
+  
+  if [[ "$backend" == "or" ]]; then
+    require_cmd llm
+  else
+    require_cmd "$backend"
+  fi
 
   local active_style="$LLM_STYLE_DEFAULT"
   [[ -n "$LLM_TPL_STYLE" ]] && active_style="$LLM_TPL_STYLE"
@@ -1296,11 +1301,12 @@ EOF
     }
   else
     local model="${flag_model:-$LLM_TPL_MODEL}"
+    [[ "$model" != openrouter/* ]] && model="openrouter/$model"
     
     if $flag_log; then
       local log_file="${out}.log"
       {
-        printf 'Backend: llm\nModel: %s\n\n' "$model"
+        printf 'Backend: or (llm)\nModel: %s\n\n' "$model"
         printf '=== SYSTEM PROMPT ===\n%s\n\n' "$system"
         if [[ -n "$style_path" ]]; then
           printf '=== STYLE FRAGMENT ===\n%s\n\n' "$(cat "$style_path")"
@@ -1315,10 +1321,10 @@ EOF
       ok "wrote log $log_file"
     fi
 
-    ok "$skill [llm:$model] -> $out"
+    ok "$skill [or:$model] -> $out"
     llm_run_via_llm "$system" "$user" "$model" "$style_path" "${files[@]}" >"$out" || {
       rm -f "$out"
-      die "llm failed"
+      die "or (llm) failed"
     }
   fi
   ok "wrote $out"
