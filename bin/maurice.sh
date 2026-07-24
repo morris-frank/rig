@@ -26,6 +26,7 @@ INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
 LLM_DIR="${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}"
 LLM_MODEL_DEFAULT="${MAURICE_LLM_MODEL:-gemini}"
 LLM_BACKEND_DEFAULT="${MAURICE_LLM_BACKEND:-claude}"
+LLM_STYLE_DEFAULT="${MAURICE_LLM_STYLE:-/Users/mfr/code/soilytix/claude-plugin/general/skills/rewrite-text/SKILL.md}"
 LLM_INSTRUCTION_DEFAULT="Apply the skill given in your system instructions to the provided file content. Return only the result, with no preamble or commentary."
 # shellcheck source=.cli-common.sh
 source "$SCRIPT_DIR/.cli-common.sh"
@@ -1152,6 +1153,7 @@ Usage:
 Options:
   --via claude|llm   backend to run through (default: claude)
   -m, --model NAME   model override (claude model, or llm/OpenRouter model)
+  -s, --style PATH   style override (default: rewrite-text/SKILL.md)
   -a, --add TEXT     extra instruction appended to the prompt (repeatable)
 
 The skill's SKILL.md body is used as the system prompt; a default instruction
@@ -1172,12 +1174,13 @@ EOF
       ;;
   esac
 
-  local flag_backend="" flag_model="" extra=""
+  local flag_backend="" flag_model="" flag_style="" extra=""
   local -a pos=()
   while (($#)); do
     case "$1" in
       --via | -b | --backend) flag_backend="${2:-}"; shift 2 ;;
       -m | --model) flag_model="${2:-}"; shift 2 ;;
+      -s | --style) flag_style="${2:-}"; shift 2 ;;
       -a | --add) [[ -n "$extra" ]] && extra+=$'\n\n'; extra+="${2:-}"; shift 2 ;;
       --) shift; while (($#)); do pos+=("$1"); shift; done ;;
       -*) die "unknown flag: $1 (see 'maurice llm -h')" ;;
@@ -1236,9 +1239,13 @@ EOF
   esac
   require_cmd "$backend"
 
+  local active_style="$LLM_STYLE_DEFAULT"
+  [[ -n "$LLM_TPL_STYLE" ]] && active_style="$LLM_TPL_STYLE"
+  [[ -n "$flag_style" ]] && active_style="$flag_style"
+
   local style_path=""
-  if [[ -n "$LLM_TPL_STYLE" ]]; then
-    style_path="$(llm_resolve_style "$LLM_TPL_STYLE")"
+  if [[ -n "$active_style" ]]; then
+    style_path="$(llm_resolve_style "$active_style")"
     [[ -f "$style_path" ]] || die "style file not found: $style_path"
   fi
 
