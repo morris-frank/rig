@@ -1169,6 +1169,7 @@ Options:
   -m, --model NAME   model override (claude model, or llm/OpenRouter model)
   -s, --style PATH   style override (default: rewrite-text/SKILL.md)
   -a, --add TEXT     extra instruction appended to the prompt (repeatable)
+  -l, --log          create a log file sidecar with the exact prompt and model
 
 The skill's SKILL.md body is used as the system prompt; a default instruction
 plus any --add text is the user prompt; the file is attached. `claude` runs the
@@ -1188,7 +1189,7 @@ EOF
       ;;
   esac
 
-  local flag_backend="" flag_model="" flag_style="" extra=""
+  local flag_backend="" flag_model="" flag_style="" extra="" flag_log=false
   local -a pos=()
   while (($#)); do
     case "$1" in
@@ -1196,6 +1197,7 @@ EOF
       -m | --model) flag_model="${2:-}"; shift 2 ;;
       -s | --style) flag_style="${2:-}"; shift 2 ;;
       -a | --add) [[ -n "$extra" ]] && extra+=$'\n\n'; extra+="${2:-}"; shift 2 ;;
+      -l | --log) flag_log=true; shift ;;
       --) shift; while (($#)); do pos+=("$1"); shift; done ;;
       -*) die "unknown flag: $1 (see 'maurice llm -h')" ;;
       *) pos+=("$1"); shift ;;
@@ -1271,6 +1273,22 @@ EOF
   if [[ "$backend" == claude ]]; then
     # `claude` has no system-fragment flag, so fold any style into the system prompt.
     [[ -n "$style_path" ]] && system+=$'\n\n'"$(cat "$style_path")"
+    
+    if $flag_log; then
+      local log_file="${out}.log"
+      {
+        printf 'Backend: claude\nModel: %s\n\n' "${flag_model:-default}"
+        printf '=== SYSTEM PROMPT ===\n%s\n\n' "$system"
+        printf '=== USER PROMPT ===\n%s\n\n' "$user"
+        for f in "${files[@]}"; do
+          printf '=== FILE: %s ===\n' "$(basename "$f")"
+          cat "$f"
+          printf '\n\n'
+        done
+      } > "$log_file"
+      ok "wrote log $log_file"
+    fi
+
     ok "$skill [claude:${flag_model:-default}] -> $out"
     llm_run_claude "$system" "$user" "$flag_model" "${files[@]}" >"$out" || {
       rm -f "$out"
@@ -1278,6 +1296,25 @@ EOF
     }
   else
     local model="${flag_model:-$LLM_TPL_MODEL}"
+    
+    if $flag_log; then
+      local log_file="${out}.log"
+      {
+        printf 'Backend: llm\nModel: %s\n\n' "$model"
+        printf '=== SYSTEM PROMPT ===\n%s\n\n' "$system"
+        if [[ -n "$style_path" ]]; then
+          printf '=== STYLE FRAGMENT ===\n%s\n\n' "$(cat "$style_path")"
+        fi
+        printf '=== USER PROMPT ===\n%s\n\n' "$user"
+        for f in "${files[@]}"; do
+          printf '=== FILE: %s ===\n' "$(basename "$f")"
+          cat "$f"
+          printf '\n\n'
+        done
+      } > "$log_file"
+      ok "wrote log $log_file"
+    fi
+
     ok "$skill [llm:$model] -> $out"
     llm_run_via_llm "$system" "$user" "$model" "$style_path" "${files[@]}" >"$out" || {
       rm -f "$out"
