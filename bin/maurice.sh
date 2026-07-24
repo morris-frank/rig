@@ -1110,12 +1110,18 @@ llm_user_prompt() {
 llm_run_claude() {
   # Run the skill through the local `claude -p`: the skill body is appended to
   # claude's system prompt; the user turn + file content are piped on stdin.
-  local system="$1" user="$2" file="$3" model="$4"
+  local system="$1" user="$2" model="$3"
+  shift 3
+  local -a files=("$@")
   local -a args=(-p --append-system-prompt "$system")
   [[ -n "$model" ]] && args+=(--model "$model")
   {
-    printf '%s\n\n--- FILE: %s ---\n' "$user" "$(basename "$file")"
-    cat "$file"
+    printf -- '%s\n\n' "$user"
+    for f in "${files[@]}"; do
+      printf -- '--- FILE: %s ---\n' "$(basename "$f")"
+      cat "$f"
+      printf '\n\n'
+    done
   } | claude "${args[@]}"
 }
 
@@ -1123,10 +1129,14 @@ llm_run_via_llm() {
   # Run the skill through the `llm` CLI (OpenRouter/Gemini etc.): the skill body
   # is the system prompt (-s), the file is attached as a fragment (-f), and an
   # optional style file is added as a further system fragment (--sf).
-  local system="$1" user="$2" file="$3" model="$4" style_path="$5"
+  local system="$1" user="$2" model="$3" style_path="$4"
+  shift 4
+  local -a files=("$@")
   local -a args=("$user" -m "$model" -s "$system")
   [[ -n "$style_path" ]] && args+=(--sf "$style_path")
-  args+=(-f "$file")
+  for f in "${files[@]}"; do
+    args+=(-f "$f")
+  done
   llm "${args[@]}"
 }
 
@@ -1135,9 +1145,9 @@ cmd_llm() {
     -h | --help)
       cat <<'EOF'
 Usage:
-  maurice llm [opts] <skill> <file>   run a named skill on a file
-  maurice llm [opts] <file>           pick a skill interactively, then run it
-  maurice llm list                    list available skills
+  maurice llm [opts] <skill> <file>...   run a named skill on one or more files
+  maurice llm [opts] <file>...           pick a skill interactively, then run it
+  maurice llm list                       list available skills
 
 Options:
   --via claude|llm   backend to run through (default: claude)
@@ -1175,22 +1185,34 @@ EOF
     esac
   done
 
-  local skill="" file=""
-  case ${#pos[@]} in
-    2) skill="${pos[0]}"; file="${pos[1]}" ;;
-    1) file="${pos[0]}" ;;
-    0) die "no file given (see 'maurice llm -h')" ;;
-    *) die "too many arguments (see 'maurice llm -h')" ;;
-  esac
+  local skill=""
+  local -a files=()
 
-  [[ -f "$file" ]] || die "file not found: $file"
+  if ((${#pos[@]} == 0)); then
+    die "no file given (see 'maurice llm -h')"
+  fi
+
+  if [[ ! -f "${pos[0]}" ]]; then
+    skill="${pos[0]}"
+    files=("${pos[@]:1}")
+  else
+    files=("${pos[@]}")
+  fi
+
+  if ((${#files[@]} == 0)); then
+    die "no file given (see 'maurice llm -h')"
+  fi
+
+  for f in "${files[@]}"; do
+    [[ -f "$f" ]] || die "file not found: $f"
+  done
 
   if [[ -z "$skill" ]]; then
     local names
     names="$(llm_skill_names)"
     [[ -n "$names" ]] || die "no skills found in any skill dir"
     if [[ -t 0 ]]; then
-      skill="$(cli_gum choose --header "skill for $(basename "$file")" <<<"$names")" || exit 0
+      skill="$(cli_gum choose --header "skill for $(basename "${files[0]}")" <<<"$names")" || exit 0
     else
       die "no skill given and no interactive terminal to pick one"
     fi
@@ -1221,7 +1243,7 @@ EOF
   fi
 
   local out user system
-  out="$(llm_output_path "$file" "$LLM_TPL_SUFFIX")"
+  out="$(llm_output_path "${files[0]}" "$LLM_TPL_SUFFIX")"
   user="$(llm_user_prompt "$extra")"
   system="$LLM_TPL_PROMPT"
 
@@ -1229,14 +1251,14 @@ EOF
     # `claude` has no system-fragment flag, so fold any style into the system prompt.
     [[ -n "$style_path" ]] && system+=$'\n\n'"$(cat "$style_path")"
     ok "$skill [claude:${flag_model:-default}] -> $out"
-    llm_run_claude "$system" "$user" "$file" "$flag_model" >"$out" || {
+    llm_run_claude "$system" "$user" "$flag_model" "${files[@]}" >"$out" || {
       rm -f "$out"
       die "claude failed"
     }
   else
     local model="${flag_model:-$LLM_TPL_MODEL}"
     ok "$skill [llm:$model] -> $out"
-    llm_run_via_llm "$system" "$user" "$file" "$model" "$style_path" >"$out" || {
+    llm_run_via_llm "$system" "$user" "$model" "$style_path" "${files[@]}" >"$out" || {
       rm -f "$out"
       die "llm failed"
     }
