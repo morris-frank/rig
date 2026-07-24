@@ -33,7 +33,7 @@ GUM_LOG_SEPARATOR_FOREGROUND = "#8C7E72"
 
 UV_MANAGED_PYTHON = true
 LUIGI_LLM_PROVIDER = "claude"
-LUIGI_LLM_MODEL = "opus"
+LUIGI_LLM_MODEL = "openai/gpt-5.6-luna"
 
 [tools]
 python = "latest"

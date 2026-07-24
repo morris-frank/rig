@@ -26,7 +26,7 @@ INSTALL_DIR="${MAURICE_HOME:-$HOME/.config/maurice}"
 LLM_DIR="${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}"
 LLM_MODEL_DEFAULT="${MAURICE_LLM_MODEL:-gemini}"
 LLM_BACKEND_DEFAULT="${MAURICE_LLM_BACKEND:-claude}"
-LLM_STYLE_DEFAULT="${MAURICE_LLM_STYLE:-/Users/mfr/code/soilytix/claude-plugin/general/skills/rewrite-text/SKILL.md}"
+LLM_STYLE_DEFAULT="${MAURICE_LLM_STYLE:-/Users/mfr/code/soilytix/claude-plugin/general/skills/phrasing/SKILL.md}"
 LLM_INSTRUCTION_DEFAULT="Apply the skill given in your system instructions to the provided file content. Return only the result, with no preamble or commentary."
 # shellcheck source=.cli-common.sh
 source "$SCRIPT_DIR/.cli-common.sh"
@@ -1167,7 +1167,7 @@ Usage:
 Options:
   --via claude|or    backend to run through (default: claude)
   -m, --model NAME   model override (claude model, or OpenRouter model)
-  -s, --style PATH   style override (default: rewrite-text/SKILL.md)
+  -s, --style PATH   style override (default: phrasing/SKILL.md)
   -a, --add TEXT     extra instruction appended to the prompt (repeatable)
   -l, --log          create a log file sidecar with the exact prompt and model
 
