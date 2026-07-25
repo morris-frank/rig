@@ -238,3 +238,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 
 # Command-line shell and scripting language
 brew "powershell"
+# Universal database tool and SQL client
+cask "dbeaver-community"
