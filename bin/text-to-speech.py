@@ -91,10 +91,11 @@ EXT_BY_FORMAT = {
     "flac": ".flac",
     "pcm": ".pcm",
 }
-# Formats whose bytes concatenate cleanly across independent requests. WAV is
-# absent on purpose: it carries a per-file header, so multi-part output is
-# demuxed and rewritten instead (see join_audio).
-CONCAT_SAFE = {"mp3", "opus", "flac", "pcm"}
+# Formats whose parts can be joined into one playable file. WAV is rewritten
+# rather than concatenated, and MP3 parts have their per-file ID3 tags removed
+# first (see join_audio). FLAC is absent on purpose: each part carries its own
+# STREAMINFO, and most decoders would play only the first.
+CONCAT_SAFE = {"mp3", "opus", "pcm"}
 
 RETRY_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
@@ -951,7 +952,41 @@ def join_audio(parts: list[bytes], fmt: str, sample_rate: int) -> bytes:
         return _join_wav(parts, sample_rate)
     if len(parts) > 1 and fmt not in CONCAT_SAFE:
         die(f"{fmt} parts cannot be joined; use --format mp3 or shorten the input.")
+    if fmt == "mp3":
+        return _join_mp3(parts)
     return b"".join(parts)
+
+
+def _join_mp3(parts: list[bytes]) -> bytes:
+    """Drop each part's ID3 tags before concatenating.
+
+    Providers that tag their output (ElevenLabs ships an ID3v2.4 header on
+    every response) would otherwise leave a tag sitting mid-stream at every
+    join, which decoders report as a missing header and resync past. The first
+    part keeps its leading tag — that one is where a tag belongs.
+    """
+    if len(parts) == 1:
+        return parts[0]
+    joined = [_strip_id3(parts[0], leading=False)]
+    joined += [_strip_id3(p) for p in parts[1:]]
+    return b"".join(joined)
+
+
+def _strip_id3(data: bytes, leading: bool = True) -> bytes:
+    """Remove ID3v2 tags from the front and an ID3v1 tag from the end."""
+    while leading and data[:3] == b"ID3" and len(data) >= 10:
+        size = 0
+        for byte in data[6:10]:
+            if byte & 0x80:  # not a syncsafe integer: not a tag we understand
+                return data
+            size = (size << 7) | byte
+        end = 10 + size + (10 if data[5] & 0x10 else 0)  # bit 4 = footer present
+        if end >= len(data):
+            return data
+        data = data[end:]
+    if len(data) >= 128 and data[-128:-125] == b"TAG":
+        data = data[:-128]
+    return data
 
 
 def _join_wav(parts: list[bytes], sample_rate: int) -> bytes:
