@@ -240,3 +240,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 brew "powershell"
 # Universal database tool and SQL client
 cask "dbeaver-community"
+# Terminal JSON viewer
+brew "fx"
