@@ -40,6 +40,12 @@ text-to-speech brief.txt -p gemini --voice Kore           # pick provider and vo
 text-to-speech chat.txt --speaker Alice=af_heart --speaker Bob=am_adam
 text-to-speech --list-voices -p elevenlabs                # what can I use?
 text-to-speech brief.txt --dry-run                        # plan only, no API call
+
+# Send a Telegram message (see "telegram-send" below)
+echo "deploy finished" | telegram-send                    # stdin — the main path
+telegram-send "build failed on main"                      # positional
+telegram-send -f report.md --markdown                     # file body, formatted
+telegram-send --setup                                     # first run: token + chat id
 ```
 
 ## Linting / pre-commit
@@ -65,6 +71,8 @@ Hooks:
 ### CLI scripts
 
 All shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). Python CLIs import `_cli_ui`. `.cli-theme.env` sets the color palette. The `doctor ui` subcommand verifies that every managed CLI is on this shared path.
+
+`.cli-common.sh` also resolves credentials: `load_secret VAR` prints a value from the environment, falling back to `~/.config/shell/secrets.zsh`, and `require_secret VAR "hint"` dies with a setup hint when it is unset. `.zshrc` sources that file for interactive shells only, so without these a script has no credentials under cron, launchd, or a Claude Code hook. The file is sourced in a subshell, so only the requested value escapes rather than every export in it; `CLI_SECRETS_FILE` overrides the path for tests.
 
 ### git-go suite
 
@@ -101,5 +109,17 @@ Four providers behind one interface, chosen with `-p`/`--provider` (default `inw
 **Multi-voice transcripts.** A line like `Alice: …`, `**Bob:** …`, `**Veran** …` (bold speaker, no colon — the template's form) or `[Narrator]: …` starts a turn; unlabelled lines continue the previous one, and unlabelled text *before* the first speaker is treated as a document header and skipped with a warning. A label must be short, word-like and free of sentence punctuation, so a bold lead-in like `**Level: report.** A constructed artifact…` is not read as a turn. Dialogue mode engages when two or more speakers appear *and at least one of them speaks twice* (so a sectioned brief — `Headlines: … Risks: …` — is not mistaken for a conversation), or when `--speaker`/`--dialogue` is passed; `--no-dialogue` forces one voice. Map voices with `--speaker NAME=VOICE`, else they are auto-assigned from the provider's pool (fetched from the account for elevenlabs; providers with no knowable pool fail loudly rather than guess). Gemini (≤2 speakers) and ElevenLabs (`text-to-dialogue`, ≤10 voices) do multi-speaker natively in one request; inworld and openrouter get one request per speaker stretch (consecutive turns by the same speaker are merged) and the parts are stitched.
 
 Requests are planned under each provider's per-request character limit, breaking on paragraph, then sentence, then whitespace, never mid-word, and issued `-j`/`--jobs` at a time (default 4, `1` for strictly sequential) with results reassembled in order — an 80k-character transcript is ~575 small calls on a per-turn provider, ~30 on Gemini. Voices are resolved before the first paid request, so a bad name costs nothing. MP3/Opus/FLAC/PCM parts concatenate as bytes; WAV parts are demuxed and rewritten as one valid RIFF file, so multi-request WAV output is no longer refused. `--dry-run` prints the plan, the detected speakers and the request sizes without calling anything.
+
+### telegram-send
+
+`home/.local/bin/telegram-send.sh` (linked as `telegram-send`) posts a message to Telegram through the Bot API. It exists for the unattended cases — a cron/launchd job, a Claude Code hook, the tail of a long `mise run` — which is why it is a binary rather than a `maurice` subcommand or a shell function.
+
+The body comes from `--file`, else the positional args, else stdin; stdin is the path that matters (`… | telegram-send`). An all-whitespace body is refused rather than sent. Output is **plain text by default**: piped log output is full of `_`, `*` and `[`, which MarkdownV2 would reject, so formatting is opt-in via `--html` / `--markdown`. `-c`/`--chat` overrides the target, `-s`/`--silent` delivers without a notification sound, and `-n`/`--dry-run` prints the target, parse mode and chunk breakdown without calling the API.
+
+Long bodies are split across messages: the API caps one message at 4096 UTF-16 code units, which bash cannot count (astral characters cost two each), so `CHUNK_MAX` splits at 3500 *characters* — enough headroom that the real limit is never reached. Splits prefer a newline boundary inside the window and hard-split only when a single line is oversized. Because Telegram throttles a bot to roughly one message per second in one chat, chunks after the first are paced by `CHUNK_DELAY`; a single-chunk send never sleeps.
+
+Credentials are `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, resolved with `require_secret` (see "CLI scripts"), so the tool works under cron where `.zshrc` never runs. The token is passed to `curl` through a config file on stdin rather than argv, keeping it out of the process table. Errors report Telegram's own `description` field where the API answered and curl's message where it did not, instead of a bare status code.
+
+**Getting the credentials.** `telegram-send --setup` does the whole flow — it takes the token, verifies it with `getMe`, waits for you to message the bot, discovers the chat id, sends a test message, and prints the two `export` lines for `~/.config/shell/secrets.zsh`. By hand it is: message `@BotFather`, `/newbot`, give it a display name and a username ending in `bot`; the reply contains the token (`123456789:AAH…`). A bot cannot open a conversation, so open `t.me/<username>`, press Start and send anything, then read `.result[].message.chat.id` from `https://api.telegram.org/bot<token>/getUpdates`. Gotchas: `getUpdates` returns nothing while a webhook is set (`deleteWebhook` clears it) and updates expire after ~24h; group ids are negative and supergroups start `-100`, and a bot must be added to a group before it can post there. `/mybots` in BotFather retrieves a token later, `/revoke` rotates it.
 
 ## Imported Claude Cowork project instructions

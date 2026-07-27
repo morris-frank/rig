@@ -242,3 +242,5 @@ brew "powershell"
 cask "dbeaver-community"
 # Terminal JSON viewer
 brew "fx"
+# Android SDK component
+cask "android-platform-tools"

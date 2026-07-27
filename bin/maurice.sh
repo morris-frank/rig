@@ -255,6 +255,12 @@ should_show_maurice_intro() {
   [[ -t "$fd" ]] || return 1
 }
 
+clear_maurice_terminal() {
+  local fd=${1:-1}
+  [[ -t "$fd" ]] || return 0
+  printf '\033[2J\033[H' >&"$fd"
+}
+
 show_maurice_help_screen() {
   usage
 }
@@ -1359,11 +1365,17 @@ cmd_status() {
 
 main() {
   if (($# == 0)); then
+    clear_maurice_terminal
     show_maurice_home_screen
     exit 0
   fi
 
   # status draws its own banner on stderr (stdout is captured for `cd`)
+  case "${1:-}" in
+    status | s) clear_maurice_terminal 2 ;;
+    *) clear_maurice_terminal ;;
+  esac
+
   case "${1:-}" in
     status | s) ;;
     *) show_maurice_command_banner ;;

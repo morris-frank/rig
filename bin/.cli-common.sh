@@ -426,6 +426,34 @@ require_cmd() {
   done
 }
 
+load_secret() {
+  # load_secret TELEGRAM_BOT_TOKEN — print the value, env first then the secrets
+  # file; returns 1 if set in neither. .zshrc sources secrets.zsh for interactive
+  # shells only, so cron/launchd/hooks need it read directly. Sourced in a
+  # subshell: only the requested value escapes, not all the other exports.
+  local var=$1
+  if [[ -n "${!var:-}" ]]; then
+    printf '%s' "${!var}"
+    return 0
+  fi
+  local file=${CLI_SECRETS_FILE:-$HOME/.config/shell/secrets.zsh}
+  [[ -r "$file" ]] || return 1
+  local value
+  # set +eu because callers run under `set -euo pipefail`, which the subshell
+  # inherits and the sourced file was never written to satisfy.
+  # shellcheck source=/dev/null
+  value=$(set +eu; source "$file" >/dev/null 2>&1; printf '%s' "${!var:-}")
+  [[ -n "$value" ]] || return 1
+  printf '%s' "$value"
+}
+
+require_secret() {
+  # require_secret TELEGRAM_BOT_TOKEN "run: telegram-send --setup" — value or die
+  local value
+  value=$(load_secret "$1") || die "$1 not set${2:+ — $2}"
+  printf '%s' "$value"
+}
+
 file_size() {
   # Cross-platform file size in bytes (macOS stat -f%z / Linux stat -c%s)
   stat -f%z "$1" 2>/dev/null || stat -c%s "$1"
