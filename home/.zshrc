@@ -60,6 +60,8 @@ alias ll='eza -la --git'
 alias ls='eza -la --git'
 alias tree='eza --git --tree'
 
+
+
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 # alias find='fd '
 
@@ -164,3 +166,19 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 [[ -f "$HOME/.config/shell/secrets.zsh" ]] && source "$HOME/.config/shell/secrets.zsh"
 
 fpath+=~/.zfunc; autoload -Uz compinit; compinit
+
+ls-latest() {
+  local epoch file
+
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git ls-files -co --exclude-standard -z
+  else
+    find . -path '*/.*' -prune -o -type f -print0
+  fi |
+    xargs -0 stat -f '%m %N' |
+    sort -nr |
+    head -20 |
+    while IFS=' ' read -r epoch file; do
+      printf '%s  %s\n' "$(date -r "$epoch" '+%Y-%m-%d %H:%M')" "$file"
+    done
+}
