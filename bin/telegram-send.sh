@@ -33,9 +33,10 @@ SETUP_POLL_TRIES=45
 SETUP_POLL_DELAY=2
 
 usage() {
-  say "Usage: telegram-send [options] [text…]"
+  say "Usage: telegram-send [options] [text… | FILE]"
   say ""
-  say "  Body comes from --file, else the positional args, else stdin."
+  say "  Body comes from --file, else positional text, else stdin. A single"
+  say "  readable positional file is sent as an audio attachment."
   say ""
   say "  -f, --file FILE    send FILE's contents as the body"
   say "      --audio FILE   send FILE as an audio attachment"
@@ -259,6 +260,16 @@ if $setup; then
 fi
 
 # ---------------------------------------------------------------- run
+
+# A bare file path is the convenient path for a generated audio artifact:
+# `telegram-send recording.m4a`. Keep explicit --voice for callers that need
+# a voice message rather than Telegram's audio attachment presentation, and
+# only infer when there is exactly one argument so ordinary text is unchanged.
+if [[ -z "$media" && -z "$file" && ${#words[@]} -eq 1 && -f "${words[0]}" && -r "${words[0]}" ]]; then
+  media=${words[0]}
+  media_field=audio
+  words=()
+fi
 
 if [[ -n "$media" ]]; then
   [[ -r "$media" ]] || die "cannot read media: $media"
