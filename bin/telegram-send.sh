@@ -38,6 +38,8 @@ usage() {
   say "  Body comes from --file, else the positional args, else stdin."
   say ""
   say "  -f, --file FILE    send FILE's contents as the body"
+  say "      --audio FILE   send FILE as an audio attachment"
+  say "      --voice FILE   send FILE as a Telegram voice message"
   say "  -c, --chat ID      override TELEGRAM_CHAT_ID"
   say "      --html         render the body as HTML"
   say "      --markdown     render the body as MarkdownV2"
@@ -118,6 +120,13 @@ send_chunk() {
   resp=$(tg_api sendMessage "${args[@]}") || tg_fail "send failed" "$resp"
 }
 
+send_media() {
+  local field=$1 method=$2 resp
+  local -a args=(-F "chat_id=$CHAT" -F "$field=@$media")
+  $silent && args+=(-F "disable_notification=true")
+  resp=$(tg_api "$method" "${args[@]}") || tg_fail "send failed" "$resp"
+}
+
 # ---------------------------------------------------------------- setup
 
 prompt_secret() {
@@ -191,6 +200,8 @@ cmd_setup() {
 # ---------------------------------------------------------------- args
 
 file=""
+media=""
+media_field=""
 chat_override=""
 parse_mode=""
 silent=false
@@ -201,8 +212,23 @@ declare -a words=()
 while (($#)); do
   case "$1" in
     -f | --file)
+      [[ -z "$media" ]] || die "cannot combine --file with media"
       file=${2:-}
       [[ -n "$file" ]] || usage
+      shift 2
+      ;;
+    --audio)
+      [[ -z "$media" && -z "$file" ]] || die "choose one media input"
+      media=${2:-}
+      media_field=audio
+      [[ -n "$media" ]] || usage
+      shift 2
+      ;;
+    --voice)
+      [[ -z "$media" && -z "$file" ]] || die "choose one media input"
+      media=${2:-}
+      media_field=voice
+      [[ -n "$media" ]] || usage
       shift 2
       ;;
     -c | --chat)
@@ -234,7 +260,10 @@ fi
 
 # ---------------------------------------------------------------- run
 
-if [[ -n "$file" ]]; then
+if [[ -n "$media" ]]; then
+  [[ -r "$media" ]] || die "cannot read media: $media"
+  ((${#words[@]} == 0)) || die "cannot send text and media together"
+elif [[ -n "$file" ]]; then
   [[ -r "$file" ]] || die "cannot read file: $file"
   body=$(cat -- "$file")
 elif ((${#words[@]})); then
@@ -245,7 +274,9 @@ else
   usage
 fi
 
-[[ -n "${body//[[:space:]]/}" ]] || die "refusing to send an empty message"
+if [[ -z "$media" ]]; then
+  [[ -n "${body//[[:space:]]/}" ]] || die "refusing to send an empty message"
+fi
 
 TOKEN=$(require_secret TELEGRAM_BOT_TOKEN "run: telegram-send --setup")
 if [[ -n "$chat_override" ]]; then
@@ -254,10 +285,16 @@ else
   CHAT=$(require_secret TELEGRAM_CHAT_ID "run: telegram-send --setup")
 fi
 
-split_body "$body"
+if [[ -z "$media" ]]; then
+  split_body "$body"
+fi
 
 if $dry_run; then
   say "chat       $CHAT"
+  if [[ -n "$media" ]]; then
+    say "media      $media ($media_field)"
+    exit 0
+  fi
   say "parse_mode ${parse_mode:-none (plain text)}"
   say "silent     $silent"
   say "chunks     ${#CHUNKS[@]} (${#body} chars)"
@@ -269,6 +306,15 @@ if $dry_run; then
 fi
 
 tg_init
+if [[ -n "$media" ]]; then
+  if [[ "$media_field" == voice ]]; then
+    send_media voice sendVoice
+  else
+    send_media audio sendAudio
+  fi
+  ok "sent $media_field"
+  exit 0
+fi
 first=true
 for chunk in "${CHUNKS[@]}"; do
   $first || sleep "$CHUNK_DELAY"

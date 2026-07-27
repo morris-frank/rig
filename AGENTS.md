@@ -33,6 +33,8 @@ maurice llm --via llm rewrite-text file.md    # run via the `llm` CLI (OpenRoute
 maurice llm meeting-insights notes.md -a "Treat Maurice as the primary speaker"  # add to the prompt
 maurice llm file.md                           # pick a skill interactively, then run it
 maurice llm list                              # list available skills
+maurice llm chain voice-brief notes.md --then llm phrasing --then text-to-speech --provider gemini --voice Kore --then telegram-send
+maurice llm chain create-adr proposal.md --then llm soilytix-document
 
 # Speak a text file (see "text-to-speech" below)
 text-to-speech brief.txt                                  # default provider, one voice
@@ -45,6 +47,7 @@ text-to-speech brief.txt --dry-run                        # plan only, no API ca
 echo "deploy finished" | telegram-send                    # stdin — the main path
 telegram-send "build failed on main"                      # positional
 telegram-send -f report.md --markdown                     # file body, formatted
+telegram-send --voice brief.mp3                            # send a voice message
 telegram-send --setup                                     # first run: token + chat id
 ```
 
@@ -98,6 +101,8 @@ Two backends, selected by precedence built-in default → frontmatter `backend:`
 
 Skills are discovered as `<root>/<name>/SKILL.md` across three roots searched in priority order (first match wins on name collisions): `~/.config/skills` (this repo's `home/.config/skills`), `~/code/soilytix/claude-plugin/general/skills`, and `~/code/soilytix/claude-plugin/engineering/skills`. Override the root list with `MAURICE_SKILL_DIRS` (colon-separated). `llm_skill_names` walks the roots and emits a sorted, de-duplicated name list; `llm_skill_path` resolves a name to its `SKILL.md`. `llm_parse_template` strips the leading `---` frontmatter block and uses everything after it as the system-prompt body; frontmatter keys `model:`, `style:`, `suffix:`, and `backend:` are honored if present, and skill-specific keys (`name`, `description`, `group`) are ignored. `style:` resolves against `~/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path; for the `llm` backend it becomes an extra `--sf` system fragment, and for the claude backend its contents are folded onto the end of the system prompt (claude has no system-fragment flag). `maurice llm <skill> <file>` writes `<file>`'s output alongside it as `<stem>.<suffix>.<ext>` (suffix defaults to the skill name); `maurice llm <file>` picks a skill via `gum choose` first; `maurice llm` / `maurice llm list` lists skills.
 
+`maurice llm chain` composes retained artifacts in one invocation: its initial stage is a normal `<skill> <file>` call and later stages are separated by `--then`. The supported stages are `llm <skill>`, `text-to-speech`, and terminal `telegram-send`; each consumes the preceding artifact. `text-to-speech` produces an audio artifact and a following Telegram stage sends it as a voice message; text artifacts are sent as ordinary Telegram text. Telegram delivery requires confirmation unless the chain starts with `--yes`. `--dry-run` prints the intended stages and makes no model, TTS, or Telegram calls.
+
 ### text-to-speech
 
 `home/.local/bin/text-to-speech.py` (linked as `text-to-speech`) turns a plaintext script — typically the `voice-brief` skill's `… (voice).txt` — into an audio file next to it. Standard library only.
@@ -114,7 +119,7 @@ Requests are planned under each provider's per-request character limit, breaking
 
 `home/.local/bin/telegram-send.sh` (linked as `telegram-send`) posts a message to Telegram through the Bot API. It exists for the unattended cases — a cron/launchd job, a Claude Code hook, the tail of a long `mise run` — which is why it is a binary rather than a `maurice` subcommand or a shell function.
 
-The body comes from `--file`, else the positional args, else stdin; stdin is the path that matters (`… | telegram-send`). An all-whitespace body is refused rather than sent. Output is **plain text by default**: piped log output is full of `_`, `*` and `[`, which MarkdownV2 would reject, so formatting is opt-in via `--html` / `--markdown`. `-c`/`--chat` overrides the target, `-s`/`--silent` delivers without a notification sound, and `-n`/`--dry-run` prints the target, parse mode and chunk breakdown without calling the API.
+The body comes from `--file`, else the positional args, else stdin; stdin is the path that matters (`… | telegram-send`). `--audio FILE` sends an audio attachment and `--voice FILE` sends a voice message. An all-whitespace text body is refused rather than sent. Output is **plain text by default**: piped log output is full of `_`, `*` and `[`, which MarkdownV2 would reject, so formatting is opt-in via `--html` / `--markdown`. `-c`/`--chat` overrides the target, `-s`/`--silent` delivers without a notification sound, and `-n`/`--dry-run` prints the target, parse mode and chunk breakdown without calling the API.
 
 Long bodies are split across messages: the API caps one message at 4096 UTF-16 code units, which bash cannot count (astral characters cost two each), so `CHUNK_MAX` splits at 3500 *characters* — enough headroom that the real limit is never reached. Splits prefer a newline boundary inside the window and hard-split only when a single line is oversized. Because Telegram throttles a bot to roughly one message per second in one chat, chunks after the first are paced by `CHUNK_DELAY`; a single-chunk send never sleeps.
 

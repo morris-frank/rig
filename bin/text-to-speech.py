@@ -338,10 +338,7 @@ class Provider:
             except SystemExit:
                 pool = []  # the catalog call failed; fall through to the hint
         if not pool:
-            die(
-                f"Cannot auto-assign voices for {self.name}. Map each speaker "
-                f"explicitly: --speaker NAME=VOICE (see --list-voices)."
-            )
+            die(f"Cannot auto-assign voices for {self.name}. Map each speaker " f"explicitly: --speaker NAME=VOICE (see --list-voices).")
         if len(pool) < count:
             warn(f"{self.name}: only {len(pool)} voice(s) available for {count} speakers; reusing voices.")
         return [pool[i % len(pool)] for i in range(count)]
@@ -442,9 +439,7 @@ class Gemini(Provider):
         speakers = list(dict.fromkeys(t.speaker for t in turns if t.speaker))
         if len(speakers) > 1:
             names = " and ".join(speakers)
-            text = f"TTS the following conversation between {names}:\n" + "\n".join(
-                f"{t.speaker}: {t.text}" for t in turns
-            )
+            text = f"TTS the following conversation between {names}:\n" + "\n".join(f"{t.speaker}: {t.text}" for t in turns)
             speech_config = [{"speaker": s, "voice": job.voice_for(s)} for s in speakers]
         else:
             text = "\n\n".join(t.text for t in turns)
@@ -506,7 +501,7 @@ def _largest_string(node: object) -> str | None:
 
 
 def _short_voice(name: str) -> str:
-    """"Sarah - Mature, Reassuring, Confident" -> "Sarah"."""
+    """ "Sarah - Mature, Reassuring, Confident" -> "Sarah"."""
     return name.split(" - ", 1)[0].strip()
 
 
@@ -551,9 +546,7 @@ class ElevenLabs(Provider):
         if self._catalog is None:
             body = request_json(f"{self.base_url}/voices", headers=self._headers(api_key), method="GET")
             self._catalog = [
-                (v["voice_id"], v.get("name", ""))
-                for v in body.get("voices", [])
-                if isinstance(v, dict) and v.get("voice_id")
+                (v["voice_id"], v.get("name", "")) for v in body.get("voices", []) if isinstance(v, dict) and v.get("voice_id")
             ]
         return self._catalog
 
@@ -603,10 +596,7 @@ class ElevenLabs(Provider):
         speakers = [t.speaker for t in turns if t.speaker]
         if len(set(speakers)) > 1:
             payload = {
-                "inputs": [
-                    {"text": t.text, "voice_id": self.resolve_voice(job.voice_for(t.speaker), job.api_key)}
-                    for t in turns
-                ],
+                "inputs": [{"text": t.text, "voice_id": self.resolve_voice(job.voice_for(t.speaker), job.api_key)} for t in turns],
                 "model_id": job.model,
                 "apply_text_normalization": "auto",
             }
@@ -684,7 +674,7 @@ class OpenRouter(Provider):
 
 
 PROVIDERS: dict[str, Provider] = {p.name: p for p in (Inworld(), Gemini(), ElevenLabs(), OpenRouter())}
-DEFAULT_PROVIDER = os.environ.get("TTS_PROVIDER", "inworld")
+DEFAULT_PROVIDER = os.environ.get("TTS_PROVIDER", "gemini")
 
 
 # ── markdown / transcript preparation ────────────────────────────────────────
@@ -697,10 +687,7 @@ TRANSCRIPT_HEADING_RE = re.compile(r"^\s*(#{1,6})\s+transcript\b", re.IGNORECASE
 RULE_RE = re.compile(r"^\s*(?:-{3,}|\*{3,}|_{3,})\s*$")
 BLOCKQUOTE_RE = re.compile(r"^\s*>")
 # "[00:00] ", "[1:02:33] ", "[00:31–01:05] ", "(00:14)" — only ever leading.
-TIMESTAMP_RE = re.compile(
-    r"^\s*[\[(]\s*\d{1,2}:\d{2}(?::\d{2})?"
-    r"(?:\s*[–—-]\s*\d{1,2}:\d{2}(?::\d{2})?)?\s*[\])]\s*"
-)
+TIMESTAMP_RE = re.compile(r"^\s*[\[(]\s*\d{1,2}:\d{2}(?::\d{2})?" r"(?:\s*[–—-]\s*\d{1,2}:\d{2}(?::\d{2})?)?\s*[\])]\s*")
 WIKILINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 MD_LINK_RE = re.compile(r"!?\[([^\]]*)\]\([^)]*\)")
 # Italic parentheticals are stage directions in a transcript: *(laughs)*.
@@ -1115,6 +1102,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--rate", type=float, default=1.0, help="Speaking rate 0.5-1.5 (default: 1.0).")
     ap.add_argument("--sample-rate", type=int, help="Sample rate Hz (default: the provider's).")
     ap.add_argument("--out", help="Output audio path (default: input with the audio extension).")
+    ap.add_argument("--print-output", action="store_true", help="Print the generated audio path to stdout.")
     ap.add_argument(
         "-j",
         "--jobs",
@@ -1169,10 +1157,7 @@ def main() -> int:
 
     fmt = args.format or provider.default_format
     if fmt not in provider.formats:
-        die(
-            f"{provider.name} cannot produce {fmt}; it supports "
-            f"{', '.join(sorted(provider.formats))}."
-        )
+        die(f"{provider.name} cannot produce {fmt}; it supports " f"{', '.join(sorted(provider.formats))}.")
     fmt_token = args.provider_format or provider.formats[fmt]
     sample_rate = args.sample_rate or provider.default_sample_rate
     if abs(args.rate - 1.0) > 1e-9 and not provider.supports_rate:
@@ -1229,10 +1214,7 @@ def main() -> int:
     mode = "dialogue" if is_dialogue else "single voice"
     say(f"{strong('Mode')}    {mode}" + (f" · {len(speakers)} speakers" if speakers else ""))
     total = sum(r.chars for r in requests)
-    say(
-        f"{strong('Plan')}    {total} chars -> {len(requests)} request(s)"
-        + (" (native multi-speaker)" if native else "")
-    )
+    say(f"{strong('Plan')}    {total} chars -> {len(requests)} request(s)" + (" (native multi-speaker)" if native else ""))
     for i, req in enumerate(requests, 1):
         say(faint(f"  [{i}] {req.chars:>5} chars  {req.label()}"))
 
@@ -1288,6 +1270,8 @@ def main() -> int:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(audio)
     ok(f"Wrote {out_path}  ({len(audio) / 1024:.0f} KB, {len(requests)} request(s), {provider.name}/{job.model})")
+    if args.print_output:
+        print(out_path)
     return 0
 
 
