@@ -1,0 +1,12 @@
+email,seat,billed_extra_usage_usd,note
+# Only `email` is required.
+# `seat` is standard or premium. People left blank are reported separately
+#   unless --default-seat is passed.
+# `billed_extra_usage_usd` is the extra usage actually charged for the same
+#   period, read from claude.ai billing settings. Leave blank when unknown;
+#   the report then gives a bound instead of a point estimate. Enter 0 when
+#   the person was genuinely not charged, which is a different statement.
+dev.one@soilytix.com,standard,142.80,
+dev.two@soilytix.com,standard,0,
+lead@soilytix.com,premium,31.20,
+occasional@soilytix.com,standard,,billing figure not checked yet

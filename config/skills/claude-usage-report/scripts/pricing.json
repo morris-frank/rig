@@ -1,0 +1,46 @@
+{
+  "as_of": "2026-07-26",
+  "currency": "USD",
+  "sources": {
+    "seats": "https://claude.com/pricing",
+    "models": "https://platform.claude.com/docs/en/about-claude/models/overview",
+    "extra_usage": "https://support.claude.com/en/articles/12005970-additional-usage-for-claude-for-work-team-and-enterprise-plans"
+  },
+  "note": "Assumed inputs. Re-check the sources before quoting a report externally, and bump as_of when you do.",
+
+  "seats": {
+    "standard": { "monthly": 25.0, "annual": 20.0 },
+    "premium": { "monthly": 125.0, "annual": 100.0 }
+  },
+
+  "allowance": {
+    "session_multiplier_vs_pro": { "standard": 1.25, "premium": 6.25 },
+    "note": "Published multipliers are per-session, applied here as a proxy for the ratio between weekly allowances. premium_ratio defaults to premium / standard = 5.0 and can be overridden with --premium-ratio."
+  },
+
+  "cache_multipliers": {
+    "read": 0.1,
+    "write_5m": 1.25,
+    "write_1h": 2.0
+  },
+
+  "substitution_target": "claude-sonnet-5",
+
+  "models": {
+    "claude-fable-5":    { "input": 10.0, "output": 50.0, "tier": "fable" },
+    "claude-mythos-5":   { "input": 10.0, "output": 50.0, "tier": "fable" },
+    "claude-opus-5":     { "input": 5.0,  "output": 25.0, "tier": "opus" },
+    "claude-opus-4-8":   { "input": 5.0,  "output": 25.0, "tier": "opus" },
+    "claude-opus-4-7":   { "input": 5.0,  "output": 25.0, "tier": "opus" },
+    "claude-opus-4-6":   { "input": 5.0,  "output": 25.0, "tier": "opus" },
+    "claude-opus-4-5":   { "input": 5.0,  "output": 25.0, "tier": "opus" },
+    "claude-opus-4-1":   { "input": 15.0, "output": 75.0, "tier": "opus" },
+    "claude-opus-4":     { "input": 15.0, "output": 75.0, "tier": "opus" },
+    "claude-sonnet-5":   { "input": 3.0,  "output": 15.0, "tier": "sonnet" },
+    "claude-sonnet-4-6": { "input": 3.0,  "output": 15.0, "tier": "sonnet" },
+    "claude-sonnet-4-5": { "input": 3.0,  "output": 15.0, "tier": "sonnet" },
+    "claude-sonnet-4":   { "input": 3.0,  "output": 15.0, "tier": "sonnet" },
+    "claude-haiku-4-5":  { "input": 1.0,  "output": 5.0,  "tier": "haiku" },
+    "claude-3-5-haiku":  { "input": 0.8,  "output": 4.0,  "tier": "haiku" }
+  }
+}
