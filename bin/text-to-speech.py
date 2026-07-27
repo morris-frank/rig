@@ -317,6 +317,10 @@ class Provider:
     # Native multi-speaker: how many voices in one request, 0 = none.
     max_dialogue_voices = 0
     dialogue_max_chars = 0
+    # Whether the native multi-speaker call reliably keeps each speaker on the
+    # voice it was given. When it doesn't, an explicit --speaker mapping is
+    # honoured by falling back to one request per turn instead.
+    native_keeps_voices = True
 
     def synthesize(self, turns: list[Turn], job: Job) -> bytes:
         raise NotImplementedError
@@ -529,6 +533,13 @@ class ElevenLabs(Provider):
     }
     max_dialogue_voices = 10
     dialogue_max_chars = 2000
+    # text-to-dialogue takes a voice_id per input but is reported not to hold
+    # the assigned voices across a long exchange. It still sounds better than
+    # isolated turns, so it stays the default when voices are auto-assigned and
+    # only the separation matters; an explicit --speaker mapping switches to
+    # one request per turn, where a voice cannot drift. --dialogue-mode forces
+    # either way.
+    native_keeps_voices = False
 
     def __init__(self) -> None:
         self._catalog: list[tuple[str, str]] | None = None
@@ -1119,6 +1130,17 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Speak the file verbatim: no frontmatter, markdown or timestamp stripping.",
     )
+    ap.add_argument(
+        "--dialogue-mode",
+        choices=("auto", "native", "per-turn"),
+        default="auto",
+        help=(
+            "How to voice a transcript: 'per-turn' sends one request per speaker "
+            "stretch, 'native' uses the provider's multi-speaker call. Default auto "
+            "= per-turn on elevenlabs (its dialogue endpoint loses the voices), "
+            "native elsewhere."
+        ),
+    )
     ap.add_argument("--list-voices", action="store_true", help="List the provider's voices and exit.")
     ap.add_argument("--dry-run", action="store_true", help="Report the plan; no API call, no cost.")
     return ap
@@ -1170,7 +1192,25 @@ def main() -> int:
         turns = [Turn(None, strip_inline(text) if not args.raw else text)]
 
     speakers = list(dict.fromkeys(t.speaker for t in turns if t.speaker))
-    native = is_dialogue and len(speakers) > 1 and len(speakers) <= provider.max_dialogue_voices
+    explicit = parse_speaker_flags(args.speaker)
+    can_native = is_dialogue and 1 < len(speakers) <= provider.max_dialogue_voices
+    if args.dialogue_mode == "native" and is_dialogue and not can_native:
+        die(
+            f"{provider.name} cannot voice {len(speakers)} speakers in one request "
+            f"(limit {provider.max_dialogue_voices or 'none'}). Use --dialogue-mode per-turn."
+        )
+    if args.dialogue_mode == "auto":
+        # Naming the voices means the caller cares which is which, so prefer the
+        # path where a voice cannot drift. Auto-assigned voices only have to be
+        # distinct, so take the better-sounding native call.
+        native = can_native and (provider.native_keeps_voices or not explicit)
+    else:
+        native = can_native and args.dialogue_mode == "native"
+    if can_native and not native and args.dialogue_mode == "auto" and explicit:
+        warn(
+            f"{provider.name}: using one request per turn so the --speaker voices hold. "
+            "--dialogue-mode native sounds better but may not keep them."
+        )
     requests = plan_requests(turns, provider, native)
     if not requests:
         die("Nothing to speak: the input has no readable text.")
@@ -1196,7 +1236,6 @@ def main() -> int:
     for i, req in enumerate(requests, 1):
         say(faint(f"  [{i}] {req.chars:>5} chars  {req.label()}"))
 
-    explicit = parse_speaker_flags(args.speaker)
     unknown = [name for name in explicit if name not in speakers]
     if unknown:
         warn(f"--speaker names not found in the transcript: {', '.join(unknown)}")
