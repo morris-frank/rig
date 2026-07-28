@@ -21,7 +21,7 @@ source "$_BIN/.cli-common.sh"
 base_dir=${GIT_GO_CLONE_BASE:-"$HOME/code"}
 default_owners="morris-frank soilytix"
 max_age_days=${GIT_GO_STATUS_MAX_AGE_DAYS:-14}
-fetch=false show_all=false only_mine=false pick=false emit_lines=false
+fetch=false show_all=false only_mine=false pick=false emit_lines=false only_dirty=false
 owners=()
 
 usage() {
@@ -45,6 +45,7 @@ while [[ $# -gt 0 ]]; do
     --emit-lines) pick=true emit_lines=true ;; # internal: print pick rows for fzf reload, no fzf
     -a | --all) show_all=true ;;
     -m | --mine) only_mine=true ;;
+    -d | --dirty) only_dirty=true ;;
     -f | --fetch) fetch=true ;;
     -h | --help) usage 0 ;;
     -*) die "unknown option: $1" ;;
@@ -52,6 +53,10 @@ while [[ $# -gt 0 ]]; do
   esac
   shift
 done
+
+if $pick && ! $emit_lines; then
+  only_dirty=true
+fi
 
 ((${#owners[@]} == 0)) && IFS=' ' read -r -a owners <<<"${GIT_GO_STATUS_OWNERS:-$default_owners}"
 
@@ -76,17 +81,17 @@ relative_time() {
   local diff=$1
   ((diff < 0)) && diff=0
   if ((diff < 60)); then
-    printf '%ds ago' "$diff"
+    printf '%2ds ago' "$diff"
   elif ((diff < 3600)); then
-    printf '%dm ago' "$((diff / 60))"
+    printf '%2dm ago' "$((diff / 60))"
   elif ((diff < 86400)); then
-    printf '%dh ago' "$((diff / 3600))"
+    printf '%2dh ago' "$((diff / 3600))"
   elif ((diff < 604800)); then
-    printf '%dd ago' "$((diff / 86400))"
+    printf '%2dd ago' "$((diff / 86400))"
   elif ((diff < 2629800)); then
-    printf '%dw ago' "$((diff / 604800))"
+    printf '%2dw ago' "$((diff / 604800))"
   else
-    printf '%dmo ago' "$((diff / 2629800))"
+    printf '%2dmo ago' "$((diff / 2629800))"
   fi
 }
 
@@ -102,7 +107,8 @@ author_is_mine() {
 build_branch_line() {
   local dir=$1
   local branch upstream remote ahead behind counts line
-  branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null || printf 'HEAD')
+  branch=$(git -C "$dir" rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'HEAD')
+  branch=$(echo "$branch" | tail -1)
   upstream=$(git -C "$dir" rev-parse --abbrev-ref @{u} 2>/dev/null || true)
   if git -C "$dir" remote get-url origin >/dev/null 2>&1; then
     remote=origin
@@ -133,7 +139,7 @@ build_branch_line() {
   else
     line+=" with no remote"
   fi
-  printf '%s\t%s\t%s\n' "$line" "$ahead" "$behind"
+  printf '%s\t%s\t%s\t%s\n' "$line" "$ahead" "$behind" "$branch"
 }
 
 count_lines() {
@@ -183,7 +189,7 @@ for owner in "${owners[@]}"; do
     author=$(git -C "$repo_dir" log -1 --format=%ae 2>/dev/null || true)
     if author_is_mine "$author"; then mine=1; else mine=0; fi
 
-    IFS=$'\t' read -r branch_line ahead behind < <(build_branch_line "$repo_dir")
+    IFS=$'\t' read -r branch_line ahead behind branch < <(build_branch_line "$repo_dir")
     IFS=$'\t' read -r staged_count unstaged_count untracked_count dirty < <(build_status_line "$repo_dir")
 
     if ((ts == 0)); then
@@ -212,9 +218,13 @@ for owner in "${owners[@]}"; do
       continue
     fi
 
+    if $only_dirty && ((dirty == 0)); then
+      continue
+    fi
+
     status_line="staged=$staged_count modified=$unstaged_count untracked=$untracked_count"
-    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
-      "$ts" "$owner_repo" "$mine" "$branch_line" "$dirty" "$status_line" "$age_label" "$reason" >>"$records"
+    printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' \
+      "$ts" "$owner_repo" "$mine" "$branch_line" "$dirty" "$status_line" "$age_label" "$reason" "$branch" >>"$records"
 
     total_shown=$((total_shown + 1))
     ((dirty == 1)) && shown_dirty=$((shown_dirty + 1))
@@ -241,11 +251,61 @@ fi
 if $pick; then
   tab=$'\t'
   pick_lines=()
-  while IFS=$tab read -r ts owner_repo mine branch_line dirty status_line age_label reason; do
-    display="$owner_repo · $age_label"
-    ((mine == 1)) && display+=" · mine"
-    ((dirty == 1)) && display+=" · dirty"
-    [[ "$reason" == stale ]] && display+=" · stale"
+  
+  c_reset=$'\e[0m'
+  c_bold=$'\e[1m'
+  c_dim=$'\e[2m'
+  c_red=$'\e[31m'
+  c_green=$'\e[32m'
+  c_cyan=$'\e[36m'
+
+  while IFS=$tab read -r ts owner_repo mine branch_line dirty status_line age_label reason branch; do
+    org="${owner_repo%%/*}"
+    repo="${owner_repo#*/}"
+    repo_col="${c_dim}${org}/${c_reset}${c_bold}${repo}${c_reset}"
+    pad_repo=$(( 35 - ${#owner_repo} ))
+    (( pad_repo < 1 )) && pad_repo=1
+    repo_col="${repo_col}$(printf '%*s' "$pad_repo" '')"
+
+    if [[ "$age_label" == *s\ ago ]] || [[ "$age_label" == *m\ ago ]] || [[ "$age_label" == *h\ ago ]]; then
+      age_color=$'\e[38;5;114m'
+    elif [[ "$age_label" == *d\ ago ]]; then
+      age_color=$'\e[38;5;214m'
+    elif [[ "$age_label" == *w\ ago ]]; then
+      age_color=$'\e[38;5;203m'
+    else
+      age_color=$'\e[38;5;245m'
+    fi
+    pad_age=$(( 13 - ${#age_label} ))
+    (( pad_age < 1 )) && pad_age=1
+    age_col="${age_color}${age_label}${c_reset}$(printf '%*s' "$pad_age" '')"
+
+    status_len=0
+    status_col=""
+    if ((mine == 1)); then
+      status_col+="${c_green}mine${c_reset} "
+      ((status_len += 5))
+    fi
+    if ((dirty == 1)); then
+      status_col+="${c_red}${c_bold}dirty${c_reset} "
+      ((status_len += 6))
+    fi
+    if [[ "$reason" == stale ]]; then
+      status_col+="${c_dim}stale${c_reset} "
+      ((status_len += 6))
+    fi
+    pad_status=$(( 18 - status_len ))
+    (( pad_status < 1 )) && pad_status=1
+    status_col="${status_col}$(printf '%*s' "$pad_status" '')"
+
+    if (( ${#branch} > 18 )); then
+      branch_disp="${branch:0:17}…"
+    else
+      branch_disp="$branch"
+    fi
+    branch_col="${c_cyan}${branch_disp}${c_reset}"
+
+    display="${repo_col}${age_col}${status_col}${branch_col}"
     pick_lines+=("$display${tab}${base_dir}/${owner_repo}")
   done < <(sort -t"$tab" -k1 -rn "$records")
 
@@ -256,14 +316,31 @@ if $pick; then
   fi
 
   # rebuild this same list on demand — mirrors the flags this invocation ran with
-  reload_args=(--emit-lines)
-  $show_all && reload_args+=(-a)
-  $only_mine && reload_args+=(-m)
-  $fetch && reload_args+=(-f)
-  reload_args+=("${owners[@]}")
-  printf -v reload_cmd '%q ' "$_SELF" "${reload_args[@]}"
+  reload_args_base=(--emit-lines)
+  $show_all && reload_args_base+=(-a)
+  $only_mine && reload_args_base+=(-m)
+  $fetch && reload_args_base+=(-f)
+  reload_args_base+=("${owners[@]}")
 
-  preview_cmd='git -C {2} log --oneline -8 2>/dev/null; echo; git -C {2} status -sb 2>/dev/null'
+  printf -v reload_cmd_all '%q ' "$_SELF" "${reload_args_base[@]}"
+  printf -v reload_cmd_dirty '%q ' "$_SELF" "${reload_args_base[@]}" -d
+
+  state_file=$(mktemp "${TMPDIR:-/tmp}/git-go-status-state.XXXXXX")
+  trap 'rm -f "$records" "$state_file"' EXIT
+  if $only_dirty; then
+    echo "dirty" > "$state_file"
+    prompt_str="dirty> "
+  else
+    echo "all" > "$state_file"
+    prompt_str="all> "
+  fi
+
+  transform_cmd="if grep -q dirty \"$state_file\"; then echo all > \"$state_file\"; echo \"reload($reload_cmd_all)+change-prompt(all> )\"; else echo dirty > \"$state_file\"; echo \"reload($reload_cmd_dirty)+change-prompt(dirty> )\"; fi"
+  
+  # For ctrl-o (commit), we want to reload with the CURRENT state, not toggle it
+  reload_cmd_current="if grep -q dirty \"$state_file\"; then $reload_cmd_dirty; else $reload_cmd_all; fi"
+
+  preview_cmd='git -C {2} -c color.ui=always log --oneline -8 2>/dev/null; echo; echo "━━━ STATUS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"; echo; git -C {2} -c color.status=always status -sb 2>/dev/null; echo; echo "━━━ DIFF ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"; echo; git -C {2} -c color.ui=always diff HEAD 2>/dev/null'
   # theme-aware palette: adapt to the terminal's background instead of assuming dark
   case "$(cli_terminal_background)" in
     light) fzf_colors='fg:238,bg:254,hl:166,fg+:232,bg+:252,hl+:166,info:244,prompt:166,pointer:166,marker:28,header:238' ;;
@@ -271,11 +348,12 @@ if $pick; then
   esac
 
   selection=$(printf '%s\n' "${pick_lines[@]}" \
-    | fzf --delimiter="$tab" --with-nth=1 \
-        --header="git-go-status — enter to cd · ctrl-o to commit · type to filter" \
-        --prompt="repo> " --height=60% --reverse --cycle \
+    | fzf --ansi --delimiter="$tab" --with-nth=1 \
+        --header="git-go-status — enter to cd · ctrl-o to commit · ctrl-t to toggle dirty/all" \
+        --prompt="$prompt_str" --height=60% --reverse --cycle \
         --color="$fzf_colors" --preview="$preview_cmd" --preview-window=right:50%:wrap \
-        --bind="ctrl-o:execute(cd {2} && git-go -y)+reload($reload_cmd)") || exit $?
+        --bind="ctrl-t:transform:$transform_cmd" \
+        --bind="ctrl-o:execute(cd {2} && git-go -y)+reload(eval \"$reload_cmd_current\")") || exit $?
 
   [[ -n "$selection" ]] && printf '%s\n' "${selection#*$tab}"
   exit 0

@@ -1485,6 +1485,9 @@ EOF
 cmd_status() {
   require_cmd git-go-status git-go
 
+  # flush the terminal screen
+  clear >&2
+
   # stdout carries the picked path for the caller's `cd`, so draw the banner
   # on stderr (the terminal) above the fzf picker.
   show_maurice_command_banner 2
