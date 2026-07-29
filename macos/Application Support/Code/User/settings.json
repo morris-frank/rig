@@ -172,5 +172,6 @@
   "editor.accessibilitySupport": "off",
   "cursor.composer.showEmptyStateTips": false,
   "security.promptForLocalFileProtocolHandling": false,
-  "cursor.composer.textSizeScale": 0.85
+  "cursor.composer.textSizeScale": 0.85,
+  "cursor.composer.usageSummaryDisplay": "always"
 }

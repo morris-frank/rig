@@ -244,3 +244,7 @@ cask "dbeaver-community"
 brew "fx"
 # Android SDK component
 cask "android-platform-tools"
+# New zlib (gzip, deflate) compatible compressor
+brew "zopfli"
+# PNG image optimizing utility
+brew "pngquant"
