@@ -1,9 +1,9 @@
 ---
 name: obsidian-note
 description: >-
-  Create, format, or file notes in either Obsidian vault (the Soilytix work
-  vault or the personal notes vault), enforcing Open Knowledge Format
-  (OKF)-aligned frontmatter throughout. Trigger on any note lifecycle request:
+  Create, format, or file notes in the single Obsidian vault at
+  ~/code/morris-frank/vault, enforcing Open Knowledge Format (OKF)-aligned
+  frontmatter throughout. Trigger on any note lifecycle request:
   FILE / route / sort / place / "where does this go" / "sort the inbox" /
   scheduled inbox filing; FORMAT / normalize / "fix the frontmatter" / "tidy the
   header" / "this note is missing metadata"; or CREATE a new note. Places by
@@ -15,23 +15,18 @@ description: >-
 
 # obsidian-note — create, format, and file vault notes
 
-One skill for the whole note lifecycle across **two vaults**. You decide *what a
-note is, how it's shaped, and where it goes*; the vault's `index.md` files decide
-*what the structure is*. Never invent structure — read it, follow it, grow it
-only on confirmation.
+One skill for the whole note lifecycle in the **single vault** at
+`~/code/morris-frank/vault`. You decide *what a note is, how it's shaped, and
+where it goes*; the vault's `index.md` files decide *what the structure is*.
+Never invent structure — read it, follow it, grow it only on confirmation.
 
-## The two vaults
+## The vault
 
-Detect which vault a note belongs to from its path, then use that vault's own
-`index.md` files as canonical — do **not** carry one vault's domains or scheme
-vocabulary into the other.
+The only vault root is `~/code/morris-frank/vault`. Do not route notes to legacy
+Soilytix or personal vault paths; there is no longer a vault split.
 
-| Vault | Root | Character |
-| --- | --- | --- |
-| **Soilytix (work)** | `~/b2/morris-cloud/docs/work/Soilytix` | OKF v0.1 bundle. Domains `eng/ org/ com/ cust/ eco/ svc/ lib/ ops/ brand/ v3/`. Inbox `_inbox/`, archive `_archive/`. Sensitive/HR/legal material stays in `_inbox/`. |
-| **Personal notes** | `~/b2/morris-cloud/docs/notes` | Private, never-shared. Streams (`diary/ transcripts/ mail/ log/`, filed by type + dated) vs projects (`reflection/ reports/ soilytix/ people/ reference/`, filed by topic/person). Inbox `inbox/`. Whole vault is private — sensitivity is not a filing axis. |
-
-The root `index.md` L1 table is the single source of truth for that vault.
+The root `index.md` L1 table is the single source of truth for the vault,
+including its domains, inbox, archive, and filing schemes.
 `CLAUDE.md` / `AGENTS.md` / triage policies defer to it — never re-derive domains
 from them.
 
@@ -48,8 +43,8 @@ The request maps to one of three operations; they chain naturally
 
 **Never touch an `index.md`.** Those are folder cards / the root taxonomy
 (`type: taxonomy` / `folder-card` / `index`), not notes. Never file, normalize,
-or overwrite them. `log.md` is likewise reserved in the Soilytix vault. Skip
-`templates/` — never file notes into it, never treat a template as a note.
+or overwrite them. Skip `templates/` — never file notes into it, never treat a
+template as a note.
 
 **Frontmatter contract (OKF).** Metadata is always a `---` YAML block at the top,
 never inline body text. "Required" means *the key is present* — an honest
@@ -63,7 +58,7 @@ title:       "Readable Title" # recommended. Synthesized if absent; NOT a body H
 description: "..."             # optional — one-line orientation; omit if redundant.
 resource:    unknown          # recommended — canonical URI or provenance label.
 tags:
-  - soilytix                  # Soilytix vault keeps `soilytix`; notes vault does not.
+  - existing-meaningful-tag   # Preserve supported tags; do not add a vault tag.
 date:        2025-03          # meaningful (written/published) date, NOT received.
 related:                      # optional wiki-links, quoted form inside arrays.
   - "[[eng/meetings/2026-06-23 Meeting with Traian Popescu]]"
@@ -83,8 +78,8 @@ related:                      # optional wiki-links, quoted form inside arrays.
   else leave empty. Never substitute today's or a received date. Partial
   precision (`2025`, `2025-03`, `2025-03-11`) is valid. Distinct from OKF
   `timestamp` (last-modified) — use `timestamp` only when actually known.
-- **tags** — Soilytix vault keeps `soilytix`; preserve existing meaningful tags;
-  don't invent topical tags unsupported by content.
+- **tags** — preserve existing meaningful tags; don't invent topical tags
+  unsupported by content.
 - Never invent metadata unsupported by filename or content.
 
 **Filename convention.** `YYYY-MM-DD Title With Spaces.ext` — date-prefixed,
@@ -114,9 +109,7 @@ B. **Understand the note** — read enough (frontmatter + body, or a safe previe
    for binaries) to know what it is *about*. If content can't be safely
    determined (sensitive, binary-opaque, unreadable) → ambiguous (step F).
 C. **Cascade to a destination:**
-   1. Pick the L1 domain by purpose. In the notes vault, decide streams-vs-projects
-      first (append-only aggregate = stream, filed by type; bounded deliverable =
-      project, filed by topic/person).
+   1. Pick the L1 domain by purpose according to the root `index.md`.
    2. If the domain folder has an `index.md`, read its `scheme` + children.
       Children = the card's `children:`/`categories:` lists **plus**, for open-set
       schemes like `category+effort`, every subfolder not named as a category
@@ -136,10 +129,9 @@ E. **Place it** — move the file; apply the filename convention if off (preserv
    naturally). Move organized asset bundles whole, not loose members.
 F. **Ambiguity** — interactive: ask one focused question (which domain/child, or
    whether a new child is warranted), then place. Unattended: leave the file in
-   the inbox and record it with the reason. In the Soilytix vault, always leave
-   sensitive/private/legal/HR/contractual material in `_inbox/` regardless of
-   mode. Never touch the Soilytix `bookmarks/` (web-clipper dump) during
-   normal/scheduled filing — only when explicitly asked to sort bookmarks.
+   the inbox defined by the root `index.md` and record it with the reason.
+   Follow any sensitivity or reserved-folder rules declared by the vault's
+   taxonomy or local instructions.
 G. **Grow the taxonomy (on confirmation only):** append the new child to the
    relevant `index.md` `children:` list with a one-line `desc` and bump
    `updated:`; if the folder had no card, create one (set `scheme` to what the
