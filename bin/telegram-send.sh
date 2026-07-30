@@ -36,14 +36,15 @@ usage() {
   say "Usage: telegram-send [options] [text… | FILE]"
   say ""
   say "  Body comes from --file, else positional text, else stdin. A single"
-  say "  readable positional audio is sent as audio; .opus/.ogg as voice."
+  say "  readable positional Markdown file is sent as formatted text; audio,"
+  say "  image, and video files as media; other files as documents."
   say ""
   say "  -f, --file FILE    send FILE's contents as the body"
   say "      --audio FILE   send FILE as an audio attachment"
   say "      --voice FILE   send FILE as a Telegram voice message"
   say "  -c, --chat ID      override TELEGRAM_CHAT_ID"
   say "      --html         render the body as HTML"
-  say "      --markdown     render the body as MarkdownV2"
+  say "      --markdown     convert Markdown to Telegram-safe HTML"
   say "  -s, --silent       deliver without a notification sound"
   say "  -n, --dry-run      print the plan, send nothing"
   say "      --setup        guided first-time setup"
@@ -110,6 +111,22 @@ split_body() {
     fi
     CHUNKS+=("$chunk")
   done
+}
+
+markdown_to_telegram_html() {
+  # Telegram's MarkdownV2 is not CommonMark: ordinary `**bold**` input and its
+  # many reserved punctuation characters are not safe to pass through as-is.
+  # HTML is the smaller conversion target. Escape user HTML first, then retain
+  # the common inline constructs useful in generated Markdown summaries.
+  perl -0pe '
+    s/&/&amp;/g;
+    s/</&lt;/g;
+    s/>/&gt;/g;
+    s/`([^`\n]+)`/<code>$1<\/code>/g;
+    s/\*\*([^*\n]+)\*\*/<b>$1<\/b>/g;
+    s/(?<!\*)\*([^*\n]+)\*(?!\*)/<i>$1<\/i>/g;
+    s/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/<a href="$2">$1<\/a>/g;
+  '
 }
 
 send_chunk() {
@@ -205,9 +222,12 @@ media=""
 media_field=""
 chat_override=""
 parse_mode=""
+parse_mode_explicit=false
+markdown_requested=false
 silent=false
 dry_run=false
 setup=false
+markdown_file=false
 declare -a words=()
 
 while (($#)); do
@@ -237,8 +257,8 @@ while (($#)); do
       [[ -n "$chat_override" ]] || usage
       shift 2
       ;;
-    --html) parse_mode=HTML; shift ;;
-    --markdown) parse_mode=MarkdownV2; shift ;;
+    --html) parse_mode=HTML; parse_mode_explicit=true; shift ;;
+    --markdown) markdown_requested=true; shift ;;
     -s | --silent) silent=true; shift ;;
     -n | --dry-run) dry_run=true; shift ;;
     --setup) setup=true; shift ;;
@@ -261,16 +281,43 @@ fi
 
 # ---------------------------------------------------------------- run
 
-# A bare file path is the convenient path for a generated audio artifact:
-# `telegram-send recording.m4a`. Telegram processes Opus/Ogg as voice media;
-# sending it through sendAudio can make clients try to handle it incorrectly.
-# Explicit --audio/--voice override this inference, and we only infer when
-# there is exactly one argument so ordinary text is unchanged.
+# A bare readable file path is inferred by extension. Markdown is a message
+# body, common media formats use Telegram's native media endpoints, and an
+# unknown file type is a document rather than something we pretend is audio.
+# Explicit --file/--audio/--voice override this inference, and we only infer
+# when there is exactly one argument so ordinary text is unchanged.
 if [[ -z "$media" && -z "$file" && ${#words[@]} -eq 1 && -f "${words[0]}" && -r "${words[0]}" ]]; then
-  media=${words[0]}
-  case "$media" in
-    *.opus | *.OPUS | *.ogg | *.OGG) media_field=voice ;;
-    *) media_field=audio ;;
+  inferred_file=${words[0]}
+  lowercase_ext=$(printf '%s' "${inferred_file##*.}" | tr '[:upper:]' '[:lower:]')
+  case "$lowercase_ext" in
+    md | markdown | mdx)
+      file=$inferred_file
+      markdown_file=true
+      ;;
+    opus | ogg)
+      media=$inferred_file
+      media_field=voice
+      ;;
+    mp3 | m4a | aac | wav | flac | oga | wma)
+      media=$inferred_file
+      media_field=audio
+      ;;
+    jpg | jpeg | png | webp | bmp | tif | tiff | heic | heif)
+      media=$inferred_file
+      media_field=photo
+      ;;
+    gif)
+      media=$inferred_file
+      media_field=animation
+      ;;
+    mp4 | mov | m4v | webm | mkv | avi | mpg | mpeg | 3gp)
+      media=$inferred_file
+      media_field=video
+      ;;
+    *)
+      media=$inferred_file
+      media_field=document
+      ;;
   esac
   words=()
 fi
@@ -281,6 +328,10 @@ if [[ -n "$media" ]]; then
 elif [[ -n "$file" ]]; then
   [[ -r "$file" ]] || die "cannot read file: $file"
   body=$(cat -- "$file")
+  lowercase_ext=$(printf '%s' "${file##*.}" | tr '[:upper:]' '[:lower:]')
+  case "$lowercase_ext" in
+    md | markdown | mdx) markdown_file=true ;;
+  esac
 elif ((${#words[@]})); then
   body="${words[*]}"
 elif [[ ! -t 0 ]]; then
@@ -290,7 +341,13 @@ else
 fi
 
 if [[ -z "$media" ]]; then
-  [[ -n "${body//[[:space:]]/}" ]] || die "refusing to send an empty message"
+  [[ "$body" =~ [^[:space:]] ]] || die "refusing to send an empty message"
+fi
+
+if { $markdown_file || $markdown_requested; } && ! $parse_mode_explicit; then
+  require_cmd perl
+  body=$(printf '%s' "$body" | markdown_to_telegram_html)
+  parse_mode=HTML
 fi
 
 TOKEN=$(require_secret TELEGRAM_BOT_TOKEN "run: telegram-send --setup")
@@ -322,11 +379,15 @@ fi
 
 tg_init
 if [[ -n "$media" ]]; then
-  if [[ "$media_field" == voice ]]; then
-    send_media voice sendVoice
-  else
-    send_media audio sendAudio
-  fi
+  case "$media_field" in
+    voice) send_media voice sendVoice ;;
+    audio) send_media audio sendAudio ;;
+    photo) send_media photo sendPhoto ;;
+    animation) send_media animation sendAnimation ;;
+    video) send_media video sendVideo ;;
+    document) send_media document sendDocument ;;
+    *) die "unsupported media type: $media_field" ;;
+  esac
   ok "sent $media_field"
   exit 0
 fi
