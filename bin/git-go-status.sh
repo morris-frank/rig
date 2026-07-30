@@ -54,7 +54,7 @@ while [[ $# -gt 0 ]]; do
   shift
 done
 
-if $pick && ! $emit_lines; then
+if $pick && ! $emit_lines && ! $show_all; then
   only_dirty=true
 fi
 
@@ -239,10 +239,18 @@ fi
 
 if ((total_shown == 0)); then
   if $pick; then
-    warn "no active repos (scanned $total_scanned, $total_stale stale beyond ${max_age_days}d); use -a to relax"
+    if $show_all; then
+      warn "no repos found (scanned $total_scanned)"
+    else
+      warn "no active repos (scanned $total_scanned, $total_stale stale beyond ${max_age_days}d); use -a to relax"
+    fi
   else
     say "$(style_text strong "No active repos.")"
-    say "$(style_text faint "scanned $total_scanned, $total_stale stale beyond ${max_age_days}d; use -a to show all")"
+    if $show_all; then
+      say "$(style_text faint "scanned $total_scanned")"
+    else
+      say "$(style_text faint "scanned $total_scanned, $total_stale stale beyond ${max_age_days}d; use -a to show all")"
+    fi
   fi
   exit 0
 fi
