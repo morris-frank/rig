@@ -1,19 +1,41 @@
 ---
 name: obsidian-note
 description: >-
-  Create, format, or file notes in the single Obsidian vault at
-  ~/code/morris-frank/vault, enforcing Open Knowledge Format (OKF)-aligned
-  frontmatter throughout. Trigger on any note lifecycle request:
-  FILE / route / sort / place / "where does this go" / "sort the inbox" /
-  scheduled inbox filing; FORMAT / normalize / "fix the frontmatter" / "tidy the
-  header" / "this note is missing metadata"; or CREATE a new note. Places by
-  purpose via the cascading taxonomy, completes frontmatter against the vault's
-  OKF contract without fabricating, grows the taxonomy only on confirmation, asks
-  when interactive and parks in the inbox when unattended, and memorizes durable
-  rules so it stops re-asking.
+  Create, normalize, rename, move, route, or file Obsidian notes in the
+  canonical vault at ~/code/morris-frank/vault. Trigger only when the user
+  explicitly requests a note-lifecycle change such as creating a note, fixing
+  its frontmatter, filing or moving it, renaming it, or deciding where it
+  belongs. Do not trigger merely because Markdown, an Obsidian note, or a vault
+  path is mentioned. Do not use for read-only analysis, summarization,
+  citation review, comparison, extraction, research, or answering questions
+  about content unless the user also requests a note-lifecycle change.
 ---
 
 # obsidian-note — create, format, and file vault notes
+
+## Trigger gate
+
+Use this skill only when the requested outcome changes the lifecycle or
+organization of a vault note:
+
+- create a note;
+- normalize its metadata or structure;
+- rename, move, route, or file it;
+- determine where it should be filed.
+
+The presence of Markdown, frontmatter, wiki-links, an Obsidian note, or a path
+inside the vault is not sufficient.
+
+Do not use this skill for read-only work such as:
+
+- analyzing or summarizing a note;
+- comparing a note with another source;
+- checking claims, citations, or factual support;
+- extracting information;
+- reviewing prose or answering questions about its contents.
+
+If no lifecycle operation was requested, stop applying this skill and handle
+the request with the relevant analysis or file-format workflow.
 
 One skill for the whole note lifecycle in the **single vault** at
 `~/code/morris-frank/vault`. You decide *what a note is, how it's shaped, and
