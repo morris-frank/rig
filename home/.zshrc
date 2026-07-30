@@ -91,6 +91,23 @@ clip() {
     pbcopy < "$1"
 }
 
+# Run a command, fzf-pick one line, copy its absolute path to the clipboard.
+# With no args, lists files in the current directory.
+# e.g. pick   pick fd .   pick git ls-files
+pick() {
+  local sel
+  if (( $# )); then
+    sel=$("$@" | fzf) || return 1
+  elif command -v fd >/dev/null 2>&1; then
+    sel=$(fd . --max-depth 1 --type f | fzf) || return 1
+  else
+    sel=$(find . -maxdepth 1 -type f ! -name '.*' | fzf) || return 1
+  fi
+  sel="${sel:A}"
+  print -r -- "$sel" | pbcopy
+  print -r -- "$sel"
+}
+
 soilytix-file-inbox() {
   local source="$1"
   local filename="${source:t}"
