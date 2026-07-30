@@ -92,16 +92,16 @@ clip() {
 }
 
 # Run a command, fzf-pick one line, copy its absolute path to the clipboard.
-# With no args, lists files in the current directory.
+# With no args, lists files and folders in the current directory.
 # e.g. pick   pick fd .   pick git ls-files
 pick() {
   local sel
   if (( $# )); then
     sel=$("$@" | fzf) || return 1
   elif command -v fd >/dev/null 2>&1; then
-    sel=$(fd . --max-depth 1 --type f | fzf) || return 1
+    sel=$(fd . --max-depth 1 | fzf) || return 1
   else
-    sel=$(find . -maxdepth 1 -type f ! -name '.*' | fzf) || return 1
+    sel=$(find . -mindepth 1 -maxdepth 1 ! -name '.*' | fzf) || return 1
   fi
   sel="${sel:A}"
   print -r -- "$sel" | pbcopy
