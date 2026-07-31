@@ -23,3 +23,7 @@
 	autoSetupRemote = true
 [remote "origin"]
 	prune = true
+[pull]
+	ff = only
+[fetch]
+	prune = true
