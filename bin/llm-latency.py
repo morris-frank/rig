@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """llm-latency — probe wall-clock latency of fast, cheap OpenRouter models.
 
-Same selection as llm-model-selector.sh: latency-sorted /models, AA /benchmarks
+latency-sorted /models, AA /benchmarks
 join, intelligence floor, output-price ceiling, last ~6 months, paid only.
 Then times `llm prompt`, appends JSONL, and (on a TTY) offers fzf to set
 `llm models default openrouter/<id>`.
@@ -39,13 +39,13 @@ import ui
 from ui import die, faint, ok, say, spin, strong, warn
 
 DEFAULT_PROMPT = "Reply with OK."
-DEFAULT_MIN_INTELLIGENCE = 40.0
-DEFAULT_MAX_OUTPUT_PRICE = 3.0  # USD / 1M completion tokens
+DEFAULT_MIN_INTELLIGENCE = 10.0
+DEFAULT_MAX_OUTPUT_PRICE = 2.0  # USD / 1M completion tokens
 DEFAULT_LIMIT = 15
 DEFAULT_TIMEOUT_S = 120.0
 DEFAULT_ROUNDS = 1
 DEFAULT_JOBS = 1
-FRESHNESS_DAYS = 183  # ~6 months, same as llm-model-selector.sh
+FRESHNESS_DAYS = 183
 ERROR_TRUNCATE = 500
 TOKENS_PER_M = 1_000_000.0
 OPENROUTER_BASE = os.environ.get("OPENROUTER_BASE", "https://openrouter.ai/api/v1")
@@ -157,7 +157,6 @@ def openrouter_get(path: str, *, key: str, query: str) -> Any:
 
 def fetch_models(key: str) -> list[dict[str, Any]]:
     with spin("fetching models (latency-low-to-high)"):
-        # Same query shape as llm-model-selector.sh (bare latency-low-to-high flag).
         payload = openrouter_get(
             "/models",
             key=key,
@@ -224,7 +223,6 @@ def select_candidates(
     max_output_price: float,
     limit: int,
 ) -> list[Candidate]:
-    """Mirror llm-model-selector.sh jq: fresh + paid + AA + price + intel, latency order."""
     cutoff = time.time() - FRESHNESS_DAYS * 24 * 60 * 60
     picked: list[Candidate] = []
 
