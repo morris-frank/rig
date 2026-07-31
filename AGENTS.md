@@ -28,13 +28,15 @@ maurice commit            # auto-stage, generate a Conventional Commit message v
 maurice status            # fzf-pick a repo under ~/code/<owner>/ and cd into it — `m s`
 
 # Run a skill on a file (skill body = system prompt, file attached)
-maurice llm rewrite-text file.md              # run via local `claude -p` (default), write file.rewrite-text.md
-maurice llm --via llm rewrite-text file.md    # run via the `llm` CLI (OpenRouter/Gemini) instead
-maurice llm meeting-insights notes.md -a "Treat Maurice as the primary speaker"  # add to the prompt
-maurice llm file.md                           # pick a skill interactively, then run it
-maurice llm list                              # list available skills
-maurice llm chain voice-brief notes.md --then llm phrasing --then text-to-speech --provider gemini --voice Kore --then telegram-send
-maurice llm chain create-adr proposal.md --then llm soilytix-document
+# `maurice llm` delegates to `skill` (skill.py; skill.sh is the shell twin)
+skill writing file.md                         # run via local `claude -p` (default), write file.writing.md
+skill --via llm writing file.md               # run via the `llm` CLI (OpenRouter/Gemini) instead
+skill meeting-insights notes.md -a "Treat Maurice as the primary speaker"
+skill file.md                                 # fuzzy-pick a skill, then run it
+skill list                                    # list available skills (TTY: name + description)
+skill chain voice-brief notes.md --then llm phrasing --then text-to-speech --provider gemini --voice Kore --then telegram-send
+skill chain architecture-decision-record proposal.md --then llm soilytix-document
+maurice llm …                                 # same as skill …
 
 # Speak a text file (see "text-to-speech" below)
 text-to-speech brief.txt                                  # default provider, one voice
@@ -93,15 +95,15 @@ The suite is reached through `maurice`, not invoked directly: `maurice commit`/`
 
 Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file; `maurice cowork` / `maurice claude` will pick it up automatically.
 
-### llm skills
+### skill / llm skills
 
-`maurice llm` (`cmd_llm` in `maurice.sh`) runs a **skill** on a file through one of two backends. The skill's `SKILL.md` body is used as the **system prompt**; the user prompt is a fixed default instruction (`LLM_INSTRUCTION_DEFAULT`, roughly "apply the skill to the provided file content") plus any `-a`/`--add` text (repeatable, joined with blank lines); the file is attached. `llm_user_prompt` assembles the user turn.
+`skill` (`home/.local/bin/skill.py`, with a verbatim shell twin in `skill.sh`) runs a **skill** on a file through one of two backends. `maurice llm` is a thin `exec` into `skill`. The skill's `SKILL.md` body is used as the **system prompt**; the user prompt is a fixed default instruction (roughly "apply the skill to the provided file content") plus any `-a`/`--add` text (repeatable, joined with blank lines); the file is attached.
 
-Two backends, selected by precedence built-in default → frontmatter `backend:` → `--via`/`-b` flag: **`claude`** (the default, `LLM_BACKEND_DEFAULT`, overridable via `MAURICE_LLM_BACKEND`) runs the local `claude -p` with the skill body in `--append-system-prompt` and the user turn + file content piped on stdin (`llm_run_claude`); **`llm`** runs the `llm` CLI (OpenRouter/Gemini etc.) with the skill body as the system prompt (`-s`), the file as a fragment (`-f`), and the user prompt as the positional arg (`llm_run_via_llm`). `-m`/`--model` overrides the model (a claude model for the claude backend, or an `llm`/OpenRouter model); the `llm` backend otherwise uses the frontmatter `model:` (default `gemini`, overridable via `MAURICE_LLM_MODEL`) while the claude backend uses claude's configured default. `require_cmd` only checks the chosen backend's binary.
+Two backends, selected by precedence built-in default → frontmatter `backend:` → `--via`/`-b` flag: **`claude`** (the default, overridable via `MAURICE_LLM_BACKEND`) runs the local `claude -p` with the skill body in `--append-system-prompt` and the user turn + file content piped on stdin; **`or`** / **`llm`** (aliases) run the `llm` CLI (OpenRouter/Gemini etc.) with the skill body as the system prompt (`-s`), the file as a fragment (`-f`), and the user prompt as the positional arg. `-m`/`--model` overrides the model; the `or` backend otherwise uses the frontmatter `model:` (default `gemini`, overridable via `MAURICE_LLM_MODEL`) while the claude backend uses claude's configured default.
 
-Skills are discovered as `<root>/<name>/SKILL.md` across three roots searched in priority order (first match wins on name collisions): `~/.config/skills` (this repo's `home/.config/skills`), `~/code/soilytix/claude-plugin/general/skills`, and `~/code/soilytix/claude-plugin/engineering/skills`. Override the root list with `MAURICE_SKILL_DIRS` (colon-separated). `llm_skill_names` walks the roots and emits a sorted, de-duplicated name list; `llm_skill_path` resolves a name to its `SKILL.md`. `llm_parse_template` strips the leading `---` frontmatter block and uses everything after it as the system-prompt body; frontmatter keys `model:`, `style:`, `suffix:`, and `backend:` are honored if present, and skill-specific keys (`name`, `description`, `group`) are ignored. `style:` resolves against `~/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path; for the `llm` backend it becomes an extra `--sf` system fragment, and for the claude backend its contents are folded onto the end of the system prompt (claude has no system-fragment flag). `maurice llm <skill> <file>` writes `<file>`'s output alongside it as `<stem>.<suffix>.<ext>` (suffix defaults to the skill name); `maurice llm <file>` picks a skill via `gum choose` first; `maurice llm` / `maurice llm list` lists skills.
+Skills are discovered as `<root>/<name>/SKILL.md` across three roots searched in priority order (first match wins on name collisions): `~/.config/skills` (this repo's `home/.config/skills`), `~/code/soilytix/claude-plugin/general/skills`, and `~/code/soilytix/claude-plugin/engineering/skills`. Override the root list with `MAURICE_SKILL_DIRS` (colon-separated). Frontmatter keys `model:`, `style:`, `suffix:`, and `backend:` are honored; skill-specific keys (`name`, `description`, `group`) are ignored for prompting (Python `skill list` surfaces `description` on a TTY). `style:` resolves against `~/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path; for the `or` backend it becomes an extra `--sf` system fragment, and for the claude backend its contents are folded onto the end of the system prompt. Output is written next to the file as `<stem>.<suffix>.<ext>` (suffix defaults to the skill name); `skill <file>` fuzzy-picks a skill via `gum filter` first; `skill list` lists skills.
 
-`maurice llm chain` composes retained artifacts in one invocation: its initial stage is a normal `<skill> <file>` call and later stages are separated by `--then`. The supported stages are `llm <skill>`, `text-to-speech`, and terminal `telegram-send`; each consumes the preceding artifact. `text-to-speech` produces an audio artifact and a following Telegram stage sends it as a voice message; text artifacts are sent as ordinary Telegram text. Telegram delivery requires confirmation unless the chain starts with `--yes`. `--dry-run` prints the intended stages and makes no model, TTS, or Telegram calls.
+`skill chain` composes retained artifacts in one invocation: its initial stage is a normal `<skill> <file>` call and later stages are separated by `--then`. The supported stages are `llm <skill>`, `text-to-speech`, and terminal `telegram-send`; each consumes the preceding artifact. `text-to-speech` produces an audio artifact and a following Telegram stage sends it as a voice message; text artifacts are sent as ordinary Telegram text. Telegram delivery requires confirmation unless the chain starts with `--yes`. `--dry-run` prints the intended stages and makes no model, TTS, or Telegram calls. Both `skill.py` and `skill.sh` strip to the same link name `skill` under `~/.local/bin/`; apply links the Python one last (preferred).
 
 ### text-to-speech
 

@@ -107,6 +107,16 @@ def _gum_env() -> dict[str, str]:
             "GUM_SPIN_SPINNER": _theme("GUM_SPIN_SPINNER", "minidot"),
             "GUM_SPIN_SPINNER_FOREGROUND": _theme("GUM_SPIN_SPINNER_FOREGROUND", "214"),
             "GUM_SPIN_TITLE_FOREGROUND": _theme("GUM_SPIN_TITLE_FOREGROUND", "252"),
+            "GUM_FILTER_INDICATOR": _theme("GUM_FILTER_INDICATOR", "•"),
+            "GUM_FILTER_INDICATOR_FOREGROUND": _theme("GUM_FILTER_INDICATOR_FOREGROUND", "214"),
+            "GUM_FILTER_MATCH_FOREGROUND": _theme("GUM_FILTER_MATCH_FOREGROUND", "214"),
+            "GUM_FILTER_PROMPT_FOREGROUND": _theme("GUM_FILTER_PROMPT_FOREGROUND", "214"),
+            "GUM_FILTER_HEADER_FOREGROUND": _theme("GUM_FILTER_HEADER_FOREGROUND", "252"),
+            "GUM_FILTER_SHOW_HELP": _theme("GUM_FILTER_SHOW_HELP", "false"),
+            "GUM_CHOOSE_CURSOR_FOREGROUND": _theme("GUM_CHOOSE_CURSOR_FOREGROUND", "214"),
+            "GUM_CHOOSE_SELECTED_FOREGROUND": _theme("GUM_CHOOSE_SELECTED_FOREGROUND", "214"),
+            "GUM_CHOOSE_HEADER_FOREGROUND": _theme("GUM_CHOOSE_HEADER_FOREGROUND", "252"),
+            "GUM_CHOOSE_SHOW_HELP": _theme("GUM_CHOOSE_SHOW_HELP", "false"),
         }
     )
     return env
@@ -254,23 +264,106 @@ def die(message: str, code: int = 1) -> None:
     raise SystemExit(code)
 
 
-def confirm(prompt: str = "Proceed?") -> bool:
+def confirm(prompt: str = "Proceed?", *, default: bool = True) -> bool:
+    """Ask a yes/no question. Non-TTY returns ``default``."""
     if not sys.stdin.isatty():
-        return True
+        return default
     if _can_gum():
-        proc = subprocess.run(
-            [GUM_BIN, "confirm", "--affirmative", "Yes", "--negative", "No", prompt],
-            env=_gum_env(),
-        )
+        args = [GUM_BIN, "confirm", "--affirmative", "Yes", "--negative", "No"]
+        if default:
+            args.append("--default")
+        else:
+            args.append("--default=false")
+        args.append(prompt)
+        proc = subprocess.run(args, env=_gum_env())
         return proc.returncode == 0
     try:
-        sys.stderr.write(f"{C.y}?{C.x} {prompt} [Y/n] ")
+        hint = "[Y/n]" if default else "[y/N]"
+        sys.stderr.write(f"{C.y}?{C.x} {prompt} {hint} ")
         sys.stderr.flush()
         with open("/dev/tty", "r", encoding="utf-8") as tty:
-            ans = tty.readline().strip()
-        return not ans.lower().startswith("n")
+            ans = tty.readline().strip().lower()
+        if not ans:
+            return default
+        return ans.startswith("y")
     except Exception:
-        return False
+        return default
+
+
+def choose(
+    options: list[str],
+    *,
+    header: str | None = None,
+    selected: str | None = None,
+) -> str | None:
+    """Pick one option. Returns None if cancelled / no TTY / empty options."""
+    if not options:
+        return None
+    if len(options) == 1:
+        return options[0]
+    if not sys.stdin.isatty():
+        return None
+    if _can_gum():
+        args = [GUM_BIN, "choose"]
+        if header:
+            args += ["--header", header]
+        if selected and selected in options:
+            args += ["--selected", selected]
+        proc = subprocess.run(
+            args + options,
+            capture_output=True,
+            text=True,
+            env=_gum_env(),
+        )
+        if proc.returncode != 0:
+            return None
+        return proc.stdout.strip() or None
+    # Fallback: numbered list on stderr, pick from /dev/tty
+    if header:
+        say(header)
+    for i, opt in enumerate(options, 1):
+        say(f"  {i}. {opt}")
+    try:
+        sys.stderr.write(f"{C.y}?{C.x} number: ")
+        sys.stderr.flush()
+        with open("/dev/tty", "r", encoding="utf-8") as tty:
+            raw = tty.readline().strip()
+        idx = int(raw)
+        if 1 <= idx <= len(options):
+            return options[idx - 1]
+    except (ValueError, OSError):
+        return None
+    return None
+
+
+def filter_choose(
+    options: list[str],
+    *,
+    header: str | None = None,
+    placeholder: str = "filter…",
+) -> str | None:
+    """Fuzzy-filter then pick one option (gum filter). Falls back to choose."""
+    if not options:
+        return None
+    if len(options) == 1:
+        return options[0]
+    if not sys.stdin.isatty():
+        return None
+    if _can_gum():
+        args = [GUM_BIN, "filter", "--placeholder", placeholder]
+        if header:
+            args += ["--header", header]
+        proc = subprocess.run(
+            args,
+            input="\n".join(options) + "\n",
+            capture_output=True,
+            text=True,
+            env=_gum_env(),
+        )
+        if proc.returncode != 0:
+            return None
+        return proc.stdout.strip() or None
+    return choose(options, header=header)
 
 
 @contextmanager
