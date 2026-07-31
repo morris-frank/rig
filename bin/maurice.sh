@@ -240,7 +240,6 @@ Usage:
   maurice claude
   maurice status | s
   maurice commit | c [-i|--interactive] [-p|--no-push] [-t|--no-test] [-f|--force]
-  maurice llm …                 # → skill (see skill -h)
 EOF
 }
 
@@ -1056,13 +1055,6 @@ main() {
     status | s)
       shift
       cmd_status "$@"
-      ;;
-    llm)
-      shift
-      if [[ -x "$SCRIPT_DIR/skill.py" ]]; then
-        exec "$SCRIPT_DIR/skill.py" "$@"
-      fi
-      exec "$SCRIPT_DIR/skill.sh" "$@"
       ;;
     commit | c)
       shift

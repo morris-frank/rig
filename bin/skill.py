@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""skill — run a SKILL.md on a file through claude or the llm CLI.
-
-Shell-augmentation CLI: discover skills, pick one (fuzzy), run it, optionally
-chain into TTS / Telegram. Matches the function of skill.sh with slightly
-different ergonomics (argparse, fuzzy filter, richer list, spinner).
-
-Examples:
-
-    skill list
-    skill rewrite-text notes.md
-    skill notes.md                          # fuzzy-pick a skill
-    skill --via or -m gemini phrasing note.md
-    skill chain voice-brief notes.md --then text-to-speech --then telegram-send
-"""
+"""skill — run SKILL.md prompts on text; pipe-friendly, multi-skill chains."""
 
 from __future__ import annotations
 
@@ -21,13 +8,13 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 
 import ui
-from ui import accent, die, faint, filter_choose, ok, say, spin, strong, warn
-
-# ── defaults (env-overridable) ──────────────────────────────────────────────
+from ui import accent, die, faint, filter_choose, multiline_write, ok, pick_file, say, spin, strong
 
 STYLES_DIR = Path(
     os.environ.get(
@@ -47,10 +34,9 @@ INSTRUCTION_DEFAULT = (
     "Return only the result, with no preamble or commentary."
 )
 
-# Backend aliases: shell uses `or`; docs often say `llm`. Both mean the llm CLI.
 BACKEND_ALIASES = {"llm": "or", "openrouter": "or"}
-
-FOOTER_HINTS = "[Enter]select  [/]filter  [Esc]cancel  [q]uit"
+RESERVED = frozenset({"list", "chain", "help"})
+FOOTER_HINTS = "[Enter]select  [/]filter  [Esc]cancel"
 
 
 # ── skill discovery ─────────────────────────────────────────────────────────
@@ -69,7 +55,6 @@ def skill_dirs() -> list[Path]:
 
 
 def iter_skill_paths() -> dict[str, Path]:
-    """Name → SKILL.md, first root wins on collisions."""
     found: dict[str, Path] = {}
     for root in skill_dirs():
         if not root.is_dir():
@@ -85,7 +70,7 @@ def skill_names() -> list[str]:
     return sorted(iter_skill_paths())
 
 
-def skill_path(name: str) -> Path:
+def resolve_skill_path(name: str) -> Path:
     paths = iter_skill_paths()
     if name not in paths:
         die(f"unknown skill: {name} (try 'skill list')")
@@ -102,10 +87,7 @@ class Template:
     suffix: str = ""
     backend: str = ""
     prompt: str = ""
-    name: str = ""
     description: str = ""
-    group: str = ""
-    extra: dict[str, str] = field(default_factory=dict)
 
 
 def parse_template(path: Path, default_suffix: str) -> Template:
@@ -123,12 +105,7 @@ def parse_template(path: Path, default_suffix: str) -> Template:
                 body_start = i + 1
                 break
             fm_lines.append(lines[i].rstrip("\n"))
-        else:
-            # Unclosed frontmatter: treat whole file as body.
-            body_start = 0
-            fm_lines = []
 
-    # Walk frontmatter; support folded `description: >` blocks.
     i = 0
     while i < len(fm_lines):
         raw = fm_lines[i]
@@ -162,12 +139,6 @@ def parse_template(path: Path, default_suffix: str) -> Template:
             tpl.suffix = val
         elif key == "backend" and val:
             tpl.backend = val
-        elif key == "name":
-            tpl.name = val
-        elif key == "group":
-            tpl.group = val
-        elif key:
-            tpl.extra[key] = val
         i += 1
 
     tpl.prompt = "".join(lines[body_start:]).rstrip()
@@ -175,15 +146,14 @@ def parse_template(path: Path, default_suffix: str) -> Template:
 
 
 def short_description(desc: str, width: int = 72) -> str:
-    one = re.sub(r"\s+", " ", desc).strip()
-    one = one.strip("'\"")
+    one = re.sub(r"\s+", " ", desc).strip().strip("'\"")
     one = re.sub(r"^[-*]\s+", "", one)
     if len(one) <= width:
         return one
     return one[: width - 1] + "…"
 
 
-# ── path / style helpers ────────────────────────────────────────────────────
+# ── paths / backends ────────────────────────────────────────────────────────
 
 
 def resolve_style(style: str) -> Path | None:
@@ -199,31 +169,34 @@ def resolve_style(style: str) -> Path | None:
     return STYLES_DIR / style
 
 
-def output_path(file: Path, suffix: str) -> Path:
-    stem = file.stem if file.suffix else file.name
-    ext = file.suffix.lstrip(".")
-    if file.suffix:
-        out = file.with_name(f"{stem}.{suffix}.{ext}")
-    else:
-        out = file.with_name(f"{file.name}.{suffix}")
-    if not out.exists():
-        return out
+def unique_path(path: Path) -> Path:
+    if not path.exists():
+        return path
+    stem, suffix = path.stem, path.suffix
+    parent = path.parent
     i = 1
     while True:
-        if file.suffix:
-            cand = file.with_name(f"{stem}.{suffix}.{i}.{ext}")
-        else:
-            cand = file.with_name(f"{file.name}.{suffix}.{i}")
+        cand = parent / f"{stem}.{i}{suffix}"
         if not cand.exists():
             return cand
         i += 1
 
 
-def user_prompt(extra: str) -> str:
-    prompt = INSTRUCTION_DEFAULT
-    if extra:
-        prompt += "\n\n" + extra
-    return prompt
+def dated_base() -> Path:
+    """Marker base for stdin/paste input; first sidecar adds the skill name."""
+    stamp = datetime.now().strftime("%Y-%m-%d %H_%M")
+    return Path.cwd() / f"{stamp}.md"
+
+
+def sidecar_path(base: Path, skill_suffix: str) -> Path:
+    """Append one skill suffix onto base path stem."""
+    if not base.suffix:
+        return unique_path(base.with_name(f"{base.name}.{skill_suffix}"))
+    stem = base.stem
+    ext = base.suffix.lstrip(".")
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2} \d{2}_\d{2}", stem):
+        return unique_path(base.with_name(f"{stem} {skill_suffix}.{ext}"))
+    return unique_path(base.with_name(f"{stem}.{skill_suffix}.{ext}"))
 
 
 def normalize_backend(raw: str) -> str:
@@ -238,24 +211,16 @@ def require_cmd(name: str) -> None:
         die(f"required command not found: {name}")
 
 
-# ── backends ────────────────────────────────────────────────────────────────
+def user_prompt(extra: str) -> str:
+    return INSTRUCTION_DEFAULT + (f"\n\n{extra}" if extra else "")
 
 
-def run_claude(system: str, user: str, model: str | None, files: list[Path]) -> str:
+def run_claude(system: str, user: str, model: str | None, content: str, label: str) -> str:
     args = ["claude", "-p", "--append-system-prompt", system]
     if model:
         args += ["--model", model]
-    parts = [user, ""]
-    for f in files:
-        parts.append(f"--- FILE: {f.name} ---")
-        parts.append(f.read_text(encoding="utf-8"))
-        parts.append("")
-    proc = subprocess.run(
-        args,
-        input="\n".join(parts),
-        capture_output=True,
-        text=True,
-    )
+    body = "\n".join([user, "", f"--- FILE: {label} ---", content, ""])
+    proc = subprocess.run(args, input=body, capture_output=True, text=True)
     if proc.returncode != 0:
         err = (proc.stderr or proc.stdout or "").strip()
         die(f"claude failed{(': ' + err) if err else ''}")
@@ -267,18 +232,22 @@ def run_via_llm(
     user: str,
     model: str,
     style_path: Path | None,
-    files: list[Path],
+    content: str,
 ) -> str:
-    args = ["llm", user, "-m", model, "-s", system]
-    if style_path is not None:
-        args += ["--sf", str(style_path)]
-    for f in files:
-        args += ["-f", str(f)]
-    proc = subprocess.run(args, capture_output=True, text=True)
-    if proc.returncode != 0:
-        err = (proc.stderr or proc.stdout or "").strip()
-        die(f"or (llm) failed{(': ' + err) if err else ''}")
-    return proc.stdout
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False, encoding="utf-8") as tmp:
+        tmp.write(content)
+        tmp_path = tmp.name
+    try:
+        args = ["llm", user, "-m", model, "-s", system, "-f", tmp_path]
+        if style_path is not None:
+            args += ["--sf", str(style_path)]
+        proc = subprocess.run(args, capture_output=True, text=True)
+        if proc.returncode != 0:
+            err = (proc.stderr or proc.stdout or "").strip()
+            die(f"or (llm) failed{(': ' + err) if err else ''}")
+        return proc.stdout
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)
 
 
 def write_log(
@@ -288,20 +257,18 @@ def write_log(
     model: str,
     system: str,
     user: str,
+    content: str,
     style_path: Path | None,
-    files: list[Path],
 ) -> None:
     chunks = [f"Backend: {backend}\nModel: {model}\n", "=== SYSTEM PROMPT ===", system, ""]
     if style_path is not None and backend.startswith("or"):
         chunks += ["=== STYLE FRAGMENT ===", style_path.read_text(encoding="utf-8"), ""]
-    chunks += ["=== USER PROMPT ===", user, ""]
-    for f in files:
-        chunks += [f"=== FILE: {f.name} ===", f.read_text(encoding="utf-8"), ""]
+    chunks += ["=== USER PROMPT ===", user, "", "=== CONTENT ===", content, ""]
     log_file.write_text("\n".join(chunks) + "\n", encoding="utf-8")
     ok(f"wrote log {log_file}")
 
 
-# ── execute ─────────────────────────────────────────────────────────────────
+# ── run opts / execute ─────────────────────────────────────────────────────
 
 
 @dataclass
@@ -313,12 +280,15 @@ class RunOpts:
     log: bool = False
 
 
-LAST_OUTPUT: Path | None = None
-
-
-def execute_skill(skill: str, files: list[Path], opts: RunOpts) -> Path:
-    global LAST_OUTPUT
-    tpl_path = skill_path(skill)
+def execute_skill(
+    skill: str,
+    content: str,
+    *,
+    label: str,
+    sidecar_base: Path,
+    opts: RunOpts,
+) -> tuple[str, Path]:
+    tpl_path = resolve_skill_path(skill)
     tpl = parse_template(tpl_path, skill)
     if not tpl.prompt:
         die(f"skill has no prompt body: {tpl_path}")
@@ -331,7 +301,7 @@ def execute_skill(skill: str, files: list[Path], opts: RunOpts) -> Path:
     if style_path is not None and not style_path.is_file():
         die(f"style file not found: {style_path}")
 
-    out = output_path(files[0], tpl.suffix)
+    out = sidecar_path(sidecar_base, tpl.suffix)
     user = user_prompt(opts.extra)
     system = tpl.prompt
 
@@ -346,12 +316,12 @@ def execute_skill(skill: str, files: list[Path], opts: RunOpts) -> Path:
                 model=model_label,
                 system=system,
                 user=user,
+                content=content,
                 style_path=None,
-                files=files,
             )
         ok(f"{skill} [claude:{model_label}] → {out}")
         with spin(f"running {skill} via claude"):
-            result = run_claude(system, user, opts.model or None, files)
+            result = run_claude(system, user, opts.model or None, content, label)
     else:
         model = opts.model or tpl.model
         if not model.startswith("openrouter/"):
@@ -363,76 +333,38 @@ def execute_skill(skill: str, files: list[Path], opts: RunOpts) -> Path:
                 model=model,
                 system=system,
                 user=user,
+                content=content,
                 style_path=style_path,
-                files=files,
             )
         ok(f"{skill} [or:{model}] → {out}")
         with spin(f"running {skill} via llm"):
-            result = run_via_llm(system, user, model, style_path, files)
+            result = run_via_llm(system, user, model, style_path, content)
 
     try:
         out.write_text(result, encoding="utf-8")
     except OSError:
         out.unlink(missing_ok=True)
         raise
-    LAST_OUTPUT = out
     ok(f"wrote {out}")
-    return out
+    return result, out
 
 
-# ── interactive pick ────────────────────────────────────────────────────────
+# ── input assembly ──────────────────────────────────────────────────────────
 
 
-def pick_skill(for_file: Path) -> str:
-    names = skill_names()
-    if not names:
-        die("no skills found in any skill dir")
-    if not sys.stdin.isatty():
-        die("no skill given and no interactive terminal to pick one")
-    say(faint(FOOTER_HINTS))
-    picked = filter_choose(
-        names,
-        header=f"skill for {for_file.name}",
-        placeholder="filter skills…",
-    )
-    if not picked:
-        raise SystemExit(0)
-    return picked
+@dataclass
+class ParsedArgs:
+    opts: RunOpts
+    skills: list[str]
+    file_flag: bool = False
+    file_path: Path | None = None
 
 
-# ── list ────────────────────────────────────────────────────────────────────
-
-
-def cmd_list(*, verbose: bool = False) -> None:
-    paths = iter_skill_paths()
-    if not paths:
-        die("no skills found in any skill dir")
-    names = sorted(paths)
-    if not verbose and not sys.stdout.isatty():
-        print("\n".join(names))
-        return
-
-    # Header + scrollable list: name column, muted description.
-    name_w = min(max(len(n) for n in names), 28)
-    for name in names:
-        tpl = parse_template(paths[name], name)
-        desc = short_description(tpl.description) if tpl.description else ""
-        if sys.stdout.isatty():
-            pad = " " * (name_w - len(name))
-            if desc:
-                print(f"{strong(name)}{pad}  {faint(desc)}")
-            else:
-                print(strong(name))
-        else:
-            print(f"{name}\t{desc}" if desc else name)
-
-
-# ── arg parsing helpers ─────────────────────────────────────────────────────
-
-
-def parse_run_flags(argv: list[str]) -> tuple[RunOpts, list[str]]:
+def parse_argv(argv: list[str]) -> ParsedArgs:
     opts = RunOpts()
-    pos: list[str] = []
+    skills: list[str] = []
+    file_flag = False
+    file_path: Path | None = None
     i = 0
     while i < len(argv):
         a = argv[i]
@@ -452,210 +384,184 @@ def parse_run_flags(argv: list[str]) -> tuple[RunOpts, list[str]]:
         elif a in ("-l", "--log"):
             opts.log = True
             i += 1
+        elif a in ("-f", "--file"):
+            file_flag = True
+            if i + 1 < len(argv) and not argv[i + 1].startswith("-"):
+                file_path = Path(argv[i + 1])
+                i += 2
+            else:
+                i += 1
         elif a == "--":
-            pos.extend(argv[i + 1 :])
+            skills.extend(argv[i + 1 :])
             break
         elif a.startswith("-"):
             die(f"unknown flag: {a} (see 'skill -h')")
         else:
-            pos.append(a)
+            skills.append(a)
             i += 1
-    return opts, pos
+    return ParsedArgs(opts=opts, skills=skills, file_flag=file_flag, file_path=file_path)
 
 
-def resolve_skill_and_files(pos: list[str]) -> tuple[str, list[Path]]:
-    if not pos:
-        die("no file given (see 'skill -h')")
-    if Path(pos[0]).is_file():
-        skill = ""
-        files = [Path(p) for p in pos]
+def stdin_available() -> bool:
+    return not sys.stdin.isatty()
+
+
+def read_stdin() -> str:
+    if not stdin_available():
+        return ""
+    data = sys.stdin.read()
+    return data if data is not None else ""
+
+
+def pick_skill_name(header: str = "skill") -> str:
+    names = skill_names()
+    if not names:
+        die("no skills found in any skill dir")
+    if not sys.stderr.isatty():
+        die("no skill given and no interactive terminal to pick one")
+    say(faint(FOOTER_HINTS))
+    picked = filter_choose(names, header=header, placeholder="filter skills…")
+    if not picked:
+        raise SystemExit(0)
+    return picked
+
+
+def resolve_file_path(parsed: ParsedArgs) -> Path | None:
+    if parsed.file_path is not None:
+        if not parsed.file_path.is_file():
+            die(f"file not found: {parsed.file_path}")
+        return parsed.file_path.resolve()
+    if parsed.file_flag:
+        if not sys.stderr.isatty():
+            die("-f needs an interactive terminal for the file picker")
+        say(faint(FOOTER_HINTS))
+        picked = pick_file(header="pick a file to append")
+        if picked is None:
+            raise SystemExit(0)
+        if not picked.is_file():
+            die(f"file not found: {picked}")
+        return picked.resolve()
+    return None
+
+
+def assemble_input(parsed: ParsedArgs, skills: list[str]) -> tuple[str, Path | None]:
+    """Return (content, known_path_for_sidecars)."""
+    parts: list[str] = []
+    known: Path | None = None
+
+    stdin_text = read_stdin()
+    if stdin_text:
+        parts.append(stdin_text.rstrip("\n"))
+
+    file_path = resolve_file_path(parsed)
+    if file_path is not None:
+        parts.append(file_path.read_text(encoding="utf-8").rstrip("\n"))
+        known = file_path
+
+    if not parts:
+        if not sys.stderr.isatty():
+            die("no input: pipe stdin, pass -f, or run interactively")
+        skill_hint = ", ".join(skills) if skills else "skill"
+        pasted = multiline_write(
+            header=f"input for {skill_hint}",
+            placeholder="Paste text, then submit…",
+        )
+        if pasted is None:
+            raise SystemExit(0)
+        parts.append(pasted.rstrip("\n"))
+
+    content = "\n\n".join(p for p in parts if p)
+    if not content.strip():
+        die("empty input")
+    return content, known
+
+
+def run_pipeline(parsed: ParsedArgs) -> str:
+    skills = [s for s in parsed.skills if s not in RESERVED]
+    if not skills:
+        skills = [pick_skill_name()]
+
+    content, known_path = assemble_input(parsed, skills)
+    label = known_path.name if known_path else "input"
+
+    if known_path is not None:
+        sidecar_base = known_path
     else:
-        skill = pos[0]
-        files = [Path(p) for p in pos[1:]]
-    if not files:
-        die("no file given (see 'skill -h')")
-    for f in files:
-        if not f.is_file():
-            die(f"file not found: {f}")
-    if not skill:
-        skill = pick_skill(files[0])
-    return skill, files
+        sidecar_base = dated_base()
+
+    result = content
+    for skill in skills:
+        result, sidecar_base = execute_skill(
+            skill,
+            result,
+            label=label,
+            sidecar_base=sidecar_base,
+            opts=parsed.opts,
+        )
+        label = sidecar_base.name
+
+    return result
 
 
-def run_stage_args(argv: list[str]) -> Path:
-    opts, pos = parse_run_flags(argv)
-    skill, files = resolve_skill_and_files(pos)
-    return execute_skill(skill, files, opts)
+# ── list / help ─────────────────────────────────────────────────────────────
 
 
-def plan_stage_output(argv: list[str]) -> Path:
-    """Dry-run: compute the output path a stage would write."""
-    _opts, pos = parse_run_flags(argv)
-    if len(pos) < 2:
-        die("a chain LLM stage needs a named skill and input artifact")
-    skill, input_path = pos[0], Path(pos[-1])
-    if Path(skill).is_file():
-        die("a chain LLM stage needs a named skill")
-    tpl = parse_template(skill_path(skill), skill)
-    return output_path(input_path, tpl.suffix)
-
-
-# ── chain ───────────────────────────────────────────────────────────────────
-
-
-def confirm_delivery(artifact: Path, kind: str) -> None:
-    say(f"Delivery  {kind}: {artifact}")
-    if not sys.stdin.isatty():
-        die("telegram delivery needs a terminal confirmation (or pass --yes)")
-    if not ui.confirm(f"Send this {kind} to Telegram?", default=False):
-        die("delivery cancelled")
-
-
-def cmd_chain(argv: list[str]) -> None:
-    chain_yes = False
-    chain_dry = False
-    while argv and argv[0] in ("--yes", "--dry-run"):
-        if argv[0] == "--yes":
-            chain_yes = True
+def cmd_list(*, verbose: bool = False) -> None:
+    paths = iter_skill_paths()
+    if not paths:
+        die("no skills found in any skill dir")
+    names = sorted(paths)
+    if not verbose and not sys.stdout.isatty():
+        print("\n".join(names))
+        return
+    name_w = min(max(len(n) for n in names), 28)
+    for name in names:
+        tpl = parse_template(paths[name], name)
+        desc = short_description(tpl.description) if tpl.description else ""
+        if sys.stdout.isatty():
+            pad = " " * (name_w - len(name))
+            print(f"{strong(name)}{pad}  {faint(desc)}" if desc else strong(name))
         else:
-            chain_dry = True
-        argv = argv[1:]
-
-    if "--then" in argv:
-        cut = argv.index("--then")
-        initial, rest = argv[:cut], argv[cut:]
-    else:
-        initial, rest = argv, []
-
-    if not initial:
-        die("chain needs an initial skill and file")
-
-    if chain_dry:
-        say(f"Plan      llm {' '.join(initial)}")
-        artifact = plan_stage_output(initial)
-        say(f"Artifact  {artifact}")
-    else:
-        artifact = run_stage_args(initial)
-    artifact_kind = "text"
-
-    while rest:
-        if rest[0] != "--then":
-            die("expected --then before the next chain stage")
-        rest = rest[1:]
-        if "--then" in rest:
-            cut = rest.index("--then")
-            stage, rest = rest[:cut], rest[cut:]
-        else:
-            stage, rest = rest, []
-        if not stage:
-            die("--then needs a stage")
-
-        kind = stage[0]
-        if kind == "llm":
-            if len(stage) < 2:
-                die("llm stage needs a skill")
-            stage_argv = stage[1:] + [str(artifact)]
-            if chain_dry:
-                say(f"Plan      {' '.join(stage)} {artifact}")
-                artifact = plan_stage_output(stage_argv)
-                say(f"Artifact  {artifact}")
-            else:
-                artifact = run_stage_args(stage_argv)
-                ok(f"chain artifact {artifact}")
-        elif kind == "text-to-speech":
-            if artifact_kind != "text":
-                die(f"text-to-speech needs text input, got {artifact}")
-            if chain_dry:
-                say(f"Plan      text-to-speech {' '.join(stage[1:])} {artifact}".strip())
-                artifact_kind = "audio"
-            else:
-                require_cmd("text-to-speech")
-                proc = subprocess.run(
-                    ["text-to-speech", "--print-output", str(artifact), *stage[1:]],
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                if proc.returncode != 0:
-                    die((proc.stderr or "text-to-speech failed").strip())
-                artifact = Path(proc.stdout.strip())
-                if not artifact.is_file():
-                    die("text-to-speech did not produce an audio file")
-                artifact_kind = "audio"
-                ok(f"chain artifact {artifact}")
-        elif kind == "telegram-send":
-            if chain_dry:
-                say(f"Plan      telegram-send {' '.join(stage[1:])} {artifact} ({artifact_kind})".strip())
-                if rest:
-                    die("telegram-send must be the final chain stage")
-                continue
-            if rest:
-                die("telegram-send must be the final chain stage")
-            require_cmd("telegram-send")
-            if artifact_kind == "audio":
-                delivery_kind = "audio"
-                delivery_args = ["--voice", str(artifact), *stage[1:]]
-            else:
-                delivery_kind = "text"
-                delivery_args = ["-f", str(artifact), *stage[1:]]
-            if not chain_yes:
-                confirm_delivery(artifact, delivery_kind)
-            subprocess.run(["telegram-send", *delivery_args], check=True)
-        else:
-            die(f"unsupported chain stage: {kind} (use llm, text-to-speech, or telegram-send)")
-
-
-# ── CLI entry ───────────────────────────────────────────────────────────────
+            print(f"{name}\t{desc}" if desc else name)
 
 
 HELP = """\
 Usage:
-  skill [opts] <skill> <file>...   run a named skill on one or more files
-  skill [opts] <file>...           fuzzy-pick a skill, then run it
-  skill list [-v]                  list available skills
-  skill chain [--yes] [--dry-run] <skill> <file> --then <stage>...
+  skill                              multiline input, pick skill
+  skill <skill>...                   multiline input (or stdin / -f)
+  skill -f                           pick file, pick skill
+  skill -f <file>                    file input, pick skill
+  skill <skill> -f <file>            run skill on file
+  skill -f <file> <skill>...         run skill chain on file
+  skill list [-v]                    list skills
+
+  cat doc.md | skill rephrase
+  cat doc.md | skill rephrase writing
+  cat doc.md | skill rephrase | skill writing
+  cat doc.md | skill rephrase -f       append picked file to stdin
+  cat doc.md | skill -f                append file, pick skill
 
 Options:
-  --via claude|or|llm   backend (default: claude; `or`/`llm` = llm CLI)
+  -f, --file [PATH]     append file contents (picker when PATH omitted)
+  --via claude|or|llm   backend (default: claude)
   -m, --model NAME      model override
-  -s, --style PATH      style override (default: phrasing/SKILL.md)
-  -a, --add TEXT        extra instruction appended to the user prompt (repeatable)
-  -l, --log             write a .log sidecar with the exact prompt and model
+  -s, --style PATH      style override
+  -a, --add TEXT        extra user instruction (repeatable)
+  -l, --log             write .log sidecar with prompt details
 
-The skill's SKILL.md body is the system prompt; a default instruction plus any
---add text is the user prompt; the file is attached. Skills are discovered as
-<root>/<name>/SKILL.md under ~/.config/skills and the soilytix claude-plugin
-general/engineering dirs (override with MAURICE_SKILL_DIRS). Output is written
-next to the file as <name>.<skill>.<ext>.
-
-Chain stages: llm <skill>, text-to-speech, telegram-send.
-Telegram delivery asks for confirmation unless chain --yes is given.
-
-  [Enter] run   [/] filter skills   [?] help   [q] quit
+Output: final result on stdout; every stage writes a sidecar next to the
+input file or as YYYY-mm-dd HH_mm <skill>.md when no file is known.
 """
-
-
-def build_parser() -> ui.BrandedArgumentParser:
-    return ui.parser(
-        prog="skill",
-        usage="skill [opts] <skill> <file>... | <file>... | list | chain ...",
-        description="Run a SKILL.md on a file through claude or the llm CLI.",
-        banner_command="skill",
-        banner_subtitle="run a skill on a file",
-        add_help=False,
-    )
 
 
 def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
 
     if not argv or argv[0] in ("-h", "--help"):
-        p = build_parser()
-        # Prefer our hand-rolled help (richer than argparse for this CLI shape).
         if sys.stdout.isatty() and ui.should_show_banner(sys.stdout):
             print(ui.banner_text(stream=sys.stdout))
             print(f"{accent('›')} {strong('skill')}")
-            print(faint("  run a skill on a file"))
+            print(faint("  run skills on text"))
             print(ui.rule())
         print(HELP, end="")
         return
@@ -665,13 +571,11 @@ def main(argv: list[str] | None = None) -> None:
         cmd_list(verbose=verbose)
         return
 
-    if argv[0] == "chain":
-        cmd_chain(argv[1:])
-        return
-
-    # Flags may precede a bare `list` only when not using the list subcommand —
-    # the shell form is `skill list`; keep that.
-    run_stage_args(argv)
+    parsed = parse_argv(argv)
+    result = run_pipeline(parsed)
+    sys.stdout.write(result)
+    if result and not result.endswith("\n"):
+        sys.stdout.write("\n")
 
 
 if __name__ == "__main__":

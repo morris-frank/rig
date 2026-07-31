@@ -301,8 +301,6 @@ def choose(
         return None
     if len(options) == 1:
         return options[0]
-    if not sys.stdin.isatty():
-        return None
     if _can_gum():
         args = [GUM_BIN, "choose"]
         if header:
@@ -318,6 +316,8 @@ def choose(
         if proc.returncode != 0:
             return None
         return proc.stdout.strip() or None
+    if not sys.stderr.isatty():
+        return None
     # Fallback: numbered list on stderr, pick from /dev/tty
     if header:
         say(header)
@@ -347,8 +347,6 @@ def filter_choose(
         return None
     if len(options) == 1:
         return options[0]
-    if not sys.stdin.isatty():
-        return None
     if _can_gum():
         args = [GUM_BIN, "filter", "--placeholder", placeholder]
         if header:
@@ -364,6 +362,47 @@ def filter_choose(
             return None
         return proc.stdout.strip() or None
     return choose(options, header=header)
+
+
+def pick_file(*, header: str | None = None, cwd: Path | None = None) -> Path | None:
+    """fzf-style file picker (gum file). Returns None if cancelled."""
+    if not sys.stderr.isatty():
+        return None
+    if _can_gum():
+        args = [GUM_BIN, "file", "--file"]
+        if header:
+            args += ["--header", header]
+        start = str(cwd or Path.cwd())
+        proc = subprocess.run(
+            args + [start],
+            capture_output=True,
+            text=True,
+            env=_gum_env(),
+        )
+        if proc.returncode != 0:
+            return None
+        picked = proc.stdout.strip()
+        return Path(picked) if picked else None
+    die("file picker requires gum on an interactive terminal")
+
+
+def multiline_write(
+    *,
+    header: str | None = None,
+    placeholder: str = "Paste text, then submit…",
+) -> str | None:
+    """Multiline paste field (gum write). Returns None if cancelled."""
+    if not sys.stderr.isatty():
+        return None
+    if _can_gum():
+        args = [GUM_BIN, "write", "--placeholder", placeholder, "--height", "12"]
+        if header:
+            args += ["--header", header]
+        proc = subprocess.run(args, capture_output=True, text=True, env=_gum_env())
+        if proc.returncode != 0:
+            return None
+        return proc.stdout
+    die("multiline input requires gum on an interactive terminal")
 
 
 @contextmanager

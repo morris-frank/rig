@@ -27,16 +27,15 @@ maurice init              # clone repo and apply all symlinks
 maurice commit            # auto-stage, generate a Conventional Commit message via `llm`, commit, push — `m c`
 maurice status            # fzf-pick a repo under ~/code/<owner>/ and cd into it — `m s`
 
-# Run a skill on a file (skill body = system prompt, file attached)
-# `maurice llm` delegates to `skill` (skill.py; skill.sh is the shell twin)
-skill writing file.md                         # run via local `claude -p` (default), write file.writing.md
-skill --via llm writing file.md               # run via the `llm` CLI (OpenRouter/Gemini) instead
-skill meeting-insights notes.md -a "Treat Maurice as the primary speaker"
-skill file.md                                 # fuzzy-pick a skill, then run it
-skill list                                    # list available skills (TTY: name + description)
-skill chain voice-brief notes.md --then llm phrasing --then text-to-speech --provider gemini --voice Kore --then telegram-send
-skill chain architecture-decision-record proposal.md --then llm soilytix-document
-maurice llm …                                 # same as skill …
+# Run a skill on text (skill body = system prompt; stdout + sidecars)
+skill                                      # multiline input, pick skill
+skill phrasing                             # multiline input
+skill phrasing -f myfile.md                # file input
+skill -f myfile.md phrasing writing        # multi-skill chain on a file
+skill list                                 # list skills (TTY: name + description)
+cat notes.md | skill phrasing              # pipe-friendly
+cat notes.md | skill phrasing writing      # positional skills = in-process chain
+cat notes.md | skill phrasing | skill writing   # pipe chain (separate sidecars each)
 
 # Speak a text file (see "text-to-speech" below)
 text-to-speech brief.txt                                  # default provider, one voice
@@ -95,15 +94,13 @@ The suite is reached through `maurice`, not invoked directly: `maurice commit`/`
 
 Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file; `maurice cowork` / `maurice claude` will pick it up automatically.
 
-### skill / llm skills
+### skill
 
-`skill` (`home/.local/bin/skill.py`, with a verbatim shell twin in `skill.sh`) runs a **skill** on a file through one of two backends. `maurice llm` is a thin `exec` into `skill`. The skill's `SKILL.md` body is used as the **system prompt**; the user prompt is a fixed default instruction (roughly "apply the skill to the provided file content") plus any `-a`/`--add` text (repeatable, joined with blank lines); the file is attached.
+`skill` (`home/.local/bin/skill.py`, shell twin `skill.sh`) runs one or more **skills** on text through claude or the `llm` CLI. Positional skill names form an in-process chain; piping between `skill` invocations chains across processes. Input comes from stdin, `-f` / `--file` (append; bare `-f` opens a file picker), or a multiline paste field when neither is present. Missing skill names open a fuzzy skill picker.
 
-Two backends, selected by precedence built-in default → frontmatter `backend:` → `--via`/`-b` flag: **`claude`** (the default, overridable via `MAURICE_LLM_BACKEND`) runs the local `claude -p` with the skill body in `--append-system-prompt` and the user turn + file content piped on stdin; **`or`** / **`llm`** (aliases) run the `llm` CLI (OpenRouter/Gemini etc.) with the skill body as the system prompt (`-s`), the file as a fragment (`-f`), and the user prompt as the positional arg. `-m`/`--model` overrides the model; the `or` backend otherwise uses the frontmatter `model:` (default `gemini`, overridable via `MAURICE_LLM_MODEL`) while the claude backend uses claude's configured default.
+Output: **stdout** carries the final result only; **every stage** writes a sidecar. With a known `-f` path, sidecars accumulate on the stem (`myfile.md` → `myfile.phrasing.md` → `myfile.phrasing.writing.md`). Without a file, the first sidecar is `YYYY-mm-dd HH_mm <skill>.md` in cwd, then suffixes accumulate.
 
-Skills are discovered as `<root>/<name>/SKILL.md` across three roots searched in priority order (first match wins on name collisions): `~/.config/skills` (this repo's `home/.config/skills`), `~/code/soilytix/claude-plugin/general/skills`, and `~/code/soilytix/claude-plugin/engineering/skills`. Override the root list with `MAURICE_SKILL_DIRS` (colon-separated). Frontmatter keys `model:`, `style:`, `suffix:`, and `backend:` are honored; skill-specific keys (`name`, `description`, `group`) are ignored for prompting (Python `skill list` surfaces `description` on a TTY). `style:` resolves against `~/.config/llm-prompts/styles/` (a name, with or without `.md`) or an absolute/`~` path; for the `or` backend it becomes an extra `--sf` system fragment, and for the claude backend its contents are folded onto the end of the system prompt. Output is written next to the file as `<stem>.<suffix>.<ext>` (suffix defaults to the skill name); `skill <file>` fuzzy-picks a skill via `gum filter` first; `skill list` lists skills.
-
-`skill chain` composes retained artifacts in one invocation: its initial stage is a normal `<skill> <file>` call and later stages are separated by `--then`. The supported stages are `llm <skill>`, `text-to-speech`, and terminal `telegram-send`; each consumes the preceding artifact. `text-to-speech` produces an audio artifact and a following Telegram stage sends it as a voice message; text artifacts are sent as ordinary Telegram text. Telegram delivery requires confirmation unless the chain starts with `--yes`. `--dry-run` prints the intended stages and makes no model, TTS, or Telegram calls. Both `skill.py` and `skill.sh` strip to the same link name `skill` under `~/.local/bin/`; apply links the Python one last (preferred).
+The skill's `SKILL.md` body is the **system prompt**; the user prompt is a fixed default instruction plus any `-a`/`--add` text. Backends: **`claude`** (default, `MAURICE_LLM_BACKEND`) or **`or`** / **`llm`** (OpenRouter via the `llm` CLI). Skills are discovered as `<root>/<name>/SKILL.md` under `~/.config/skills` and the soilytix claude-plugin general/engineering dirs (`MAURICE_SKILL_DIRS` overrides). Frontmatter keys `model:`, `style:`, `suffix:`, `backend:` are honored.
 
 ### text-to-speech
 

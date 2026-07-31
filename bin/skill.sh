@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# skill — run a skill (SKILL.md) on a file through claude or the llm CLI
+# skill — run SKILL.md prompts on text; pipe-friendly, multi-skill chains
 set -euo pipefail
 
 resolve_script_dir() {
@@ -23,12 +23,12 @@ LLM_BACKEND_DEFAULT="${MAURICE_LLM_BACKEND:-claude}"
 LLM_STYLE_DEFAULT="${MAURICE_LLM_STYLE:-/Users/mfr/code/soilytix/claude-plugin/general/skills/phrasing/SKILL.md}"
 LLM_INSTRUCTION_DEFAULT="Apply the skill given in your system instructions to the provided file content. Return only the result, with no preamble or commentary."
 
+SKILL_LAST_SIDECAR=""
+SKILL_FOOTER_HINTS='[Enter]select  [/]filter  [Esc]cancel'
+
 llm_styles_dir() { printf '%s\n' "$LLM_DIR/styles"; }
 
-# Roots searched for skills, in priority order (first match wins on name
-# collisions). Each holds <name>/SKILL.md subdirectories. Override with
-# MAURICE_SKILL_DIRS (colon-separated).
-llm_skill_dirs() {
+skill_dirs() {
   if [[ -n "${MAURICE_SKILL_DIRS:-}" ]]; then
     printf '%s\n' "${MAURICE_SKILL_DIRS//:/$'\n'}"
     return 0
@@ -39,9 +39,7 @@ llm_skill_dirs() {
     "$HOME/code/soilytix/claude-plugin/engineering/skills"
 }
 
-llm_skill_names() {
-  # Emit each skill's name (the directory holding its SKILL.md) across all
-  # roots, sorted and de-duplicated.
+skill_names() {
   local dir sub name
   {
     while IFS= read -r dir; do
@@ -51,25 +49,22 @@ llm_skill_names() {
         name="$(basename "$sub")"
         printf '%s\n' "$name"
       done
-    done < <(llm_skill_dirs)
+    done < <(skill_dirs)
   } | sort -u
 }
 
-llm_skill_path() {
-  # Resolve a skill name to its SKILL.md, first matching root wins.
+skill_path_for() {
   local name="$1" dir
   while IFS= read -r dir; do
     if [[ -f "$dir/$name/SKILL.md" ]]; then
       printf '%s\n' "$dir/$name/SKILL.md"
       return 0
     fi
-  done < <(llm_skill_dirs)
+  done < <(skill_dirs)
   return 1
 }
 
 llm_resolve_style() {
-  # Resolve a style directive to a path: absolute/~ used as-is, otherwise
-  # looked up (with or without .md) under the styles dir.
   local style="$1" dir cand
   [[ -n "$style" ]] || return 0
   case "$style" in
@@ -83,11 +78,6 @@ llm_resolve_style() {
   printf '%s\n' "$dir/$style"
 }
 
-# Parse a skill's SKILL.md into LLM_TPL_MODEL / LLM_TPL_STYLE / LLM_TPL_SUFFIX /
-# LLM_TPL_BACKEND / LLM_TPL_PROMPT. The leading `---` frontmatter block may set
-# key: value directives (model, style, suffix, backend); any other keys (name,
-# description, group) are ignored. Everything after the frontmatter is the
-# prompt body, which becomes the model's system prompt.
 llm_parse_template() {
   local file="$1" template="$2"
   LLM_TPL_MODEL="$LLM_MODEL_DEFAULT"
@@ -96,8 +86,6 @@ llm_parse_template() {
   LLM_TPL_BACKEND=""
   LLM_TPL_PROMPT=""
 
-  # A leading `---` opens an optional frontmatter block of key: value
-  # directives; everything after it (or the whole file, if absent) is the prompt.
   local line in_fm=false first=true key val
   while IFS= read -r line || [[ -n "$line" ]]; do
     if $first; then
@@ -126,103 +114,156 @@ llm_parse_template() {
     fi
     LLM_TPL_PROMPT+="$line"$'\n'
   done <"$file"
-
-  # Trim trailing whitespace/newlines from the prompt.
   LLM_TPL_PROMPT="${LLM_TPL_PROMPT%"${LLM_TPL_PROMPT##*[![:space:]]}"}"
 }
 
-llm_output_path() {
-  # myfile.md + suffix rephrase -> myfile.rephrase.md ; no extension -> myfile.rephrase
-  local file="$1" suffix="$2" dir base stem ext out_path
-  dir="$(dirname "$file")"
-  base="$(basename "$file")"
+unique_path() {
+  local path="$1"
+  [[ ! -e "$path" ]] && { printf '%s\n' "$path"; return 0; }
+  local dir base stem ext i=1
+  dir="$(dirname "$path")"
+  base="$(basename "$path")"
   if [[ "$base" == *.* ]]; then
     stem="${base%.*}"
     ext="${base##*.}"
-    out_path="$dir/$stem.$suffix.$ext"
+    while [[ -e "$dir/$stem.$i.$ext" ]]; do ((i++)); done
+    printf '%s\n' "$dir/$stem.$i.$ext"
   else
-    out_path="$dir/$base.$suffix"
+    while [[ -e "$dir/$base.$i" ]]; do ((i++)); done
+    printf '%s\n' "$dir/$base.$i"
   fi
+}
 
-  if [[ -e "$out_path" ]]; then
-    local i=1
-    while [[ -e "$out_path" ]]; do
-      if [[ "$base" == *.* ]]; then
-        out_path="$dir/$stem.$suffix.$i.$ext"
-      else
-        out_path="$dir/$base.$suffix.$i"
-      fi
-      ((i++))
-    done
+dated_base() {
+  local stamp
+  stamp="$(date '+%Y-%m-%d %H_%M')"
+  printf '%s\n' "$(pwd)/$stamp.md"
+}
+
+sidecar_path() {
+  local base="$1" suffix="$2" dir stem ext out
+  dir="$(dirname "$base")"
+  base="$(basename "$base")"
+  if [[ "$base" != *.* ]]; then
+    out="$dir/$base.$suffix"
+    unique_path "$out"
+    return
   fi
+  stem="${base%.*}"
+  ext="${base##*.}"
+  if [[ "$stem" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}\ [0-9]{2}_[0-9]{2}$ ]]; then
+    out="$dir/$stem $suffix.$ext"
+  else
+    out="$dir/$stem.$suffix.$ext"
+  fi
+  unique_path "$out"
+}
 
-  printf '%s\n' "$out_path"
+stdin_available() {
+  [[ ! -t 0 ]]
+}
+
+read_stdin_if_piped() {
+  if stdin_available; then
+    cat
+  fi
+}
+
+pick_skill() {
+  local header="${1:-skill}" names picked
+  names="$(skill_names)"
+  [[ -n "$names" ]] || die "no skills found in any skill dir"
+  [[ -t 2 ]] || die "no skill given and no interactive terminal to pick one"
+  say "$SKILL_FOOTER_HINTS"
+  picked="$(cli_gum filter --placeholder 'filter skills…' --header "$header" <<<"$names")" || exit 0
+  [[ -n "$picked" ]] || exit 0
+  printf '%s\n' "$picked"
+}
+
+pick_file_path() {
+  local header="${1:-pick a file to append}" picked
+  [[ -t 2 ]] || die "-f needs an interactive terminal for the file picker"
+  say "$SKILL_FOOTER_HINTS"
+  picked="$(cli_gum file --file --header "$header" .)" || exit 0
+  [[ -n "$picked" ]] || exit 0
+  [[ -f "$picked" ]] || die "file not found: $picked"
+  printf '%s\n' "$picked"
+}
+
+multiline_input() {
+  local header="${1:-input}" text
+  [[ -t 2 ]] || die "no input: pipe stdin, pass -f, or run interactively"
+  text="$(cli_gum write --height 12 --placeholder 'Paste text, then submit…' --header "$header")" || exit 0
+  [[ -n "$text" ]] || die "empty input"
+  printf '%s' "$text"
+}
+
+concat_parts() {
+  local -a parts=("$@")
+  local out="" part
+  for part in "${parts[@]}"; do
+    [[ -n "$part" ]] || continue
+    if [[ -n "$out" ]]; then
+      out+=$'\n\n'"$part"
+    else
+      out="$part"
+    fi
+  done
+  [[ -n "$out" ]] || die "empty input"
+  printf '%s' "$out"
 }
 
 llm_user_prompt() {
-  # The user turn: the default instruction plus any --add additions.
   local extra="$1" prompt="$LLM_INSTRUCTION_DEFAULT"
   [[ -n "$extra" ]] && prompt+=$'\n\n'"$extra"
   printf '%s' "$prompt"
 }
 
-llm_run_claude() {
-  # Run the skill through the local `claude -p`: the skill body is appended to
-  # claude's system prompt; the user turn + file content are piped on stdin.
-  local system="$1" user="$2" model="$3"
-  shift 3
-  local -a files=("$@")
+llm_run_claude_content() {
+  local system="$1" user="$2" model="$3" content="$4" label="$5"
   local -a args=(-p --append-system-prompt "$system")
   [[ -n "$model" ]] && args+=(--model "$model")
   {
     printf -- '%s\n\n' "$user"
-    for f in "${files[@]}"; do
-      printf -- '--- FILE: %s ---\n' "$(basename "$f")"
-      cat "$f"
-      printf '\n\n'
-    done
+    printf -- '--- FILE: %s ---\n' "$label"
+    printf -- '%s\n\n' "$content"
   } | claude "${args[@]}"
 }
 
-llm_run_via_llm() {
-  # Run the skill through the `llm` CLI (OpenRouter/Gemini etc.): the skill body
-  # is the system prompt (-s), the file is attached as a fragment (-f), and an
-  # optional style file is added as a further system fragment (--sf).
-  local system="$1" user="$2" model="$3" style_path="$4"
-  shift 4
-  local -a files=("$@")
-  local -a args=("$user" -m "$model" -s "$system")
+llm_run_via_llm_content() {
+  local system="$1" user="$2" model="$3" style_path="$4" content="$5"
+  local tmp args=()
+  tmp="$(mktemp "${TMPDIR:-/tmp}/skill.XXXXXX")"
+  printf '%s' "$content" >"$tmp"
+  args=("$user" -m "$model" -s "$system" -f "$tmp")
   [[ -n "$style_path" ]] && args+=(--sf "$style_path")
-  for f in "${files[@]}"; do
-    args+=(-f "$f")
-  done
   llm "${args[@]}"
+  rm -f "$tmp"
 }
 
-LLM_LAST_OUTPUT=""
-
-llm_execute_skill() {
-  local skill="$1" flag_backend="$2" flag_model="$3" flag_style="$4" extra="$5" flag_log="$6"
-  shift 6
-  local -a files=("$@")
+execute_skill_content() {
+  local skill="$1" content="$2" label="$3" sidecar_base="$4"
+  local flag_backend="$5" flag_model="$6" flag_style="$7" extra="$8" flag_log="$9"
+  shift 9
 
   local tpl_path
-  tpl_path="$(llm_skill_path "$skill")" || die "unknown skill: $skill (try 'skill list')"
+  tpl_path="$(skill_path_for "$skill")" || die "unknown skill: $skill (try 'skill list')"
 
   local LLM_TPL_MODEL LLM_TPL_STYLE LLM_TPL_SUFFIX LLM_TPL_BACKEND LLM_TPL_PROMPT
   llm_parse_template "$tpl_path" "$skill"
   [[ -n "$LLM_TPL_PROMPT" ]] || die "skill has no prompt body: $tpl_path"
 
-  # Backend: built-in default -> frontmatter -> CLI flag.
   local backend="$LLM_BACKEND_DEFAULT"
   [[ -n "$LLM_TPL_BACKEND" ]] && backend="$LLM_TPL_BACKEND"
   [[ -n "$flag_backend" ]] && backend="$flag_backend"
   case "$backend" in
-    claude | or) ;;
-    *) die "unknown backend: $backend (use 'claude' or 'or')" ;;
+    claude | or | llm)
+      [[ "$backend" == llm ]] && backend=or
+      ;;
+    *) die "unknown backend: $backend (use 'claude' or 'or'/'llm')" ;;
   esac
 
-  if [[ "$backend" == "or" ]]; then
+  if [[ "$backend" == or ]]; then
     require_cmd llm
   else
     require_cmd "$backend"
@@ -238,39 +279,31 @@ llm_execute_skill() {
     [[ -f "$style_path" ]] || die "style file not found: $style_path"
   fi
 
-  local out user system
-  out="$(llm_output_path "${files[0]}" "$LLM_TPL_SUFFIX")"
+  local out user system result
+  out="$(sidecar_path "$sidecar_base" "$LLM_TPL_SUFFIX")"
   user="$(llm_user_prompt "$extra")"
   system="$LLM_TPL_PROMPT"
 
   if [[ "$backend" == claude ]]; then
-    # `claude` has no system-fragment flag, so fold any style into the system prompt.
     [[ -n "$style_path" ]] && system+=$'\n\n'"$(cat "$style_path")"
-
     if $flag_log; then
       local log_file="${out}.log"
       {
         printf 'Backend: claude\nModel: %s\n\n' "${flag_model:-default}"
         printf '=== SYSTEM PROMPT ===\n%s\n\n' "$system"
         printf '=== USER PROMPT ===\n%s\n\n' "$user"
-        for f in "${files[@]}"; do
-          printf '=== FILE: %s ===\n' "$(basename "$f")"
-          cat "$f"
-          printf '\n\n'
-        done
-      } > "$log_file"
+        printf '=== CONTENT ===\n%s\n\n' "$content"
+      } >"$log_file"
       ok "wrote log $log_file"
     fi
-
     ok "$skill [claude:${flag_model:-default}] -> $out"
-    llm_run_claude "$system" "$user" "$flag_model" "${files[@]}" > "$out" || {
+    result="$(llm_run_claude_content "$system" "$user" "$flag_model" "$content" "$label")" || {
       rm -f "$out"
       die "claude failed"
     }
   else
     local model="${flag_model:-$LLM_TPL_MODEL}"
     [[ "$model" != openrouter/* ]] && model="openrouter/$model"
-
     if $flag_log; then
       local log_file="${out}.log"
       {
@@ -280,248 +313,139 @@ llm_execute_skill() {
           printf '=== STYLE FRAGMENT ===\n%s\n\n' "$(cat "$style_path")"
         fi
         printf '=== USER PROMPT ===\n%s\n\n' "$user"
-        for f in "${files[@]}"; do
-          printf '=== FILE: %s ===\n' "$(basename "$f")"
-          cat "$f"
-          printf '\n\n'
-        done
-      } > "$log_file"
+        printf '=== CONTENT ===\n%s\n\n' "$content"
+      } >"$log_file"
       ok "wrote log $log_file"
     fi
-
     ok "$skill [or:$model] -> $out"
-    llm_run_via_llm "$system" "$user" "$model" "$style_path" "${files[@]}" > "$out" || {
+    result="$(llm_run_via_llm_content "$system" "$user" "$model" "$style_path" "$content")" || {
       rm -f "$out"
       die "or (llm) failed"
     }
   fi
-  LLM_LAST_OUTPUT="$out"
+
+  printf '%s' "$result" >"$out"
   ok "wrote $out"
+  SKILL_LAST_SIDECAR="$out"
+  printf '%s' "$result"
 }
 
-llm_run_stage_args() {
-  local -a args=("$@") pos=()
-  local flag_backend="" flag_model="" flag_style="" extra="" flag_log=false
-  while ((${#args[@]})); do
-    case "${args[0]}" in
-      --via|-b|--backend) flag_backend="${args[1]:-}"; args=("${args[@]:2}") ;;
-      -m|--model) flag_model="${args[1]:-}"; args=("${args[@]:2}") ;;
-      -s|--style) flag_style="${args[1]:-}"; args=("${args[@]:2}") ;;
-      -a|--add) [[ -n "$extra" ]] && extra+=$'\n\n'; extra+="${args[1]:-}"; args=("${args[@]:2}") ;;
-      -l|--log) flag_log=true; args=("${args[@]:1}") ;;
-      --) pos+=("${args[@]:1}"); break ;;
-      -*) die "unknown flag: ${args[0]} (see 'skill -h')" ;;
-      *) pos+=("${args[0]}"); args=("${args[@]:1}") ;;
-    esac
-  done
-
-  ((${#pos[@]})) || die "no file given (see 'skill -h')"
-  local skill=""; local -a files=()
-  if [[ ! -f "${pos[0]}" ]]; then
-    skill="${pos[0]}"; files=("${pos[@]:1}")
-  else
-    files=("${pos[@]}")
-  fi
-  ((${#files[@]})) || die "no file given (see 'skill -h')"
-  for f in "${files[@]}"; do [[ -f "$f" ]] || die "file not found: $f"; done
-  if [[ -z "$skill" ]]; then
-    local names
-    names="$(llm_skill_names)"
-    [[ -n "$names" ]] || die "no skills found in any skill dir"
-    [[ -t 0 ]] || die "no skill given and no interactive terminal to pick one"
-    skill="$(cli_gum choose --header "skill for $(basename "${files[0]}")" <<<"$names")" || exit 0
-  fi
-  [[ -n "$skill" ]] || exit 0
-  llm_execute_skill "$skill" "$flag_backend" "$flag_model" "$flag_style" "$extra" "$flag_log" "${files[@]}"
-}
-
-llm_plan_stage_output() {
-  local -a args=("$@") pos=()
-  while ((${#args[@]})); do
-    case "${args[0]}" in
-      --via|-b|--backend|-m|--model|-s|--style|-a|--add) args=("${args[@]:2}") ;;
-      -l|--log) args=("${args[@]:1}") ;;
-      --) pos+=("${args[@]:1}"); break ;;
-      -*) die "unknown flag: ${args[0]} (see 'skill -h')" ;;
-      *) pos+=("${args[0]}"); args=("${args[@]:1}") ;;
-    esac
-  done
-  ((${#pos[@]} >= 2)) || die "a chain LLM stage needs a named skill and input artifact"
-  local skill="${pos[0]}" input="${pos[${#pos[@]} - 1]}" tpl
-  [[ ! -f "$skill" ]] || die "a chain LLM stage needs a named skill"
-  tpl="$(llm_skill_path "$skill")" || die "unknown skill: $skill"
-  local LLM_TPL_MODEL LLM_TPL_STYLE LLM_TPL_SUFFIX LLM_TPL_BACKEND LLM_TPL_PROMPT
-  llm_parse_template "$tpl" "$skill"
-  llm_output_path "$input" "$LLM_TPL_SUFFIX"
-}
-
-llm_chain_confirm_delivery() {
-  local artifact="$1" kind="$2"
-  say "Delivery  $kind: $artifact"
-  if cli_can_gum; then
-    cli_gum confirm "Send this $kind to Telegram?" || die "delivery cancelled"
-  elif [[ -t 0 ]]; then
-    local answer
-    read -r -p "Send this $kind to Telegram? [y/N] " answer
-    [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]] || die "delivery cancelled"
-  else
-    die "telegram delivery needs a terminal confirmation (or pass --yes)"
-  fi
-}
-
-cmd_llm_chain() {
-  local chain_yes=false chain_dry_run=false
-  while [[ "${1:-}" == --yes || "${1:-}" == --dry-run ]]; do
-    case "$1" in
-      --yes) chain_yes=true ;;
-      --dry-run) chain_dry_run=true ;;
-    esac
-    shift
-  done
-
-  local -a stage=() initial=()
-  while (($#)) && [[ "$1" != --then ]]; do initial+=("$1"); shift; done
-  ((${#initial[@]})) || die "chain needs an initial skill and file"
-  if $chain_dry_run; then
-    say "Plan      llm ${initial[*]}"
-  else
-    llm_run_stage_args "${initial[@]}"
-  fi
-
-  local artifact="${LLM_LAST_OUTPUT:-}" artifact_kind=text
-  if $chain_dry_run; then
-    artifact="$(llm_plan_stage_output "${initial[@]}")"
-    say "Artifact  $artifact"
-  fi
-
-  while (($#)); do
-    [[ "$1" == --then ]] || die "expected --then before the next chain stage"
-    shift
-    stage=()
-    while (($#)) && [[ "$1" != --then ]]; do stage+=("$1"); shift; done
-    ((${#stage[@]})) || die "--then needs a stage"
-    case "${stage[0]}" in
-      llm)
-        ((${#stage[@]} >= 2)) || die "llm stage needs a skill"
-        if $chain_dry_run; then
-          say "Plan      ${stage[*]} $artifact"
-          artifact="$(llm_plan_stage_output "${stage[@]:1}" "$artifact")"
-          say "Artifact  $artifact"
-        else
-          llm_run_stage_args "${stage[@]:1}" "$artifact"
-          artifact="$LLM_LAST_OUTPUT"
-          ok "chain artifact $artifact"
-        fi
-        ;;
-      text-to-speech)
-        [[ "$artifact_kind" == text ]] || die "text-to-speech needs text input, got $artifact"
-        if $chain_dry_run; then
-          say "Plan      text-to-speech ${stage[*]:1} $artifact"
-          artifact_kind=audio
-        else
-          artifact="$(text-to-speech --print-output "$artifact" "${stage[@]:1}")"
-          [[ -f "$artifact" ]] || die "text-to-speech did not produce an audio file"
-          artifact_kind=audio
-          ok "chain artifact $artifact"
-        fi
-        ;;
-      telegram-send)
-        if $chain_dry_run; then
-          say "Plan      telegram-send ${stage[*]:1} $artifact ($artifact_kind)"
-          (($# == 0)) || die "telegram-send must be the final chain stage"
-          continue
-        fi
-        local delivery_kind=text; local -a delivery_args=("${stage[@]:1}")
-        if [[ "$artifact_kind" == audio ]]; then
-          delivery_kind=audio
-          delivery_args=(--voice "$artifact" "${delivery_args[@]}")
-        else
-          delivery_args=(-f "$artifact" "${delivery_args[@]}")
-        fi
-        (($# == 0)) || die "telegram-send must be the final chain stage"
-        $chain_yes || llm_chain_confirm_delivery "$artifact" "$delivery_kind"
-        telegram-send "${delivery_args[@]}"
-        ;;
-      *) die "unsupported chain stage: ${stage[0]} (use llm, text-to-speech, or telegram-send)" ;;
-    esac
-  done
-}
-
-cmd_llm() {
+cmd_skill() {
   case "${1:-}" in
-    chain)
-      shift
-      cmd_llm_chain "$@"
-      return 0
-      ;;
     -h | --help)
       cat <<'EOF'
 Usage:
-  skill [opts] <skill> <file>...   run a named skill on one or more files
-  skill [opts] <file>...           pick a skill interactively, then run it
-  skill list                       list available skills
-  skill chain [--yes] [--dry-run] <skill> <file> --then <stage>...
+  skill                              multiline input, pick skill
+  skill <skill>...                   multiline input (or stdin / -f)
+  skill -f                           pick file, pick skill
+  skill -f <file>                    file input, pick skill
+  skill <skill> -f <file>            run skill on file
+  skill -f <file> <skill>...         run skill chain on file
+  skill list                         list skills
+
+  cat doc.md | skill rephrase
+  cat doc.md | skill rephrase writing
+  cat doc.md | skill rephrase | skill writing
+  cat doc.md | skill rephrase -f       append picked file to stdin
+  cat doc.md | skill -f                append file, pick skill
 
 Options:
-  --via claude|or    backend to run through (default: claude)
-  -m, --model NAME   model override (claude model, or OpenRouter model)
-  -s, --style PATH   style override (default: phrasing/SKILL.md)
-  -a, --add TEXT     extra instruction appended to the prompt (repeatable)
-  -l, --log          create a log file sidecar with the exact prompt and model
+  -f, --file [PATH]     append file contents (picker when PATH omitted)
+  --via claude|or|llm   backend (default: claude)
+  -m, --model NAME      model override
+  -s, --style PATH      style override
+  -a, --add TEXT        extra user instruction (repeatable)
+  -l, --log             write .log sidecar with prompt details
 
-The skill's SKILL.md body is used as the system prompt; a default instruction
-plus any --add text is the user prompt; the file is attached. `claude` runs the
-local `claude -p`; `or` runs the `llm` CLI (OpenRouter). Skills are read
-from <root>/<name>/SKILL.md across ~/.config/skills and the soilytix
-claude-plugin general/engineering skill dirs (override with MAURICE_SKILL_DIRS).
-Output is written next to the file as <name>.<skill>.<ext>.
-
-Chain stages are `llm <skill>`, `text-to-speech`, and `telegram-send`.
-Each stage receives the previous artifact; intermediate artifacts are retained.
-Telegram delivery asks for confirmation unless `chain --yes` is given.
+Output: final result on stdout; every stage writes a sidecar.
 EOF
       return 0
       ;;
-    list | "")
+    list)
       local names
-      names="$(llm_skill_names)"
+      names="$(skill_names)"
       [[ -n "$names" ]] || die "no skills found in any skill dir"
       printf '%s\n' "$names"
       return 0
       ;;
   esac
 
-  local flag_backend="" flag_model="" flag_style="" extra="" flag_log=false saw_end_of_options=false
-  local -a pos=()
+  local -a skills=()
+  local flag_backend="" flag_model="" flag_style="" extra="" flag_log=false
+  local file_flag=false file_path="" known_path="" sidecar_base="" label="input"
+  local stdin_text="" file_text="" pasted="" content="" result=""
+
+  SKILL_LAST_SIDECAR=""
   while (($#)); do
     case "$1" in
       --via | -b | --backend) flag_backend="${2:-}"; shift 2 ;;
       -m | --model) flag_model="${2:-}"; shift 2 ;;
       -s | --style) flag_style="${2:-}"; shift 2 ;;
-      -a | --add) [[ -n "$extra" ]] && extra+=$'\n\n'; extra+="${2:-}"; shift 2 ;;
+      -a | --add)
+        [[ -n "$extra" ]] && extra+=$'\n\n'
+        extra+="${2:-}"
+        shift 2
+        ;;
       -l | --log) flag_log=true; shift ;;
-      --) saw_end_of_options=true; shift; while (($#)); do pos+=("$1"); shift; done ;;
+      -f | --file)
+        file_flag=true
+        if [[ -n "${2:-}" && "${2:-}" != -* ]]; then
+          file_path="$2"
+          shift 2
+        else
+          shift
+        fi
+        ;;
+      --) shift; skills+=("$@"); break ;;
       -*) die "unknown flag: $1 (see 'skill -h')" ;;
-      *) pos+=("$1"); shift ;;
+      *) skills+=("$1"); shift ;;
     esac
   done
 
-  local -a run_args=()
-  [[ -n "$flag_backend" ]] && run_args+=(--via "$flag_backend")
-  [[ -n "$flag_model" ]] && run_args+=(--model "$flag_model")
-  [[ -n "$flag_style" ]] && run_args+=(--style "$flag_style")
-  $flag_log && run_args+=(--log)
-  [[ -n "$extra" ]] && run_args+=(--add "$extra")
-  $saw_end_of_options && run_args+=(--)
-  if ((${#run_args[@]})); then
-    llm_run_stage_args "${run_args[@]}" "${pos[@]}"
-  else
-    llm_run_stage_args "${pos[@]}"
+  ((${#skills[@]})) || skills=("$(pick_skill)")
+  [[ -n "${skills[0]:-}" ]] || exit 0
+
+  if stdin_available; then
+    stdin_text="$(read_stdin_if_piped)"
   fi
+
+  if [[ -n "$file_path" ]]; then
+    [[ -f "$file_path" ]] || die "file not found: $file_path"
+    known_path="$(cd "$(dirname "$file_path")" && pwd)/$(basename "$file_path")"
+    file_text="$(<"$known_path")"
+  elif $file_flag; then
+    known_path="$(pick_file_path)"
+    file_text="$(<"$known_path")"
+  fi
+
+  if [[ -z "$stdin_text" && -z "$file_text" ]]; then
+    pasted="$(multiline_input "input for ${skills[*]}")"
+  fi
+
+  content="$(concat_parts "$stdin_text" "$file_text" "$pasted")"
+
+  if [[ -n "$known_path" ]]; then
+    sidecar_base="$known_path"
+    label="$(basename "$known_path")"
+  else
+    sidecar_base="$(dated_base)"
+    label="$(basename "$sidecar_base")"
+  fi
+
+  result="$content"
+  for skill in "${skills[@]}"; do
+    result="$(execute_skill_content "$skill" "$result" "$label" "$sidecar_base" \
+      "$flag_backend" "$flag_model" "$flag_style" "$extra" "$flag_log")"
+    sidecar_base="$SKILL_LAST_SIDECAR"
+    label="$(basename "$sidecar_base")"
+  done
+
+  printf '%s' "$result"
+  [[ "$result" == *$'\n' ]] || printf '\n'
 }
 
 main() {
-  cmd_llm "$@"
+  cmd_skill "$@"
 }
 
 main "$@"
