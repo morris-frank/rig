@@ -51,7 +51,7 @@ alias s='sudo '
 
 alias o='open '
 alias n='nano '
-alias code='cursor --classic '
+alias code='cursor -n '
 alias cot='cot --new '
 alias obs='obsidian '
 
