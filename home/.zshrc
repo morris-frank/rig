@@ -111,7 +111,7 @@ pick() {
 soilytix-file-inbox() {
   local source="$1"
   local filename="${source:t}"
-  local inbox='/Users/mfr/b2/morris-cloud/docs/work/Soilytix/_inbox'
+  local inbox="$HOME/code/morris-frank/vault/_inbox"
   local target="$filename"
 
   if [[ ! "$filename" =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} ' ]]; then
