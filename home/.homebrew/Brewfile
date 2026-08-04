@@ -248,3 +248,5 @@ cask "android-platform-tools"
 brew "zopfli"
 # PNG image optimizing utility
 brew "pngquant"
+# Ultra fast grep with query UI, fuzzy search, archive search, and more
+brew "ugrep"
