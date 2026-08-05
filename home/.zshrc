@@ -70,6 +70,7 @@ alias gd='git diff '
 alias gadd='git add -A '
 alias gs='git status '
 alias gc='git commit -m '
+alias gsm='git switch main '
 
 m() {
   case "$1" in

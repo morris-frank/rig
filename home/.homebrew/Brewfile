@@ -250,3 +250,5 @@ brew "zopfli"
 brew "pngquant"
 # Ultra fast grep with query UI, fuzzy search, archive search, and more
 brew "ugrep"
+# Tool for interacting with remote images and registries
+brew "crane"
