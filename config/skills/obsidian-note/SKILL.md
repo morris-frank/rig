@@ -37,20 +37,30 @@ Do not use this skill for read-only work such as:
 If no lifecycle operation was requested, stop applying this skill and handle
 the request with the relevant analysis or file-format workflow.
 
-One skill for the whole note lifecycle in the **single vault** at
-`~/code/morris-frank/vault`. You decide *what a note is, how it's shaped, and
-where it goes*; the vault's `index.md` files decide *what the structure is*.
-Never invent structure — read it, follow it, grow it only on confirmation.
+## The vault owns the rules; this skill owns the moves
 
-## The vault
+The only vault root is `~/code/morris-frank/vault`. There is no vault split — do
+not route to legacy Soilytix or personal vault paths.
 
-The only vault root is `~/code/morris-frank/vault`. Do not route notes to legacy
-Soilytix or personal vault paths; there is no longer a vault split.
+**Read `index.md` at the vault root before deciding anything.** It is the single
+source of truth and it is versioned with the content it governs. It owns:
 
-The root `index.md` L1 table is the single source of truth for the vault,
-including its domains, inbox, archive, and filing schemes.
-`CLAUDE.md` / `AGENTS.md` / triage policies defer to it — never re-derive domains
-from them.
+- the **L1 domain table** and the **cascade** that places a file;
+- the **frontmatter contract** (OKF v0.1 + Soilytix keys, and the required key order);
+- the **type vocabulary** — a closed set, each type with a one-line test;
+- the **filename convention**, its **exemptions**, and the **explicit list of
+  standing documents** that legitimately carry no date.
+
+This skill deliberately does **not** restate any of that. A rule copied into a
+skill is a rule that goes stale silently — the two would drift and you would have
+no way to tell which was current. If you find yourself reciting a type list or a
+folder name from memory, stop and read `index.md`.
+
+`AGENTS.md` at the vault root (`CLAUDE.md` is a symlink to it — read one, not
+both) owns the **unattended sweep**: scope, guardrails, leave-and-flag classes.
+When the request is "sort the inbox" on a schedule, that section is the SOP and
+this skill is how you execute it. Both files defer to `index.md`; never re-derive
+domains or types from either.
 
 ## Pick the operation
 
@@ -63,137 +73,151 @@ The request maps to one of three operations; they chain naturally
 
 ## Shared foundations (all operations)
 
-**Never touch an `index.md`.** Those are folder cards / the root taxonomy
-(`type: taxonomy` / `folder-card` / `index`), not notes. Never file, normalize,
-or overwrite them. Skip `templates/` — never file notes into it, never treat a
-template as a note.
+**Territory you never touch.**
 
-**Frontmatter contract (OKF).** Metadata is always a `---` YAML block at the top,
-never inline body text. "Required" means *the key is present* — an honest
-sentinel beats a fabricated value. Recommended key order: `type` → `title` →
-`description` → `resource` → `tags` → `date` → other extras.
+- **`index.md`** — folder cards and the root taxonomy. Never file, normalize or
+  overwrite one. You *append* to a card only in *§ File* step G, on confirmation.
+- **`templates/`** — never file notes into it, never treat a template as a note.
+- **`transcripts/`** — **generator-only.** Never write into it and never rename
+  inside it. A badly named transcript is a *generator* bug: report it, do not fix
+  it in place, or the generator re-emits the bad name on its next run.
+- **`_inbox/transcripts/`** — the generator's queue, not a filing target.
+- **`bookmarks/`** — out of scope unless the user explicitly asks for bookmarks.
+  It keeps its clipper schema, including `author:` wikilinks that point at person
+  notes which may not exist. Those are not broken links to repair.
+- Reserved filenames, exempt from the contract and never renamed: `index.md`,
+  `log.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `RUN-STATUS.md`, `INGEST*.md`.
 
-```yaml
----
-type:        note             # REQUIRED. Inferred from content; fallback `note`.
-title:       "Readable Title" # recommended. Synthesized if absent; NOT a body H1.
-description: "..."             # optional — one-line orientation; omit if redundant.
-resource:    unknown          # recommended — canonical URI or provenance label.
-tags:
-  - existing-meaningful-tag   # Preserve supported tags; do not add a vault tag.
-date:        2025-03          # meaningful (written/published) date, NOT received.
-related:                      # optional wiki-links, quoted form inside arrays.
-  - "[[eng/meetings/2026-06-23 Meeting with Traian Popescu]]"
----
-```
+**Folder-prefix invariant.** `_name/` is a content queue — always gitignored,
+always *visible* in Obsidian (`_inbox/`, `_archive/`, `_sources/`). `.name/` is
+tooling or machine config — *invisible* to Obsidian, which ignores every
+dot-folder. Never convert one prefix into the other: `_inbox/` must stay visible
+in the app, and a dot-folder cannot be.
 
-- **type** — infer: `meeting`, `report`, `research`, `proposal`, `reference`,
-  `transcript`, `strategy`, `profile`, `note`, … If genuinely unclear, `note`.
-- **title** — filename + frontmatter carry the title; the body starts at **H2**.
-  A leading body H1 that just repeats the title is demoted to H2 (or removed) so
-  three titles don't compete.
-- **resource** — canonical URI when bound (ChatGPT/Notion URL, etc.), else a
-  provenance label (`meeting`, a customer/partner name, `authored`, `unknown`).
-  For Notion exports, lift `Created by` / `Created time` / `Last edited time` /
-  `Tags` into frontmatter and strip the export preamble from the body.
-- **date** — resolve in order: date stated in body/resource → date in filename →
-  else leave empty. Never substitute today's or a received date. Partial
-  precision (`2025`, `2025-03`, `2025-03-11`) is valid. Distinct from OKF
-  `timestamp` (last-modified) — use `timestamp` only when actually known.
-- **tags** — preserve existing meaningful tags; don't invent topical tags
-  unsupported by content.
-- Never invent metadata unsupported by filename or content.
+**Never delete.** The only removable files are `~$*` Office lock files and
+`.DS_Store`. Two versions of the same artifact are **both kept**: mark the older
+one `status: superseded` and `superseded_by: "[[path/to/newer]]"`. Deduplicate
+only when two files are byte-identical, and say which copy you dropped.
 
-**Filename convention.** `YYYY-MM-DD Title With Spaces.ext` — date-prefixed,
-human title (spaces, not slugs), original extension. With only a partial date,
-use what is known (`YYYY` / `YYYY-MM`) rather than padding a guess.
+**Never overwrite.** On a name collision, compare content; if not identical,
+leave the source where it is and report the collision.
 
-**Modes.** **Interactive** (a person is present) — ask one focused, *reusable*
-question when genuinely ambiguous. **Unattended / batch / scheduled** — never
-ask: fill what is non-contradictory, use sentinels for the rest, leave ambiguous
-notes where they are (or in the inbox), and record them in the run summary. If
-unsure which, assume interactive.
+**Never commit or push.** Leave changes in the working tree for review.
+
+**Modes.** *Interactive* (a person is present) — ask one focused, **reusable**
+question when genuinely ambiguous. *Unattended / batch / scheduled* — never ask:
+fill what is non-contradictory, use sentinels for the rest, leave ambiguous notes
+where they are, and record them in the run summary. If unsure which, assume
+interactive.
+
+**Sensitivity.** The tracked tree is the shared set: if a path is tracked, it is
+already shared. Legal and contractual documents, personal financial, health or
+study material, HR and personnel matters, and unreviewed candid people-commentary
+stay in the untracked `_inbox/` — never routed into a tracked folder. `me/` is
+personal scope but *is* tracked, so non-sensitive personal material only.
 
 **Learning loop.** When the user confirms a durable rule ("files from this folder
 are always `resource: X`", "this author's notes are `type: research`", "X always
 files under Y"), save a memory so you stop re-asking. Structure grows the same
 way: a confirmed new subdivision is written back into the relevant `index.md`
-(see *§ File* step G).
+(*§ File* step G).
 
 ## File / route
 
 Place existing note(s) via the cascade. Input: explicit paths, or "the inbox"
-(everything in the vault's inbox folder). Filing is by **purpose, not title**.
+(everything directly in `_inbox/`). Filing is by **purpose, not title**.
 
-A. **Load the taxonomy** — read the vault-root `index.md` (L1 canonical). Read
-   candidate folder cards lazily in step C.
+A. **Load the taxonomy** — read the vault-root `index.md`. Read candidate folder
+   cards lazily in step C.
 B. **Understand the note** — read enough (frontmatter + body, or a safe preview
-   for binaries) to know what it is *about*. If content can't be safely
+   for binaries) to know what it is *about*. If content cannot be safely
    determined (sensitive, binary-opaque, unreadable) → ambiguous (step F).
-C. **Cascade to a destination:**
-   1. Pick the L1 domain by purpose according to the root `index.md`.
-   2. If the domain folder has an `index.md`, read its `scheme` + children.
-      Children = the card's `children:`/`categories:` lists **plus**, for open-set
-      schemes like `category+effort`, every subfolder not named as a category
-      (those are efforts — read each effort's own `index.md`). Match to exactly
-      one child by purpose; recurse into a matched child that has its own card.
-   3. No card, `scheme: none`, or no child clearly fits → destination is the
-      **current folder root** (flat). This is a correct outcome, not a failure.
+C. **Cascade to a destination** — follow the cascade exactly as `index.md`
+   defines it. Two things people get wrong: for open-set schemes like
+   `category+effort`, the children are the card's lists **plus every subfolder
+   that is not a named category** (those are efforts — read each effort's own
+   card); and landing at a folder **root** because no child fits is a *correct*
+   outcome, not a failure.
 D. **Confidence gate** — a destination is "clear" only if exactly one
    domain/child fits. Two plausible homes, or none at the domain level →
-   ambiguous (step F). Never create a child folder on your own; a note that fits
-   a domain but no child is a *candidate for a new child* (step G), not a licence
-   to invent a path.
-E. **Place it** — move the file; apply the filename convention if off (preserve
-   partial dates). Never overwrite: on a name collision compare content —
-   deduplicate only if clearly identical, else pick a collision-safe name. If
-   frontmatter is missing/incomplete, run *§ Format* (filing and normalizing pair
-   naturally). Move organized asset bundles whole, not loose members.
+   ambiguous (step F). Never create a folder on your own. A note that fits a
+   domain but no child is a *candidate* for a new child (step G), not a licence to
+   invent a path.
+E. **Place it** — move the file; apply the filename convention if it is off,
+   preserving partial dates, and check the note against the exemption and
+   standing-document lists in `index.md` before adding a date prefix. If
+   frontmatter is missing or incomplete, run *§ Format* — filing and normalizing
+   pair naturally. Move organized asset bundles whole, not loose members: a
+   document bundle carries its own vendored copies of shared assets on purpose,
+   and de-duplicating them breaks the reproducibility of a delivered artifact.
 F. **Ambiguity** — interactive: ask one focused question (which domain/child, or
    whether a new child is warranted), then place. Unattended: leave the file in
-   the inbox defined by the root `index.md` and record it with the reason.
-   Follow any sensitivity or reserved-folder rules declared by the vault's
-   taxonomy or local instructions.
-G. **Grow the taxonomy (on confirmation only):** append the new child to the
+   `_inbox/` and record it with the reason.
+G. **Grow the taxonomy (on confirmation only)** — append the new child to the
    relevant `index.md` `children:` list with a one-line `desc` and bump
    `updated:`; if the folder had no card, create one (set `scheme` to what the
-   user confirmed, list the child(ren), write the "how files are filed here"
-   note). *Exception — open-set efforts (`category+effort`):* a new **effort**
-   is not added to the parent card — create the effort folder with its own
+   user confirmed, list the children, write the "how files are filed here" note).
+   *Exception — open-set efforts (`category+effort`):* a new **effort** is not
+   added to the parent card — create the effort folder with its own
    self-describing `index.md`; only a new **category** edits the parent's
    `categories:`. Then move the file, and memorize any durable rule.
 
 ## Format / normalize
 
-Bring a note's frontmatter up to the vault's OKF contract (above).
+Bring a note's frontmatter up to the contract in `index.md`.
 
-1. Read the note; parse existing frontmatter (or detect its absence/malformation).
+1. Read the note; parse existing frontmatter, or detect its absence or
+   malformation. **The block must start at byte 0.** A YAML block sitting after a
+   heading is not frontmatter — Obsidian renders it as two horizontal rules and
+   the note has *no* metadata at all. Move it to the top and demote the displaced
+   heading. Conversely, `---` used as a horizontal rule after a preamble is *not*
+   misplaced frontmatter: only treat a block as frontmatter if it contains real
+   `key:` lines.
 2. Fill every key you can resolve **without contradiction**, silently.
    Non-contradictory inference is filled, not asked.
-3. If a value is genuinely ambiguous *and* a clarification would be reusable, ask
-   one focused question (interactive only). Otherwise use the sentinel (`note` /
-   empty `date` / `resource: unknown`).
-4. Demote a redundant leading H1 to H2; convert Notion export preambles into
-   frontmatter and strip them from the body. Preserve real content otherwise.
-5. Never invent metadata. In unattended/batch mode, list in the run summary any
-   note whose `type`/`date`/`resource` fell back to a sentinel and may want review.
-6. On a confirmed durable rule, memorize it (learning loop).
+3. If a value is genuinely ambiguous *and* the clarification would be reusable,
+   ask one focused question (interactive only). Otherwise use the sentinel the
+   contract names. A present key with an honest sentinel beats a fabricated value.
+4. Demote a leading H1 that merely repeats the title. A leading H1 that says
+   something *different* is real content — leave it. Convert exporter preambles
+   (Notion `Created by` / `Created time` / `Last edited time` / `Tags`) into
+   frontmatter and strip them from the body.
+5. **Footer chrome, carefully.** Strip exporter chrome and a genuine trailing AI
+   handoff sign-off. Do **not** strip AI-voice text inside a transcript — lines
+   like "Let me know if you need further detail" are usually *transcribed speech*
+   from an AI-assisted session, and removing them deletes record. Never strip
+   anything inside `transcripts/`.
+6. Never invent metadata. In unattended mode, list any note whose
+   `type` / `date` / `resource` fell back to a sentinel and may want review.
+7. On a confirmed durable rule, memorize it (learning loop).
 
 ## Create
 
-Author a new vault note, then **enforce the OKF-aligned frontmatter contract**
-(*§ Format*) on it and give it a convention-correct filename before filing
-(*§ File*). Every created `.md` (except reserved `index.md` / `log.md`) carries
-contract-complete frontmatter — a present key with an honest sentinel where a
-value is genuinely unknown, never a fabricated one.
+Author a new vault note, then enforce the contract (*§ Format*) on it and give it
+a convention-correct filename before filing (*§ File*). Body starts at **H2** —
+the title lives in the filename and frontmatter, not a body H1. Cross-link with
+wikilinks carrying the folder path (`[[people/Bruno Steinkraus]]`), quoted inside
+frontmatter arrays.
 
-Body starts at **H2** (the title lives in filename + frontmatter, not a body H1).
-Cross-link related notes with Obsidian wikilinks carrying the folder path
-(`[[people/Bruno Steinkraus]]`), quoted inside frontmatter arrays.
+## Verify before you report
+
+Two checks, both cheap, both non-negotiable on any batch touching more than a
+handful of files. Skipping them is how a bulk edit ships broken.
+
+1. **Parse what you wrote.** Load every frontmatter block you touched with a real
+   YAML parser (`yaml.safe_load`) and confirm it is a mapping. Do not trust a
+   diff that looks reasonable — a flattened list (`tags: - soilytix` instead of a
+   block) reads fine to a human and is invalid YAML, which means Obsidian shows
+   no metadata at all.
+2. **Link check before and after:**
+   `python3 ".bin/2026-07-28 check_obsidian_links.py" .`
+   The net dead-link count must not increase. That is the pass condition for a
+   batch; if a batch raises it, revert that batch. When you rename a file, rewrite
+   the links pointing at it — **both** `[[wikilinks]]` and `[markdown](links)`.
 
 ## Report
 
-Summarize what changed: notes created / normalized / placed (with destinations);
-keys filled vs left as sentinel; H1s demoted and Notion preambles converted;
-files left in the inbox and why; any `index.md` created or updated; and open
-questions or rules memorized.
+Summarize what changed: notes created / normalized / placed, with destinations;
+keys filled versus left as a sentinel; H1s demoted and exporter preambles
+converted; files left in `_inbox/` and why; any `index.md` created or updated;
+before/after dead-link counts; and open questions or rules memorized.
