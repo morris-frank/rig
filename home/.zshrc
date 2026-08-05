@@ -199,3 +199,6 @@ ls-latest() {
       printf '%s  %s\n' "$(date -r "$epoch" '+%Y-%m-%d %H:%M')" "$file"
     done
 }
+
+
+alias claude-frank='CLAUDE_CONFIG_DIR=$HOME/.claude-frank command claude'
