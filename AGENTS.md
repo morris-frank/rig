@@ -6,6 +6,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Personal dotfiles and tooling for Maurice Frank. `home/` mirrors `$HOME` — every file in it is symlinked into the real home directory by `maurice apply`. The repo also contains a Claude Code plugin that bundles the skills and agents from `home/.config/skills/` and `home/.config/agents/`.
 
+## Git workflow authorization
+
+This repo is single-maintainer with no PR review process for routine work. Unless told otherwise for a specific task, an AI assistant working here is authorized to act without pausing for confirmation:
+
+- **Typical changes** (new scripts, docs, config, small fixes) — commit and push directly to `main`.
+- **Larger or riskier changes to files or code** (broad refactors, changes spanning multiple systems, anything that would benefit from review before landing) — open a PR instead of pushing straight to `main`, and open it automatically rather than asking first.
+
+This is standing authorization for commit/push/PR-open on ordinary work; it does not cover destructive operations (force-push, history rewrites, branch/worktree deletion beyond what `git-go-prune` already does automatically for closed PRs) — those still need explicit confirmation each time.
+
 ## Core commands
 
 ```bash
