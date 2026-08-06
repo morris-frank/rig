@@ -208,11 +208,6 @@ while IFS= read -r b; do
   [[ -n "$b" && "$b" != "$primary_branch" ]] && branches+=("$b")
 done < <(git for-each-ref refs/heads --format='%(refname:short)')
 
-if ((${#branches[@]} == 0)); then
-  say "$(style_text strong "Nothing to prune.")$(style_text faint " No branches besides ${primary_branch:-HEAD}.")"
-  exit 0
-fi
-
 say "$(style_text strong "Branches and worktrees")$(style_text faint " — $main_worktree")"
 say ""
 
@@ -253,6 +248,15 @@ delete_branch_and_worktree() {
   deleted_count=$((deleted_count + 1))
 }
 
+if ((${#branches[@]} == 0)); then
+  say "$(style_text faint "No branches besides ${primary_branch:-HEAD}.")"
+  say ""
+fi
+
+# bash 3.2 (macOS stock) treats "${branches[@]}" on an empty array as an
+# unbound-variable error under set -u, so guard the loop instead of relying on
+# the expansion being a no-op
+if ((${#branches[@]} > 0)); then
 for branch in "${branches[@]}"; do
   path="" locked=0
   IFS=$'\t' read -r path locked < <(lookup_worktree "$branch") || true
@@ -368,6 +372,7 @@ for branch in "${branches[@]}"; do
   esac
   say ""
 done
+fi
 
 # ── detached-HEAD worktrees ───────────────────────────────────────────────────
 # These have no local branch (e.g. Codex/agent worktrees left in detached HEAD),
@@ -380,12 +385,40 @@ if [[ -s "$worktree_records" ]] && awk -F'\t' '$2==""{f=1} END{exit !f}' "$workt
     [[ -n "$o_path" ]] || continue
     ts=$(git -C "$o_path" log -1 --format=%ct 2>/dev/null || printf '0')
     age_label=$(relative_time $((now - ts)))
-    if is_dirty "$o_path"; then dirty_label="dirty"; else dirty_label="clean"; fi
+    o_dirty=false
+    is_dirty "$o_path" && o_dirty=true
+    if $o_dirty; then dirty_label="dirty"; else dirty_label="clean"; fi
     source_label=$(guess_source "" "$o_path")
     short_head=${o_head:0:8}
 
     head_line="$(style_text strong "$(basename "$o_path")")$(style_text faint "  detached@${short_head} · ${age_label} · ${dirty_label} · ${source_label}  worktree=$o_path")"
     [[ "$o_locked" == 1 ]] && head_line+="$(style_text warning "  locked")"
+
+    # safe to auto-delete: no uncommitted work, and HEAD is fully contained in
+    # the primary branch (an ancestor, not diverged) — nothing would be lost
+    merged_into_primary=false
+    if [[ -n "$primary_branch" && -n "$o_head" ]] &&
+      git -C "$main_worktree" merge-base --is-ancestor "$o_head" "refs/heads/$primary_branch" 2>/dev/null; then
+      merged_into_primary=true
+    fi
+
+    if ! $o_dirty && $merged_into_primary; then
+      say "$head_line"
+      say "  $(style_text faint "clean; HEAD already merged into $primary_branch")"
+      if $dry_run; then
+        say "  $(style_text faint "[dry-run] would remove worktree $o_path")"
+      elif maybe_unlock_worktree "$o_path" "$o_locked"; then
+        if run_quiet "removing worktree $o_path" git worktree remove --force "$o_path"; then
+          ok "  removed $o_path (merged into $primary_branch)"
+          deleted_count=$((deleted_count + 1))
+        else
+          warn "  could not remove worktree $o_path"
+        fi
+      fi
+      say ""
+      continue
+    fi
+
     say "$head_line"
 
     if $yes || [[ ! -t 0 ]]; then
