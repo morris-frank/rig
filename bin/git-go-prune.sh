@@ -172,14 +172,16 @@ is_dirty() {
 worktree_records=$(mktemp "${TMPDIR:-/tmp}/git-go-prune.XXXXXX")
 trap 'rm -f "$worktree_records"' EXIT
 
-wt_path="" wt_branch="" wt_locked=0
+wt_path="" wt_branch="" wt_locked=0 wt_head=""
 flush_worktree() {
-  if [[ -n "$wt_path" && "$wt_path" != "$main_worktree" && -n "$wt_branch" ]]; then
-    printf '%s\t%s\t%s\n' "$wt_path" "$wt_branch" "$wt_locked" >>"$worktree_records"
+  # recorded even when detached (empty branch) so orphan worktrees are visible below
+  if [[ -n "$wt_path" && "$wt_path" != "$main_worktree" ]]; then
+    printf '%s\t%s\t%s\t%s\n' "$wt_path" "$wt_branch" "$wt_locked" "$wt_head" >>"$worktree_records"
   fi
   wt_path=""
   wt_branch=""
   wt_locked=0
+  wt_head=""
 }
 while IFS= read -r line; do
   case "$line" in
@@ -187,6 +189,7 @@ while IFS= read -r line; do
       flush_worktree
       wt_path=${line#worktree }
       ;;
+    "HEAD "*) wt_head=${line#HEAD } ;;
     "branch "*) wt_branch=${line#branch refs/heads/} ;;
     "locked"*) wt_locked=1 ;;
   esac
@@ -216,6 +219,21 @@ say ""
 deleted_count=0
 kept_count=0
 
+# maybe_unlock_worktree <path> <locked> — a locked worktree is often an active
+# agent session (Claude/Codex/…), so it is never force-removed silently: with a
+# tty, ask before unlocking; without one (or if declined), leave it alone.
+# Returns 0 if removal may proceed, 1 if it should be left alone.
+maybe_unlock_worktree() {
+  local path=$1 locked=$2
+  [[ "$locked" == 1 ]] || return 0
+  if [[ -t 0 ]] && confirm "Worktree $path is locked (often an active agent session) — unlock and remove anyway?"; then
+    git worktree unlock "$path" 2>/dev/null || true
+    return 0
+  fi
+  warn "  worktree $path is locked; leaving it alone"
+  return 1
+}
+
 delete_branch_and_worktree() {
   local branch=$1 path=${2:-} locked=${3:-0} reason=$4
   if $dry_run; then
@@ -227,10 +245,7 @@ delete_branch_and_worktree() {
     return 0
   fi
   if [[ -n "$path" ]]; then
-    if [[ "$locked" == 1 ]]; then
-      warn "  worktree $path is locked; leaving it and $branch alone"
-      return 0
-    fi
+    maybe_unlock_worktree "$path" "$locked" || { warn "  leaving $branch alone too"; return 0; }
     run_quiet "removing worktree $path" git worktree remove --force "$path" ||
       { warn "  could not remove worktree $path; leaving $branch alone"; return 0; }
   fi
@@ -253,6 +268,7 @@ for branch in "${branches[@]}"; do
 
   head_line="$(style_text strong "$branch")$(style_text faint "  ${age_label} · ${dirty_label} · ${source_label}")"
   [[ -n "$path" ]] && head_line+="$(style_text faint "  worktree=$path")"
+  [[ "$locked" == 1 ]] && head_line+="$(style_text warning "  locked")"
 
   case "$pr_state" in
     MERGED | CLOSED)
@@ -338,8 +354,10 @@ for branch in "${branches[@]}"; do
       ;;
     "Delete worktree only")
       if [[ -n "$path" ]]; then
-        run_quiet "removing worktree $path" git worktree remove --force "$path" ||
-          warn "  could not remove worktree $path"
+        if maybe_unlock_worktree "$path" "$locked"; then
+          run_quiet "removing worktree $path" git worktree remove --force "$path" ||
+            warn "  could not remove worktree $path"
+        fi
       else
         warn "  no worktree to remove for $branch"
       fi
@@ -350,5 +368,65 @@ for branch in "${branches[@]}"; do
   esac
   say ""
 done
+
+# ── detached-HEAD worktrees ───────────────────────────────────────────────────
+# These have no local branch (e.g. Codex/agent worktrees left in detached HEAD),
+# so they're invisible to the branch loop above and have no PR to cross-check —
+# best-guess triage only, same as unknown-origin branches.
+if [[ -s "$worktree_records" ]] && awk -F'\t' '$2==""{f=1} END{exit !f}' "$worktree_records"; then
+  say "$(style_text strong "Detached worktrees")$(style_text faint "  — no local branch, not covered by GitHub PR lookup")"
+  say ""
+  while IFS=$'\t' read -r o_path o_locked o_head; do
+    [[ -n "$o_path" ]] || continue
+    ts=$(git -C "$o_path" log -1 --format=%ct 2>/dev/null || printf '0')
+    age_label=$(relative_time $((now - ts)))
+    if is_dirty "$o_path"; then dirty_label="dirty"; else dirty_label="clean"; fi
+    source_label=$(guess_source "" "$o_path")
+    short_head=${o_head:0:8}
+
+    head_line="$(style_text strong "$(basename "$o_path")")$(style_text faint "  detached@${short_head} · ${age_label} · ${dirty_label} · ${source_label}  worktree=$o_path")"
+    [[ "$o_locked" == 1 ]] && head_line+="$(style_text warning "  locked")"
+    say "$head_line"
+
+    if $yes || [[ ! -t 0 ]]; then
+      skip "  kept $o_path (detached worktree, no tty/-y in use)"
+      kept_count=$((kept_count + 1))
+      say ""
+      continue
+    fi
+
+    if $dry_run; then
+      say "  $(style_text faint "[dry-run] would ask what to do with $o_path")"
+      say ""
+      continue
+    fi
+
+    action="Keep"
+    if cli_can_gum; then
+      action=$(cli_gum choose --header "What to do with detached worktree $o_path?" "Keep" "Remove worktree")
+    else
+      say "  1) Keep  2) Remove worktree"
+      printf '  choice [1]: ' >&2
+      local_choice=
+      read -r local_choice </dev/tty || local_choice=1
+      [[ "$local_choice" == 2 ]] && action="Remove worktree"
+    fi
+
+    if [[ "$action" == "Remove worktree" ]]; then
+      if maybe_unlock_worktree "$o_path" "$o_locked"; then
+        if run_quiet "removing worktree $o_path" git worktree remove --force "$o_path"; then
+          ok "  removed $o_path"
+          deleted_count=$((deleted_count + 1))
+        else
+          warn "  could not remove worktree $o_path"
+        fi
+      fi
+    else
+      skip "  kept $o_path"
+      kept_count=$((kept_count + 1))
+    fi
+    say ""
+  done < <(awk -F'\t' '$2==""' "$worktree_records")
+fi
 
 say "$(style_text faint "$deleted_count deleted · $kept_count kept")"
