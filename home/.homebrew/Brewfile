@@ -246,3 +246,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
+# Banner-like program prints strings as ASCII art
+brew "figlet"
