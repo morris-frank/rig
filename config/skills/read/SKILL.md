@@ -1,19 +1,21 @@
 ---
-name: briefs
+name: read
 description: >-
   Turn whatever is in focus right now into a spoken audio brief and play it —
   a thin wrapper that runs the `voice-brief` skill over the source, speaks the
   script with the `text-to-speech` CLI, and opens the audio in the default
-  player. Trigger on "brief me", "read that back to me", "say that out loud",
-  "make that a voice brief", "audio version of this", "/briefs" — with or
-  without a named source. Default source is the last substantive assistant
+  player. Trigger on "read that back to me", "read this to me", "brief me",
+  "say that out loud", "make that a voice brief", "audio version of this",
+  "/read" — with or without a named source. Default source is the last substantive assistant
   response in the conversation; a named file, a recently opened document, or
   an explicit path wins over that. Use `voice-brief` directly when the user
-  only wants the script file and no audio.
+  only wants the script file and no audio. Never trigger on "read this file"
+  or "read the docs" in the ordinary sense of loading a file into context —
+  this skill is about producing sound.
 group: narrative-rewriting
 ---
 
-# briefs — the thing in focus, spoken aloud
+# read — the thing in focus, spoken aloud
 
 A wrapper, not a method. The writing rules live in `voice-brief`; this skill only decides *what* to brief, then carries the result through TTS to a playing audio file. Do not restate or reinvent `voice-brief`'s composition rules here — load it and follow it.
 
