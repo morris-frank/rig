@@ -2,6 +2,7 @@
 # Core CLI Tools and dev tooling
 # ------------------------------------------------------------------------------
 
+
 brew "atuin" # Improved shell history and sync
 brew "bat" # cat replacement with syntax highlighting
 brew "betterleaks" # Secrets scanner built for configurability and speed
@@ -11,6 +12,7 @@ brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
 brew "cmake" # Cross-platform build system
 brew "cmark" # Strongly specified, highly compatible implementation of Markdown
 brew "cocoapods" # Dependency manager for iOS projects
+brew "crane" # Tool for interacting with remote images and registries
 brew "duf" # Modern df replacement
 brew "dust" # Modern du replacement
 brew "entr" # Run commands when files change
@@ -18,6 +20,7 @@ brew "exiftool" # Read and write image metadata
 brew "eza" # Modern ls replacement
 brew "fd" # Fast, user-friendly find replacement
 brew "fswatch"# Monitor a directory for changes and run a shell command
+brew "fx" # Terminal JSON viewer
 brew "fzf" # Fuzzy finder for files, commands, and text
 brew "gawk" # GNU awk utility
 brew "gh" # GitHub command-line tool
@@ -43,9 +46,11 @@ brew "pandoc" # Swiss-army knife of markup format conversion
 brew "pango" # Framework for layout and rendering of i18n text
 brew "pieces-cli" # Pieces knowledge management CLI
 brew "pkgconf" # Build dependency metadata
+brew "pngquant" # PNG image optimizing utility
 brew "pnpm" # Fast Node.js package manager
 brew "portaudio" # Cross-platform library for audio I/O
 brew "postgresql@15", restart_service: :changed # PostgreSQL database server
+brew "powershell" # Command-line shell and scripting language
 brew "r" # Statistical computing environment
 brew "ripgrep" # Fast recursive text search
 brew "rust" # Rust programming language
@@ -58,6 +63,8 @@ brew "tag" # Manage macOS Finder tags
 brew "terramaid" # Utility for generating Mermaid diagrams from Terraform configurations
 brew "tmux" # Terminal multiplexer
 brew "trash", link: true # Move files to Trash from the CLI
+brew "typos-cli" # Source code spell checker
+brew "ugrep" # Ultra fast grep with query UI, fuzzy search, archive search, and more
 brew "uv" # Python package and environment manager
 brew "visidata" # Terminal spreadsheet and data explorer
 brew "webp" # Image format providing lossless and lossy compression for web images
@@ -65,12 +72,15 @@ brew "wget" # Download files over HTTP(S)
 brew "xcodegen" # Generate Xcode projects from YAML
 brew "yq" # YAML, JSON and structured-data processor
 brew "yt-dlp" # Feature-rich command-line audio/video downloader
+brew "zopfli" # New zlib (gzip, deflate) compatible compressor
 brew "zoxide" # Smarter cd command
 brew "zsh" # Z shell
 
-
+cask "android-platform-tools" # Android SDK component
 cask "blackhole-2ch" # Virtual Audio Driver
+cask "codexbar" # Menu bar usage monitor for Codex and Claude
 cask "db-browser-for-sqlite" # SQLite database browser
+cask "dbeaver-community" # Universal database tool and SQL client
 cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloud
 cask "iterm2" # Terminal emulator
 cask "markdown-preview" # Markdown previewer with bundled Quick Look extension
@@ -82,6 +92,7 @@ npm "docx" # DOCX document generation tools
 npm "purgecss" # Remove unused CSS
 npm "stylelint" # CSS linter
 
+uv "claude-swap"
 uv "llm" # LLM command-line interface
 uv "tavily-cli" # Tavily search CLI
 
@@ -235,20 +246,3 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
-
-# Command-line shell and scripting language
-brew "powershell"
-# Universal database tool and SQL client
-cask "dbeaver-community"
-# Terminal JSON viewer
-brew "fx"
-# Android SDK component
-cask "android-platform-tools"
-# New zlib (gzip, deflate) compatible compressor
-brew "zopfli"
-# PNG image optimizing utility
-brew "pngquant"
-# Ultra fast grep with query UI, fuzzy search, archive search, and more
-brew "ugrep"
-# Tool for interacting with remote images and registries
-brew "crane"
