@@ -72,6 +72,9 @@ alias gs='git status '
 alias gc='git commit -m '
 alias gsm='git switch main && git pull '
 
+alias cl='claude '
+alias cr='claude -r '
+
 m() {
   case "$1" in
     s|status)
