@@ -184,11 +184,25 @@ ref_ct() { git log -1 --format=%ct "$1" 2>/dev/null || printf '0'; }
 count_between() { git rev-list --count "$1..$2" 2>/dev/null || printf '0'; }
 is_ancestor() { git merge-base --is-ancestor "$1" "$2" 2>/dev/null; }
 
+# cherry_equivalent <upstream-ref> <head-ref> — true if every commit unique to
+# head is patch-id-equivalent to something already on upstream (git cherry's
+# "-" marker). Survives a squash-merge; does NOT survive upstream later
+# touching the same lines again (context drift breaks patch-id) — that residual
+# case is left to the caller (the PR-merged/closed check already covers it).
+cherry_equivalent() {
+  local upstream=$1 head=$2 lines
+  lines=$(git cherry "$upstream" "$head" 2>/dev/null) || return 1
+  [[ -n "$lines" ]] || return 1
+  ! grep -q '^+' <<<"$lines"
+}
+
 tmp_prefix="${TMPDIR:-/tmp}/git-go-repo-status"
 worktree_records=$(mktemp "$tmp_prefix.wt.XXXXXX")
 seen_names=$(mktemp "$tmp_prefix.seen.XXXXXX")
+info_records=$(mktemp "$tmp_prefix.info.XXXXXX")
+canon_records=$(mktemp "$tmp_prefix.canon.XXXXXX")
 records=$(mktemp "$tmp_prefix.rec.XXXXXX")
-trap 'rm -f "$worktree_records" "$seen_names" "$records"' EXIT
+trap 'rm -f "$worktree_records" "$seen_names" "$info_records" "$canon_records" "$records"' EXIT
 
 # ── enumerate worktrees into a records file: path, branch, locked, head ────
 # (a plain records file, not an associative array, to stay compatible with
@@ -235,7 +249,10 @@ while IFS= read -r b; do
   printf '%s\n' "$b" >>"$seen_names"
 done < <(git for-each-ref refs/remotes/origin --format='%(refname:short)' | sed 's#^origin/##')
 
-# ── build one unified record per branch identity ────────────────────────────
+# ── pass 1: gather raw per-branch facts (no classification yet) ────────────
+# info_records fields: branch, local_exists, remote_exists, path, locked,
+# path_missing, dirty, touched_ts, ahead, behind, vs_primary, never_pushed,
+# pr_state, pr_title, pr_url, effective_sha, merged_ancestor
 for branch in "${branch_names[@]}"; do
   local_ref="refs/heads/$branch"
   remote_ref="refs/remotes/origin/$branch"
@@ -297,49 +314,119 @@ for branch in "${branch_names[@]}"; do
   if [[ -n "$primary_branch" ]] && is_ancestor "$effective_ref" "refs/heads/$primary_branch"; then
     merged_ancestor=true
   fi
+  effective_sha=$(git rev-parse --verify --quiet "$effective_ref" 2>/dev/null || true)
+
+  emit_record \
+    "$branch" \
+    "$([[ "$local_exists" == true ]] && echo 1 || echo 0)" \
+    "$([[ "$remote_exists" == true ]] && echo 1 || echo 0)" \
+    "$path" "$locked" "$path_missing" \
+    "$([[ "$dirty" == true ]] && echo 1 || echo 0)" \
+    "$touched_ts" "$ahead" "$behind" "$vs_primary" \
+    "$([[ "$never_pushed" == true ]] && echo 1 || echo 0)" \
+    "$pr_state" "$pr_title" "$pr_url" \
+    "$effective_sha" \
+    "$([[ "$merged_ancestor" == true ]] && echo 1 || echo 0)" >>"$info_records"
+done
+
+# ── pass 2: dedup — branches whose tip is the literal same commit are one
+# unit of work wearing two names; keep whichever already has a PR (or else
+# whichever was seen first) as canonical and mark the rest as duplicates.
+# This is a hash match, not name-matching, so it is exact rather than a guess.
+awk -F"$US" -v us="$US" '
+  $16 == "" { next }
+  {
+    sha = $16; branch = $1; pr = $13
+    if (!(sha in first)) first[sha] = branch
+    cnt[sha]++
+    if (pr != "" && !(sha in canon)) canon[sha] = branch
+  }
+  END {
+    for (s in cnt) if (cnt[s] > 1) {
+      c = (s in canon) ? canon[s] : first[s]
+      print s us c
+    }
+  }
+' "$info_records" >"$canon_records"
+
+duplicate_of_for() {
+  local sha=$1 branch=$2 canon=""
+  if [[ -n "$sha" ]]; then
+    canon=$(awk -F"$US" -v s="$sha" '$1==s{print $2; exit}' "$canon_records")
+    if [[ -n "$canon" && "$canon" != "$branch" ]]; then
+      printf '%s' "$canon"
+    fi
+  fi
+  return 0
+}
+
+# ── pass 3+4: classify each branch now that duplicates are known ───────────
+while IFS="$US" read -r branch local_exists remote_exists path locked path_missing dirty touched_ts \
+  ahead behind vs_primary never_pushed pr_state pr_title pr_url effective_sha merged_ancestor; do
+
+  duplicate_of=$(duplicate_of_for "$effective_sha" "$branch")
+
+  cherry_equiv=false
+  if [[ "$dirty" == 0 && "$merged_ancestor" == 0 && -z "$duplicate_of" && -n "$primary_branch" ]] && ((vs_primary > 0)); then
+    effective_ref="refs/heads/$branch"
+    [[ "$local_exists" == 1 ]] || effective_ref="refs/remotes/origin/$branch"
+    if cherry_equivalent "refs/heads/$primary_branch" "$effective_ref"; then
+      cherry_equiv=true
+    fi
+  fi
 
   dead=false
   reason=""
-  if ! $dirty; then
-    case "$pr_state" in
-      MERGED | CLOSED)
-        if ((ahead == 0)); then
+  if [[ "$dirty" == 0 ]]; then
+    if [[ -n "$duplicate_of" ]]; then
+      dead=true
+      reason="duplicate of $duplicate_of (identical commit)"
+    fi
+    if ! $dead; then
+      case "$pr_state" in
+        MERGED | CLOSED)
           dead=true
           reason="PR $pr_state"
-        fi
-        ;;
-    esac
-    if ! $dead && $local_exists && upstream_gone "$branch" && ((ahead == 0)); then
+          ;;
+      esac
+    fi
+    if ! $dead && [[ "$local_exists" == 1 ]] && upstream_gone "$branch" && ((ahead == 0)); then
       dead=true
       reason="upstream gone"
     fi
-    if ! $dead && $merged_ancestor && ((vs_primary == 0)); then
+    if ! $dead && [[ "$merged_ancestor" == 1 ]] && ((vs_primary == 0)); then
       dead=true
       reason="merged into ${primary_branch:-trunk}"
     fi
+    if ! $dead && $cherry_equiv; then
+      dead=true
+      reason="already in ${primary_branch:-trunk} (content-equivalent)"
+    fi
   fi
 
-  # has_signal — is there anything new here at all: uncommitted work, commits
-  # unpushed to this branch's own remote, or commits ahead of primary that
-  # haven't landed there yet (covers a fully-pushed branch sitting on an
-  # unmerged/open PR, which "ahead of remote" alone would miss)
+  # has_signal — is there anything new here at all, once duplicates and
+  # content-equivalent commits are excluded
   has_signal=false
-  if $dirty; then
+  if [[ "$dirty" == 1 ]]; then
     has_signal=true
-  elif $local_exists && ((ahead > 0)); then
+  elif [[ "$local_exists" == 1 ]] && ((ahead > 0)); then
     has_signal=true
-  elif ((vs_primary > 0)) && ! $merged_ancestor; then
+  elif ((vs_primary > 0)) && [[ "$merged_ancestor" == 0 ]] && ! $cherry_equiv; then
     has_signal=true
   fi
 
+  # tier: HOT/WARM/COLD are genuinely local — content not represented on this
+  # branch's own remote yet, so it's at risk if forgotten. ELSEWHERE_OPEN/
+  # ELSEWHERE_PUSHED are fully pushed already; they need attention on GitHub
+  # (a review/merge decision), not here, so they're never red/urgent.
   if $dead || ! $has_signal; then
     tier=DEAD
-    rank=3
+    rank=9
     [[ -z "$reason" ]] && reason="nothing new"
-  elif $dirty; then
+  elif [[ "$dirty" == 1 ]]; then
     tier=HOT
     rank=0
-  else
+  elif [[ "$local_exists" == 1 ]] && ((ahead > 0)); then
     age_days=$(((now - touched_ts) / 86400))
     if ((age_days <= 4)); then
       tier=HOT
@@ -351,17 +438,25 @@ for branch in "${branch_names[@]}"; do
       tier=COLD
       rank=2
     fi
+  elif [[ "$pr_state" == "OPEN" ]]; then
+    tier=ELSEWHERE_OPEN
+    rank=4
+  elif ((vs_primary > 0)); then
+    tier=ELSEWHERE_PUSHED
+    rank=5
+  else
+    tier=DEAD
+    rank=9
+    reason="nothing new"
   fi
 
   emit_record \
     "$rank" "$touched_ts" "$branch" "$tier" \
-    "$([[ "$dirty" == true ]] && echo 1 || echo 0)" \
-    "$([[ "$local_exists" == true ]] && echo 1 || echo 0)" \
-    "$([[ "$remote_exists" == true ]] && echo 1 || echo 0)" \
+    "$dirty" "$local_exists" "$remote_exists" \
     "$ahead" "$behind" "$vs_primary" \
-    "$([[ "$never_pushed" == true ]] && echo 1 || echo 0)" \
+    "$never_pushed" \
     "$pr_state" "$pr_title" "$pr_url" "$path" "$locked" "$reason" "$path_missing" >>"$records"
-done
+done <"$info_records"
 
 # ── render helpers ───────────────────────────────────────────────────────────
 tier_style() {
@@ -369,8 +464,18 @@ tier_style() {
     HOT) style_text danger "$2" ;;
     WARM) style_text warning "$2" ;;
     COLD) style_text faint "$2" ;;
+    ELSEWHERE_OPEN) style_text info "$2" ;;
+    ELSEWHERE_PUSHED) style_text faint "$2" ;;
     DEAD) style_text faint "$2" ;;
     *) style_text plain "$2" ;;
+  esac
+}
+
+tier_label() {
+  case "$1" in
+    ELSEWHERE_OPEN) printf 'OPEN' ;;
+    ELSEWHERE_PUSHED) printf 'PUSHED' ;;
+    *) printf '%s' "$1" ;;
   esac
 }
 
@@ -412,7 +517,7 @@ render_branch_row() {
 
   ((locked == 1)) && bits+=("$(style_text warning "locked")")
 
-  head_line="$(style_text strong "$branch")  $(tier_style "$tier" "$tier")  $(style_text faint "$age_label")"
+  head_line="$(style_text strong "$branch")  $(tier_style "$tier" "$(tier_label "$tier")")  $(style_text faint "$age_label")"
   [[ ${#bits[@]} -gt 0 ]] && head_line+="  $(join_by ' · ' "${bits[@]}")"
   say "$head_line"
 
@@ -486,28 +591,62 @@ say "  $(join_by ' · ' "${main_bits[@]}")"
 say ""
 
 # ── Branches & worktrees: everything except the currently checked-out one ──
-say "$(style_text strong "Branches, remotes, worktrees & PRs")"
-say ""
+# Records are sorted by rank first (0-2 local, 4-5 elsewhere, 9 dead), so the
+# three sections and their subsections stay contiguous in one pass — no need
+# to buffer or re-read.
 
 hot_count=0
 warm_count=0
 cold_count=0
+open_count=0
+pushed_count=0
 dead_count=0
 shown_count=0
+section=""
+subsection=""
 
 while IFS="$US" read -r rank touched_ts branch tier dirty local_exists remote_exists \
   ahead behind vs_primary never_pushed pr_state pr_title pr_url path locked reason path_missing; do
   [[ "$branch" == "$head_branch" ]] && continue
 
   case "$tier" in
-    HOT) hot_count=$((hot_count + 1)) ;;
-    WARM) warm_count=$((warm_count + 1)) ;;
-    COLD) cold_count=$((cold_count + 1)) ;;
-    DEAD) dead_count=$((dead_count + 1)) ;;
+    HOT) hot_count=$((hot_count + 1)); bucket=local ;;
+    WARM) warm_count=$((warm_count + 1)); bucket=local ;;
+    COLD) cold_count=$((cold_count + 1)); bucket=local ;;
+    ELSEWHERE_OPEN) open_count=$((open_count + 1)); bucket=elsewhere ;;
+    ELSEWHERE_PUSHED) pushed_count=$((pushed_count + 1)); bucket=elsewhere ;;
+    DEAD) dead_count=$((dead_count + 1)); bucket=dead ;;
   esac
 
-  if [[ "$tier" == DEAD ]] && ! $show_all; then
+  if [[ "$bucket" == dead ]] && ! $show_all; then
     continue
+  fi
+
+  if [[ "$bucket" != "$section" ]]; then
+    [[ -n "$section" ]] && say ""
+    case "$bucket" in
+      local) say "$(style_text strong "Needs your attention")" ;;
+      elsewhere) say "$(style_text strong "Needs attention elsewhere")" ;;
+      dead) say "$(style_text strong "Hidden")$(style_text faint "  — nothing new, still tracked")" ;;
+    esac
+    say ""
+    section=$bucket
+    subsection=""
+  fi
+
+  if [[ "$bucket" == elsewhere ]]; then
+    sub=pushed
+    [[ "$tier" == ELSEWHERE_OPEN ]] && sub=open
+    if [[ "$sub" != "$subsection" ]]; then
+      [[ -n "$subsection" ]] && say ""
+      if [[ "$sub" == open ]]; then
+        say "$(style_text info "Open PRs")"
+      else
+        say "$(style_text faint "Pushed, no PR")"
+      fi
+      say ""
+      subsection=$sub
+    fi
   fi
 
   shown_count=$((shown_count + 1))
@@ -517,7 +656,7 @@ while IFS="$US" read -r rank touched_ts branch tier dirty local_exists remote_ex
 done < <(sort -t"$US" -k1,1n -k2,2nr "$records")
 
 if ((shown_count == 0)); then
-  say "$(style_text faint "Nothing else needs attention.")"
+  say "$(style_text faint "Nothing needs your attention.")"
   say ""
 fi
 
@@ -585,6 +724,6 @@ if [[ -s "$worktree_records" ]] && awk -F"$US" '$2==""{f=1} END{exit !f}' "$work
   done < <(awk -F"$US" '$2==""' "$worktree_records")
 fi
 
-summary="$hot_count hot · $warm_count warm · $cold_count cold"
+summary="$hot_count hot · $warm_count warm · $cold_count cold · $open_count open PR · $pushed_count pushed, no PR"
 $show_all || summary+=" · $dead_count hidden (nothing new — use -a to show)"
 say "$(style_text faint "$summary")"
