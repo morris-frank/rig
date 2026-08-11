@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Source for the "Send to Telegram" macOS shortcut. Sign and import with:
+       shortcuts sign -m anyone -i send-to-telegram.wflow -o /tmp/send-to-telegram.shortcut
+       open /tmp/send-to-telegram.shortcut
+     Selected text arrives on stdin (Services menu / share sheet / Quick Action);
+     with no input it prompts, so it also works when run from the Shortcuts app. -->
+<plist version="1.0">
+<dict>
+	<key>WFWorkflowClientVersion</key>
+	<string>2038.0.6</string>
+	<key>WFWorkflowMinimumClientVersion</key>
+	<integer>900</integer>
+	<key>WFWorkflowMinimumClientVersionString</key>
+	<string>900</string>
+	<key>WFWorkflowIcon</key>
+	<dict>
+		<key>WFWorkflowIconStartColor</key>
+		<integer>2071128575</integer>
+		<key>WFWorkflowIconGlyphNumber</key>
+		<integer>59511</integer>
+	</dict>
+	<key>WFWorkflowImportQuestions</key>
+	<array/>
+	<key>WFWorkflowTypes</key>
+	<array>
+		<string>ActionExtension</string>
+		<string>QuickActions</string>
+	</array>
+	<key>WFQuickActionSurfaces</key>
+	<array>
+		<string>Services</string>
+		<string>MenuBar</string>
+	</array>
+	<key>WFWorkflowInputContentItemClasses</key>
+	<array>
+		<string>WFStringContentItem</string>
+		<string>WFRichTextContentItem</string>
+		<string>WFURLContentItem</string>
+	</array>
+	<key>WFWorkflowActions</key>
+	<array>
+		<dict>
+			<key>WFWorkflowActionIdentifier</key>
+			<string>is.workflow.actions.runshellscript</string>
+			<key>WFWorkflowActionParameters</key>
+			<dict>
+				<key>Shell</key>
+				<string>/bin/zsh</string>
+				<key>InputMode</key>
+				<string>to stdin</string>
+				<key>Input</key>
+				<dict>
+					<key>WFSerializationType</key>
+					<string>WFTextTokenAttachment</string>
+					<key>Value</key>
+					<dict>
+						<key>Type</key>
+						<string>ExtensionInput</string>
+					</dict>
+				</dict>
+				<key>Script</key>
+				<string>set -u
+send="$HOME/.local/bin/telegram-send"
+
+body="$(cat)"
+if [ -z "${body//[[:space:]]/}" ]; then
+  body="$(osascript -e 'text returned of (display dialog "Message to send to Telegram:" default answer "" with title "Send to Telegram")' 2&gt;/dev/null)" || exit 0
+  [ -z "${body//[[:space:]]/}" ] &amp;&amp; exit 0
+fi
+
+if err="$(printf '%s' "$body" | "$send" 2&gt;&amp;1)"; then
+  osascript -e 'display notification "Message delivered." with title "Send to Telegram"' &gt;/dev/null
+else
+  osascript -e "display notification \"${err//\"/}\" with title \"Send to Telegram failed\"" &gt;/dev/null
+  exit 1
+fi</string>
+			</dict>
+		</dict>
+	</array>
+</dict>
+</plist>
