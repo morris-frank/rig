@@ -18,7 +18,7 @@ SCRIPT_DIR="$(resolve_script_dir)"
 source "$SCRIPT_DIR/.cli-common.sh"
 
 LLM_DIR="${MAURICE_LLM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/llm-prompts}"
-LLM_MODEL_DEFAULT="${MAURICE_LLM_MODEL:-gemini}"
+LLM_MODEL_DEFAULT="${MAURICE_LLM_MODEL:-google/gemini-3.5-flash}"
 LLM_BACKEND_DEFAULT="${MAURICE_LLM_BACKEND:-claude}"
 LLM_STYLE_DEFAULT="${MAURICE_LLM_STYLE:-/Users/mfr/code/soilytix/claude-plugin/general/skills/phrasing/SKILL.md}"
 LLM_INSTRUCTION_DEFAULT="Apply the skill given in your system instructions to the provided file content. Return only the result, with no preamble or commentary."
