@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Source for the "Send to Telegram" macOS shortcut. Sign and import with:
-       shortcuts sign -m anyone -i send-to-telegram.wflow -o /tmp/send-to-telegram.shortcut
-       open /tmp/send-to-telegram.shortcut
+       cp ~/.config/shortcuts/send-to-telegram.wflow /tmp/stt.wflow   # sign won't read a symlink
+       shortcuts sign -m anyone -i /tmp/stt.wflow -o /tmp/stt.shortcut
+       open /tmp/stt.shortcut
      Selected text arrives on stdin (Services menu / share sheet / Quick Action);
      with no input it prompts, so it also works when run from the Shortcuts app. -->
 <plist version="1.0">
