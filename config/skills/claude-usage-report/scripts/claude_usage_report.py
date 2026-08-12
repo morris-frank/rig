@@ -1664,7 +1664,7 @@ HTML_TEMPLATE = """<!doctype html>
     --lime: #8EDE3D;
     --mint: #1AB172;
     --lime-ink: #4A7A0F;
-    --mint-deep: #118B61;
+    --mint-deep: #0B714E;
     --accent-soft: #E3EFE0;
     --warn: #EE7931;
     --rule: color-mix(in srgb, var(--obsidian) 14%, transparent);
