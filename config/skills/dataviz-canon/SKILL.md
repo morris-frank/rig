@@ -1,6 +1,6 @@
 ---
 name: dataviz-canon
-description: 'Data-visualization advisor grounded in five canonical sources and reference implementations. Route research-backed design decisions, deception audits, professional-craft questions, business reporting, and publication-quality chart implementation to their named sources; cite the source rather than offering generic chart tips. Use for graphical perception, misleading charts, Tufte versus pragmatism, dashboard/chart selection, FT Visual Vocabulary and house style, colour and annotation, choosing Observable Plot/D3/Vega-Lite/matplotlib/Altair, reproducible SVG/PDF/Typst export, shared chart design tokens, and accessible/provenance-preserving publication workflows. Trigger for canonical dataviz works, FT-style charts, chart tooling or export-pipeline choices, or requests to critique, choose, defend, or implement a chart design decision.'
+description: 'Data-visualization advisor grounded in five canonical sources and reference implementations. Route research-backed design decisions, deception audits, professional-craft questions, business reporting, and publication-quality chart implementation to their named sources; cite the source rather than offering generic chart tips. Use for graphical perception, misleading charts, Tufte versus pragmatism, dashboard/chart selection, FT Visual Vocabulary and house style, colour and annotation, choosing Observable Plot/D3/Vega-Lite/matplotlib/Altair, reproducible SVG/PDF/Typst export, shared chart design tokens, and accessible/provenance-preserving publication workflows. Trigger for canonical dataviz works, FT-style charts, chart tooling or export-pipeline choices, or requests to critique, choose, defend, or implement a chart design decision. Also carries the standing house picks — which charting library, colourmap, font, or export format to use, which libraries to avoid for print, and which newsroom house style (FT, BBC, Economist, Datawrapper) to copy — so use it for any "which one should we use" question about charts, palettes, or plotting stacks.'
 ---
 
 # Dataviz Canon
@@ -8,6 +8,12 @@ description: 'Data-visualization advisor grounded in five canonical sources and 
 One skill over five curated data-visualization canons. Most "data viz best practices" content on the open web is uncredited folklore — rules of thumb with no named author and no falsifiable claim behind them. This skill answers instead from named empirical, critical, professional, and implementation sources, and **attaches a citeable source to every substantive claim**. Its job on any request is to (a) **route** to the right canon(s), (b) **chain** them when a problem has phases (choose → encode → audit → produce), (c) **fan out** across them when a problem is genuinely cross-cutting — then answer from the canon, not from priors.
 
 This is a sister skill to `dataviz` (which teaches general hands-on chart mechanics). Use `dataviz-canon` when a question needs a named authority, an FT/editorial production standard, or a defensible tooling and export decision. For code, use both: first ground the decision here, then implement it with the companion skill or the project's established stack.
+
+## Standing recommendations — read for any concrete pick
+
+The canons supply principles and citations; [`recommendations.md`](recommendations.md) supplies the **house picks**: the default Python and web stacks, per-library verdicts (✅/◑/❌) for web and Python, chart-form defaults, colour and typography picks, the house styles worth copying (FT first, with its type, palette, and `g-` repos), Typst state and export flags, reproducibility and provenance, the soil/agri compositional-data caveat, the per-chart checklist, and the reading list.
+
+**It is canon-independent.** Read it — in addition to whichever canon the routing table selects — whenever the request names or needs a *concrete choice*: a library, a framework, a chart type, a palette or colourmap, a font, an export target, a house style, or a stack decision. Do not answer "which library / which chart / which palette" from priors when this file has a stated pick. Cite the canon for the principle and this file for the pick, and treat its version-numbered facts as volatile.
 
 ## The five canons
 
@@ -23,6 +29,7 @@ Each brief is a full standalone framework with its own `references/` folder for 
 
 ## Routing protocol
 
+0. **If the request needs a concrete pick** (library, chart type, palette, font, export target, house style, stack), read [`recommendations.md`](recommendations.md) — always, in addition to whatever canon step 1 selects.
 1. **Classify the request** against the signal table below. Pick the **fewest** canons that actually cover it — usually one.
 2. **Read that canon's brief** before answering. Do not answer a canon's topic from memory when its brief is one hop away.
 3. **Answer from the canon and cite it** — name the author and book/paper (see *Shared rules* for provenance and quoting limits). If the request spans phases, go to *Chaining*; if it spans domains at once, go to *Fanning*.
@@ -74,6 +81,7 @@ When a single request genuinely spans domains at once (e.g. "review this dashboa
 
 ## Canon files
 
+- [`recommendations.md`](recommendations.md) — canon-independent house picks: default stacks, library verdicts, chart-form/colour/typography defaults, house styles, Typst and export, provenance, compositional-data caveat, per-chart checklist, reading list
 - [`canons/perception/brief.md`](canons/perception/brief.md) — the 10 elementary perceptual tasks ranked by accuracy; Weber's Law, Stevens' power law; `references/applications.md` for the chart-by-chart redesigns (dot charts, framed rectangles)
 - [`canons/truth/brief.md`](canons/truth/brief.md) — chart grammar and the five ways charts lie; `references/taxonomy.md` for the full mechanism-by-mechanism breakdown, `references/case-studies.md` for the documented cases (election maps, Planned Parenthood chart, hurricane cone, Nightingale's rose diagram)
 - [`canons/craft/brief.md`](canons/craft/brief.md) — the pluralism of visualization discourses and the four designer archetypes; `references/discourses-and-archetypes.md` for depth on each
