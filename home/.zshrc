@@ -65,6 +65,7 @@ alias ls='eza -la --git'
 alias tree='eza --git --tree'
 
 
+alias m='mise '
 
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 # alias find='fd '
@@ -78,18 +79,6 @@ alias gsm='git switch main && git pull '
 
 alias cl='claude '
 alias cr='claude -r '
-
-m() {
-  case "$1" in
-    s|status)
-      shift
-      cd "$(maurice status "$@")" || return
-      ;;
-    *)
-      maurice "$@"
-      ;;
-  esac
-}
 
 # alias l='luigi '
 alias ..='cd ..'
@@ -156,7 +145,7 @@ compdef ga=git
 compdef gd=git
 compdef gc=git
 compdef gadd=git
-compdef m=maurice
+compdef m=mise
 # compdef _luigi_completion l
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
@@ -166,6 +155,10 @@ compdef m=maurice
 	source '/opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo'
 
 source <(fzf --zsh)
+
+#compdef toad
+    _toad() { _values 'command' run queue tui status projects cancel clean doctor completion }
+_toad
 
 # -----------------------------------------------------------------------------
 # Pip completion
@@ -207,3 +200,5 @@ ls-latest() {
       printf '%s  %s\n' "$(date -r "$epoch" '+%Y-%m-%d %H:%M')" "$file"
     done
 }
+
+
