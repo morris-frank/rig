@@ -250,3 +250,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 brew "figlet"
 # Utility for connecting securely to your Cloud SQL instances
 brew "cloud-sql-proxy"
+# Incredibly fast JavaScript runtime, bundler, test runner, and package manager
+brew "bun"

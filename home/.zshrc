@@ -156,10 +156,6 @@ compdef m=mise
 
 source <(fzf --zsh)
 
-#compdef toad
-    _toad() { _values 'command' run queue tui status projects cancel clean doctor completion }
-_toad
-
 # -----------------------------------------------------------------------------
 # Pip completion
 # -----------------------------------------------------------------------------
