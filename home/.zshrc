@@ -81,6 +81,7 @@ alias gbl='git branch --list '
 alias gl='git worktree list && git branch --list '
 alias gwr='git worktree remove '
 alias gbr='git branch -D '
+alias gp='git push '
 
 alias cl='claude '
 alias cr='claude -r '
