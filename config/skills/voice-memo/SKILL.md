@@ -1,12 +1,12 @@
 ---
-name: voice-note
-description: Rewrite a raw voice-note transcript into a clear, natural, first-person narrative that still sounds like the speaker telling a story. Use whenever the user hands over a dictation, voice memo, or speech-to-text dump and wants it cleaned into readable prose — including phrasing like "clean up this voice note", "rewrite this transcript", "turn this dictation into a journal entry", "make this readable but keep my voice", or any row pulled from a daily voice-note log (e.g. "The Daily"). Trigger even when the user only pastes a messy transcript and asks to "fix" or "tidy" it, since the intent is narrative cleanup, not summarising.
+name: voice-memo
+description: Rewrite a raw voice-memo transcript into a clear, natural, first-person narrative that still sounds like the speaker telling a story. Use whenever the user hands over a dictation, voice memo, or speech-to-text dump and wants it cleaned into readable prose — including phrasing like "clean up this voice note", "rewrite this transcript", "turn this dictation into a journal entry", "make this readable but keep my voice", or any row pulled from a daily voice-memo log (e.g. "The Daily"). Trigger even when the user only pastes a messy transcript and asks to "fix" or "tidy" it, since the intent is narrative cleanup, not summarising.
 group: narrative-rewriting
 ---
 
 # Voice Note
 
-Turn a raw voice-note transcript into prose that reads like a person recounting events — clearer than the raw speech, but still recognisably theirs.
+Turn a raw voice-memo transcript into prose that reads like a person recounting events — clearer than the raw speech, but still recognisably theirs.
 
 The transcript is messy on purpose: it was spoken, not written. It has restarts, repetition, tangents, and filler. Your job is to resolve that into a smooth chronological story without flattening it into a report or a summary. The speaker should read it back and think "yes, that's what I said and how I'd say it," only easier to follow.
 
