@@ -252,3 +252,5 @@ brew "figlet"
 brew "cloud-sql-proxy"
 # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "bun"
+# Command-line tools for fly.io services
+brew "flyctl"

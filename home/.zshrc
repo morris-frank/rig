@@ -1,4 +1,4 @@
-# =============================================================================
+ # =============================================================================
 # ~/.zshrc
 # ========================================================
 # Maximum lines kept in memory
@@ -81,7 +81,7 @@ alias gbl='git branch --list '
 alias gl='git worktree list && git branch --list '
 alias gwr='git worktree remove '
 alias gbr='git branch -D '
-alias gp='git push '
+alias gp='git push origin '
 
 alias cl='claude '
 alias cr='claude -r '
