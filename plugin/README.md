@@ -18,7 +18,7 @@ from the published bundle.
 ### CoWork (file install)
 
 ```bash
-maurice cowork
+plugin-build
 ```
 
 Builds `dist/morris-frank.plugin` (a self-contained bundle with all symlinks
@@ -28,7 +28,7 @@ Claude CoWork and accept the plugin.
 ### Claude Code (marketplace install)
 
 ```bash
-maurice claude
+plugin-build claude
 ```
 
 Registers the repo root as a plugin marketplace
@@ -44,4 +44,4 @@ claude plugin install morris-frank@morris-frank-config
 
 Edit skills and agents in `home/.config/skills/` and `home/.config/agents/` as
 usual — the plugin picks up changes through the symlinks. Re-run
-`scripts/build-plugin.sh` to produce a fresh `.plugin` for CoWork.
+`plugin-build` to produce a fresh `.plugin` for CoWork.
