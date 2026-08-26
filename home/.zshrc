@@ -74,7 +74,8 @@ alias g='git '
 alias gd='git diff '
 alias gadd='git add -A '
 alias gs='git status '
-alias gc='git commit -m '
+# alias gc='git commit -m '
+alias gc='git-go-commit'
 alias gsm='git switch main && git pull && git worktree list && git branch --list '
 alias gwl='git worktree list '
 alias gbl='git branch --list '
@@ -82,6 +83,7 @@ alias gl='git worktree list && git branch --list '
 alias gwr='git worktree remove '
 alias gbr='git branch -D '
 alias gp='git push origin '
+alias got='git-go'
 
 alias cl='claude '
 alias cr='claude -r '
@@ -152,7 +154,6 @@ compdef gd=git
 compdef gc=git
 compdef gadd=git
 compdef m=mise
-# compdef _luigi_completion l
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
 	source '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'
