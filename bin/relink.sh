@@ -37,8 +37,9 @@ done < <(find "$home" ! -path '*/.git/*' -name .link-as-dir -print0)
 
 collect() {
   # whole-directory links first, then everything not pruned into
-  find "$home" ! -path '*/.git/*' -name .link-as-dir -printf '%h\0' 2>/dev/null ||
-    find "$home" ! -path '*/.git/*' -name .link-as-dir -print0 | sed -z 's|/.link-as-dir$||'
+  while IFS= read -r -d '' marker; do
+    printf '%s\0' "${marker%/.link-as-dir}"
+  done < <(find "$home" ! -path '*/.git/*' -name .link-as-dir -print0)
   find "$home" \
     \( -name __pycache__ -o -name .git -o -path '*/.git/*' -o -name '*.pyc' \) -prune -o \
     ${prune+"${prune[@]}"} \
@@ -46,19 +47,20 @@ collect() {
     ! -name .DS_Store ! -name .gitignore ! -name .link-as-dir -print0
 }
 
-declare -A ignored=()
-while IFS= read -r p; do ignored[$repo/$p]=1; done < <(
+# Newline-delimited sets, not associative arrays: macOS ships bash 3.2.
+ignored=$'\n'
+while IFS= read -r p; do ignored+="$repo/$p"$'\n'; done < <(
   [[ -d $repo/.git ]] || exit 0
   collect | tr '\0' '\n' | sed "s|^$repo/||" |
     git -C "$repo" check-ignore --stdin 2>/dev/null || true
 )
 
 # --- derive targets, refusing to guess when two sources want one target ------
-declare -A owner=()
+owners=$'\n'                                        # lines of "<tgtrel>\t<rel>"
 pairs=()
 problems=()
 while IFS= read -r -d '' src; do
-  [[ ${ignored[$src]+x} ]] && continue
+  [[ $ignored == *$'\n'"$src"$'\n'* ]] && continue
   rel=${src#"$home"/}
   tgtrel=$rel
   if [[ $rel == .local/bin/* && ! -d $src ]]; then
@@ -66,11 +68,15 @@ while IFS= read -r -d '' src; do
     base=${rel##*/}
     [[ $base == *.* ]] && tgtrel=${rel%/*}/${base%.*}
   fi
-  if [[ ${owner[$tgtrel]+x} ]]; then
-    problems+=("$tgtrel: claimed by both ${owner[$tgtrel]} and $rel — delete one")
+  claimant=""
+  case $owners in
+    *$'\n'"$tgtrel"$'\t'*) claimant=${owners#*$'\n'"$tgtrel"$'\t'}; claimant=${claimant%%$'\n'*} ;;
+  esac
+  if [[ -n $claimant ]]; then
+    problems+=("$tgtrel: claimed by both $claimant and $rel — delete one")
     continue
   fi
-  owner[$tgtrel]=$rel
+  owners+="$tgtrel"$'\t'"$rel"$'\n'
   pairs+=("$tgtrel"$'\t'"$src")
 done < <(collect)
 
@@ -78,6 +84,7 @@ done < <(collect)
 ok=0 backedup=0
 changes=()
 while IFS=$'\t' read -r tgtrel src; do
+  [[ -n $tgtrel ]] || continue                      # printf prints one empty line for no args
   rel=${src#"$home"/}
   tgt=$HOME/$tgtrel
 
