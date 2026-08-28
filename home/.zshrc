@@ -184,7 +184,6 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 # Local env / secrets
 # -----------------------------------------------------------------------------
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
-[[ -f "$HOME/.config/shell/secrets.zsh" ]] && source "$HOME/.config/shell/secrets.zsh"
 
 fpath+=~/.zfunc; autoload -Uz compinit; compinit
 
