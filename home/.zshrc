@@ -59,10 +59,11 @@ alias code='cursor -n '
 #alias cot='cot --new '
 alias obs='obsidian '
 
-alias l='eza'
-alias ll='eza -la --git'
-alias ls='eza -la --git'
+alias l='eza -ar --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
+alias ls='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
+alias lsc='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always --code=both'
 alias tree='eza --git --tree'
+
 
 alias enf='env|fzf'
 alias m='mise '
