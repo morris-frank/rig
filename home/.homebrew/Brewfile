@@ -7,6 +7,7 @@ brew "atuin" # Improved shell history and sync
 brew "bat" # cat replacement with syntax highlighting
 brew "betterleaks" # Secrets scanner built for configurability and speed
 brew "bitwarden-cli" # Bitwarden password manager CLI
+brew "bun" # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "cairo" # Vector graphics library with cross-device output support
 brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
 brew "cmake" # Cross-platform build system
@@ -19,6 +20,8 @@ brew "entr" # Run commands when files change
 brew "exiftool" # Read and write image metadata
 brew "eza" # Modern ls replacement
 brew "fd" # Fast, user-friendly find replacement
+brew "figlet" # Banner-like program prints strings as ASCII art
+brew "flyctl" # Command-line tools for fly.io services
 brew "fswatch"# Monitor a directory for changes and run a shell command
 brew "fx" # Terminal JSON viewer
 brew "fzf" # Fuzzy finder for files, commands, and text
@@ -246,11 +249,3 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
-# Banner-like program prints strings as ASCII art
-brew "figlet"
-# Utility for connecting securely to your Cloud SQL instances
-brew "cloud-sql-proxy"
-# Incredibly fast JavaScript runtime, bundler, test runner, and package manager
-brew "bun"
-# Command-line tools for fly.io services
-brew "flyctl"

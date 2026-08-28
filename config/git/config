@@ -27,3 +27,5 @@
 	ff = only
 [fetch]
 	prune = true
+[advice]
+	diverging = false

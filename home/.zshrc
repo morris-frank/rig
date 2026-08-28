@@ -64,7 +64,7 @@ alias ll='eza -la --git'
 alias ls='eza -la --git'
 alias tree='eza --git --tree'
 
-
+alias enf='env|fzf'
 alias m='mise '
 
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
