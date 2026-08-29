@@ -6,10 +6,13 @@ named `YYYY-MM-DD Title (voice).txt`), but it reads any text file and writes an
 audio file next to it.
 
 Four providers, each authenticated by an API key from the environment or a
-gitignored `.env`:
+gitignored `.env`. Gemini also accepts Application Default Credentials, so it
+can run with no API key (`gcloud auth application-default login`, a service
+account JSON in `GOOGLE_APPLICATION_CREDENTIALS`, or the GCE/Cloud Run
+metadata server):
 
     inworld     INWORLD_API_KEY      https://platform.inworld.ai/api-keys
-    gemini      GEMINI_API_KEY       https://aistudio.google.com/apikey
+    gemini      GEMINI_API_KEY or ADC  https://aistudio.google.com/apikey
     elevenlabs  ELEVENLABS_API_KEY   https://elevenlabs.io/app/settings/api-keys
     openrouter  OPENROUTER_API_KEY   https://openrouter.ai/keys
 
@@ -44,6 +47,7 @@ Usage:
     # pick provider / voice / model
     text-to-speech brief.txt -p elevenlabs --voice Rachel
     text-to-speech brief.txt -p gemini --voice Kore --format wav
+    text-to-speech brief.txt -p gemini   # no key: uses Application Default Credentials
     text-to-speech brief.txt -p openrouter --model minimax/speech-2.8-hd --voice ...
 
     # a two-hander, one voice per speaker
@@ -67,12 +71,17 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 import wave
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from itertools import groupby
@@ -216,8 +225,8 @@ def _keystore_lookup(names: tuple[str, ...]) -> str | None:
     return None
 
 
-def load_api_key(provider: Provider, input_path: Path | None) -> str:
-    """Environment wins, then a `.env`, then the `llm` CLI's keystore."""
+def find_api_key(provider: Provider, input_path: Path | None) -> str:
+    """Environment wins, then a `.env`, then the `llm` CLI's keystore. Empty if none."""
     for name in provider.env_keys:
         value = os.environ.get(name)
         if value and value.strip():
@@ -230,8 +239,28 @@ def load_api_key(provider: Provider, input_path: Path | None) -> str:
             if values.get(name):
                 return values[name]
     stored = _keystore_lookup(provider.keystore_names)
-    if stored:
-        return stored
+    return stored or ""
+
+
+def load_api_key(provider: Provider, input_path: Path | None) -> str:
+    """Resolve credentials: API key first, then ADC on providers that accept it."""
+    key = find_api_key(provider, input_path)
+    if key:
+        return key
+    if provider.supports_adc:
+        session = load_adc()
+        if session is not None:
+            provider.bind_adc(session)
+            return ""
+        die(
+            f"No API key or Application Default Credentials for {provider.name}.\n"
+            f"Either set {provider.env_keys[0]} (get one at {provider.key_url}):\n"
+            f"  {provider.env_keys[0]}=...\n"
+            f"or authenticate with ADC and retry:\n"
+            f"  gcloud auth application-default login\n"
+            f"  export GOOGLE_CLOUD_PROJECT=<project>   # quota / billing project\n"
+            f"  # or: export GOOGLE_APPLICATION_CREDENTIALS=/path/to/sa.json"
+        )
     die(
         f"No API key for {provider.name}. Set {provider.env_keys[0]} in your "
         f"environment or in a .env next to the input / in $HOME:\n"
@@ -239,6 +268,339 @@ def load_api_key(provider: Provider, input_path: Path | None) -> str:
         f"  (get one at {provider.key_url})"
     )
     raise SystemExit(1)  # unreachable; die() raises
+
+
+# ── application default credentials (Gemini) ─────────────────────────────────
+
+CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
+GENERATIVE_LANGUAGE_SCOPE = "https://www.googleapis.com/auth/generative-language"
+# Service-account JWTs request both: cloud-platform is what Vertex/ADC expect,
+# generative-language is what the Gemini Developer API documents for OAuth.
+ADC_JWT_SCOPE = f"{CLOUD_PLATFORM_SCOPE} {GENERATIVE_LANGUAGE_SCOPE}"
+OAUTH_TOKEN_URI = "https://oauth2.googleapis.com/token"
+METADATA_ROOT = "http://metadata.google.internal/computeMetadata/v1"
+ADC_EXPIRY_SKEW = 60
+
+
+class AdcSession:
+    """A refreshable OAuth access token from Application Default Credentials."""
+
+    def __init__(
+        self,
+        token: str,
+        expiry: float,
+        project: str,
+        refresher: Callable[[], tuple[str, float, str]],
+    ) -> None:
+        self._lock = threading.Lock()
+        self._token = token
+        self._expiry = expiry
+        self.project = project
+        self._refresher = refresher
+
+    def headers(self) -> dict[str, str]:
+        with self._lock:
+            if time.time() >= self._expiry - ADC_EXPIRY_SKEW:
+                token, expiry, project = self._refresher()
+                self._token, self._expiry = token, expiry
+                if project:
+                    self.project = project
+            out = {"Authorization": f"Bearer {self._token}"}
+            if self.project:
+                out["x-goog-user-project"] = self.project
+            return out
+
+
+def adc_well_known_path() -> Path:
+    """`gcloud auth application-default login` writes here."""
+    override = os.environ.get("CLOUDSDK_CONFIG")
+    if override:
+        return Path(override).expanduser() / "application_default_credentials.json"
+    if os.name == "nt":
+        appdata = os.environ.get("APPDATA", "")
+        return Path(appdata) / "gcloud" / "application_default_credentials.json"
+    return Path.home() / ".config" / "gcloud" / "application_default_credentials.json"
+
+
+def quota_project_from_env() -> str:
+    for name in ("GOOGLE_CLOUD_QUOTA_PROJECT", "GOOGLE_CLOUD_PROJECT", "GCLOUD_PROJECT", "CLOUDSDK_CORE_PROJECT"):
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return ""
+
+
+def _b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _rsa_sign(data: bytes, pem: str) -> bytes:
+    """RS256 signature. cryptography if installed, else openssl (no pip dep)."""
+    try:
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import padding
+
+        key = serialization.load_pem_private_key(pem.encode(), password=None)
+        return key.sign(data, padding.PKCS1v15(), hashes.SHA256())
+    except ImportError:
+        pass
+    openssl = shutil.which("openssl")
+    if not openssl:
+        die(
+            "Gemini ADC service-account keys need RS256 signing. Install openssl "
+            "or the cryptography package, or use `gcloud auth application-default login`."
+        )
+    fd, path = tempfile.mkstemp(prefix="tts-adc-", suffix=".pem")
+    try:
+        with os.fdopen(fd, "w") as handle:
+            handle.write(pem)
+            handle.flush()
+        os.chmod(path, 0o600)
+        proc = subprocess.run([openssl, "dgst", "-sha256", "-sign", path], input=data, capture_output=True, check=False)
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+    if proc.returncode != 0:
+        err = (proc.stderr or b"").decode("utf-8", "replace").strip()
+        die(f"openssl failed to sign the ADC service-account JWT: {err or proc.returncode}")
+    return proc.stdout
+
+
+def service_account_jwt(info: dict) -> str:
+    """Signed JWT assertion for a service-account key file."""
+    now = int(time.time())
+    token_uri = str(info.get("token_uri") or OAUTH_TOKEN_URI)
+    email = info.get("client_email")
+    pem = info.get("private_key")
+    if not isinstance(email, str) or not email or not isinstance(pem, str) or not pem:
+        die("ADC service-account JSON is missing client_email or private_key.")
+    header = _b64url(json.dumps({"alg": "RS256", "typ": "JWT"}, separators=(",", ":")).encode())
+    claims = _b64url(
+        json.dumps(
+            {"iss": email, "scope": ADC_JWT_SCOPE, "aud": token_uri, "iat": now, "exp": now + 3600},
+            separators=(",", ":"),
+        ).encode()
+    )
+    signing_input = f"{header}.{claims}".encode()
+    return f"{header}.{claims}.{_b64url(_rsa_sign(signing_input, pem))}"
+
+
+def _form_post(url: str, fields: dict[str, str]) -> dict:
+    raw = request_bytes(
+        url,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        data=urllib.parse.urlencode(fields).encode(),
+        timeout=30,
+    )
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError):
+        die(f"Expected JSON from {url}, got {len(raw)} bytes of something else.")
+        raise SystemExit(1)
+    if not isinstance(body, dict):
+        die(f"Expected a JSON object from {url}, got {type(body).__name__}.")
+    return body
+
+
+def _token_from_oauth_response(body: dict) -> tuple[str, float]:
+    token = body.get("access_token")
+    if not isinstance(token, str) or not token:
+        die(f"OAuth token response had no access_token: {json.dumps(body)[:400]}")
+    expires = body.get("expires_in", 3600)
+    try:
+        lifetime = float(expires)
+    except (TypeError, ValueError):
+        lifetime = 3600.0
+    return token, time.time() + max(lifetime, 60.0)
+
+
+def refresh_authorized_user(info: dict) -> tuple[str, float, str]:
+    client_id, client_secret, refresh = info.get("client_id"), info.get("client_secret"), info.get("refresh_token")
+    if not all(isinstance(v, str) and v for v in (client_id, client_secret, refresh)):
+        die("ADC authorized-user JSON is missing client_id, client_secret, or refresh_token.")
+    token_uri = str(info.get("token_uri") or OAUTH_TOKEN_URI)
+    body = _form_post(
+        token_uri,
+        {
+            "grant_type": "refresh_token",
+            "client_id": client_id,
+            "client_secret": client_secret,
+            "refresh_token": refresh,
+        },
+    )
+    token, expiry = _token_from_oauth_response(body)
+    project = str(info.get("quota_project_id") or "") or quota_project_from_env()
+    return token, expiry, project
+
+
+def refresh_service_account(info: dict) -> tuple[str, float, str]:
+    token_uri = str(info.get("token_uri") or OAUTH_TOKEN_URI)
+    body = _form_post(
+        token_uri,
+        {
+            "grant_type": "urn:ietf:params:oauth:grant-type:jwt-bearer",
+            "assertion": service_account_jwt(info),
+        },
+    )
+    token, expiry = _token_from_oauth_response(body)
+    project = str(info.get("project_id") or "") or quota_project_from_env()
+    return token, expiry, project
+
+
+def _adc_session(refresher: Callable[[], tuple[str, float, str]], project_hint: str = "") -> AdcSession:
+    token, expiry, project = refresher()
+    return AdcSession(token, expiry, project or project_hint, refresher)
+
+
+def adc_from_file(path: Path) -> AdcSession:
+    try:
+        info = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        die(f"Cannot read ADC file {path}: {exc}")
+        raise SystemExit(1)
+    if not isinstance(info, dict):
+        die(f"ADC file {path} is not a JSON object.")
+    kind = info.get("type")
+    if kind == "authorized_user":
+        return _adc_session(lambda: refresh_authorized_user(info), str(info.get("quota_project_id") or ""))
+    if kind == "service_account":
+        return _adc_session(lambda: refresh_service_account(info), str(info.get("project_id") or ""))
+    session = adc_from_google_auth() or adc_from_gcloud()
+    if session:
+        return session
+    die(
+        f"ADC file {path} has type {kind!r}. This script handles authorized_user and "
+        f"service_account natively; for other types install google-auth or use gcloud."
+    )
+    raise SystemExit(1)
+
+
+def _on_gcp() -> bool:
+    """Skip the metadata probe on a laptop — DNS for metadata.google.internal can hang."""
+    if os.environ.get("GCE_METADATA_HOST") or os.environ.get("GCE_METADATA_IP") or os.environ.get("GCE_METADATA_ROOT"):
+        return True
+    if os.environ.get("K_SERVICE") or os.environ.get("FUNCTION_TARGET") or os.environ.get("CLOUD_RUN_JOB"):
+        return True
+    product = Path("/sys/class/dmi/id/product_name")
+    try:
+        return "Google" in product.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return False
+
+
+def _metadata_get(path: str, timeout: float = 0.4) -> str | None:
+    host = os.environ.get("GCE_METADATA_HOST") or os.environ.get("GCE_METADATA_IP")
+    if host:
+        root = host if "://" in host else f"http://{host}/computeMetadata/v1"
+    else:
+        root = os.environ.get("GCE_METADATA_ROOT") or METADATA_ROOT
+    url = f"{root.rstrip('/')}/{path.lstrip('/')}"
+    req = urllib.request.Request(url, headers={"Metadata-Flavor": "Google"}, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return resp.read().decode("utf-8", "replace")
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return None
+
+
+def refresh_metadata() -> tuple[str, float, str]:
+    raw = _metadata_get("instance/service-accounts/default/token", timeout=2.0)
+    if not raw:
+        die("GCP metadata server returned no service-account token.")
+    try:
+        body = json.loads(raw)
+    except json.JSONDecodeError:
+        die(f"GCP metadata token was not JSON: {raw[:200]}")
+        raise SystemExit(1)
+    if not isinstance(body, dict):
+        die("GCP metadata token was not a JSON object.")
+    token, expiry = _token_from_oauth_response(body)
+    project = quota_project_from_env() or (_metadata_get("project/project-id", timeout=2.0) or "").strip()
+    return token, expiry, project
+
+
+def adc_from_metadata() -> AdcSession | None:
+    if not _on_gcp():
+        return None
+    probe = _metadata_get("instance/service-accounts/default/token")
+    if not probe:
+        return None
+    return _adc_session(refresh_metadata)
+
+
+def adc_from_google_auth() -> AdcSession | None:
+    """Optional: the google-auth library covers WIF / impersonation if installed."""
+    try:
+        import google.auth
+        import google.auth.transport.requests
+    except ImportError:
+        return None
+    try:
+        creds, project = google.auth.default(scopes=[CLOUD_PLATFORM_SCOPE, GENERATIVE_LANGUAGE_SCOPE])
+        request = google.auth.transport.requests.Request()
+        creds.refresh(request)
+    except Exception:
+        return None
+    if not getattr(creds, "token", None):
+        return None
+
+    def refresh() -> tuple[str, float, str]:
+        creds.refresh(request)
+        expiry = creds.expiry.timestamp() if getattr(creds, "expiry", None) else time.time() + 3000
+        quota = getattr(creds, "quota_project_id", None) or project or quota_project_from_env()
+        return creds.token, expiry, quota or ""
+
+    try:
+        token, expiry, quota = refresh()
+    except Exception:
+        return None
+    return AdcSession(token, expiry, quota, refresh)
+
+
+def _gcloud_cmd(*args: str) -> str | None:
+    gcloud = shutil.which("gcloud")
+    if not gcloud:
+        return None
+    proc = subprocess.run([gcloud, *args], capture_output=True, text=True, check=False)
+    if proc.returncode != 0:
+        return None
+    value = proc.stdout.strip()
+    if not value or value == "(unset)":
+        return None
+    return value
+
+
+def adc_from_gcloud() -> AdcSession | None:
+    """Last resort: `gcloud auth application-default print-access-token`."""
+    token = _gcloud_cmd("auth", "application-default", "print-access-token")
+    if not token:
+        return None
+    project = quota_project_from_env() or _gcloud_cmd("config", "get-value", "project") or ""
+
+    def refresh() -> tuple[str, float, str]:
+        new_token = _gcloud_cmd("auth", "application-default", "print-access-token")
+        if not new_token:
+            die("gcloud auth application-default print-access-token failed.")
+        new_project = quota_project_from_env() or _gcloud_cmd("config", "get-value", "project") or ""
+        return new_token, time.time() + 3000, new_project
+
+    return AdcSession(token, time.time() + 3000, project, refresh)
+
+
+def load_adc() -> AdcSession | None:
+    """Google ADC lookup: env file, well-known gcloud file, metadata, libraries, gcloud CLI."""
+    explicit = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+    if explicit:
+        path = Path(explicit).expanduser()
+        if not path.is_file():
+            die(f"GOOGLE_APPLICATION_CREDENTIALS is set but not a file: {path}")
+        return adc_from_file(path)
+    well_known = adc_well_known_path()
+    if well_known.is_file():
+        return adc_from_file(well_known)
+    return adc_from_metadata() or adc_from_google_auth() or adc_from_gcloud()
 
 
 # ── http ─────────────────────────────────────────────────────────────────────
@@ -304,6 +666,10 @@ class Provider:
     # Names this provider's key may be filed under in the `llm` CLI keystore.
     keystore_names: tuple[str, ...] = ()
     key_url = ""
+    # When True, a missing API key is not fatal: Application Default
+    # Credentials (gcloud ADC, a service-account JSON, or the GCP metadata
+    # server) are used instead.
+    supports_adc = False
     default_model = ""
     default_voice = ""
     # Voices we can name without asking the service. Empty means "ask the API"
@@ -354,6 +720,10 @@ class Provider:
     def effective_model(self, model: str, dialogue: bool) -> str:
         """Some providers need a different model to voice a multi-speaker turn."""
         return model
+
+    def bind_adc(self, session: AdcSession) -> None:
+        """Keep an ADC token on this provider for subsequent requests."""
+        self._adc = session
 
 
 class Inworld(Provider):
@@ -417,6 +787,7 @@ class Gemini(Provider):
     env_keys = ("GCP_SA_tts_GEMINI_API_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")
     keystore_names = ("gemini", "google")
     key_url = "https://aistudio.google.com/apikey"
+    supports_adc = True
     api_url = "https://generativelanguage.googleapis.com/v1beta/interactions"
     default_model = "gemini-3.1-flash-tts-preview"
     default_voice = "Kore"
@@ -435,6 +806,17 @@ class Gemini(Provider):
     max_dialogue_voices = 2
     dialogue_max_chars = 3000
 
+    def _headers(self, job: Job) -> dict[str, str]:
+        headers = {"Content-Type": "application/json"}
+        if job.api_key:
+            headers["x-goog-api-key"] = job.api_key
+            return headers
+        adc = getattr(self, "_adc", None)
+        if adc is None:
+            die("No credentials for gemini. Set GEMINI_API_KEY or configure Application Default Credentials.")
+        headers.update(adc.headers())
+        return headers
+
     def synthesize(self, turns: list[Turn], job: Job) -> bytes:
         speakers = list(dict.fromkeys(t.speaker for t in turns if t.speaker))
         if len(speakers) > 1:
@@ -450,11 +832,7 @@ class Gemini(Provider):
             "response_format": {"type": "audio"},
             "generation_config": {"speech_config": speech_config},
         }
-        body = request_json(
-            self.api_url,
-            headers={"x-goog-api-key": job.api_key, "Content-Type": "application/json"},
-            data=json_body(payload),
-        )
+        body = request_json(self.api_url, headers=self._headers(job), data=json_body(payload))
         return base64.b64decode(_extract_gemini_audio(body))
 
 
@@ -1069,7 +1447,10 @@ def build_parser() -> argparse.ArgumentParser:
             "Speakers: a line like 'Alice: ...' starts a turn. With two or more\n"
             "speakers each gets its own voice (--speaker NAME=VOICE, else auto).\n"
             "Keys: INWORLD_API_KEY / GEMINI_API_KEY / ELEVENLABS_API_KEY /\n"
-            "OPENROUTER_API_KEY, from the environment or a .env."
+            "OPENROUTER_API_KEY, from the environment or a .env.\n"
+            "Gemini also accepts Application Default Credentials when no key\n"
+            "is set: gcloud auth application-default login,\n"
+            "GOOGLE_APPLICATION_CREDENTIALS, or the GCE/Cloud Run metadata server."
         ),
     )
     ap.add_argument("input", nargs="?", help="Path to the text script, or - for stdin.")
@@ -1231,6 +1612,13 @@ def main() -> int:
         return 0
 
     api_key = load_api_key(provider, in_path)
+    adc = getattr(provider, "_adc", None)
+    if not api_key and adc is not None:
+        if adc.project:
+            say(f"{strong('Auth')}    ADC · {adc.project}")
+        else:
+            warn("ADC has no quota project; set GOOGLE_CLOUD_PROJECT if Google bills this request to a project.")
+            say(f"{strong('Auth')}    ADC")
     voice = args.voice or provider.default_voice
     speaker_voices = dict(explicit)
     unmapped = [s for s in speakers if s not in speaker_voices]
