@@ -1,4 +1,4 @@
- # =============================================================================
+# =============================================================================
 # ~/.zshrc
 # ========================================================
 # Maximum lines kept in memory
@@ -75,21 +75,20 @@ alias g='git '
 alias gd='git diff '
 alias gadd='git add -A '
 alias gs='git status '
-# alias gc='git commit -m '
 alias gc='git-go-commit'
 alias gsm='git switch main && git pull && git worktree list && git branch --list '
 alias gwl='git worktree list '
 alias gbl='git branch --list '
-alias gl='git worktree list && git branch --list '
+alias gl='git worktree list && git branch --list && git log'
 alias gwr='git worktree remove '
 alias gbr='git branch -D '
 alias gp='git push origin '
 alias got='git-go'
+alias gph='gh ph create --fill'
 
 alias cl='claude '
 alias cr='claude -r '
 
-# alias l='luigi '
 alias ..='cd ..'
 alias ...='cd ../..'
 
@@ -113,20 +112,6 @@ pick() {
   print -r -- "$sel" | pbcopy
   print -r -- "$sel"
 }
-
-soilytix-file-inbox() {
-  local source="$1"
-  local filename="${source:t}"
-  local inbox="$HOME/code/morris-frank/vault/_inbox"
-  local target="$filename"
-
-  if [[ ! "$filename" =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2} ' ]]; then
-    target="$(date +%F) $filename"
-  fi
-
-  mv -- "$source" "$inbox/$target"
-}
-
 
 # -----------------------------------------------------------------------------
 # Navigation
@@ -187,21 +172,4 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
 
 fpath+=~/.zfunc; autoload -Uz compinit; compinit
-
-ls-latest() {
-  local epoch file
-
-  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    git ls-files -co --exclude-standard -z
-  else
-    find . -path '*/.*' -prune -o -type f -print0
-  fi |
-    xargs -0 stat -f '%m %N' |
-    sort -nr |
-    head -20 |
-    while IFS=' ' read -r epoch file; do
-      printf '%s  %s\n' "$(date -r "$epoch" '+%Y-%m-%d %H:%M')" "$file"
-    done
-}
-
 
