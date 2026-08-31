@@ -1,8 +1,5 @@
 **/.claude/settings.local.json
 
-# Built plugin bundles (produced by scripts/build-plugin.sh)
-dist/
-
 # General
 .DS_Store
 .localized
