@@ -249,13 +249,3 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
-
-# ------------------------------------------------------------------------------
-# npm globals — no brew formula exists for these
-# ------------------------------------------------------------------------------
-# A Brewfile is plain Ruby, so `brew bundle` can carry the few tools that only
-# ship on npm. Guarded, so a re-run is a no-op.
-# Per-project instead: npm install --save-dev @mixedbread/cli, then `npx mxbai`.
-%w[@mixedbread/cli].each do |pkg| # mxbai — Mixedbread vector store / search CLI
-  system("npm ls -g --depth=0 #{pkg} >/dev/null 2>&1 || npm install -g #{pkg}")
-end
