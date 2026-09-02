@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+input=${1:?"Usage: encode INPUT"}
+stem=${input%.*}
+
+if ffprobe -v error \
+  -select_streams v:0 \
+  -show_entries stream=index \
+  -of csv=p=0 \
+  "$input" | grep -q .; then
+
+  output="${stem}.encoded.mkv"
+
+  ffmpeg -i "$input" \
+    -map 0:v:0 \
+    -map '0:a?' \
+    -map_metadata 0 \
+    -map_chapters 0 \
+    -c:v libsvtav1 \
+    -crf 28 \
+    -preset 6 \
+    -pix_fmt yuv420p10le \
+    -c:a libopus \
+    -b:a 96k \
+    "$output"
+else
+  output="${stem}.opus"
+
+  ffmpeg -i "$input" \
+    -vn \
+    -c:a libopus \
+    -b:a 32k \
+    -application voip \
+    "$output"
+fi
+
+printf 'Created: %s\n' "$output"
