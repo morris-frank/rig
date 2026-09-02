@@ -2,7 +2,6 @@
 [tools]
 python = "3.13"
 uv = "latest"
-"npm:@mixedbread/cli" = "latest" # mxbai — Mixedbread vector store / search CLI
 
 [env]
 UV_MANAGED_PYTHON=true
