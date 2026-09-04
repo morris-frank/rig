@@ -94,6 +94,7 @@ npm "@hubspot/cli" # HubSpot platform CLI
 npm "docx" # DOCX document generation tools
 npm "purgecss" # Remove unused CSS
 npm "stylelint" # CSS linter
+npm "@google/gemini-cli"
 
 uv "claude-swap"
 uv "llm" # LLM command-line interface
@@ -249,3 +250,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # unsorted — these where since added and not yet sorted
 # ------------------------------------------------------------------------------
+# Manage your dotfiles across multiple diverse machines, securely
+brew "chezmoi"

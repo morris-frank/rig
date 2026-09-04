@@ -85,10 +85,18 @@ alias gbr='git branch -D '
 alias gp='git push origin '
 alias got='git-go'
 alias gpr='gh pr create --fill'
+alias gcpr='git-go-commit && gh pr create --fill && git switch main && git pull && git worktree list && git branch --list'
 alias gprune='git-go-prune'
 
 alias cl='claude '
-alias cr='claude -r '
+alias clr='claude -r '
+alias clp='claude -p '
+clpr() {
+  # claude, worktree-first, ends in a PR
+  local repo; repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
+  claude --permission-mode auto "$* — Do not work on main/master or the root checkout. Create a git worktree on a new branch OUTSIDE this repo, as a sibling folder: 'git worktree add ../${repo}-<branch> -b <branch>' (never inside the repo directory). Do the work there, commit, then open a PR with 'gh pr create --fill'."
+}
+
 
 alias ..='cd ..'
 alias ...='cd ../..'
