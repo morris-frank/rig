@@ -140,7 +140,6 @@
   "svg.preview.mode": "svg",
   "terminal.integrated.inheritEnv": false,
   "terminal.integrated.scrollback": 5000,
-  "workbench.editor.enablePreview": false,
   "workbench.editorAssociations": {
     "*.svg": "default"
   },

@@ -88,6 +88,22 @@ alias gpr='gh pr create --fill'
 alias gcpr='git-go-commit && gh pr create --fill && git switch main && git pull && git worktree list && git branch --list'
 alias gprune='git-go-prune'
 
+# fzf-pick an open PR (repo inferred from the current folder) and squash-merge it.
+# Extra args pass through to gh, e.g. gmerge --delete-branch
+gmerge() {
+  local repo pr
+  repo=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) \
+    || repo="$(gh api user -q .login)/$(basename "$PWD")"
+  pr=$(GH_REPO=$repo gh pr list --limit 50 --json number,title,headRefName \
+         --jq '.[] | "\(.number)\t\(.title)\t\(.headRefName)"' \
+       | fzf --delimiter='\t' --preview="GH_REPO=$repo gh pr view {1}" \
+       | cut -f1) || return 1
+  [[ -n $pr ]] || return 1
+  read -q "?Squash-merge ${repo}#${pr}? [y/N] " || { print; return 1 }
+  print
+  GH_REPO=$repo gh pr merge "$pr" --squash "$@"
+}
+
 alias cl='claude '
 alias clr='claude -r '
 alias clp='claude -p '
