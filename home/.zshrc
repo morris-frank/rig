@@ -74,21 +74,21 @@ alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gru
 alias g='git '
 alias gs='git status '
 alias gsm='git switch main && git pull && git worktree list && git branch --list '
-alias got='git-go'
+alias got='git-auto-commit'
 
 alias gbl='git branch --list '
 alias gl='git worktree list && git branch --list && git log'
 alias gwl='git worktree list '
 alias gwr='git worktree remove '
 alias gbr='git branch -D '
-alias gprune='git-go-prune'
+alias gprune='git-prune'
 
 alias gd='git diff '
 alias gadd='git add -A '
-alias gc='git-go-commit'
+alias gc='git-auto-commit'
 alias gp='git push origin '
 alias gpr='gh pr create --fill'
-alias gcpr='git-go-commit && gh pr create --fill && git switch main && git pull && git worktree list && git branch --list'
+alias gcpr='git-auto-commit && gh pr create --fill && git switch main && git pull && git worktree list && git branch --list'
 
 
 
