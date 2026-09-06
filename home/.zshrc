@@ -88,7 +88,8 @@ alias gadd='git add -A '
 alias gc='git-auto-commit'
 alias gp='git push origin '
 alias gpr='gh pr create --fill'
-alias gcpr='git-auto-commit && gh pr create --fill && git switch main && git pull && git worktree list && git branch --list'
+alias gcb='git-auto-commit -b'
+alias gcpr='git-auto-commit -pr'
 
 
 

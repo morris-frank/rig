@@ -602,16 +602,18 @@ set -E
 trap 'error_report "$?" "$LINENO" "$BASH_COMMAND"' ERR
 
 yes=false print_only=false no_push=false no_test=false force=false
-# A commit's destination is a pull request unless someone says otherwise: work
-# that lands straight on the default branch is reviewed by nobody. --no-pr is
-# the opt-out and commits onto the current branch.
-new_branch=true open_pr=true
+# A commit's destination is the branch it is already on. Cutting a branch and
+# opening a pull request is a second decision, so it is asked for rather than
+# assumed: -b cuts the branch, -pr cuts it and opens the PR. --no-pr names the
+# default out loud and is kept for the split-commit chain, which forwards it.
+new_branch=false open_pr=false
 
 usage() {
-  say "Usage: git-auto-commit [-y] [-n] [-b] [--no-pr] [--no-push] [--no-test] [-f] [-h]"
+  say "Usage: git-auto-commit [-y] [-n] [-b|-pr] [--no-push] [--no-test] [-f] [-h]"
   say "  -y commit without prompt · -n message only · --no-push skip pushing"
-  say "  default: commit onto a new branch named from the message and open a PR"
-  say "  -b branch but open no pull request · --no-pr commit onto the current branch"
+  say "  default: commit onto the current branch (straight to main, where that is it)"
+  say "  -b commit onto a new branch named from the message, no pull request"
+  say "  -pr the same branch, and open a pull request from it"
   say "  --no-test skip pre-push + test gate (still run pre-commit hooks)"
   say "  -f/--force skip all hooks and tests"
   exit "${1:-0}"
@@ -1017,11 +1019,11 @@ if ! $yes; then
 fi
 
 # ── new branch from the commit message ──────────────────────────────────────
-# Unless --no-pr, the commit lands on a fresh branch whose name is the message
-# itself, slugged:
-# "feat(scope): do a thing" becomes feat/scope-do-a-thing. The branch is cut
-# here rather than at startup because the name does not exist until the message
-# does. A split plan cuts it once, on the first run, and hands it forward.
+# Under -b or -pr the commit lands on a fresh branch whose name is the message
+# itself, slugged: "feat(scope): do a thing" becomes feat/scope-do-a-thing. The
+# branch is cut here rather than at startup because the name does not exist
+# until the message does. A split plan cuts it once, on the first run, and
+# hands it forward.
 branch_name_from_message() {
   local subject=${1%%$'\n'*} type="" rest
   # Held in a variable because bash 3.2 mis-parses an inline regex with escaped
@@ -1152,12 +1154,18 @@ if ((${#remaining[@]} > 0)); then
   $no_push && next_args+=(--no-push)
   $no_test && next_args+=(--no-test)
   $force && next_args+=(--force)
-  # The pull request forwards as -pr and its absence as --no-pr, because the
-  # default is -pr and a split plan must not acquire one mid-chain. The branch
-  # already exists either way, so GIT_AUTO_COMMIT_ON_BRANCH tells the next run
-  # to commit onto it rather than cut another one, and the last run in the
+  # The destination forwards explicitly rather than being re-derived, so a
+  # split plan neither acquires a pull request mid-chain nor loses one. Any
+  # branch already exists by now, so GIT_AUTO_COMMIT_ON_BRANCH tells the next
+  # run to commit onto it rather than cut another one, and the last run in the
   # chain is the one that opens the PR.
-  if $open_pr; then next_args+=(-pr); else next_args+=(--no-pr); fi
+  if $open_pr; then
+    next_args+=(-pr)
+  elif $new_branch; then
+    next_args+=(-b)
+  else
+    next_args+=(--no-pr)
+  fi
   exec env GIT_AUTO_COMMIT_RUNTIME_READY=1 GIT_AUTO_COMMIT_PLAN="$(plan_sig "${remaining[@]}")" \
     GIT_AUTO_COMMIT_ON_BRANCH="$($new_branch && echo 1 || echo 0)" \
     "$0" "${next_args[@]+"${next_args[@]}"}"
