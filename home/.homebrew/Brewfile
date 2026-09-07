@@ -252,3 +252,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # ------------------------------------------------------------------------------
 # Manage your dotfiles across multiple diverse machines, securely
 brew "chezmoi"
+# Remote terminal application
+brew "mosh"

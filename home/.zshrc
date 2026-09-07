@@ -90,13 +90,6 @@ alias gp='git push origin '
 alias gpr='gh pr create --fill'
 alias gcb='git-auto-commit -b'
 alias gcpr='git-auto-commit -pr'
-
-
-
-
-
-# fzf-pick an open PR (repo inferred from the current folder) and squash-merge it.
-# Extra args pass through to gh, e.g. gmerge --delete-branch
 gmerge() {
   local repo pr
   repo=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) \

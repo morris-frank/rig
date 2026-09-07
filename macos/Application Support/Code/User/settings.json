@@ -121,7 +121,6 @@
   "gitlens.currentLine.format": "${author} • ${agoOrDate}",
   "gitlens.heatmap.ageThreshold": 14,
   "gitlens.hovers.currentLine.over": "line",
-  "gitlens.plusFeatures.enabled": false,
   "html.format.wrapAttributes": "force-aligned",
   "less.validate": false,
   "prettier.configPath": "~/.prettierrc",
@@ -172,5 +171,6 @@
   "cursor.composer.showEmptyStateTips": false,
   "security.promptForLocalFileProtocolHandling": false,
   "cursor.composer.textSizeScale": 0.85,
-  "cursor.composer.usageSummaryDisplay": "always"
+  "cursor.composer.usageSummaryDisplay": "always",
+  "gitlens.graph.details.location": "auto"
 }
