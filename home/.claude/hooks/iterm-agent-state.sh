@@ -180,8 +180,16 @@ if [[ "$event" == "start" || "$event" == "busy" ]]; then
   esac
   [[ -n "$model" ]] && set_var ccModel "$model"
 
-  # Repo is the more specific identifier; fall back to scope at a scope root.
-  if [[ -n "$repo" ]]; then badge='\(user.ccRepo)'; else badge='\(user.ccScope)'; fi
+  # The badge is the agent's own mark -- which tool holds this pane. Where you
+  # are is the status bar's job (ccWhere), so the badge never repeats it. The
+  # glyphs are Nerd Font private-use codepoints, written literally because
+  # macOS's stock bash 3.2 has no $'\uXXXX'; every badge font here is a Nerd
+  # Font. An unrecognised agent falls back to the repo name.
+  case "$agent" in
+    claude) badge="" ;;
+    codex)  badge="" ;;   # OpenAI
+    *)      badge='\(user.ccRepo)' ;;
+  esac
   [[ -n "$remote" ]] && badge+=$'\n'"on $remote"
   printf '\033]1337;SetBadgeFormat=%s\007' \
     "$(printf '%s' "$badge" | base64 | tr -d '\n')" > "$dev"

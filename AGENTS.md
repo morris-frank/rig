@@ -116,7 +116,7 @@ The chrome above the terminal is one surface: the Minimal tab style (`TabStyleWi
 Two emitters drive it, and both set profile *before* anything else, since the profile switch drops session overrides:
 
 - `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: profile by location (soilytix scope -> `Soilytix`, else the lineage base) plus `ccScope`/`ccRepo`/`ccWhere`.
-- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour on `attn` only, badge and `ccXxx` user vars for the status bar. Wired from `home/.claude/settings.json` and `home/.codex/hooks.json`, both tracked here and symlinked back.
+- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour on `attn` only, `ccXxx` user vars for the status bar, and the badge -- the agent's own Nerd Font mark (Claude `U+EC82`, OpenAI `U+EC81`), not the repo, which the status bar already carries. Wired from `home/.claude/settings.json` and `home/.codex/hooks.json`, both tracked here and symlinked back.
 
 Two caveats on `settings.json`. Claude Code **writes** it -- model, theme, effort level, and the `autoMode` block it fills in per project -- so it churns on its own, and an app that saves by write-then-rename would replace the symlink with a regular file; `relink` reports and repairs that, moving the app's version into `backups/`. And its `autoMode.environment` block is session-derived Soilytix infrastructure detail (GCP projects, state buckets, Cloud Run hosts, service-account identities, sensitive doc paths), not portable config -- it lives in a personal repo now, private, and is worth pruning if that is not wanted.
 
