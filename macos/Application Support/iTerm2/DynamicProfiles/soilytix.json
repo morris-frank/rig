@@ -359,25 +359,25 @@
         "Red Component": 0.9607843137254902
       },
       "Badge Color": {
-        "Alpha Component": 1.0,
-        "Blue Component": 0.898,
         "Color Space": "sRGB",
-        "Green Component": 0.9137,
-        "Red Component": 0.8941
+        "Red Component": 0.043137254901960784,
+        "Green Component": 0.44313725490196076,
+        "Blue Component": 0.3058823529411765,
+        "Alpha Component": 1.0
       },
       "Badge Color (Dark)": {
-        "Alpha Component": 1.0,
-        "Blue Component": 0.898,
         "Color Space": "sRGB",
-        "Green Component": 0.9137,
-        "Red Component": 0.8941
+        "Red Component": 0.10196078431372549,
+        "Green Component": 0.6941176470588235,
+        "Blue Component": 0.4470588235294118,
+        "Alpha Component": 1.0
       },
       "Badge Color (Light)": {
-        "Alpha Component": 1.0,
-        "Blue Component": 0.898,
         "Color Space": "sRGB",
-        "Green Component": 0.9137,
-        "Red Component": 0.8941
+        "Red Component": 0.043137254901960784,
+        "Green Component": 0.44313725490196076,
+        "Blue Component": 0.3058823529411765,
+        "Alpha Component": 1.0
       },
       "Bold Color": {
         "Alpha Component": 1.0,
@@ -509,6 +509,8 @@
         "Red Component": 0.043137254901960784
       },
       "Name": "Soilytix",
+      "Non Ascii Font": "LiterationMonoNFM 12",
+      "Normal Font": "LiterationMonoNFM 15",
       "Selected Text Color": {
         "Alpha Component": 1.0,
         "Blue Component": 0.1803921568627451,
@@ -924,25 +926,25 @@
         "Red Component": 0.9607843137254902
       },
       "Badge Color": {
-        "Alpha Component": 1.0,
-        "Blue Component": 0.898,
         "Color Space": "sRGB",
-        "Green Component": 0.9137,
-        "Red Component": 0.8941
+        "Red Component": 0.043137254901960784,
+        "Green Component": 0.44313725490196076,
+        "Blue Component": 0.3058823529411765,
+        "Alpha Component": 1.0
       },
       "Badge Color (Dark)": {
-        "Alpha Component": 1.0,
-        "Blue Component": 0.898,
         "Color Space": "sRGB",
-        "Green Component": 0.9137,
-        "Red Component": 0.8941
+        "Red Component": 0.10196078431372549,
+        "Green Component": 0.6941176470588235,
+        "Blue Component": 0.4470588235294118,
+        "Alpha Component": 1.0
       },
       "Badge Color (Light)": {
-        "Alpha Component": 1.0,
-        "Blue Component": 0.898,
         "Color Space": "sRGB",
-        "Green Component": 0.9137,
-        "Red Component": 0.8941
+        "Red Component": 0.043137254901960784,
+        "Green Component": 0.44313725490196076,
+        "Blue Component": 0.3058823529411765,
+        "Alpha Component": 1.0
       },
       "Bold Color": {
         "Alpha Component": 1.0,
@@ -1074,6 +1076,8 @@
         "Red Component": 0.043137254901960784
       },
       "Name": "Soilytix (Window)",
+      "Non Ascii Font": "LiterationMonoNFM 12",
+      "Normal Font": "LiterationMonoNFM 15",
       "Selected Text Color": {
         "Alpha Component": 1.0,
         "Blue Component": 0.1803921568627451,

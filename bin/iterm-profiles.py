@@ -50,6 +50,19 @@ IDENTITIES = {
 
 NS = uuid.UUID("6ba7b811-9dad-11d1-80b4-00c04fd430c8")
 
+# The terminal-palette keys this script owns. A "Custom Color Preset" is
+# nominally just these, but iTerm2's own preset export has been seen to carry
+# along a stray "Badge Color" from whatever profile it was exported from --
+# that contaminant would otherwise get replayed onto every profile using the
+# preset, clobbering the hand-set brand badge colour on every regen. Keying
+# off this explicit set instead of "whatever the preset dict happens to
+# contain" is what keeps that contamination out.
+PALETTE_KEYS = {f"Ansi {i} Color" for i in range(16)} | {
+    "Background Color", "Bold Color", "Cursor Color", "Cursor Guide Color",
+    "Cursor Text Color", "Foreground Color", "Link Color",
+    "Selected Text Color", "Selection Color", "Tab Color", "Underline Color",
+}
+
 
 def guid_for(name: str, known: dict[str, str]) -> str:
     return known.get(name) or str(uuid.uuid5(NS, f"iterm-profile:{name}")).upper()
@@ -62,7 +75,7 @@ def colour_keys(light: dict, dark: dict) -> dict:
     key otherwise, so writing all three keeps the profile correct either way.
     """
     out: dict[str, object] = {}
-    for key in sorted(set(light) | set(dark)):
+    for key in sorted((set(light) | set(dark)) & PALETTE_KEYS):
         lv, dv = light.get(key), dark.get(key)
         lv = dv if lv is None else lv
         dv = lv if dv is None else dv
@@ -88,9 +101,14 @@ def main() -> int:
         path = OUTDIR / f"{stem}.json"
         old = json.loads(path.read_text())["Profiles"] if path.exists() else []
         guids = {p["Name"]: p["Guid"] for p in old if "Name" in p and "Guid" in p}
-        # Non-colour keys are hand-maintained in the generated file; keep them.
+        # Keys this script owns: PALETTE_KEYS plus their "(Light)"/"(Dark)"
+        # siblings. Anything else -- fonts, status bar layout, and hand-set
+        # colours no preset should cover, like Badge Color -- is hand-maintained
+        # in the generated file and must be round-tripped, or it silently
+        # vanishes (or gets clobbered by preset contamination) on the next regen.
+        owned_keys = {f"{k}{suffix}" for k in PALETTE_KEYS for suffix in ("", " (Light)", " (Dark)")}
         base = next(
-            ({k: v for k, v in p.items() if "Color" not in k} for p in old),
+            ({k: v for k, v in p.items() if k not in owned_keys} for p in old),
             dict(extra),
         )
         for drop in ("Name", "Guid", "Dynamic Profile Parent Name",
