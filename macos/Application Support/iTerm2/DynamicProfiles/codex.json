@@ -488,7 +488,6 @@
       },
       "Guid": "ED98794C-C633-4CCA-88B0-0668CAB80F25",
       "Has Hotkey": false,
-      "Initial Text": "codex",
       "Link Color": {
         "Alpha Component": 1.0,
         "Blue Component": 0.749,
@@ -1232,7 +1231,6 @@
       },
       "Guid": "1660CBAE-EE13-560F-A00C-530BF9B1C88C",
       "Has Hotkey": false,
-      "Initial Text": "codex",
       "Link Color": {
         "Alpha Component": 1.0,
         "Blue Component": 0.749,

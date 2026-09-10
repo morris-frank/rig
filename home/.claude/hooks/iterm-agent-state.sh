@@ -183,9 +183,8 @@ if [[ "$event" == "start" || "$event" == "busy" ]]; then
   esac
   [[ -n "$model" ]] && set_var ccModel "$model"
 
-  # A session sitting at the scope root has no repo line to show.
-  badge='\(user.ccScope)'
-  [[ -n "$repo" ]] && badge+=$'\n''\(user.ccRepo)'
+  # Repo is the more specific identifier; fall back to scope at a scope root.
+  if [[ -n "$repo" ]]; then badge='\(user.ccRepo)'; else badge='\(user.ccScope)'; fi
   [[ -n "$remote" ]] && badge+=$'\n'"on $remote"
   printf '\033]1337;SetBadgeFormat=%s\007' \
     "$(printf '%s' "$badge" | base64 | tr -d '\n')" > "$dev"

@@ -5862,7 +5862,7 @@
 				<real>0.16862745098039217</real>
 			</dict>
 			<key>Badge Font</key>
-			<string>LiterationSansNF</string>
+			<string>LiterationSansNF-Bold</string>
 			<key>Badge Max Height</key>
 			<real>0.1</real>
 			<key>Badge Max Width</key>
@@ -7421,39 +7421,39 @@
 				<key>Alpha Component</key>
 				<real>0.5</real>
 				<key>Blue Component</key>
-				<real>0.11610633134841919</real>
+				<real>0.4470588235294118</real>
 				<key>Color Space</key>
 				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.11610633134841919</real>
+				<real>0.6941176470588235</real>
 				<key>Red Component</key>
-				<real>0.7461385726928711</real>
+				<real>0.10196078431372549</real>
 			</dict>
 			<key>Badge Color (Dark)</key>
 			<dict>
 				<key>Alpha Component</key>
 				<real>0.5</real>
 				<key>Blue Component</key>
-				<real>0.13960540294647217</real>
+				<real>0.4470588235294118</real>
 				<key>Color Space</key>
-				<string>P3</string>
+				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.25479039549827576</real>
+				<real>0.6941176470588235</real>
 				<key>Red Component</key>
-				<real>0.9292940497398376</real>
+				<real>0.10196078431372549</real>
 			</dict>
 			<key>Badge Color (Light)</key>
 			<dict>
 				<key>Alpha Component</key>
 				<real>0.5</real>
 				<key>Blue Component</key>
-				<real>0.13960540294647217</real>
+				<real>0.4470588235294118</real>
 				<key>Color Space</key>
-				<string>P3</string>
+				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.25479039549827576</real>
+				<real>0.6941176470588235</real>
 				<key>Red Component</key>
-				<real>0.9292940497398376</real>
+				<real>0.10196078431372549</real>
 			</dict>
 			<key>Badge Font</key>
 			<string>LiterationSansNF-Bold</string>
@@ -8740,39 +8740,39 @@
 				<key>Alpha Component</key>
 				<real>0.5</real>
 				<key>Blue Component</key>
-				<real>0.11610633134841919</real>
+				<real>0.4470588235294118</real>
 				<key>Color Space</key>
 				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.11610633134841919</real>
+				<real>0.6941176470588235</real>
 				<key>Red Component</key>
-				<real>0.7461385726928711</real>
+				<real>0.10196078431372549</real>
 			</dict>
 			<key>Badge Color (Dark)</key>
 			<dict>
 				<key>Alpha Component</key>
 				<real>0.5</real>
 				<key>Blue Component</key>
-				<real>0.13960540294647217</real>
+				<real>0.4470588235294118</real>
 				<key>Color Space</key>
-				<string>P3</string>
+				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.25479039549827576</real>
+				<real>0.6941176470588235</real>
 				<key>Red Component</key>
-				<real>0.9292940497398376</real>
+				<real>0.10196078431372549</real>
 			</dict>
 			<key>Badge Color (Light)</key>
 			<dict>
 				<key>Alpha Component</key>
 				<real>0.5</real>
 				<key>Blue Component</key>
-				<real>0.13960540294647217</real>
+				<real>0.4470588235294118</real>
 				<key>Color Space</key>
-				<string>P3</string>
+				<string>sRGB</string>
 				<key>Green Component</key>
-				<real>0.25479039549827576</real>
+				<real>0.6941176470588235</real>
 				<key>Red Component</key>
-				<real>0.9292940497398376</real>
+				<real>0.10196078431372549</real>
 			</dict>
 			<key>Blend</key>
 			<real>0.6596430200729927</real>
