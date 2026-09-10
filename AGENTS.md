@@ -112,7 +112,9 @@ Session identity -- which scope, which agent -- is expressed as a **profile**, n
 Two emitters drive it, and both set profile *before* tab colour, since the profile switch drops session overrides:
 
 - `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: tab tint plus profile by location (soilytix scope -> `Soilytix`, else the lineage base).
-- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour by state (busy/attn/idle), badge and `ccXxx` user vars for the status bar. Wired from `~/.claude/settings.json` and `~/.codex/hooks.json`, which are *not* tracked here. `~/.claude/hooks/prune-worktrees.sh` is also still untracked, pending a fix: its "has a PR on GitHub" branch force-deletes a worktree and branch without checking the local tip is pushed, so unpushed commits on an open-PR branch are lost -- and unlike `git-prune` it never asks.
+- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour by state (busy/attn/idle), badge and `ccXxx` user vars for the status bar. Wired from `~/.claude/settings.json` and `~/.codex/hooks.json`, which are *not* tracked here.
+
+There was a second hook, `prune-worktrees.sh`, on `SessionEnd` in both configs (two separate copies). It is **deactivated and deleted** -- it removed worktrees non-interactively and destroyed un-versioned work doing it. Its "a PR exists" branch force-deleted the branch without checking the tip was pushed (fixed in history, see `git log -- home/.claude/hooks/prune-worktrees.sh`), but `git worktree remove` also silently deletes gitignored files -- a worktree's `.env` went with it -- and refusing on ignored files would mean skipping nearly every worktree. `git-prune` already does this job properly and asks first, so use that.
 
 ### Claude plugin
 
