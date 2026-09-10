@@ -1,42 +1,27 @@
 {
-  "agentPushNotifEnabled": true,
-  "askUserQuestionTimeout": "never",
-  "autoCompactEnabled": true,
-  "autoCompactWindow": 300000,
-  "crossSessionInbound": "accept",
-  "editorMode": "normal",
-  "effortLevel": "high",
-  "enabledPlugins": {
-    "soilytix-engineering@soilytix": true,
-    "soilytix-general@soilytix": true
-  },
   "env": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "true"
   },
-  "extraKnownMarketplaces": {
-    "soilytix": {
-      "source": {
-        "repo": "Soilytix/claude-plugin",
-        "source": "github"
-      }
-    }
+  "permissions": {
+    "defaultMode": "auto"
   },
+  "model": "sonnet",
   "hooks": {
     "Notification": [
       {
         "hooks": [
           {
+            "type": "command",
             "command": "~/.claude/hooks/iterm-agent-state.sh attn",
-            "timeout": 5,
-            "type": "command"
+            "timeout": 5
           }
         ]
       },
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -45,8 +30,8 @@
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -55,8 +40,8 @@
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -65,8 +50,8 @@
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -75,17 +60,17 @@
       {
         "hooks": [
           {
+            "type": "command",
             "command": "~/.claude/hooks/iterm-agent-state.sh end",
-            "timeout": 5,
-            "type": "command"
+            "timeout": 5
           }
         ]
       },
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -94,17 +79,17 @@
       {
         "hooks": [
           {
+            "type": "command",
             "command": "~/.claude/hooks/iterm-agent-state.sh start",
-            "timeout": 5,
-            "type": "command"
+            "timeout": 5
           }
         ]
       },
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -113,17 +98,17 @@
       {
         "hooks": [
           {
+            "type": "command",
             "command": "~/.claude/hooks/iterm-agent-state.sh idle",
-            "timeout": 5,
-            "type": "command"
+            "timeout": 5
           }
         ]
       },
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -132,8 +117,8 @@
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -142,8 +127,8 @@
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
@@ -152,41 +137,56 @@
       {
         "hooks": [
           {
+            "type": "command",
             "command": "~/.claude/hooks/iterm-agent-state.sh busy",
-            "timeout": 5,
-            "type": "command"
+            "timeout": 5
           }
         ]
       },
       {
         "hooks": [
           {
-            "command": "/Users/mfr/.config/iterm2/cc-status",
-            "type": "command"
+            "type": "command",
+            "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
       }
     ]
   },
-  "inputNeededNotifEnabled": true,
-  "model": "sonnet",
-  "permissions": {
-    "defaultMode": "auto"
-  },
-  "remoteControlAtStartup": true,
-  "skipWorkflowUsageWarning": true,
+  "workflowKeywordTriggerEnabled": false,
   "statusLine": {
-    "command": "bash ~/.claude/statusline-command.sh",
-    "type": "command"
+    "type": "command",
+    "command": "bash ~/.claude/statusline-command.sh"
   },
-  "teammateMode": "iterm2",
-  "theme": "auto",
+  "enabledPlugins": {
+    "soilytix-engineering@soilytix": true,
+    "soilytix-general@soilytix": true
+  },
+  "extraKnownMarketplaces": {
+    "soilytix": {
+      "source": {
+        "source": "github",
+        "repo": "Soilytix/claude-plugin"
+      }
+    }
+  },
+  "effortLevel": "high",
+  "autoCompactWindow": 300000,
+  "askUserQuestionTimeout": "never",
   "tui": "default",
-  "verbose": false,
   "voice": {
     "enabled": true,
     "mode": "hold"
   },
-  "voiceEnabled": true,
-  "workflowKeywordTriggerEnabled": false
+  "skipWorkflowUsageWarning": true,
+  "theme": "auto",
+  "editorMode": "normal",
+  "verbose": false,
+  "autoCompactEnabled": true,
+  "teammateMode": "iterm2",
+  "remoteControlAtStartup": true,
+  "crossSessionInbound": "accept",
+  "inputNeededNotifEnabled": true,
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }
