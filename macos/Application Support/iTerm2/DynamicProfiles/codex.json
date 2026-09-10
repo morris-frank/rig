@@ -560,13 +560,6 @@
         "advanced configuration": {
           "algorithm": 0,
           "auto-rainbow style": 0,
-          "background color": {
-            "Alpha Component": 1,
-            "Blue Component": 0.18039216,
-            "Color Space": "sRGB",
-            "Green Component": 0.2,
-            "Red Component": 0.16078431
-          },
           "default text color": {
             "Alpha Component": 1,
             "Blue Component": 0.87843137,
@@ -1303,13 +1296,6 @@
         "advanced configuration": {
           "algorithm": 0,
           "auto-rainbow style": 0,
-          "background color": {
-            "Alpha Component": 1,
-            "Blue Component": 0.18039216,
-            "Color Space": "sRGB",
-            "Green Component": 0.2,
-            "Red Component": 0.16078431
-          },
           "default text color": {
             "Alpha Component": 1,
             "Blue Component": 0.87843137,
