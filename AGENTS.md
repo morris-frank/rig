@@ -112,7 +112,9 @@ Session identity -- which scope, which agent -- is expressed as a **profile**, n
 Two emitters drive it, and both set profile *before* tab colour, since the profile switch drops session overrides:
 
 - `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: tab tint plus profile by location (soilytix scope -> `Soilytix`, else the lineage base).
-- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour by state (busy/attn/idle), badge and `ccXxx` user vars for the status bar. Wired from `~/.claude/settings.json` and `~/.codex/hooks.json`, which are *not* tracked here.
+- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour by state (busy/attn/idle), badge and `ccXxx` user vars for the status bar. Wired from `home/.claude/settings.json` and `home/.codex/hooks.json`, both tracked here and symlinked back.
+
+Two caveats on `settings.json`. Claude Code **writes** it -- model, theme, effort level, and the `autoMode` block it fills in per project -- so it churns on its own, and an app that saves by write-then-rename would replace the symlink with a regular file; `relink` reports and repairs that, moving the app's version into `backups/`. And its `autoMode.environment` block is session-derived Soilytix infrastructure detail (GCP projects, state buckets, Cloud Run hosts, service-account identities, sensitive doc paths), not portable config -- it lives in a personal repo now, private, and is worth pruning if that is not wanted.
 
 There was a second hook, `prune-worktrees.sh`, on `SessionEnd` in both configs (two separate copies). It is **deactivated and deleted** -- it removed worktrees non-interactively and destroyed un-versioned work doing it. Its "a PR exists" branch force-deleted the branch without checking the tip was pushed (fixed in history, see `git log -- home/.claude/hooks/prune-worktrees.sh`), but `git worktree remove` also silently deletes gitignored files -- a worktree's `.env` went with it -- and refusing on ignored files would mean skipping nearly every worktree. `git-prune` already does this job properly and asks first, so use that.
 

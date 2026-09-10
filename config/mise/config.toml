@@ -1,5 +1,6 @@
 #:schema https://mise.en.dev/schema/mise.json
 [tools]
+cloud-sql-proxy = "latest"
 python = "3.13"
 uv = "latest"
 

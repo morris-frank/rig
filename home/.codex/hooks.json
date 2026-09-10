@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' end",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' start",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' busy",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' attn",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' idle",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
