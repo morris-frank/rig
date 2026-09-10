@@ -1,0 +1,232 @@
+{
+  "Profiles" : [
+    {
+      "Has Hotkey" : true,
+      "Badge Text" : "S",
+      "Tags" : [
+        "AI\/Claude"
+      ],
+      "Background Image Location" : "\/Users\/mfr\/b2\/morris-cloud\/lib\/blender\/textures\/Plaster17\/Plaster17_COL_VAR2_3K.jpg",
+      "Status Bar Layout" : {
+        "components" : [
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccWhere?)",
+                "base: priority" : 10,
+                "minwidth" : 6,
+                "shared text color" : {
+                  "Red Component" : 0.55686274999999996,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 1,
+                  "Blue Component" : 0.23921569000000001,
+                  "Green Component" : 0.87058824000000001
+                }
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccMode?)",
+                "base: priority" : 9,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.93333332999999996,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 1,
+                  "Blue Component" : 0.19215686000000001,
+                  "Green Component" : 0.47450979999999998
+                }
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccName?)",
+                "base: priority" : 3,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.89019607999999995,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 1,
+                  "Blue Component" : 0.87843137000000004,
+                  "Green Component" : 0.9372549
+                },
+                "maxwidth" : 260
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSpringComponent",
+            "configuration" : {
+              "knobs" : {
+                "base: priority" : 1,
+                "minwidth" : 8
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccCtx?)",
+                "base: priority" : 8,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.10196078,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 1,
+                  "Blue Component" : 0.44705882000000002,
+                  "Green Component" : 0.69411765000000003
+                }
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccLimit?)",
+                "base: priority" : 6,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.89019607999999995,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 0.69999999999999996,
+                  "Blue Component" : 0.87843137000000004,
+                  "Green Component" : 0.9372549
+                }
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccCost?)",
+                "base: priority" : 4,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.89019607999999995,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 0.69999999999999996,
+                  "Blue Component" : 0.87843137000000004,
+                  "Green Component" : 0.9372549
+                }
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccModel?)",
+                "base: priority" : 2,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.89019607999999995,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 0.55000000000000004,
+                  "Blue Component" : 0.87843137000000004,
+                  "Green Component" : 0.9372549
+                },
+                "maxwidth" : 200
+              }
+            }
+          },
+          {
+            "class" : "iTermStatusBarSwiftyStringComponent",
+            "configuration" : {
+              "knobs" : {
+                "expression" : "\\(user.ccEffort?)",
+                "base: priority" : 2,
+                "minwidth" : 0,
+                "shared text color" : {
+                  "Red Component" : 0.89019607999999995,
+                  "Color Space" : "sRGB",
+                  "Alpha Component" : 0.55000000000000004,
+                  "Blue Component" : 0.87843137000000004,
+                  "Green Component" : 0.9372549
+                }
+              }
+            }
+          }
+        ],
+        "advanced configuration" : {
+          "separator color 2" : {
+            "Red Component" : 0.89019607999999995,
+            "Color Space" : "sRGB",
+            "Alpha Component" : 0.17999999999999999,
+            "Blue Component" : 0.87843137000000004,
+            "Green Component" : 0.9372549
+          },
+          "draw separator between status bar and terminal" : true,
+          "default text color" : {
+            "Red Component" : 0.89019607999999995,
+            "Color Space" : "sRGB",
+            "Alpha Component" : 1,
+            "Blue Component" : 0.87843137000000004,
+            "Green Component" : 0.9372549
+          },
+          "background color" : {
+            "Red Component" : 0.16078431000000001,
+            "Color Space" : "sRGB",
+            "Alpha Component" : 1,
+            "Blue Component" : 0.18039216,
+            "Green Component" : 0.20000000000000001
+          },
+          "auto-rainbow style" : 0,
+          "font" : ".SFNS-Regular 11",
+          "algorithm" : 0,
+          "remove empty components" : true
+        }
+      },
+      "Name" : "Claude · Soilytix",
+      "Initial Text" : "claude",
+      "Normal Font" : "AtkynsonMonoNFM 14",
+      "Use Tab Color (Light)" : true,
+      "Badge Color (Dark)" : {
+        "Red Component" : 0.55686274999999996,
+        "Color Space" : "P3",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.23921569000000001,
+        "Green Component" : 0.87058824000000001
+      },
+      "Use Separate Colors for Light and Dark Mode" : true,
+      "Rewritable" : true,
+      "Screen" : 0,
+      "Working Directory" : "\/Users\/mfr\/code\/soilytix",
+      "Use Tab Color (Dark)" : true,
+      "Tab Color (Dark)" : {
+        "Red Component" : 0.10196078,
+        "Color Space" : "sRGB",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.44705882000000002,
+        "Green Component" : 0.69411765000000003
+      },
+      "Tab Color (Light)" : {
+        "Red Component" : 0.10196078,
+        "Color Space" : "sRGB",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.44705882000000002,
+        "Green Component" : 0.69411765000000003
+      },
+      "Faint Text Alpha (Dark)" : 0.53723958333333333,
+      "Show Status Bar" : true,
+      "Dynamic Profile Parent Name" : "Hotkey Window",
+      "Guid" : "B1C54A65-FBF8-44C5-9DA9-C8046C47C4FA",
+      "Badge Color (Light)" : {
+        "Red Component" : 0.55686274999999996,
+        "Color Space" : "P3",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.23921569000000001,
+        "Green Component" : 0.87058824000000001
+      }
+    }
+  ]
+}
