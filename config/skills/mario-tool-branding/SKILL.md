@@ -1,0 +1,151 @@
+---
+name: mario-tool-branding
+description: >-
+  Name an internal tool after a recognizable Mario-universe character, place,
+  object, or concept and create its matching Soilytix app icon. Trigger when the
+  user asks for a name and icon together, asks to brand or codename an internal
+  app, or wants another icon in the existing Mario/Luigi/Yoshi, shaded pixel-art,
+  or on-Obsidian family. Also use when the user supplies a chosen Mario name and
+  asks only for its icon. Do not use for customer-facing product naming or for
+  generic brand identity work unrelated to this internal-tool system.
+---
+
+# Mario tool branding
+
+Produce one practical internal-tool name and its finished icon assets. The
+user's instructions override this skill. Work autonomously when the tool's
+purpose is discoverable from the request or repository; ask one short question
+only when there is no usable product context.
+
+## 1. Understand the tool
+
+Capture its main job in one concrete phrase, its primary object, and the quality
+the name should evoke. Inspect the target repository when available. Do not
+invent capabilities from the requested name alone.
+
+## 2. Choose the name
+
+Read `references/mario-names.md`. Select by semantic fit, then recognizability,
+then distinctness from existing internal tools. Check sibling repositories and
+current `brand/icon/` filenames before deciding.
+
+- If the user supplied a name, keep it and skip selection.
+- Prefer one strong name. Give alternatives only when two candidates are truly
+  tied or the user asks for options.
+- Use the canonical display name for the explanation and a lowercase kebab-case
+  slug for files and repositories.
+- Avoid obscure lore, antagonists for trusted workflows, and names whose obvious
+  metaphor conflicts with the tool.
+- State the mapping in one sentence: `<Name> fits because <functional metaphor>`.
+
+This is an internal codename system. Do not present the choice as a trademark or
+public brand clearance.
+
+## 3. Establish the visual metaphor
+
+Use the named entity's most recognizable silhouette, pose, object, or behavior,
+adapted to the tool's job. Keep one dominant subject. At 32 px, the icon must
+still answer “what is that?” without text.
+
+Canonical references live in:
+
+```text
+~/code/morris-frank/vault/brand/icon/
+```
+
+Inspect the current assets before prompting. Prefer these style anchors when
+present:
+
+- `icon-granular-on-obsidian-1024.png` — shaded pixel cells and spacing
+- `icon-vault-on-obsidian-1024.png` — bone/mint construction
+- `icon-terraform-on-obsidian-1024.png` — product-specific accent color
+- `icon-mario-on-obsidian.svg` — minimal vector construction
+- `icon-yoshi-on-obsidian.svg` — character-vector construction
+
+Read `~/code/morris-frank/vault/DESIGN.md` for current tokens. The stable base is
+Obsidian `#29332E`; use the current file rather than copying the rest of the
+palette into this skill.
+
+## 4. Render the icon
+
+### Shaded raster — default
+
+Use the built-in image-generation tool and its `imagegen` skill. Each requested
+asset gets its own generation call. Reference images are style inputs, never
+edit targets unless the user asks to change one.
+
+Prompt for:
+
+- square app icon, 1024×1024;
+- full-bleed Obsidian background during generation;
+- a centered subject occupying roughly 58–64% of width and height;
+- coarse, crisp pixel geometry with gentle cell-by-cell tonal shading;
+- one dominant silhouette, generous breathing room, no text or watermark;
+- project-relevant colors from `DESIGN.md`, with a recognizable external-tool
+  accent allowed when appropriate;
+- no rounded corners, transparency, checkerboard, or border in the generated
+  image—the deterministic export step owns those.
+
+Save the generated result under `$CODEX_HOME` first, then export the project
+asset. Never report the generated-cache path as the deliverable.
+
+Apply the standard mask after resizing:
+
+```sh
+magick GENERATED.png -resize 1024x1024\! /tmp/ICON_SLUG-1024.png
+magick -size 1024x1024 xc:black -fill white \
+  -draw 'roundrectangle 0,0 1023,1023 144,144' /tmp/ICON_SLUG-mask.png
+magick /tmp/ICON_SLUG-1024.png /tmp/ICON_SLUG-mask.png \
+  -alpha off -compose CopyOpacity -composite OUTPUT.png
+```
+
+### Pixel vector — when requested or clearly simpler
+
+Author SVG directly. Use a 32×32 viewBox, a `<rect width="32" height="32"
+rx="5" fill="#29332e"/>`, integer-aligned paths/rectangles, and
+`shape-rendering="crispEdges"` on the mark. Keep rounded corners smooth in PNG
+exports by rasterizing the background separately and compositing a
+nearest-neighbour-scaled mark.
+
+For a transparent character/mark, also create `icon-<slug>.svg` without the tile
+and a 512 px transparent PNG preview.
+
+## 5. Name and save every deliverable
+
+Canonical save location:
+
+```text
+~/code/morris-frank/vault/brand/icon/
+```
+
+App icon names:
+
+```text
+icon-<slug>-on-obsidian-1024.png
+icon-<slug>-on-obsidian-512.png
+icon-<slug>-on-obsidian-128.png
+icon-<slug>-on-obsidian.svg          # only when a vector source exists
+```
+
+Generate 1024 px by default. Add 512 and 128 px when the user requests an app
+icon family, when sibling assets have those sizes, or when a vector source is
+created. Do not overwrite an existing different asset; create `-v2` and say so.
+
+## 6. Verify before reporting
+
+Maintain a checklist of requested slugs; every slug must have a real file before
+completion. Inspect every final image visually, not just the generated preview.
+Verify:
+
+```sh
+magick identify -format '%f %wx%h opaque=%[opaque] corner=%[pixel:p{0,0}]\n' FILE
+xmllint --noout FILE.svg   # SVG only
+```
+
+The 1024 raster must be 1024×1024, report `opaque=False`, and have a transparent
+corner. Confirm the subject is centered, recognizable, distinct from sibling
+icons, and matches the requested tool. Regenerate rather than delivering a
+scope-mismatched image.
+
+Report the chosen name, its one-sentence rationale, and clickable absolute paths
+to final assets. Show the primary image inline. Keep the reply concise.
