@@ -1,5 +1,6 @@
 /.claude/
 **/.claude/settings.local.json
+home/.config/iterm2/cc-status
 
 # General
 .DS_Store

@@ -196,6 +196,11 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 # -----------------------------------------------------------------------------
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
 
+# -----------------------------------------------------------------------------
+# iTerm2 tab color by location (consistent with agent-session theming)
+# -----------------------------------------------------------------------------
+[[ -f "$HOME/.config/shell/iterm-location.zsh" ]] && source "$HOME/.config/shell/iterm-location.zsh"
+
 fpath+=~/.zfunc; autoload -Uz compinit; compinit
 
 compdef _mario mario
