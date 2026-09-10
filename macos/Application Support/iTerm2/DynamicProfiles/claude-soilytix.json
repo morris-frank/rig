@@ -1,7 +1,6 @@
 {
   "Profiles" : [
     {
-      "Has Hotkey" : true,
       "Badge Text" : "S",
       "Tags" : [
         "AI\/Claude"
@@ -173,6 +172,9 @@
             "Blue Component" : 0.87843137000000004,
             "Green Component" : 0.9372549
           },
+          "auto-rainbow style" : 0,
+          "algorithm" : 0,
+          "font" : ".SFNS-Regular 11",
           "background color" : {
             "Red Component" : 0.16078431000000001,
             "Color Space" : "sRGB",
@@ -180,16 +182,13 @@
             "Blue Component" : 0.18039216,
             "Green Component" : 0.20000000000000001
           },
-          "auto-rainbow style" : 0,
-          "font" : ".SFNS-Regular 11",
-          "algorithm" : 0,
           "remove empty components" : true
         }
       },
       "Name" : "Claude · Soilytix",
       "Initial Text" : "claude",
       "Normal Font" : "AtkynsonMonoNFM 14",
-      "Use Tab Color (Light)" : true,
+      "Working Directory" : "\/Users\/mfr\/code\/soilytix",
       "Badge Color (Dark)" : {
         "Red Component" : 0.55686274999999996,
         "Color Space" : "P3",
@@ -200,7 +199,13 @@
       "Use Separate Colors for Light and Dark Mode" : true,
       "Rewritable" : true,
       "Screen" : 0,
-      "Working Directory" : "\/Users\/mfr\/code\/soilytix",
+      "Tab Color (Light)" : {
+        "Red Component" : 0.10196078,
+        "Color Space" : "sRGB",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.44705882000000002,
+        "Green Component" : 0.69411765000000003
+      },
       "Use Tab Color (Dark)" : true,
       "Tab Color (Dark)" : {
         "Red Component" : 0.10196078,
@@ -209,16 +214,10 @@
         "Blue Component" : 0.44705882000000002,
         "Green Component" : 0.69411765000000003
       },
-      "Tab Color (Light)" : {
-        "Red Component" : 0.10196078,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.44705882000000002,
-        "Green Component" : 0.69411765000000003
-      },
+      "Dynamic Profile Parent Name" : "Hotkey Window",
       "Faint Text Alpha (Dark)" : 0.53723958333333333,
       "Show Status Bar" : true,
-      "Dynamic Profile Parent Name" : "Hotkey Window",
+      "Use Tab Color (Light)" : true,
       "Guid" : "B1C54A65-FBF8-44C5-9DA9-C8046C47C4FA",
       "Badge Color (Light)" : {
         "Red Component" : 0.55686274999999996,
