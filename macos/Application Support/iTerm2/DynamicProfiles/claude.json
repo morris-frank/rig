@@ -278,9 +278,9 @@
             "Green Component" : 0.5490196078431373
           },
           "remove empty components" : true,
-          "algorithm" : 0,
+          "auto-rainbow style" : 0,
           "font" : ".SFNS-Regular 11",
-          "auto-rainbow style" : 0
+          "algorithm" : 0
         }
       },
       "Ansi 15 Color (Light)" : {
@@ -539,7 +539,6 @@
         "Blue Component" : 0.039199999999999999,
         "Green Component" : 0.039199999999999999
       },
-      "Normal Font" : "LiterationMonoNFM 15",
       "Ansi 0 Color (Light)" : {
         "Red Component" : 0.039199999999999999,
         "Color Space" : "sRGB",
@@ -667,7 +666,6 @@
         "Blue Component" : 0.3412,
         "Green Component" : 0.4667
       },
-      "Screen" : 0,
       "Ansi 3 Color (Light)" : {
         "Red Component" : 0.54120000000000001,
         "Color Space" : "sRGB",
@@ -995,9 +993,9 @@
             "Green Component" : 0.5490196078431373
           },
           "remove empty components" : true,
-          "algorithm" : 0,
+          "auto-rainbow style" : 0,
           "font" : ".SFNS-Regular 11",
-          "auto-rainbow style" : 0
+          "algorithm" : 0
         }
       },
       "Ansi 15 Color (Light)" : {
@@ -1220,12 +1218,12 @@
         "Green Component" : 0.97650000000000003
       },
       "Blur Radius" : 39,
-      "Background Color (Dark)" : {
-        "Red Component" : 0.14899999999999999,
+      "Ansi 0 Color" : {
+        "Red Component" : 0.039199999999999999,
         "Color Space" : "sRGB",
         "Alpha Component" : 1,
-        "Blue Component" : 0.14119999999999999,
-        "Green Component" : 0.14899999999999999
+        "Blue Component" : 0.039199999999999999,
+        "Green Component" : 0.039199999999999999
       },
       "Ansi 5 Color (Dark)" : {
         "Red Component" : 0.60780000000000001,
@@ -1233,6 +1231,13 @@
         "Alpha Component" : 1,
         "Blue Component" : 0.96079999999999999,
         "Green Component" : 0.52939999999999998
+      },
+      "Background Color (Dark)" : {
+        "Red Component" : 0.14899999999999999,
+        "Color Space" : "sRGB",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.14119999999999999,
+        "Green Component" : 0.14899999999999999
       },
       "Bold Color (Light)" : {
         "Red Component" : 0.078399999999999997,
@@ -1249,13 +1254,6 @@
         "Green Component" : 0.21179999999999999
       },
       "Normal Font" : "LiterationMonoNFM 15",
-      "Ansi 0 Color" : {
-        "Red Component" : 0.039199999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.039199999999999999,
-        "Green Component" : 0.039199999999999999
-      },
       "Ansi 0 Color (Light)" : {
         "Red Component" : 0.039199999999999999,
         "Color Space" : "sRGB",
