@@ -172,6 +172,7 @@
         "Red Component": 0.9725
       },
       "Guid": "ED98794C-C633-4CCA-88B0-0668CAB80F25",
+      "Has Hotkey": false,
       "Initial Text": "codex",
       "Name": "Codex",
       "Normal Font": "AtkynsonMonoNFM 14",
