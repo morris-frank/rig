@@ -58,7 +58,6 @@
         "Blue Component" : 0.33329999999999999,
         "Green Component" : 0.33329999999999999
       },
-      "Show Status Bar" : true,
       "Cursor Text Color (Dark)" : {
         "Red Component" : 0.15690000000000001,
         "Color Space" : "sRGB",
@@ -126,6 +125,27 @@
                   "Alpha Component" : 1,
                   "Green Component" : 0.30980392156862746
                 }
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -143,6 +163,27 @@
                   "Blue Component" : 0.19215686000000001,
                   "Green Component" : 0.47450979999999998
                 }
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -161,6 +202,27 @@
                   "Green Component" : 0.5490196078431373
                 },
                 "maxwidth" : 260
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -170,6 +232,27 @@
               "knobs" : {
                 "base: priority" : 1,
                 "minwidth" : 8
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -187,6 +270,27 @@
                   "Alpha Component" : 0.75,
                   "Green Component" : 0.5490196078431373
                 }
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -204,6 +308,27 @@
                   "Alpha Component" : 0.55000000000000004,
                   "Green Component" : 0.5490196078431373
                 }
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -221,6 +346,27 @@
                   "Alpha Component" : 0.55000000000000004,
                   "Green Component" : 0.5490196078431373
                 }
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -239,6 +385,27 @@
                   "Green Component" : 0.5490196078431373
                 },
                 "maxwidth" : 200
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           },
@@ -256,29 +423,50 @@
                   "Alpha Component" : 0.45000000000000001,
                   "Green Component" : 0.5490196078431373
                 }
+              },
+              "layout advanced configuration dictionary value" : {
+                "separator color 2" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 0.17999999999999999,
+                  "Green Component" : 0.5490196078431373
+                },
+                "draw separator between status bar and terminal" : true,
+                "default text color" : {
+                  "Red Component" : 0.5490196078431373,
+                  "Color Space" : "sRGB",
+                  "Blue Component" : 0.5490196078431373,
+                  "Alpha Component" : 1,
+                  "Green Component" : 0.5490196078431373
+                },
+                "remove empty components" : true,
+                "auto-rainbow style" : 0,
+                "font" : ".SFNS-Regular 11",
+                "algorithm" : 0
               }
             }
           }
         ],
         "advanced configuration" : {
           "separator color 2" : {
-            "Red Component" : 0.5490196078431373,
-            "Color Space" : "sRGB",
-            "Blue Component" : 0.5490196078431373,
+            "Red Component" : 0.54901963472366333,
+            "Color Space" : "P3",
+            "Blue Component" : 0.54901963472366333,
             "Alpha Component" : 0.17999999999999999,
-            "Green Component" : 0.5490196078431373
+            "Green Component" : 0.54901963472366333
           },
           "draw separator between status bar and terminal" : true,
           "default text color" : {
-            "Red Component" : 0.5490196078431373,
-            "Color Space" : "sRGB",
-            "Blue Component" : 0.5490196078431373,
+            "Red Component" : 0.54901963472366333,
+            "Color Space" : "P3",
+            "Blue Component" : 0.54901963472366333,
             "Alpha Component" : 1,
-            "Green Component" : 0.5490196078431373
+            "Green Component" : 0.54901963472366333
           },
           "remove empty components" : true,
           "algorithm" : 0,
-          "font" : ".SFNS-Regular 11",
+          "font" : ".AppleSystemUIFont 11",
           "auto-rainbow style" : 0
         }
       },
@@ -542,7 +730,7 @@
         "Blue Component" : 0.35289999999999999,
         "Green Component" : 0.27839999999999998
       },
-      "Normal Font" : "LiterationMonoNFM 15",
+      "Vertical Spacing" : 1.1499999999999999,
       "Ansi 0 Color" : {
         "Red Component" : 0.12939999999999999,
         "Color Space" : "sRGB",
@@ -620,6 +808,7 @@
         "Blue Component" : 0.749,
         "Green Component" : 0.30980000000000002
       },
+      "Progress Bar Color Scheme" : "blue",
       "Ansi 4 Color (Dark)" : {
         "Red Component" : 0.74119999999999997,
         "Color Space" : "sRGB",
@@ -634,6 +823,7 @@
         "Blue Component" : 0.94899999999999995,
         "Green Component" : 0.97250000000000003
       },
+      "Horizontal Spacing" : 1,
       "Cursor Color (Light)" : {
         "Red Component" : 0.47839999999999999,
         "Color Space" : "sRGB",
@@ -792,7 +982,6 @@
         "Blue Component" : 0.33329999999999999,
         "Green Component" : 0.33329999999999999
       },
-      "Show Status Bar" : true,
       "Cursor Text Color (Dark)" : {
         "Red Component" : 0.15690000000000001,
         "Color Space" : "sRGB",
@@ -1011,9 +1200,9 @@
             "Green Component" : 0.5490196078431373
           },
           "remove empty components" : true,
-          "algorithm" : 0,
+          "auto-rainbow style" : 0,
           "font" : ".SFNS-Regular 11",
-          "auto-rainbow style" : 0
+          "algorithm" : 0
         }
       },
       "Ansi 15 Color (Light)" : {
@@ -1093,7 +1282,6 @@
         "Blue Component" : 0.29020000000000001,
         "Green Component" : 0.32940000000000003
       },
-      "Use Selected Text Color (Light)" : true,
       "Ansi 14 Color" : {
         "Red Component" : 0.1804,
         "Color Space" : "sRGB",
@@ -1155,7 +1343,6 @@
         "Blue Component" : 0.94899999999999995,
         "Green Component" : 0.97250000000000003
       },
-      "Has Hotkey" : false,
       "Ansi 8 Color (Dark)" : {
         "Red Component" : 0.38429999999999997,
         "Color Space" : "sRGB",
@@ -1249,12 +1436,12 @@
         "Blue Component" : 0.98429999999999995,
         "Green Component" : 0.96860000000000002
       },
-      "Ansi 0 Color" : {
-        "Red Component" : 0.12939999999999999,
+      "Background Color (Dark)" : {
+        "Red Component" : 0.15690000000000001,
         "Color Space" : "sRGB",
         "Alpha Component" : 1,
-        "Blue Component" : 0.17249999999999999,
-        "Green Component" : 0.1333
+        "Blue Component" : 0.21179999999999999,
+        "Green Component" : 0.16470000000000001
       },
       "Ansi 5 Color (Dark)" : {
         "Red Component" : 1,
@@ -1263,13 +1450,6 @@
         "Blue Component" : 0.77649999999999997,
         "Green Component" : 0.47449999999999998
       },
-      "Background Color (Dark)" : {
-        "Red Component" : 0.15690000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.21179999999999999,
-        "Green Component" : 0.16470000000000001
-      },
       "Bold Color (Light)" : {
         "Red Component" : 0.12939999999999999,
         "Color Space" : "sRGB",
@@ -1277,13 +1457,20 @@
         "Blue Component" : 0.17249999999999999,
         "Green Component" : 0.1333
       },
-      "Normal Font" : "LiterationMonoNFM 15",
       "Selection Color (Dark)" : {
         "Red Component" : 0.26669999999999999,
         "Color Space" : "sRGB",
         "Alpha Component" : 1,
         "Blue Component" : 0.35289999999999999,
         "Green Component" : 0.27839999999999998
+      },
+      "Vertical Spacing" : 1.1499999999999999,
+      "Ansi 0 Color" : {
+        "Red Component" : 0.12939999999999999,
+        "Color Space" : "sRGB",
+        "Alpha Component" : 1,
+        "Blue Component" : 0.17249999999999999,
+        "Green Component" : 0.1333
       },
       "Ansi 0 Color (Light)" : {
         "Red Component" : 0.12939999999999999,
@@ -1369,6 +1556,7 @@
         "Blue Component" : 0.94899999999999995,
         "Green Component" : 0.97250000000000003
       },
+      "Horizontal Spacing" : 1,
       "Cursor Color (Light)" : {
         "Red Component" : 0.47839999999999999,
         "Color Space" : "sRGB",
@@ -1419,6 +1607,7 @@
         "Blue Component" : 0.749,
         "Green Component" : 0.30980000000000002
       },
+      "Screen" : 0,
       "Ansi 3 Color (Light)" : {
         "Red Component" : 0.54120000000000001,
         "Color Space" : "sRGB",
@@ -1426,8 +1615,6 @@
         "Blue Component" : 0.1216,
         "Green Component" : 0.42749999999999999
       },
-      "Screen" : 0,
-      "Use Selected Text Color (Dark)" : true,
       "Ansi 11 Color (Dark)" : {
         "Red Component" : 1,
         "Color Space" : "sRGB",
@@ -1463,7 +1650,6 @@
         "Blue Component" : 0.4824,
         "Green Component" : 0.98040000000000005
       },
-      "Use Selected Text Color" : true,
       "Ansi 5 Color" : {
         "Red Component" : 0.76080000000000003,
         "Color Space" : "sRGB",
