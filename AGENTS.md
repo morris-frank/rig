@@ -109,10 +109,14 @@ Session identity -- which scope, which agent -- is expressed as a **profile**, n
 
 `iterm-profiles` (`home/.local/bin/iterm-profiles.py`) generates the dynamic profiles from the plist's Custom Color Presets, pairing `Soilytix`+`Soilytix Dark`, `Claude Light`+`Claude Dark`, `Codex Light`+`Codex`. Presets stay the editable source of truth (tweak them in iTerm2's UI, then re-run); non-colour keys already in a generated file -- fonts, `Initial Text`, the status bar layout -- are round-tripped, and GUIDs are preserved for existing profiles, so re-running is safe and idempotent.
 
-Two emitters drive it, and both set profile *before* tab colour, since the profile switch drops session overrides:
+Tab colour carries exactly one signal: an agent is blocked on you (warn `#EE7931`). Nothing else ever tints a tab -- not location, not busy, not idle -- so a hotkey window full of tabs stays blank until something actually wants you. Where you are lives in the status bar instead, in the `ccWhere` slot, written identically by a plain shell and by an agent so the two read the same.
 
-- `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: tab tint plus profile by location (soilytix scope -> `Soilytix`, else the lineage base).
-- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour by state (busy/attn/idle), badge and `ccXxx` user vars for the status bar. Wired from `home/.claude/settings.json` and `home/.codex/hooks.json`, both tracked here and symlinked back.
+The chrome above the terminal is one surface: the Minimal tab style (`TabStyleWithAutomaticOption` 5) takes the terminal's own background, `minimalTabStyleBackgroundColorDifference`/`minimalTabStyleOutlineStrength` are 0 and `drawBottomLineForHorizontalTabBar` is off, and no status bar layout sets `background color` or `default text color` -- so the bar follows the profile's light/dark background and the tab bar and status bar merge. `statusBarHeight` (28) is the bar's vertical padding. Timestamps are Overlap (`Timestamps Style` 1), not Automatic: no reserved right-hand gutter and no rules down the side.
+
+Two emitters drive it, and both set profile *before* anything else, since the profile switch drops session overrides:
+
+- `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: profile by location (soilytix scope -> `Soilytix`, else the lineage base) plus `ccScope`/`ccRepo`/`ccWhere`.
+- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour on `attn` only, badge and `ccXxx` user vars for the status bar. Wired from `home/.claude/settings.json` and `home/.codex/hooks.json`, both tracked here and symlinked back.
 
 Two caveats on `settings.json`. Claude Code **writes** it -- model, theme, effort level, and the `autoMode` block it fills in per project -- so it churns on its own, and an app that saves by write-then-rename would replace the symlink with a regular file; `relink` reports and repairs that, moving the app's version into `backups/`. And its `autoMode.environment` block is session-derived Soilytix infrastructure detail (GCP projects, state buckets, Cloud Run hosts, service-account identities, sensitive doc paths), not portable config -- it lives in a personal repo now, private, and is worth pruning if that is not wanted.
 

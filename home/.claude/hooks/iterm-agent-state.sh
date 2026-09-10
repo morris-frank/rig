@@ -7,20 +7,18 @@
 #   idle    Stop              -- turn finished, your move
 #   end     SessionEnd        -- hand the tab back to the shell
 #
-# Tab colour is the state light, readable across a hotkey window of tabs. It
-# carries exactly one axis -- is something happening -- so it never reuses a
-# bold/saturated colour for "nothing to see here":
-#   busy -> the scope's own colour (which project is running) -- bold, something IS happening
-#   attn -> warn      #EE7931                                  -- bold, wants you
-#   idle -> muted neutral #8C8C8C                               -- quiet, your move, no signal to compete with
-# In bypassPermissions the busy colour becomes warn as well: while it is
-# running with the safety off, that outranks knowing which repo it is.
+# Tab colour carries exactly ONE signal: an agent is blocked on you. Only
+# "attn" tints the tab (warn #EE7931); busy and idle clear it, as does a plain
+# shell. A wall of tabs is therefore blank until something actually wants you,
+# and the orange means the same thing every time. Which project a session is
+# in lives in the status bar (ccWhere), not in the tab.
 #
 # The same value is also stashed as the ccColor user var (no #, no OSC framing)
 # so the tab-state-aggregator AutoLaunch script -- which reconciles a tab's
-# colour across all of its split panes, not just the focused one -- has a
-# single source of truth for the colour instead of re-deriving scope/state
-# rules in Python. See ~/Library/Application Support/iTerm2/Scripts/AutoLaunch/.
+# colour across all of its split panes, not just the focused one -- can raise
+# one pane's attn to the whole tab. Sessions that are not in attn leave it
+# empty, so there is nothing for it to propagate.
+# See ~/Library/Application Support/iTerm2/Scripts/AutoLaunch/.
 #
 # The PROFILE is the agent-identity signal -- the whole background/foreground/
 # ANSI scheme plus the agent status bar: claude -> Claude, codex -> Codex. On
@@ -140,20 +138,10 @@ model=$(jqp '.model.display_name')
 remote=""
 [[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]] && remote=$(hostname -s 2>/dev/null)
 
-# Soilytix scope takes the Soilytix palette (organisation instructions);
-# personal scope takes its own accent from
-# ~/code/morris-frank/design-tokens.css (--color-accent-terracotta).
-case "$scope" in
-  soilytix)     scope_colour=1ab172 ;;  # Mint       -- company work
-  morris-frank) scope_colour=d78a7a ;;  # Terracotta -- own repos
-  *)            scope_colour=29332e ;;  # Obsidian   -- third-party clones, elsewhere
-esac
-[[ "$mode" == "bypassPermissions" ]] && scope_colour=ee7931  # warn
-
 case "$event" in
-  attn) state=attn; colour=ee7931 ;;  # warn -- wants you
-  idle) state=idle; colour=8c8c8c ;;  # muted neutral -- nothing happening, don't compete with busy/attn
-  *)    state=busy; colour=$scope_colour ;;
+  attn) state=attn; colour=ee7931 ;;   # warn -- the only state that tints a tab
+  idle) state=idle; colour="" ;;
+  *)    state=busy; colour="" ;;
 esac
 
 # Agent identity is the profile, independent of scope and state. It goes
@@ -167,7 +155,7 @@ if [[ "$event" == "start" ]]; then
   esac
 fi
 
-set_tab "$colour"
+set_tab "${colour:-default}"
 set_var ccState "$state"
 set_var ccColor "$colour"
 

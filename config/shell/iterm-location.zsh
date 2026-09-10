@@ -1,5 +1,6 @@
-# Switches the iTerm2 profile and tints the tab by location, mirroring the
-# scope buckets in ~/.claude/hooks/iterm-agent-state.sh (shell_profile there).
+# Switches the iTerm2 profile by location and publishes where you are into
+# the status bar, mirroring the scope buckets in
+# ~/.claude/hooks/iterm-agent-state.sh (shell_profile there).
 #
 # Identity is a *profile*, never a colour preset. Presets are flat -- one set
 # of colours, blind to macOS appearance -- and a preset arrives as a session
@@ -13,34 +14,54 @@
 # inside one lineage. $ITERM_PROFILE is set once at session creation and names
 # the profile we started in, which is the lineage we must not leave.
 #
+# Nothing here colours the tab. Tab colour is reserved for one signal only --
+# an agent that is blocked on you -- so a wall of tabs stays quiet until
+# something actually wants you. Location lives in the status bar instead,
+# in the same ccWhere slot an agent session uses, so a plain shell and an
+# agent read identically.
+#
 # A Claude/Codex session's own identity always wins while it's running:
 # nothing cd's while an agent holds the foreground, so this and the hook never
-# race for the same tab.
+# race for the same session.
 [[ "$LC_TERMINAL" == "iTerm2" ]] || return
 
-_iterm_location_tab_color() {
-  local scope base suffix profile
+_iterm_set_var() {
+  printf '\033]1337;SetUserVar=%s=%s\007' \
+    "$1" "$(printf '%s' "${2:-}" | base64 | tr -d '\n')"
+}
+
+_iterm_location() {
+  local base suffix profile scope repo where
   case "${ITERM_PROFILE:-}" in
     tmux)                return ;;  # OSC here would need tmux passthrough wrapping
     Default|*"(Window)") base="Default";       suffix=" (Window)" ;;
     *)                   base="Hotkey Window"; suffix="" ;;
   esac
   case "$PWD" in
-    "$HOME"/code/soilytix*)     scope=8ede3d; profile="Soilytix$suffix" ;;  # Lime       -- company work
-    "$HOME"/code/morris-frank*) scope=d78a7a; profile="$base"           ;;  # Terracotta -- own repos
-    *)                          scope=29332e; profile="$base"           ;;  # Obsidian   -- everywhere else
+    "$HOME"/code/soilytix*) profile="Soilytix$suffix" ;;
+    *)                      profile="$base"           ;;
   esac
+  # scope/repo from ~/code/<scope>/<repo>; anywhere else, parent/basename --
+  # the same derivation as the agent hook, so the two agree on ccWhere.
+  if [[ "$PWD" == "$HOME/code/"* ]]; then
+    local rest=${PWD#$HOME/code/}
+    scope=${rest%%/*}
+    repo=${rest#*/}; repo=${repo%%/*}
+    [[ "$repo" == "$scope" ]] && repo=""
+  else
+    repo=${PWD:t}
+    scope=${${PWD:h}:t}
+  fi
+  where=$scope
+  [[ -n "$repo" ]] && where="$scope/$repo"
   # Profile first: it reapplies every profile key and drops session overrides,
-  # which would otherwise wipe the tab colour set below.
+  # which would otherwise wipe the user vars set below.
   printf '\033]1337;SetProfile=%s\007' "$profile"
-  printf '\033]1337;SetColors=tab=%s\007' "$scope"
-  # Same value as ccColor, so a plain shell pane sitting next to an agent pane
-  # in a split still has *some* colour for the tab-state-aggregator to fall
-  # back to when nothing else in the tab carries agent state. No ccState here
-  # -- a plain shell is never "busy"/"attn" in the aggregator's sense.
-  printf '\033]1337;SetUserVar=ccColor=%s\007' "$(printf '%s' "$scope" | base64 | tr -d '\n')"
+  _iterm_set_var ccScope "$scope"
+  _iterm_set_var ccRepo  "$repo"
+  _iterm_set_var ccWhere "$where"
 }
 
 autoload -Uz add-zsh-hook
-add-zsh-hook chpwd _iterm_location_tab_color
-_iterm_location_tab_color
+add-zsh-hook chpwd _iterm_location
+_iterm_location
