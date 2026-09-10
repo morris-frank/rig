@@ -6228,11 +6228,11 @@
 			<key>Name</key>
 			<string>Default</string>
 			<key>Non Ascii Font</key>
-			<string>Monaco 12</string>
+			<string>LiterationMonoNFM 12</string>
 			<key>Non-ASCII Anti Aliased</key>
 			<true/>
 			<key>Normal Font</key>
-			<string>LiberationMono 15</string>
+			<string>LiterationMonoNFM 15</string>
 			<key>Open Toolbelt</key>
 			<false/>
 			<key>Option Key Sends</key>
@@ -7456,7 +7456,7 @@
 				<real>0.9292940497398376</real>
 			</dict>
 			<key>Badge Font</key>
-			<string>FiraMonoNF-Bold</string>
+			<string>LiterationSansNF-Bold</string>
 			<key>Badge Max Height</key>
 			<real>0.19</real>
 			<key>Badge Max Width</key>
@@ -7857,11 +7857,11 @@
 			<key>Name</key>
 			<string>Hotkey Window</string>
 			<key>Non Ascii Font</key>
-			<string>Monaco 12</string>
+			<string>LiterationMonoNFM 12</string>
 			<key>Non-ASCII Anti Aliased</key>
 			<true/>
 			<key>Normal Font</key>
-			<string>FiraMonoNF-Regular 11</string>
+			<string>LiterationMonoNFM 11</string>
 			<key>Only The Default BG Color Uses Transparency</key>
 			<false/>
 			<key>Open Toolbelt</key>
@@ -9112,11 +9112,11 @@
 			<key>Name</key>
 			<string>tmux</string>
 			<key>Non Ascii Font</key>
-			<string>Monaco 12</string>
+			<string>LiterationMonoNFM 12</string>
 			<key>Non-ASCII Anti Aliased</key>
 			<true/>
 			<key>Normal Font</key>
-			<string>FiraMonoNF-Regular 12</string>
+			<string>LiterationMonoNFM 12</string>
 			<key>Option Key Sends</key>
 			<integer>2</integer>
 			<key>Progress Bar Color Scheme</key>

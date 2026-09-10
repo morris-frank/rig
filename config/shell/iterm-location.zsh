@@ -26,7 +26,7 @@ _iterm_location_tab_color() {
     *)                   base="Hotkey Window"; suffix="" ;;
   esac
   case "$PWD" in
-    "$HOME"/code/soilytix*)     scope=1ab172; profile="Soilytix$suffix" ;;  # Mint       -- company work
+    "$HOME"/code/soilytix*)     scope=8ede3d; profile="Soilytix$suffix" ;;  # Lime       -- company work
     "$HOME"/code/morris-frank*) scope=d78a7a; profile="$base"           ;;  # Terracotta -- own repos
     *)                          scope=29332e; profile="$base"           ;;  # Obsidian   -- everywhere else
   esac

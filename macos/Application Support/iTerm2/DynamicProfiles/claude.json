@@ -469,7 +469,7 @@
       "Has Hotkey": false,
       "Initial Text": "claude",
       "Name": "Claude",
-      "Normal Font": "AtkynsonMonoNFM 14",
+      "Normal Font": "LiterationMonoNFM 14",
       "Rewritable": true,
       "Screen": 0,
       "Selected Text Color": {
@@ -1171,7 +1171,7 @@
       "Has Hotkey": false,
       "Initial Text": "claude",
       "Name": "Claude (Window)",
-      "Normal Font": "AtkynsonMonoNFM 14",
+      "Normal Font": "LiterationMonoNFM 14",
       "Rewritable": true,
       "Screen": 0,
       "Selected Text Color": {

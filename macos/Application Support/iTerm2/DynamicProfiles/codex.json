@@ -511,7 +511,7 @@
         "Red Component": 0.4784
       },
       "Name": "Codex",
-      "Normal Font": "AtkynsonMonoNFM 14",
+      "Normal Font": "LiterationMonoNFM 14",
       "Rewritable": true,
       "Screen": 0,
       "Selected Text Color": {
@@ -1255,7 +1255,7 @@
         "Red Component": 0.4784
       },
       "Name": "Codex (Window)",
-      "Normal Font": "AtkynsonMonoNFM 14",
+      "Normal Font": "LiterationMonoNFM 14",
       "Rewritable": true,
       "Screen": 0,
       "Selected Text Color": {
