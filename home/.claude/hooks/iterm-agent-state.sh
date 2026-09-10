@@ -1,0 +1,194 @@
+#!/usr/bin/env bash
+# Surface agent-session state in iTerm2. One script, one event per invocation:
+#
+#   start   SessionStart      -- identity: scope/repo/model/mode, badge, vars
+#   busy    UserPromptSubmit  -- the agent is working
+#   attn    Notification      -- the agent wants you (permission, question)
+#   idle    Stop              -- turn finished, your move
+#   end     SessionEnd        -- hand the tab back to the shell
+#
+# Tab colour is the state light, readable across a hotkey window of tabs:
+#   busy -> the scope's own colour (which project is running)
+#   attn -> warn      #EE7931
+#   idle -> Lime      #8EDE3D
+# In bypassPermissions the busy colour becomes warn as well: while it is
+# running with the safety off, that outranks knowing which repo it is.
+#
+# The PROFILE is the agent-identity signal -- the whole background/foreground/
+# ANSI scheme plus the agent status bar: claude -> Claude, codex -> Codex. On
+# end it reverts to whatever a plain shell in that directory would pick (see
+# ~/.config/shell/iterm-location.zsh) -- soilytix scope -> Soilytix, else the
+# lineage's own base profile.
+#
+# Identity is a profile and never a colour preset. Presets are flat -- one set
+# of colours, blind to macOS appearance -- and a preset arrives as a session
+# override outranking the profile, so it clobbered the profile's dark variant
+# a beat after the system flipped. Profiles carry baked "(Light)"/"(Dark)"
+# pairs and switch themselves, so nothing here reads AppleInterfaceStyle; the
+# light/dark decision is iTerm2's alone. See `iterm-profiles`.
+#
+# A profile switch applies every key, not just colours, and the base profiles
+# disagree on font, rows, transparency and status bar -- so it has to stay
+# inside one lineage. $ITERM_PROFILE is set once at session creation and names
+# the profile the session started in, which is the lineage we must not leave.
+#
+# Everything else goes into iTerm2 user vars, which the profile's status bar
+# renders as \(user.ccScope) et al. Every var is always set -- an empty
+# string is defined, an unset var makes the status bar render an error.
+#
+# Hooks have no controlling terminal (/dev/tty is "Device not configured"),
+# so the OSC sequences go to the pty the agent itself owns, found by walking
+# up the process tree to the first ancestor with a real tty. That ancestor's
+# name also tells us which agent we are (claude / codex), so the same script
+# serves ~/.claude/settings.json and ~/.codex/hooks.json unchanged.
+#
+# Prints nothing: SessionStart stdout is injected into the session context.
+
+set -uo pipefail
+
+event=${1:-start}
+payload=$(cat 2>/dev/null || true)
+
+[[ "${LC_TERMINAL:-}" == "iTerm2" ]] || exit 0
+
+# --- find the agent's pty and the agent's name ---
+pid=$$ dev="" agent=""
+for _ in 1 2 3 4 5 6 7 8; do
+  t=$(ps -o tty= -p "$pid" 2>/dev/null | tr -d '[:space:]')
+  if [[ -n "$t" && "$t" != "??" && -w "/dev/$t" ]]; then
+    dev="/dev/$t"
+    agent=$(basename "$(ps -o comm= -p "$pid" 2>/dev/null)")
+    break
+  fi
+  pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d '[:space:]')
+  [[ -n "$pid" && "$pid" != "1" && "$pid" != "0" ]] || break
+done
+[[ -n "$dev" ]] || exit 0
+# The first tty-owning ancestor is the agent; a login shell means we could not
+# find one, so fall back to whatever the config told us it was.
+case "$agent" in
+  claude|codex) ;;
+  *) agent=${CLAUDE_PID:+claude}; agent=${agent:-agent} ;;
+esac
+
+set_var() {
+  printf '\033]1337;SetUserVar=%s=%s\007' \
+    "$1" "$(printf '%s' "${2:-}" | base64 | tr -d '\n')" > "$dev"
+}
+set_tab() { printf '\033]1337;SetColors=tab=%s\007' "$1" > "$dev"; }
+set_profile() { printf '\033]1337;SetProfile=%s\007' "$1" > "$dev"; }
+
+jqp() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
+
+dir=${CLAUDE_PROJECT_DIR:-$(jqp '.cwd')}
+dir=${dir:-$PWD}
+
+# Worktrees live under <repo>/.claude/worktrees/<name> -- attribute them to
+# the repo, not to the worktree directory.
+dir=${dir%%/.claude/worktrees/*}
+
+# scope/repo from ~/code/<scope>/<repo>; anywhere else, parent/basename.
+if [[ "$dir" == "$HOME/code/"* ]]; then
+  rest=${dir#"$HOME/code/"}
+  scope=${rest%%/*}
+  repo=${rest#*/}; repo=${repo%%/*}
+  [[ "$repo" == "$scope" ]] && repo=""
+else
+  repo=$(basename "$dir")
+  scope=$(basename "$(dirname "$dir")")
+fi
+
+# Lineage: which base profile this session started in, and hence which of an
+# identity's per-lineage children we are allowed to switch to.
+case "${ITERM_PROFILE:-}" in
+  Default|*"(Window)") base="Default";       suffix=" (Window)" ;;
+  *)                   base="Hotkey Window"; suffix="" ;;
+esac
+
+# The profile a plain shell in this directory would pick -- shared with
+# ~/.config/shell/iterm-location.zsh's bucket, and what "end" reverts to.
+case "$scope" in
+  soilytix) shell_profile="Soilytix$suffix" ;;
+  *)        shell_profile="$base" ;;
+esac
+
+# --- end: give the tab back before doing anything else ---
+if [[ "$event" == "end" ]]; then
+  # Profile first: it drops session overrides, which would wipe the tab reset.
+  set_profile "$shell_profile"
+  set_tab default
+  printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
+  for v in ccAgent ccScope ccRepo ccWhere ccModel ccMode ccEffort ccName \
+           ccState ccCtx ccCost ccLimit; do
+    set_var "$v" ""
+  done
+  exit 0
+fi
+
+mode=$(jqp '.permission_mode')
+model=$(jqp '.model.display_name')
+
+# Remote host: just flag that we're not local -- no per-host styling.
+remote=""
+[[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]] && remote=$(hostname -s 2>/dev/null)
+
+# Soilytix scope takes the Soilytix palette (organisation instructions);
+# personal scope takes its own accent from
+# ~/code/morris-frank/design-tokens.css (--color-accent-terracotta).
+case "$scope" in
+  soilytix)     scope_colour=1ab172 ;;  # Mint       -- company work
+  morris-frank) scope_colour=d78a7a ;;  # Terracotta -- own repos
+  *)            scope_colour=29332e ;;  # Obsidian   -- third-party clones, elsewhere
+esac
+[[ "$mode" == "bypassPermissions" ]] && scope_colour=ee7931  # warn
+
+case "$event" in
+  attn) state=attn; colour=ee7931 ;;  # warn -- wants you
+  idle) state=idle; colour=8ede3d ;;  # Lime -- your move
+  *)    state=busy; colour=$scope_colour ;;
+esac
+
+# Agent identity is the profile, independent of scope and state. It goes
+# first: switching profile reapplies every profile key and drops session
+# overrides, which would otherwise wipe the tab colour, badge and user vars
+# set below. macOS appearance is the profile's own business.
+if [[ "$event" == "start" ]]; then
+  case "$agent" in
+    claude) set_profile "Claude$suffix" ;;
+    codex)  set_profile "Codex$suffix" ;;
+  esac
+fi
+
+set_tab "$colour"
+set_var ccState "$state"
+
+# Identity is stable for the session; only start knows the payload that
+# carries it, and re-sending it on every turn is free anyway.
+if [[ "$event" == "start" || "$event" == "busy" ]]; then
+  set_var ccAgent "$agent"
+  set_var ccScope "$scope"
+  set_var ccRepo  "$repo"
+  # ccWhere / ccMode are pre-composed display strings, units and separators
+  # included, because the status bar drops empty components -- an expression
+  # like "\(user.ccScope?)/\(user.ccRepo?)" would render a bare "soilytix/"
+  # at a scope root, and the component would never be empty enough to drop.
+  where=$scope
+  [[ -n "$repo" ]] && where="$scope/$repo"
+  set_var ccWhere "$where"
+  case "$mode" in
+    plan)              set_var ccMode "plan" ;;
+    acceptEdits)       set_var ccMode "accept edits" ;;
+    bypassPermissions) set_var ccMode "⚠ bypass" ;;
+    *)                 set_var ccMode "" ;;   # default/auto is the norm here
+  esac
+  [[ -n "$model" ]] && set_var ccModel "$model"
+
+  # A session sitting at the scope root has no repo line to show.
+  badge='\(user.ccScope)'
+  [[ -n "$repo" ]] && badge+=$'\n''\(user.ccRepo)'
+  [[ -n "$remote" ]] && badge+=$'\n'"on $remote"
+  printf '\033]1337;SetBadgeFormat=%s\007' \
+    "$(printf '%s' "$badge" | base64 | tr -d '\n')" > "$dev"
+fi
+
+exit 0

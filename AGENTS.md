@@ -21,6 +21,9 @@ This is standing authorization for commit/push/PR-open on ordinary work; it does
 # Manage dotfiles — one script, no options, no subcommands
 relink                    # create / repair every symlink in $HOME, print a short report
 
+# Regenerate iTerm2 dynamic profiles from the plist's colour presets
+iterm-profiles             # idempotent; quit iTerm2 before editing the plist
+
 # Build and install the Claude plugin
 plugin-build              # build dist/morris-frank.plugin for Claude CoWork
 plugin-build claude       # register marketplace + install via claude CLI
@@ -95,6 +98,21 @@ It also smooths off-hours commit timestamps: a commit made between 00:30–07:00
 `git-prune` triages a repo's local branches and worktrees against GitHub. It first finds the main worktree (`git worktree list`'s first entry) and, if that checkout is clean, switches it to the primary branch (`origin/HEAD`, else `main`/`master`) — a dirty tree just gets a warning and is left alone. It then `git fetch --prune`s (`--no-fetch` to skip) and runs `git worktree prune` to clear stale administrative entries before cross-checking every other local branch: `gh pr list --head <branch> --state all` resolves each to MERGED/CLOSED/OPEN/no-PR (worktree↔branch and PR lookups go through tab-separated records files rather than associative arrays or `mapfile`, since these scripts target macOS's stock bash 3.2, not a Homebrew bash). MERGED/CLOSED branches are deleted (worktree then branch) without asking; OPEN ones are confirmed interactively unless `-y` or there is no tty, in which case they're left alone. A branch with no PR falls back to a `git branch -vv`-style "upstream gone" check (also auto-deleted, same reasoning: the remote ref is already gone) and, failing that, to a best-guess triage — age from the last commit, dirty state from the worktree, and a source guess from a substring match against known AI-coding-tool names (claude, codex, cursor, copilot, …) in the branch/worktree name — confirmed one at a time whenever there's a tty and `-y` isn't set; otherwise it's left alone and reported. `-n`/`--dry-run` previews every action, including the primary-branch switch and worktree pruning, without changing anything.
 
 Worktrees on a detached HEAD (no local branch — e.g. Codex/agent worktrees left mid-session) are invisible to the branch loop above, since `git worktree list --porcelain` records them with an empty branch field; they get their own "Detached worktrees" pass with no PR to check. One is auto-removed without asking, regardless of `-y`/tty, when it's both clean (no uncommitted or untracked changes) and its HEAD is a `git merge-base --is-ancestor` of the primary branch — i.e. nothing would be lost, the same standard applied to a merged PR. Anything dirty or diverged falls back to the same best-guess Keep/Remove prompt as unknown-origin branches. A locked worktree (`git worktree lock`, often an active agent session) is never force-removed silently at any point in the script — deleting one always asks to unlock first when there's a tty, and is left alone otherwise, even on an otherwise-automatic path like a merged PR or a clean/merged detached worktree.
+
+### iTerm2 theming
+
+`home/.config/iterm2` is iTerm2's custom prefs folder (`LoadPrefsFromCustomFolder`), so `com.googlecode.iterm2.plist` is the live prefs file -- **edit it only while iTerm2 is quit**, or the app rewrites it from memory on exit and the edit is lost.
+
+Session identity -- which scope, which agent -- is expressed as a **profile**, never as a colour preset. Colour presets are flat: one set of colours, blind to macOS appearance. Only profiles carry `(Light)`/`(Dark)` key pairs and reload themselves when the system flips. A preset also arrives as a *session override*, which outranks the profile, so the old `SetColors=preset=` calls clobbered the profile's dark variant a beat after each appearance change and pinned every session to light. Nothing in the setup reads `AppleInterfaceStyle` any more; light/dark is iTerm2's decision alone.
+
+`SetProfile` applies *every* profile key, not just colours, and the base profiles disagree on font, rows, transparency and status bar -- so a switch must stay inside one lineage. Each identity is therefore emitted once per lineage as a child overriding only colours: `Soilytix`/`Claude`/`Codex` parent `Hotkey Window`, and `… (Window)` parent `Default`. Emitters read `$ITERM_PROFILE` -- set once at session creation, so it always names the lineage -- to pick the right sibling. `tmux` is a third lineage and is deliberately skipped: OSC from inside tmux would need passthrough wrapping, which none of this does.
+
+`iterm-profiles` (`home/.local/bin/iterm-profiles.py`) generates the dynamic profiles from the plist's Custom Color Presets, pairing `Soilytix`+`Soilytix Dark`, `Claude Light`+`Claude Dark`, `Codex Light`+`Codex`. Presets stay the editable source of truth (tweak them in iTerm2's UI, then re-run); non-colour keys already in a generated file -- fonts, `Initial Text`, the status bar layout -- are round-tripped, and GUIDs are preserved for existing profiles, so re-running is safe and idempotent.
+
+Two emitters drive it, and both set profile *before* tab colour, since the profile switch drops session overrides:
+
+- `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: tab tint plus profile by location (soilytix scope -> `Soilytix`, else the lineage base).
+- `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour by state (busy/attn/idle), badge and `ccXxx` user vars for the status bar. Wired from `~/.claude/settings.json` and `~/.codex/hooks.json`, which are *not* tracked here. `~/.claude/hooks/prune-worktrees.sh` is also still untracked, pending a fix: its "has a PR on GitHub" branch force-deletes a worktree and branch without checking the local tip is pushed, so unpushed commits on an open-PR branch are lost -- and unlike `git-prune` it never asks.
 
 ### Claude plugin
 
