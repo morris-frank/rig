@@ -7,12 +7,20 @@
 #   idle    Stop              -- turn finished, your move
 #   end     SessionEnd        -- hand the tab back to the shell
 #
-# Tab colour is the state light, readable across a hotkey window of tabs:
-#   busy -> the scope's own colour (which project is running)
-#   attn -> warn      #EE7931
-#   idle -> Lime      #8EDE3D
+# Tab colour is the state light, readable across a hotkey window of tabs. It
+# carries exactly one axis -- is something happening -- so it never reuses a
+# bold/saturated colour for "nothing to see here":
+#   busy -> the scope's own colour (which project is running) -- bold, something IS happening
+#   attn -> warn      #EE7931                                  -- bold, wants you
+#   idle -> muted neutral #8C8C8C                               -- quiet, your move, no signal to compete with
 # In bypassPermissions the busy colour becomes warn as well: while it is
 # running with the safety off, that outranks knowing which repo it is.
+#
+# The same value is also stashed as the ccColor user var (no #, no OSC framing)
+# so the tab-state-aggregator AutoLaunch script -- which reconciles a tab's
+# colour across all of its split panes, not just the focused one -- has a
+# single source of truth for the colour instead of re-deriving scope/state
+# rules in Python. See ~/Library/Application Support/iTerm2/Scripts/AutoLaunch/.
 #
 # The PROFILE is the agent-identity signal -- the whole background/foreground/
 # ANSI scheme plus the agent status bar: claude -> Claude, codex -> Codex. On
@@ -119,7 +127,7 @@ if [[ "$event" == "end" ]]; then
   set_tab default
   printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
   for v in ccAgent ccScope ccRepo ccWhere ccModel ccMode ccEffort ccName \
-           ccState ccCtx ccCost ccLimit; do
+           ccState ccCtx ccCost ccLimit ccColor; do
     set_var "$v" ""
   done
   exit 0
@@ -144,7 +152,7 @@ esac
 
 case "$event" in
   attn) state=attn; colour=ee7931 ;;  # warn -- wants you
-  idle) state=idle; colour=8ede3d ;;  # Lime -- your move
+  idle) state=idle; colour=8c8c8c ;;  # muted neutral -- nothing happening, don't compete with busy/attn
   *)    state=busy; colour=$scope_colour ;;
 esac
 
@@ -161,6 +169,7 @@ fi
 
 set_tab "$colour"
 set_var ccState "$state"
+set_var ccColor "$colour"
 
 # Identity is stable for the session; only start knows the payload that
 # carries it, and re-sending it on every turn is free anyway.

@@ -34,6 +34,11 @@ _iterm_location_tab_color() {
   # which would otherwise wipe the tab colour set below.
   printf '\033]1337;SetProfile=%s\007' "$profile"
   printf '\033]1337;SetColors=tab=%s\007' "$scope"
+  # Same value as ccColor, so a plain shell pane sitting next to an agent pane
+  # in a split still has *some* colour for the tab-state-aggregator to fall
+  # back to when nothing else in the tab carries agent state. No ccState here
+  # -- a plain shell is never "busy"/"attn" in the aggregator's sense.
+  printf '\033]1337;SetUserVar=ccColor=%s\007' "$(printf '%s' "$scope" | base64 | tr -d '\n')"
 }
 
 autoload -Uz add-zsh-hook
