@@ -5,6 +5,7 @@
   "permissions": {
     "defaultMode": "auto"
   },
+  "model": "opus",
   "hooks": {
     "Notification": [
       {
@@ -169,12 +170,14 @@
       }
     }
   },
+  "outputStyle": "Concise",
+  "viewMode": "focus",
   "effortLevel": "high",
   "autoCompactWindow": 300000,
   "askUserQuestionTimeout": "never",
-  "tui": "default",
+  "tui": "fullscreen",
   "voice": {
-    "enabled": true,
+    "enabled": false,
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
@@ -187,7 +190,5 @@
   "crossSessionInbound": "accept",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true,
-  "model": "opus[1m]",
-  "outputStyle": "Concise"
+  "voiceEnabled": true
 }
