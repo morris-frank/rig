@@ -369,6 +369,16 @@ if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
         stamp="${TMPDIR:-/tmp}/cc-iterm-vars-${session_id:-$$}"
         if [ "$(cat "$stamp" 2>/dev/null)" != "$blob" ]; then
             printf '%s' "$blob" > "$stamp"
+            # A background session shown by `claude attach <id>` renders in a
+            # terminal its process tree knows nothing about -- the walk above
+            # lands on the daemon's pty host. The attach client owns the real
+            # one; find it by session id, exactly as the hook does. Looked up
+            # here rather than beside the walk because this script renders
+            # every few hundred milliseconds and only a changed value is worth
+            # a scan of the whole process table.
+            _att=$(ps -eo tty=,args= | awk -v s="$session_id" \
+                '$1 != "??" && $2 ~ /claude$/ && $3 == "attach" && $4 != "" && index(s, $4) == 1 { print $1; exit }')
+            if [ -n "$_att" ] && [ -w "/dev/$_att" ]; then _dev="/dev/$_att"; fi
             for kv in "ccCtxOk=$v_ctx_ok" "ccCtxWarn=$v_ctx_warn" "ccCtxHigh=$v_ctx_high" \
                       "ccLimitOk=$v_lim_ok" "ccLimitWarn=$v_lim_warn" "ccLimitHigh=$v_lim_high" \
                       "ccCost=$v_cost" "ccModel=$model" "ccName=$session_name"; do

@@ -53,6 +53,15 @@
 # name also tells us which agent we are (claude / codex), so the same script
 # serves ~/.claude/settings.json and ~/.codex/hooks.json unchanged.
 #
+# A background session is the exception: `claude attach <id>` displays it in a
+# terminal its own process tree knows nothing about, since the session hangs
+# off the daemon's pty host. The walk finds that host's pty, every OSC goes
+# into a device iTerm2 never reads, and the tab keeps whatever the plain shell
+# gave it -- no profile, no badge, no status bar. So the attach client is
+# looked up first, by session id; it owns the real pty, and its environment is
+# also the only honest source of the lineage, $ITERM_PROFILE here naming
+# whatever window the session was *created* in.
+#
 # Prints nothing: SessionStart stdout is injected into the session context.
 
 set -uo pipefail
@@ -60,27 +69,49 @@ set -uo pipefail
 event=${1:-start}
 payload=$(cat 2>/dev/null || true)
 
-[[ "${LC_TERMINAL:-}" == "iTerm2" ]] || exit 0
-
-# --- find the agent's pty and the agent's name ---
-pid=$$ dev="" agent=""
-for _ in 1 2 3 4 5 6 7 8; do
-  t=$(ps -o tty= -p "$pid" 2>/dev/null | tr -d '[:space:]')
-  if [[ -n "$t" && "$t" != "??" && -w "/dev/$t" ]]; then
-    dev="/dev/$t"
-    agent=$(basename "$(ps -o comm= -p "$pid" 2>/dev/null)")
-    break
+# --- find the terminal to draw in, and the agent's name ---
+# An attached background session first: the attach client is `claude attach
+# <id>` with the session id as a prefix, and it owns the tab we want. Its env
+# carries the lineage and confirms the terminal is iTerm2 at all -- LC_TERMINAL
+# here is whatever the daemon happened to inherit, which is nobody's answer.
+dev="" agent="" attached=""
+sid=$(printf '%s' "$payload" | jq -r '.session_id // empty' 2>/dev/null)
+if [[ -n "$sid" ]]; then
+  read -r att apid <<<"$(ps -eo tty=,pid=,args= | awk -v s="$sid" \
+    '$1 != "??" && $3 ~ /claude$/ && $4 == "attach" && $5 != "" && index(s, $5) == 1 { print $1, $2; exit }')"
+  if [[ -n "${att:-}" && -w "/dev/$att" ]]; then
+    aenv=$(ps -Eww -p "$apid" 2>/dev/null)
+    case "$aenv" in
+      *LC_TERMINAL=iTerm2*)
+        dev="/dev/$att"; agent=claude; attached=1
+        ITERM_PROFILE=$(printf '%s' "$aenv" | sed -n 's/.*ITERM_PROFILE=\(.*\)/\1/p' \
+          | sed 's/ [A-Za-z_][A-Za-z0-9_]*=.*//')
+        ;;
+    esac
   fi
-  pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d '[:space:]')
-  [[ -n "$pid" && "$pid" != "1" && "$pid" != "0" ]] || break
-done
-[[ -n "$dev" ]] || exit 0
-# The first tty-owning ancestor is the agent; a login shell means we could not
-# find one, so fall back to whatever the config told us it was.
-case "$agent" in
-  claude|codex) ;;
-  *) agent=${CLAUDE_PID:+claude}; agent=${agent:-agent} ;;
-esac
+fi
+
+if [[ -z "$dev" ]]; then
+  [[ "${LC_TERMINAL:-}" == "iTerm2" ]] || exit 0
+  pid=$$
+  for _ in 1 2 3 4 5 6 7 8; do
+    t=$(ps -o tty= -p "$pid" 2>/dev/null | tr -d '[:space:]')
+    if [[ -n "$t" && "$t" != "??" && -w "/dev/$t" ]]; then
+      dev="/dev/$t"
+      agent=$(basename "$(ps -o comm= -p "$pid" 2>/dev/null)")
+      break
+    fi
+    pid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d '[:space:]')
+    [[ -n "$pid" && "$pid" != "1" && "$pid" != "0" ]] || break
+  done
+  [[ -n "$dev" ]] || exit 0
+  # The first tty-owning ancestor is the agent; a login shell means we could
+  # not find one, so fall back to whatever the config told us it was.
+  case "$agent" in
+    claude|codex) ;;
+    *) agent=${CLAUDE_PID:+claude}; agent=${agent:-agent} ;;
+  esac
+fi
 
 set_var() {
   printf '\033]1337;SetUserVar=%s=%s\007' \
@@ -174,7 +205,11 @@ esac
 # first: switching profile reapplies every profile key and drops session
 # overrides, which would otherwise wipe the badge and user vars set below.
 # macOS appearance is the profile's own business.
-if [[ "$event" == "start" ]]; then
+# An attached session re-asserts it on every prompt instead of once: its own
+# "start" fired in another terminal or in none, and detach/re-attach can hand
+# the session to a different tab at any time. A prompt is the moment the tab is
+# actually being looked at, and SetProfile is idempotent.
+if [[ "$event" == "start" || ( -n "$attached" && "$event" == "busy" ) ]]; then
   case "$agent" in
     claude) set_profile "Claude$suffix" ;;
     codex)  set_profile "Codex$suffix" ;;
