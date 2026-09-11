@@ -546,7 +546,7 @@
       "Show Status Bar": true,
       "Status Bar Layout": {
         "advanced configuration": {
-          "algorithm": 0,
+          "algorithm": 1,
           "auto-rainbow style": 0,
           "draw separator between status bar and terminal": false,
           "font": ".AppleSystemUIFont 12",
@@ -578,7 +578,7 @@
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -611,7 +611,7 @@
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -644,7 +644,7 @@
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -675,7 +675,7 @@
                 }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -704,10 +704,10 @@
                   "Green Component": 0.5215686274509804,
                   "Blue Component": 0.48627450980392156
                 },
-                "maxwidth": 260
+                "maxwidth": 620
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -737,7 +737,7 @@
                 }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -766,10 +766,10 @@
                   "Green Component": 0.6039215686274509,
                   "Blue Component": 0.3843137254901961
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -798,10 +798,10 @@
                   "Green Component": 0.41568627450980394,
                   "Blue Component": 0.13333333333333333
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -830,10 +830,10 @@
                   "Green Component": 0.3176470588235294,
                   "Blue Component": 0.2196078431372549
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -858,14 +858,14 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.058823529411764705,
-                  "Green Component": 0.6039215686274509,
-                  "Blue Component": 0.3843137254901961
+                  "Red Component": 0.3686274509803922,
+                  "Green Component": 0.5490196078431373,
+                  "Blue Component": 0.47843137254901963
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -894,10 +894,10 @@
                   "Green Component": 0.41568627450980394,
                   "Blue Component": 0.13333333333333333
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -926,10 +926,10 @@
                   "Green Component": 0.3176470588235294,
                   "Blue Component": 0.2196078431372549
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -960,7 +960,7 @@
                 }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -992,7 +992,7 @@
                 "maxwidth": 200
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1569,7 +1569,7 @@
       "Show Status Bar": true,
       "Status Bar Layout": {
         "advanced configuration": {
-          "algorithm": 0,
+          "algorithm": 1,
           "auto-rainbow style": 0,
           "draw separator between status bar and terminal": false,
           "font": ".AppleSystemUIFont 12",
@@ -1601,7 +1601,7 @@
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1634,7 +1634,7 @@
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1667,7 +1667,7 @@
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1698,7 +1698,7 @@
                 }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1727,10 +1727,10 @@
                   "Green Component": 0.5215686274509804,
                   "Blue Component": 0.48627450980392156
                 },
-                "maxwidth": 260
+                "maxwidth": 620
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1760,7 +1760,7 @@
                 }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1789,10 +1789,10 @@
                   "Green Component": 0.6039215686274509,
                   "Blue Component": 0.3843137254901961
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1821,10 +1821,10 @@
                   "Green Component": 0.41568627450980394,
                   "Blue Component": 0.13333333333333333
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1853,10 +1853,10 @@
                   "Green Component": 0.3176470588235294,
                   "Blue Component": 0.2196078431372549
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1881,14 +1881,14 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.058823529411764705,
-                  "Green Component": 0.6039215686274509,
-                  "Blue Component": 0.3843137254901961
+                  "Red Component": 0.3686274509803922,
+                  "Green Component": 0.5490196078431373,
+                  "Blue Component": 0.47843137254901963
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1917,10 +1917,10 @@
                   "Green Component": 0.41568627450980394,
                   "Blue Component": 0.13333333333333333
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1949,10 +1949,10 @@
                   "Green Component": 0.3176470588235294,
                   "Blue Component": 0.2196078431372549
                 },
-                "shared font": "Menlo-Regular 11"
+                "shared font": "Menlo-Regular 13"
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -1983,7 +1983,7 @@
                 }
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",
@@ -2015,7 +2015,7 @@
                 "maxwidth": 200
               },
               "layout advanced configuration dictionary value": {
-                "algorithm": 0,
+                "algorithm": 1,
                 "auto-rainbow style": 0,
                 "draw separator between status bar and terminal": false,
                 "font": ".AppleSystemUIFont 12",

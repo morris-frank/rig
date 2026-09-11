@@ -142,6 +142,7 @@ PLIST_GLOBALS = {
 INK_GREEN = "#5C9A26"  # Soilytix lime family
 INK_TERRA = "#C96A52"  # personal terracotta family (#D78A7A, darkened to clear)
 INK_MINT = "#0F9A62"  # mint family -- "healthy"
+INK_GLACIER = "#5E8C7A"  # glacier family -- the personal palette's cool green
 INK_WARN = "#D96A22"  # warn family -- "getting full"
 INK_RISK = "#E05138"  # "nearly out"
 INK_MUTED = "#8A857C"
@@ -158,18 +159,30 @@ WHERE_INKS = [
 ]
 WHERE_FONT = ".AppleSystemUIFontBold 12"
 
-# Gauge: (var stem, priority). Each gets an ok/warn/high triple; the statusline
-# picks which one to fill, so the colour is the gradient.
-GAUGES = [("ccCtx", 8), ("ccLimit", 6)]
-GAUGE_INKS = {"Ok": INK_MINT, "Warn": INK_WARN, "High": INK_RISK}
+# Gauge: (var stem, priority, healthy ink). Each gets an ok/warn/high triple;
+# the statusline picks which one to fill, so the colour is the gradient. The
+# two gauges answer different questions -- how full this conversation is, how
+# much of the rate-limit window is gone -- and side by side in the same mint
+# they read as one two-part bar, so only the healthy end differs: mint for
+# context, the cooler glacier for the limit. Warn and High stay shared, since
+# "getting full" should look the same whichever gauge is saying it.
+GAUGES = [("ccCtx", 8, INK_MINT), ("ccLimit", 6, INK_GLACIER)]
 # The bar glyphs are U+2588 block elements, so the component is pinned to a
 # monospace font -- in the proportional UI font a partly-filled bar jitters.
-GAUGE_FONT = "Menlo-Regular 11"
+# Two points over the UI font: six cells of solid block at the UI size read as
+# a thin rule, and the gauges are the one thing in the bar worth seeing from
+# across the room.
+GAUGE_FONT = "Menlo-Regular 13"
 
 UI_FONT = ".AppleSystemUIFont 12"
 
 ADVANCED = {
-    "algorithm": 0,
+    # Tightly packed (1), not stable (0). Stable holds each component at a
+    # width that does not move as its text changes, which is the right trade
+    # for a bar of independent widgets and the wrong one here: everything is
+    # anchored to one edge or the other around the spring, nothing jitters,
+    # and the padding just pushed the right-hand cluster apart.
+    "algorithm": 1,
     "auto-rainbow style": 0,
     # One of the rules this setup spends its time removing: the hairline
     # between the status bar and the terminal split the one continuous surface
@@ -248,7 +261,10 @@ def swifty(expression, priority, ink, *, background=None, font=None, maxwidth=No
 def status_bar() -> dict:
     components = [swifty(f"\\(user.{var}?)", 10, ink, font=WHERE_FONT, minwidth=6, resist=True) for var, ink in WHERE_INKS]
     components.append(swifty("\\(user.ccMode?)", 9, INK_WARN))
-    components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=260))
+    # The title takes the middle: it starts right of the location chip and runs
+    # as far as the spring allows, since nothing else is competing for that
+    # space and a truncated session name is no name at all.
+    components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=620))
     components.append(
         {
             "class": "iTermStatusBarSpringComponent",
@@ -258,8 +274,8 @@ def status_bar() -> dict:
             },
         }
     )
-    for stem, priority in GAUGES:
-        for level, ink in GAUGE_INKS.items():
+    for stem, priority, ok_ink in GAUGES:
+        for level, ink in (("Ok", ok_ink), ("Warn", INK_WARN), ("High", INK_RISK)):
             components.append(swifty(f"\\(user.{stem}{level}?)", priority, ink, font=GAUGE_FONT))
     components.append(swifty("\\(user.ccCost?)", 4, INK_MUTED))
     components.append(swifty("\\(user.ccModel?)", 2, INK_GREEN, maxwidth=200))
