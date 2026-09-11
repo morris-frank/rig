@@ -5022,6 +5022,8 @@
 	<false/>
 	<key>DimOnlyText</key>
 	<true/>
+	<key>DisableDocumentedEditedIndicator</key>
+	<true/>
 	<key>DisableTopRightIndicators</key>
 	<true/>
 	<key>DisableTransparencyForKeyWindow</key>
@@ -21460,6 +21462,8 @@
 	<true/>
 	<key>PromptOnQuit</key>
 	<false/>
+	<key>RemoveAddTabButton</key>
+	<true/>
 	<key>SavePasteHistory</key>
 	<true/>
 	<key>ScrollableSideTabBar</key>
