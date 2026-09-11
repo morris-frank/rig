@@ -77,10 +77,10 @@ CHROME = {
     "Use Cursor Guide": False,
     "Use Cursor Guide (Dark)": False,
     "Use Cursor Guide (Light)": False,
-    # Every profile shows the bar, plain shells included. With one bar per
-    # window (see SeparateStatusBarsPerPane) a profile that does not show one
-    # blanks the window's bar whenever it takes focus, so the bar would come
-    # and go as you move between panes. Soilytix had drifted to off.
+    # Every profile shows the bar, plain shells included: with a bar per pane
+    # a shell gets one anyway the moment an agent starts beside it, so the only
+    # choice is whether that strip says "-zsh" or something worth the row.
+    # Soilytix had drifted to off.
     "Show Status Bar": True,
     # Session name only. The parents (and the old generated Claude profile)
     # also carried bit 1024 -- the "115X61" cell count -- which is noise in a
@@ -105,13 +105,14 @@ PLIST_GLOBALS = {
     # every command block. It is meant to follow the selected command; in a
     # full-screen TUI it ends up drawn over several blocks at once, so it is off.
     "ShowButtonsForSelectedCommand": False,
-    # One status bar per window, not per pane. A per-pane bar is drawn in a
-    # per-pane title bar, and iTerm2 gives every pane in the window one the
-    # moment a single pane needs it -- so starting an agent beside a shell grew
-    # a strip on the shell too, reading "-zsh": the one thing about that pane
-    # that was never in question. Off, a shell pane stays naked and the window
-    # carries one bar for whatever has focus.
-    "SeparateStatusBarsPerPane": False,
+    # One status bar per pane. One bar per window was tried -- a per-pane bar
+    # is drawn in a per-pane title bar, and iTerm2 gives every pane in the
+    # window one the moment a single pane needs it, so starting an agent beside
+    # a shell grew a strip on the shell too -- but a single bar answering only
+    # for whatever has focus is worse: a window of agents then reports one of
+    # them at random. The strip on the shell is kept and made to earn itself
+    # instead (see the working-directory and clock components below).
+    "SeparateStatusBarsPerPane": True,
     # Quiet the rules between panes: the Minimal theme's divider at its
     # faintest, one point wide.
     "minimalSplitPaneDividerProminence": 0.05,
@@ -201,14 +202,17 @@ ADVANCED = {
 
 # --- background brightness -------------------------------------------------
 #
-# Identity is hue, never brightness. The backgrounds had drifted to four
-# different lightnesses, so switching profile read as the lights going up or
-# down rather than as a change of identity. Claude is the anchor: every other
-# identity keeps its own hue and saturation and is pinned to Claude's HSL
-# lightness, light and dark. Soilytix included -- Bone and Obsidian stay the
-# brand tokens everywhere they are seen as colour (ink, chips, documents), but
-# a terminal background is a surface, and a surface that changes brightness
-# when you cd is the thing being fixed.
+# Identity is hue, and nothing else. The backgrounds had drifted to four
+# different lightnesses AND four saturations, so switching profile read as the
+# lights going up or down, or as one scope simply being greener than the rest.
+# Claude is the anchor: every other identity keeps its own hue and is pinned to
+# Claude's HSL lightness and saturation, light and dark. Soilytix included --
+# Bone and Obsidian stay the brand tokens everywhere they are seen as colour
+# (ink, chips, documents), but a terminal background is a surface, and a
+# surface that changes brightness or gets louder when you cd is the thing being
+# fixed. Claude's own saturation is very low, so the grounds end up near
+# identical and hue alone separates them; identity is carried by the badge,
+# the chip and the prompt, which is where it is legible anyway.
 #
 # A plain shell is the same background with the tint taken out: Claude's
 # lightness at zero saturation. That is not a generated profile (Default and
@@ -257,12 +261,27 @@ def swifty(expression, priority, ink, *, background=None, font=None, maxwidth=No
     }
 
 
+def builtin(cls, priority, knobs=None) -> dict:
+    """One of iTerm2's own components, muted and dropped first when space runs out."""
+    return {
+        "class": cls,
+        "configuration": {
+            "knobs": dict({"base: priority": priority, "shared text color": rgb(INK_MUTED)}, **(knobs or {})),
+            "layout advanced configuration dictionary value": ADVANCED,
+        },
+    }
+
+
 def status_bar() -> dict:
     components = [swifty(f"\\(user.{var}?)", 10, ink, font=WHERE_FONT, minwidth=6, resist=True) for var, ink in WHERE_INKS]
     components.append(swifty("\\(user.ccMode?)", 9, INK_WARN))
     # The title takes the middle: it starts right of the location chip and runs
     # as far as the spring allows, since nothing else is competing for that
     # space and a truncated session name is no name at all.
+    # What a plain shell has that the chip does not: where in the repo it is
+    # sitting, and the time. Both are the lowest priority in the bar, so on an
+    # agent pane they are the first things dropped when it gets crowded.
+    components.append(builtin("iTermStatusBarWorkingDirectoryComponent", 2))
     components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=620))
     components.append(
         {
@@ -282,6 +301,7 @@ def status_bar() -> dict:
     for level, ink in (("Ok", INK_MUTED), ("Warn", INK_WARN), ("High", INK_RISK)):
         components.append(swifty(f"\\(user.ccCost{level}?)", 4, ink))
     components.append(swifty("\\(user.ccModel?)", 2, INK_GREEN, maxwidth=200))
+    components.append(builtin("iTermStatusBarClockComponent", 2, {"format": "HH:mm"}))
     return {"advanced configuration": ADVANCED, "components": components}
 
 
@@ -376,21 +396,21 @@ def main() -> int:
         sys.exit(f"missing colour presets in {PLIST.name}: {sorted(missing)}")
 
     anchor = [presets[name]["Background Color"] for name in IDENTITIES[ANCHOR][:2]]
-    light_l, dark_l = (_hls(c)[1] for c in anchor)
+    tone = [_hls(c)[1:] for c in anchor]  # (lightness, saturation), light and dark
     for stem in ANCHORED:
-        for name, lightness in zip(IDENTITIES[stem][:2], (light_l, dark_l)):
-            presets[name]["Background Color"] = relight(presets[name]["Background Color"], lightness)
-    plain_light, plain_dark = (relight(c, l, 0.0) for c, l in zip(anchor, (light_l, dark_l)))
+        for name, (lightness, saturation) in zip(IDENTITIES[stem][:2], tone):
+            presets[name]["Background Color"] = relight(presets[name]["Background Color"], lightness, saturation)
+    plain_light, plain_dark = (relight(c, l, 0.0) for c, (l, _) in zip(anchor, tone))
     plain = {
         "Background Color": plain_light,
         "Background Color (Light)": plain_light,
         "Background Color (Dark)": plain_dark,
         "Use Separate Colors for Light and Dark Mode": True,
         "Icon": 0,
-        # The parents carry the bar too, for the reason in CHROME: one bar per
-        # window means the profile with focus decides whether there is a bar at
-        # all. A plain shell fills only the location chip -- the agent slots
-        # stay empty and the layout drops them.
+        # The parents carry the bar too: a shell pane gets a strip anyway once
+        # an agent starts beside it. It fills the location chip, the working
+        # directory and the clock; the agent slots stay empty and the layout
+        # drops them.
         "Show Status Bar": True,
         "Status Bar Layout": chrome["Status Bar Layout"],
     }

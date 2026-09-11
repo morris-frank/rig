@@ -691,6 +691,35 @@
             }
           },
           {
+            "class": "iTermStatusBarWorkingDirectoryComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 2,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                }
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 1,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.01,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
             "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
@@ -1052,6 +1081,36 @@
                   "Blue Component": 0.14901960784313725
                 },
                 "maxwidth": 200
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 1,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.01,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarClockComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 2,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "format": "HH:mm"
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 1,
@@ -1776,6 +1835,35 @@
             }
           },
           {
+            "class": "iTermStatusBarWorkingDirectoryComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 2,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                }
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 1,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.01,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
             "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
@@ -2137,6 +2225,36 @@
                   "Blue Component": 0.14901960784313725
                 },
                 "maxwidth": 200
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 1,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.01,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarClockComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 2,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "format": "HH:mm"
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 1,

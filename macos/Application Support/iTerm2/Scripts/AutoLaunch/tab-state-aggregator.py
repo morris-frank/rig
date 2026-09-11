@@ -51,6 +51,7 @@ holds, and a tab of nothing but shells says so once.
 
 import asyncio
 import html
+import re
 
 import iterm2
 
@@ -86,6 +87,7 @@ GLYPHS = {
     "vim": "\ue62b", "nvim": "\ue62b",
     "zsh": "\uf120", "bash": "\uf120", "sh": "\uf120", "fish": "\uf120", "login": "\uf120",
 }
+VERSION = re.compile(r"\d+(\.\d+)+$")
 MAX_GROUPS = 5  # past this the title is noise; the ellipsis stands in
 
 
@@ -140,6 +142,12 @@ async def names(tab):
         except Exception:
             continue
         name = name.strip().lstrip("-")  # a login shell reports as "-zsh"
+        # Claude's versioned binary IS named after the version
+        # (~/.local/share/claude/versions/2.1.232), so a pane running one --
+        # a teammate or subagent session, which sets no ccAgent -- reports a
+        # bare version number as its job name and the tab read "2 2.1.232".
+        if VERSION.match(name):
+            name = "claude"
         if name:
             out.append(name)
     return out
