@@ -116,9 +116,23 @@ When the branded tool is a CLI, also derive a compact banner sprite from the
 same dominant silhouette. Use exactly 12 columns by 7 rows so a half-block
 renderer can preserve square source pixels in four terminal lines. The only
 bytes are `h` (highlight), `m` (mid tone), `s` (shadow), and `.` (empty); these
-name tones rather than fixed colours. Save seven quoted, comma-terminated rows
-that can be pasted directly into a Go string array, and preview the result with
-the target CLI's real renderer when one exists.
+name tones rather than fixed colours. In Mario's renderer they map to
+`MarkHighlight`, `MarkMid`, and `MarkShadow` on `theme.Profile`; mixed vertical
+pixels use the upper tone as foreground and the lower tone as background on a
+`▀`. Read the target's current theme rather than copying colour values into the
+sprite or this skill.
+
+Save seven quoted, comma-terminated rows that can be pasted directly into a Go
+string array. Generate `icon-<slug>-banner-preview.png` with the bundled
+`scripts/render-banner-preview.sh`. Pass the target's Go theme file when the
+preview represents live renderer colours. For a deliberately differentiated
+palette, choose existing tokens from the vault's `DESIGN.md`, save them as
+`highlight=`, `mid=`, `shadow=`, and `background=` in
+`icon-<slug>-banner-palette.txt`, and pass that file instead. Treat such a
+preview as proposed until the target renderer is wired to those colours. Use
+the intended terminal background when known, otherwise Obsidian `#29332E`.
+Also preview with the target CLI's real half-block renderer when it can accept
+the candidate sprite.
 
 ## 5. Name and save every deliverable
 
@@ -136,6 +150,8 @@ icon-<slug>-on-obsidian-512.png
 icon-<slug>-on-obsidian-128.png
 icon-<slug>-on-obsidian.svg          # only when a vector source exists
 icon-<slug>-banner.txt               # CLI tools only; 12x7 tone grid
+icon-<slug>-banner-preview.png       # CLI tools only; resolved colours
+icon-<slug>-banner-palette.txt       # only for proposed character colours
 ```
 
 Generate 1024 px by default. Add 512 and 128 px when the user requests an app
@@ -156,8 +172,10 @@ xmllint --noout FILE.svg   # SVG only
 The 1024 raster must be 1024×1024, report `opaque=False`, and have a transparent
 corner. Confirm the subject is centered, recognizable, distinct from sibling
 icons, and matches the requested tool. For a banner sprite, confirm there are
-seven rows, every decoded row is 12 bytes, and every pixel is one of `.hms`.
-Regenerate rather than delivering a scope-mismatched image.
+seven rows, every decoded row is 12 bytes, every pixel is one of `.hms`, and
+the preview reports the expected live or explicitly proposed colours. Inspect
+the preview at native size and as a small thumbnail. Regenerate rather than
+delivering a scope-mismatched image.
 
 Report the chosen name, its one-sentence rationale, and clickable absolute paths
 to final assets. Show the primary image inline. Keep the reply concise.
