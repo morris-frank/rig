@@ -11,13 +11,14 @@
 # "attn" tints the tab (warn #EE7931); busy and idle clear it, as does a plain
 # shell. A wall of tabs is therefore blank until something actually wants you,
 # and the orange means the same thing every time. Which project a session is
-# in lives in the status bar (ccWhere), not in the tab.
+# in lives in the status bar (the location chip), not in the tab.
 #
 # The same value is also stashed as the ccColor user var (no #, no OSC framing)
 # so the tab-state-aggregator AutoLaunch script -- which reconciles a tab's
 # colour across all of its split panes, not just the focused one -- can raise
 # one pane's attn to the whole tab. Sessions that are not in attn leave it
-# empty, so there is nothing for it to propagate.
+# empty, so there is nothing for it to propagate. That same script also writes
+# the tab's title -- a row of one glyph per pane -- from ccAgent and jobName.
 # See ~/Library/Application Support/iTerm2/Scripts/AutoLaunch/.
 #
 # The PROFILE is the agent-identity signal -- the whole background/foreground/
@@ -124,8 +125,9 @@ if [[ "$event" == "end" ]]; then
   set_profile "$shell_profile"
   set_tab default
   printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
-  for v in ccAgent ccScope ccRepo ccWhere ccModel ccMode ccEffort ccName \
-           ccState ccCtx ccCost ccLimit ccColor; do
+  for v in ccAgent ccScope ccRepo ccWhereSoilytix ccWhereMine ccWhereOther \
+           ccModel ccMode ccName ccState ccCost ccColor \
+           ccCtxOk ccCtxWarn ccCtxHigh ccLimitOk ccLimitWarn ccLimitHigh; do
     set_var "$v" ""
   done
   exit 0
@@ -165,13 +167,27 @@ if [[ "$event" == "start" || "$event" == "busy" ]]; then
   set_var ccAgent "$agent"
   set_var ccScope "$scope"
   set_var ccRepo  "$repo"
-  # ccWhere / ccMode are pre-composed display strings, units and separators
-  # included, because the status bar drops empty components -- an expression
-  # like "\(user.ccScope?)/\(user.ccRepo?)" would render a bare "soilytix/"
-  # at a scope root, and the component would never be empty enough to drop.
+  # The location chip / ccMode are pre-composed display strings, padding,
+  # units and separators included, because the status bar drops empty
+  # components -- an expression like "\(user.ccScope?)/\(user.ccRepo?)" would
+  # render a bare "soilytix/" at a scope root, and the component would never be
+  # empty enough to drop.
+  #
+  # Where you are is drawn as a filled brand chip, and a status bar component's
+  # colour is a fixed knob -- so the colour has to come from WHICH component is
+  # filled. There is one per bucket (Lime for soilytix, Mint for personal,
+  # slate for anywhere else) and exactly one is ever non-empty; the layout
+  # drops the other two. The padding is what makes it read as a chip.
   where=$scope
   [[ -n "$repo" ]] && where="$scope/$repo"
-  set_var ccWhere "$where"
+  case "$scope" in
+    soilytix)     chip=Soilytix ;;
+    morris-frank) chip=Mine ;;
+    *)            chip=Other ;;
+  esac
+  for b in Soilytix Mine Other; do
+    if [[ "$b" == "$chip" ]]; then set_var "ccWhere$b" " $where "; else set_var "ccWhere$b" ""; fi
+  done
   case "$mode" in
     plan)              set_var ccMode "plan" ;;
     acceptEdits)       set_var ccMode "accept edits" ;;
@@ -181,7 +197,7 @@ if [[ "$event" == "start" || "$event" == "busy" ]]; then
   [[ -n "$model" ]] && set_var ccModel "$model"
 
   # The badge is the agent's own mark -- which tool holds this pane. Where you
-  # are is the status bar's job (ccWhere), so the badge never repeats it. The
+  # are is the status bar's job, so the badge never repeats it. The
   # glyphs are Nerd Font private-use codepoints, written literally because
   # macOS's stock bash 3.2 has no $'\uXXXX'; every badge font here is a Nerd
   # Font. An unrecognised agent falls back to the repo name.

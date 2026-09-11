@@ -17,7 +17,7 @@
 # Nothing here colours the tab. Tab colour is reserved for one signal only --
 # an agent that is blocked on you -- so a wall of tabs stays quiet until
 # something actually wants you. Location lives in the status bar instead,
-# in the same ccWhere slot an agent session uses, so a plain shell and an
+# in the same location chip an agent session uses, so a plain shell and an
 # agent read identically.
 #
 # A Claude/Codex session's own identity always wins while it's running:
@@ -31,7 +31,7 @@ _iterm_set_var() {
 }
 
 _iterm_location() {
-  local base suffix profile scope repo where
+  local base suffix profile scope repo where chip b
   case "${ITERM_PROFILE:-}" in
     tmux)                return ;;  # OSC here would need tmux passthrough wrapping
     Default|*"(Window)") base="Default";       suffix=" (Window)" ;;
@@ -54,12 +54,24 @@ _iterm_location() {
   fi
   where=$scope
   [[ -n "$repo" ]] && where="$scope/$repo"
+  # Where you are is a filled brand chip in the status bar, and a component's
+  # colour is a fixed knob -- so the colour comes from WHICH of the three
+  # buckets is filled. Exactly one is non-empty; the layout drops the others.
+  # Same buckets, same padding as the agent hook, so a plain shell and an agent
+  # read identically.
+  case "$scope" in
+    soilytix)     chip=Soilytix ;;
+    morris-frank) chip=Mine ;;
+    *)            chip=Other ;;
+  esac
   # Profile first: it reapplies every profile key and drops session overrides,
   # which would otherwise wipe the user vars set below.
   printf '\033]1337;SetProfile=%s\007' "$profile"
   _iterm_set_var ccScope "$scope"
   _iterm_set_var ccRepo  "$repo"
-  _iterm_set_var ccWhere "$where"
+  for b in Soilytix Mine Other; do
+    [[ "$b" == "$chip" ]] && _iterm_set_var "ccWhere$b" " $where " || _iterm_set_var "ccWhere$b" ""
+  done
 }
 
 autoload -Uz add-zsh-hook

@@ -1,1695 +1,2084 @@
 {
-  "Profiles" : [
+  "Profiles": [
     {
-      "Ansi 4 Color (Light)" : {
-        "Red Component" : 0.094117647058823528,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.58431372549019611,
-        "Green Component" : 0.30588235294117649
+      "Ansi 0 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.07450980392156863,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784313725490196,
+        "Red Component": 0.0784313725490196
       },
-      "Selected Text Color" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
+      "Ansi 0 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5059,
+        "Color Space": "sRGB",
+        "Green Component": 0.5255,
+        "Red Component": 0.5333
       },
-      "Ansi 5 Color (Light)" : {
-        "Red Component" : 0.53333333333333333,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.30196078431372547,
-        "Green Component" : 0.16862745098039217
+      "Ansi 0 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.07450980392156863,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784313725490196,
+        "Red Component": 0.0784313725490196
       },
-      "Ansi 6 Color (Light)" : {
-        "Red Component" : 0.023529411764705882,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.28627450980392155,
-        "Green Component" : 0.37647058823529411
+      "Ansi 1 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.22745098039215686,
+        "Color Space": "sRGB",
+        "Green Component": 0.29411764705882354,
+        "Red Component": 0.6588235294117647
       },
-      "Ansi 0 Color (Dark)" : {
-        "Red Component" : 0.5333,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.50590000000000002,
-        "Green Component" : 0.52549999999999997
+      "Ansi 1 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3882,
+        "Color Space": "sRGB",
+        "Green Component": 0.4588,
+        "Red Component": 0.8314
       },
-      "Faint Text Alpha (Dark)" : 0.53723958333333333,
-      "Foreground Color" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
+      "Ansi 1 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.22745098039215686,
+        "Color Space": "sRGB",
+        "Green Component": 0.29411764705882354,
+        "Red Component": 0.6588235294117647
       },
-      "Ansi 11 Color" : {
-        "Red Component" : 0.43137254901960786,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.098039215686274508,
-        "Green Component" : 0.30588235294117649
+      "Ansi 10 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.23529411764705882,
+        "Color Space": "sRGB",
+        "Green Component": 0.38823529411764707,
+        "Red Component": 0.1411764705882353
       },
-      "Ansi 1 Color (Dark)" : {
-        "Red Component" : 0.83140000000000003,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.38819999999999999,
-        "Green Component" : 0.45879999999999999
+      "Ansi 10 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.4,
+        "Color Space": "sRGB",
+        "Green Component": 0.8196,
+        "Red Component": 0.6588
       },
-      "Show Status Bar" : true,
-      "Cursor Text Color (Dark)" : {
-        "Red Component" : 0.14899999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.14119999999999999,
-        "Green Component" : 0.14899999999999999
+      "Ansi 10 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.23529411764705882,
+        "Color Space": "sRGB",
+        "Green Component": 0.38823529411764707,
+        "Red Component": 0.1411764705882353
       },
-      "Selection Color" : {
-        "Red Component" : 0.94120000000000004,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.90200000000000002,
-        "Green Component" : 0.93330000000000002
+      "Ansi 11 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.09803921568627451,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.43137254901960786
       },
-      "Ansi 4 Color" : {
-        "Red Component" : 0.094117647058823528,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.58431372549019611,
-        "Green Component" : 0.30588235294117649
+      "Ansi 11 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.098,
+        "Color Space": "sRGB",
+        "Green Component": 0.702,
+        "Red Component": 0.9804
       },
-      "Badge Font" : "LiterationSansNF",
-      "Use Separate Colors for Light and Dark Mode" : true,
-      "Selected Text Color (Dark)" : {
-        "Red Component" : 0.89800000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.88239999999999996,
-        "Green Component" : 0.89410000000000001
+      "Ansi 11 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.09803921568627451,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.43137254901960786
       },
-      "Ansi 7 Color (Light)" : {
-        "Red Component" : 0.41960784313725491,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.41568627450980394
+      "Ansi 12 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.7490196078431373,
+        "Color Space": "sRGB",
+        "Green Component": 0.4196078431372549,
+        "Red Component": 0.16470588235294117
       },
-      "Selected Text Color (Light)" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
+      "Ansi 12 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9569,
+        "Color Space": "sRGB",
+        "Green Component": 0.7725,
+        "Red Component": 0.6235
       },
-      "Ansi 8 Color (Light)" : {
-        "Red Component" : 0.47843137254901963,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.45098039215686275,
-        "Green Component" : 0.47058823529411764
+      "Ansi 12 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.7490196078431373,
+        "Color Space": "sRGB",
+        "Green Component": 0.4196078431372549,
+        "Red Component": 0.16470588235294117
       },
-      "Show Offscreen Command line" : false,
-      "Rewritable" : true,
-      "Status Bar Layout" : {
-        "components" : [
+      "Ansi 13 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.6588235294117647
+      },
+      "Ansi 13 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.7725,
+        "Color Space": "sRGB",
+        "Green Component": 0.6667,
+        "Red Component": 0.9529
+      },
+      "Ansi 13 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.6588235294117647
+      },
+      "Ansi 14 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.33725490196078434,
+        "Color Space": "sRGB",
+        "Green Component": 0.47843137254901963,
+        "Red Component": 0.054901960784313725
+      },
+      "Ansi 14 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.702,
+        "Color Space": "sRGB",
+        "Green Component": 0.8431,
+        "Red Component": 0.4745
+      },
+      "Ansi 14 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.33725490196078434,
+        "Color Space": "sRGB",
+        "Green Component": 0.47843137254901963,
+        "Red Component": 0.054901960784313725
+      },
+      "Ansi 15 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.21176470588235294,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.22745098039215686
+      },
+      "Ansi 15 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9216,
+        "Color Space": "sRGB",
+        "Green Component": 0.9333,
+        "Red Component": 0.9373
+      },
+      "Ansi 15 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.21176470588235294,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.22745098039215686
+      },
+      "Ansi 2 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.2980392156862745,
+        "Color Space": "sRGB",
+        "Green Component": 0.48627450980392156,
+        "Red Component": 0.1803921568627451
+      },
+      "Ansi 2 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5255,
+        "Color Space": "sRGB",
+        "Green Component": 0.7922,
+        "Red Component": 0.6039
+      },
+      "Ansi 2 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.2980392156862745,
+        "Color Space": "sRGB",
+        "Green Component": 0.48627450980392156,
+        "Red Component": 0.1803921568627451
+      },
+      "Ansi 3 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.12549019607843137,
+        "Color Space": "sRGB",
+        "Green Component": 0.3843137254901961,
+        "Red Component": 0.5411764705882353
+      },
+      "Ansi 3 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.4196,
+        "Color Space": "sRGB",
+        "Green Component": 0.7882,
+        "Red Component": 0.9098
+      },
+      "Ansi 3 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.12549019607843137,
+        "Color Space": "sRGB",
+        "Green Component": 0.3843137254901961,
+        "Red Component": 0.5411764705882353
+      },
+      "Ansi 4 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5843137254901961,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.09411764705882353
+      },
+      "Ansi 4 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8,
+        "Color Space": "sRGB",
+        "Green Component": 0.6078,
+        "Red Component": 0.4157
+      },
+      "Ansi 4 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5843137254901961,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.09411764705882353
+      },
+      "Ansi 5 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.30196078431372547,
+        "Color Space": "sRGB",
+        "Green Component": 0.16862745098039217,
+        "Red Component": 0.5333333333333333
+      },
+      "Ansi 5 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.5294,
+        "Red Component": 0.6078
+      },
+      "Ansi 5 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.30196078431372547,
+        "Color Space": "sRGB",
+        "Green Component": 0.16862745098039217,
+        "Red Component": 0.5333333333333333
+      },
+      "Ansi 6 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.28627450980392155,
+        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
+        "Red Component": 0.023529411764705882
+      },
+      "Ansi 6 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.549,
+        "Color Space": "sRGB",
+        "Green Component": 0.7451,
+        "Red Component": 0.2353
+      },
+      "Ansi 6 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.28627450980392155,
+        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
+        "Red Component": 0.023529411764705882
+      },
+      "Ansi 7 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.41568627450980394,
+        "Red Component": 0.4196078431372549
+      },
+      "Ansi 7 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8549,
+        "Color Space": "sRGB",
+        "Green Component": 0.8824,
+        "Red Component": 0.8863
+      },
+      "Ansi 7 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.41568627450980394,
+        "Red Component": 0.4196078431372549
+      },
+      "Ansi 8 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.45098039215686275,
+        "Color Space": "sRGB",
+        "Green Component": 0.47058823529411764,
+        "Red Component": 0.47843137254901963
+      },
+      "Ansi 8 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.6078,
+        "Color Space": "sRGB",
+        "Green Component": 0.6471,
+        "Red Component": 0.651
+      },
+      "Ansi 8 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.45098039215686275,
+        "Color Space": "sRGB",
+        "Green Component": 0.47058823529411764,
+        "Red Component": 0.47843137254901963
+      },
+      "Ansi 9 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.15294117647058825,
+        "Color Space": "sRGB",
+        "Green Component": 0.20784313725490197,
+        "Red Component": 0.5490196078431373
+      },
+      "Ansi 9 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.6627,
+        "Color Space": "sRGB",
+        "Green Component": 0.6627,
+        "Red Component": 0.9569
+      },
+      "Ansi 9 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.15294117647058825,
+        "Color Space": "sRGB",
+        "Green Component": 0.20784313725490197,
+        "Red Component": 0.5490196078431373
+      },
+      "Archive Directory": "/Users/mfr/data/iterm2_logs/claude",
+      "Background Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Background Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.1412,
+        "Color Space": "sRGB",
+        "Green Component": 0.149,
+        "Red Component": 0.149
+      },
+      "Background Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Badge Color": {
+        "Red Component": 0.8509803921568627,
+        "Color Space": "sRGB",
+        "Blue Component": 0.3411764705882353,
+        "Alpha Component": 1,
+        "Green Component": 0.4666666666666667
+      },
+      "Badge Color (Dark)": {
+        "Red Component": 0.8509803921568627,
+        "Color Space": "sRGB",
+        "Blue Component": 0.3411764705882353,
+        "Alpha Component": 1,
+        "Green Component": 0.4666666666666667
+      },
+      "Badge Color (Light)": {
+        "Red Component": 0.8509803921568627,
+        "Color Space": "sRGB",
+        "Blue Component": 0.3411764705882353,
+        "Alpha Component": 1,
+        "Green Component": 0.4666666666666667
+      },
+      "Badge Font": "LiterationSansNF",
+      "Blur": false,
+      "Blur Radius": 39,
+      "Bold Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Bold Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8824,
+        "Color Space": "sRGB",
+        "Green Component": 0.8941,
+        "Red Component": 0.898
+      },
+      "Bold Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Cursor Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Guide Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Guide Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Guide Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Text Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Cursor Text Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.1412,
+        "Color Space": "sRGB",
+        "Green Component": 0.149,
+        "Red Component": 0.149
+      },
+      "Cursor Text Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Dynamic Profile Parent Name": "Hotkey Window",
+      "Faint Text Alpha (Dark)": 0.5372395833333333,
+      "Foreground Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Foreground Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8824,
+        "Color Space": "sRGB",
+        "Green Component": 0.8941,
+        "Red Component": 0.898
+      },
+      "Foreground Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Guid": "B1C54A65-FBF8-44C5-9DA9-C8046C47C4FA",
+      "Has Hotkey": false,
+      "Initial Use Transparency": false,
+      "Minimum Contrast (Light)": 0.3536681547619047,
+      "Name": "Claude",
+      "Progress Bar Color Scheme": "orange",
+      "Rewritable": true,
+      "Selected Text Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Selected Text Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8824,
+        "Color Space": "sRGB",
+        "Green Component": 0.8941,
+        "Red Component": 0.898
+      },
+      "Selected Text Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Selection Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.902,
+        "Color Space": "sRGB",
+        "Green Component": 0.9333,
+        "Red Component": 0.9412
+      },
+      "Selection Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.2039,
+        "Color Space": "sRGB",
+        "Green Component": 0.2118,
+        "Red Component": 0.2118
+      },
+      "Selection Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.902,
+        "Color Space": "sRGB",
+        "Green Component": 0.9333,
+        "Red Component": 0.9412
+      },
+      "Show Mark Indicators": false,
+      "Show Offscreen Command line": false,
+      "Show Offscreen Command line for Current Command": false,
+      "Show Status Bar": true,
+      "Status Bar Layout": {
+        "advanced configuration": {
+          "algorithm": 0,
+          "auto-rainbow style": 0,
+          "draw separator between status bar and terminal": false,
+          "font": ".AppleSystemUIFont 12",
+          "remove empty components": true,
+          "separator color 2": {
+            "Alpha Component": 0.04,
+            "Color Space": "sRGB",
+            "Red Component": 0.55,
+            "Green Component": 0.55,
+            "Blue Component": 0.55
+          }
+        },
+        "components": [
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "base: priority" : 10,
-                "maxwidth" : 1000000,
-                "expression" : "\\(user.ccWhere?)",
-                "minwidth" : 6,
-                "shared font" : "",
-                "base: compression resistance" : 1,
-                "shared text color" : {
-                  "Red Component" : 0.46736389398574829,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.25685083866119385,
-                  "Green Component" : 0.26314079761505127
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 10,
+                "expression": "\\(user.ccWhereSoilytix?)",
+                "minwidth": 6,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.1607843137254902,
+                  "Green Component": 0.2,
+                  "Blue Component": 0.1803921568627451
+                },
+                "shared background color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5568627450980392,
+                  "Green Component": 0.8705882352941177,
+                  "Blue Component": 0.23921568627450981
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 10,
+                "expression": "\\(user.ccWhereMine?)",
+                "minwidth": 6,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.1607843137254902,
+                  "Green Component": 0.2,
+                  "Blue Component": 0.1803921568627451
+                },
+                "shared background color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.10196078431372549,
+                  "Green Component": 0.6941176470588235,
+                  "Blue Component": 0.4470588235294118
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 10,
+                "expression": "\\(user.ccWhereOther?)",
+                "minwidth": 6,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.9607843137254902,
+                  "Green Component": 0.9529411764705882,
+                  "Blue Component": 0.9372549019607843
+                },
+                "shared background color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.2901960784313726,
+                  "Green Component": 0.3254901960784314,
+                  "Blue Component": 0.30196078431372547
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 9,
+                "expression": "\\(user.ccMode?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
                 }
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
               }
             }
           },
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccMode?)",
-                "base: priority" : 9,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.48707687854766846,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.27322781085968018,
-                  "Green Component" : 0.42356613278388977
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 3,
+                "expression": "\\(user.ccName?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "maxwidth": 260
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSpringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 1,
+                "minwidth": 8,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 }
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
               }
             }
           },
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccName?)",
-                "base: priority" : 3,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.42674708366394043,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.28102162480354309,
-                  "Green Component" : 0.49730372428894043
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 8,
+                "expression": "\\(user.ccCtxOk?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.058823529411764705,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.3843137254901961
                 },
-                "maxwidth" : 260
+                "shared font": "Menlo-Regular 11"
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
               }
             }
           },
           {
-            "class" : "iTermStatusBarSpringComponent",
-            "configuration" : {
-              "knobs" : {
-                "base: priority" : 1,
-                "minwidth" : 8,
-                "shared text color" : {
-                  "Red Component" : 0.31301099061965942,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.28735315799713135,
-                  "Green Component" : 0.49410319328308105
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 8,
+                "expression": "\\(user.ccCtxWarn?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 8,
+                "expression": "\\(user.ccCtxHigh?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8784313725490196,
+                  "Green Component": 0.3176470588235294,
+                  "Blue Component": 0.2196078431372549
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 6,
+                "expression": "\\(user.ccLimitOk?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.058823529411764705,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.3843137254901961
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 6,
+                "expression": "\\(user.ccLimitWarn?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 6,
+                "expression": "\\(user.ccLimitHigh?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8784313725490196,
+                  "Green Component": 0.3176470588235294,
+                  "Blue Component": 0.2196078431372549
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 4,
+                "expression": "\\(user.ccCost?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 }
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccCtx?)",
-                "base: priority" : 8,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.31301426887512207,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.43551152944564819,
-                  "Green Component" : 0.49410122632980347
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
                 }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
               }
             }
           },
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccLimit?)",
-                "base: priority" : 6,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.28288781642913818,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.49035543203353882,
-                  "Green Component" : 0.39303010702133179
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 2,
+                "expression": "\\(user.ccModel?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.3607843137254902,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.14901960784313725
+                },
+                "maxwidth": 200
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
                 }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccCost?)",
-                "base: priority" : 4,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.26971542835235596,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.48409903049468994,
-                  "Green Component" : 0.2508234977722168
-                }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccModel?)",
-                "base: priority" : 2,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.41776025295257568,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.48611515760421753,
-                  "Green Component" : 0.25935381650924683
-                },
-                "maxwidth" : 200
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccEffort?)",
-                "base: priority" : 2,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.4673653244972229,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.379524827003479,
-                  "Green Component" : 0.26313775777816772
-                }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
               }
             }
           }
-        ],
-        "advanced configuration" : {
-          "algorithm" : 0,
-          "remove empty components" : true,
-          "separator color 2" : {
-            "Red Component" : 0.54900002479553223,
-            "Color Space" : "P3",
-            "Alpha Component" : 0.10000000000000001,
-            "Blue Component" : 0.54900002479553223,
-            "Green Component" : 0.54900002479553223
-          },
-          "auto-rainbow style" : 0,
-          "draw separator between status bar and terminal" : true,
-          "font" : ".AppleSystemUIFont 12"
-        }
+        ]
       },
-      "Ansi 15 Color (Light)" : {
-        "Red Component" : 0.22745098039215686,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.21176470588235294,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 13 Color (Light)" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 11 Color (Light)" : {
-        "Red Component" : 0.43137254901960786,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.098039215686274508,
-        "Green Component" : 0.30588235294117649
-      },
-      "Cursor Guide Color" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 12 Color (Dark)" : {
-        "Red Component" : 0.62350000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.95689999999999997,
-        "Green Component" : 0.77249999999999996
-      },
-      "Ansi 3 Color" : {
-        "Red Component" : 0.54117647058823526,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.12549019607843137,
-        "Green Component" : 0.3843137254901961
-      },
-      "Cursor Guide Color (Dark)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Bold Color" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
-      },
-      "Ansi 9 Color (Light)" : {
-        "Red Component" : 0.5490196078431373,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.15294117647058825,
-        "Green Component" : 0.20784313725490197
-      },
-      "Title Components" : 1026,
-      "Ansi 14 Color" : {
-        "Red Component" : 0.054901960784313725,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.33725490196078434,
-        "Green Component" : 0.47843137254901963
-      },
-      "Ansi 2 Color" : {
-        "Red Component" : 0.1803921568627451,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.29803921568627451,
-        "Green Component" : 0.48627450980392156
-      },
-      "Ansi 9 Color (Dark)" : {
-        "Red Component" : 0.95689999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.66269999999999996,
-        "Green Component" : 0.66269999999999996
-      },
-      "Dynamic Profile Parent Name" : "Hotkey Window",
-      "Tags" : [
-        "AI\/Claude"
+      "Tags": [
+        "AI/Claude"
       ],
-      "Ansi 13 Color (Dark)" : {
-        "Red Component" : 0.95289999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.77249999999999996,
-        "Green Component" : 0.66669999999999996
-      },
-      "Badge Color (Dark)" : {
-        "Red Component" : 0.85098039215686272,
-        "Color Space" : "sRGB",
-        "Blue Component" : 0.3411764705882353,
-        "Alpha Component" : 1,
-        "Green Component" : 0.46666666666666667
-      },
-      "Ansi 9 Color" : {
-        "Red Component" : 0.5490196078431373,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.15294117647058825,
-        "Green Component" : 0.20784313725490197
-      },
-      "Ansi 12 Color" : {
-        "Red Component" : 0.16470588235294117,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.74901960784313726,
-        "Green Component" : 0.41960784313725491
-      },
-      "Window Type" : 15,
-      "Cursor Color (Dark)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Has Hotkey" : false,
-      "Ansi 8 Color (Dark)" : {
-        "Red Component" : 0.65100000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.60780000000000001,
-        "Green Component" : 0.64710000000000001
-      },
-      "Cursor Text Color" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Ansi 1 Color" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.22745098039215686,
-        "Green Component" : 0.29411764705882354
-      },
-      "Cursor Color" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Selection Color (Light)" : {
-        "Red Component" : 0.94120000000000004,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.90200000000000002,
-        "Green Component" : 0.93330000000000002
-      },
-      "Name" : "Claude",
-      "Guid" : "B1C54A65-FBF8-44C5-9DA9-C8046C47C4FA",
-      "Foreground Color (Light)" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
-      },
-      "Ansi 6 Color (Dark)" : {
-        "Red Component" : 0.23530000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.54900000000000004,
-        "Green Component" : 0.74509999999999998
-      },
-      "Ansi 8 Color" : {
-        "Red Component" : 0.47843137254901963,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.45098039215686275,
-        "Green Component" : 0.47058823529411764
-      },
-      "Ansi 10 Color" : {
-        "Red Component" : 0.14117647058823529,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.23529411764705882,
-        "Green Component" : 0.38823529411764707
-      },
-      "Badge Color" : {
-        "Red Component" : 0.85098039215686272,
-        "Color Space" : "sRGB",
-        "Blue Component" : 0.3411764705882353,
-        "Alpha Component" : 1,
-        "Green Component" : 0.46666666666666667
-      },
-      "Ansi 7 Color (Dark)" : {
-        "Red Component" : 0.88629999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.85489999999999999,
-        "Green Component" : 0.88239999999999996
-      },
-      "Ansi 14 Color (Dark)" : {
-        "Red Component" : 0.47449999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.70199999999999996,
-        "Green Component" : 0.84309999999999996
-      },
-      "Background Color (Light)" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Blur Radius" : 39,
-      "Background Color (Dark)" : {
-        "Red Component" : 0.14899999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.14119999999999999,
-        "Green Component" : 0.14899999999999999
-      },
-      "Ansi 5 Color (Dark)" : {
-        "Red Component" : 0.60780000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.52939999999999998
-      },
-      "Bold Color (Light)" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
-      },
-      "Selection Color (Dark)" : {
-        "Red Component" : 0.21179999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.2039,
-        "Green Component" : 0.21179999999999999
-      },
-      "Ansi 0 Color" : {
-        "Red Component" : 0.078431372549019607,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074509803921568626,
-        "Green Component" : 0.078431372549019607
-      },
-      "Ansi 0 Color (Light)" : {
-        "Red Component" : 0.078431372549019607,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074509803921568626,
-        "Green Component" : 0.078431372549019607
-      },
-      "Ansi 1 Color (Light)" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.22745098039215686,
-        "Green Component" : 0.29411764705882354
-      },
-      "Ansi 7 Color" : {
-        "Red Component" : 0.41960784313725491,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.41568627450980394
-      },
-      "Minimum Contrast (Light)" : 0.35366815476190472,
-      "Foreground Color (Dark)" : {
-        "Red Component" : 0.89800000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.88239999999999996,
-        "Green Component" : 0.89410000000000001
-      },
-      "Badge Color (Light)" : {
-        "Red Component" : 0.85098039215686272,
-        "Color Space" : "sRGB",
-        "Blue Component" : 0.3411764705882353,
-        "Alpha Component" : 1,
-        "Green Component" : 0.46666666666666667
-      },
-      "Ansi 12 Color (Light)" : {
-        "Red Component" : 0.16470588235294117,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.74901960784313726,
-        "Green Component" : 0.41960784313725491
-      },
-      "Ansi 10 Color (Light)" : {
-        "Red Component" : 0.14117647058823529,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.23529411764705882,
-        "Green Component" : 0.38823529411764707
-      },
-      "Ansi 10 Color (Dark)" : {
-        "Red Component" : 0.65880000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.40000000000000002,
-        "Green Component" : 0.8196
-      },
-      "Progress Bar Color Scheme" : "orange",
-      "Ansi 14 Color (Light)" : {
-        "Red Component" : 0.054901960784313725,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.33725490196078434,
-        "Green Component" : 0.47843137254901963
-      },
-      "Ansi 4 Color (Dark)" : {
-        "Red Component" : 0.41570000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.80000000000000004,
-        "Green Component" : 0.60780000000000001
-      },
-      "Bold Color (Dark)" : {
-        "Red Component" : 0.89800000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.88239999999999996,
-        "Green Component" : 0.89410000000000001
-      },
-      "Cursor Color (Light)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 15 Color" : {
-        "Red Component" : 0.22745098039215686,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.21176470588235294,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 6 Color" : {
-        "Red Component" : 0.023529411764705882,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.28627450980392155,
-        "Green Component" : 0.37647058823529411
-      },
-      "Ansi 2 Color (Light)" : {
-        "Red Component" : 0.1803921568627451,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.29803921568627451,
-        "Green Component" : 0.48627450980392156
-      },
-      "Background Color" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Ansi 3 Color (Dark)" : {
-        "Red Component" : 0.90980000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.41959999999999997,
-        "Green Component" : 0.78820000000000001
-      },
-      "Cursor Guide Color (Light)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 3 Color (Light)" : {
-        "Red Component" : 0.54117647058823526,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.12549019607843137,
-        "Green Component" : 0.3843137254901961
-      },
-      "Archive Directory" : "\/Users\/mfr\/data\/iterm2_logs\/claude",
-      "Ansi 11 Color (Dark)" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.098000000000000004,
-        "Green Component" : 0.70199999999999996
-      },
-      "Ansi 13 Color" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 15 Color (Dark)" : {
-        "Red Component" : 0.93730000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.92159999999999997,
-        "Green Component" : 0.93330000000000002
-      },
-      "Cursor Text Color (Light)" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Ansi 2 Color (Dark)" : {
-        "Red Component" : 0.60389999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.52549999999999997,
-        "Green Component" : 0.79220000000000002
-      },
-      "Ansi 5 Color" : {
-        "Red Component" : 0.53333333333333333,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.30196078431372547,
-        "Green Component" : 0.16862745098039217
-      }
+      "Title Components": 2,
+      "Transparency": 0.0,
+      "Use Cursor Guide": false,
+      "Use Cursor Guide (Dark)": false,
+      "Use Cursor Guide (Light)": false,
+      "Use Selected Text Color": true,
+      "Use Selected Text Color (Dark)": true,
+      "Use Selected Text Color (Light)": true,
+      "Use Separate Colors for Light and Dark Mode": true,
+      "Window Type": 15
     },
     {
-      "Ansi 4 Color (Light)" : {
-        "Red Component" : 0.094117647058823528,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.58431372549019611,
-        "Green Component" : 0.30588235294117649
+      "Ansi 0 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.07450980392156863,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784313725490196,
+        "Red Component": 0.0784313725490196
       },
-      "Selected Text Color" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
+      "Ansi 0 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5059,
+        "Color Space": "sRGB",
+        "Green Component": 0.5255,
+        "Red Component": 0.5333
       },
-      "Ansi 5 Color (Light)" : {
-        "Red Component" : 0.53333333333333333,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.30196078431372547,
-        "Green Component" : 0.16862745098039217
+      "Ansi 0 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.07450980392156863,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784313725490196,
+        "Red Component": 0.0784313725490196
       },
-      "Ansi 6 Color (Light)" : {
-        "Red Component" : 0.023529411764705882,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.28627450980392155,
-        "Green Component" : 0.37647058823529411
+      "Ansi 1 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.22745098039215686,
+        "Color Space": "sRGB",
+        "Green Component": 0.29411764705882354,
+        "Red Component": 0.6588235294117647
       },
-      "Ansi 0 Color (Dark)" : {
-        "Red Component" : 0.5333,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.50590000000000002,
-        "Green Component" : 0.52549999999999997
+      "Ansi 1 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3882,
+        "Color Space": "sRGB",
+        "Green Component": 0.4588,
+        "Red Component": 0.8314
       },
-      "Faint Text Alpha (Dark)" : 0.53723958333333333,
-      "Foreground Color" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
+      "Ansi 1 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.22745098039215686,
+        "Color Space": "sRGB",
+        "Green Component": 0.29411764705882354,
+        "Red Component": 0.6588235294117647
       },
-      "Ansi 11 Color" : {
-        "Red Component" : 0.43137254901960786,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.098039215686274508,
-        "Green Component" : 0.30588235294117649
+      "Ansi 10 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.23529411764705882,
+        "Color Space": "sRGB",
+        "Green Component": 0.38823529411764707,
+        "Red Component": 0.1411764705882353
       },
-      "Ansi 1 Color (Dark)" : {
-        "Red Component" : 0.83140000000000003,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.38819999999999999,
-        "Green Component" : 0.45879999999999999
+      "Ansi 10 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.4,
+        "Color Space": "sRGB",
+        "Green Component": 0.8196,
+        "Red Component": 0.6588
       },
-      "Show Status Bar" : true,
-      "Cursor Text Color (Dark)" : {
-        "Red Component" : 0.14899999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.14119999999999999,
-        "Green Component" : 0.14899999999999999
+      "Ansi 10 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.23529411764705882,
+        "Color Space": "sRGB",
+        "Green Component": 0.38823529411764707,
+        "Red Component": 0.1411764705882353
       },
-      "Selection Color" : {
-        "Red Component" : 0.94120000000000004,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.90200000000000002,
-        "Green Component" : 0.93330000000000002
+      "Ansi 11 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.09803921568627451,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.43137254901960786
       },
-      "Ansi 4 Color" : {
-        "Red Component" : 0.094117647058823528,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.58431372549019611,
-        "Green Component" : 0.30588235294117649
+      "Ansi 11 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.098,
+        "Color Space": "sRGB",
+        "Green Component": 0.702,
+        "Red Component": 0.9804
       },
-      "Badge Font" : "LiterationSansNF",
-      "Use Separate Colors for Light and Dark Mode" : true,
-      "Selected Text Color (Dark)" : {
-        "Red Component" : 0.89800000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.88239999999999996,
-        "Green Component" : 0.89410000000000001
+      "Ansi 11 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.09803921568627451,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.43137254901960786
       },
-      "Ansi 7 Color (Light)" : {
-        "Red Component" : 0.41960784313725491,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.41568627450980394
+      "Ansi 12 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.7490196078431373,
+        "Color Space": "sRGB",
+        "Green Component": 0.4196078431372549,
+        "Red Component": 0.16470588235294117
       },
-      "Selected Text Color (Light)" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
+      "Ansi 12 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9569,
+        "Color Space": "sRGB",
+        "Green Component": 0.7725,
+        "Red Component": 0.6235
       },
-      "Ansi 8 Color (Light)" : {
-        "Red Component" : 0.47843137254901963,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.45098039215686275,
-        "Green Component" : 0.47058823529411764
+      "Ansi 12 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.7490196078431373,
+        "Color Space": "sRGB",
+        "Green Component": 0.4196078431372549,
+        "Red Component": 0.16470588235294117
       },
-      "Rewritable" : true,
-      "Status Bar Layout" : {
-        "components" : [
+      "Ansi 13 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.6588235294117647
+      },
+      "Ansi 13 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.7725,
+        "Color Space": "sRGB",
+        "Green Component": 0.6667,
+        "Red Component": 0.9529
+      },
+      "Ansi 13 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.6588235294117647
+      },
+      "Ansi 14 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.33725490196078434,
+        "Color Space": "sRGB",
+        "Green Component": 0.47843137254901963,
+        "Red Component": 0.054901960784313725
+      },
+      "Ansi 14 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.702,
+        "Color Space": "sRGB",
+        "Green Component": 0.8431,
+        "Red Component": 0.4745
+      },
+      "Ansi 14 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.33725490196078434,
+        "Color Space": "sRGB",
+        "Green Component": 0.47843137254901963,
+        "Red Component": 0.054901960784313725
+      },
+      "Ansi 15 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.21176470588235294,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.22745098039215686
+      },
+      "Ansi 15 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9216,
+        "Color Space": "sRGB",
+        "Green Component": 0.9333,
+        "Red Component": 0.9373
+      },
+      "Ansi 15 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.21176470588235294,
+        "Color Space": "sRGB",
+        "Green Component": 0.22745098039215686,
+        "Red Component": 0.22745098039215686
+      },
+      "Ansi 2 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.2980392156862745,
+        "Color Space": "sRGB",
+        "Green Component": 0.48627450980392156,
+        "Red Component": 0.1803921568627451
+      },
+      "Ansi 2 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5255,
+        "Color Space": "sRGB",
+        "Green Component": 0.7922,
+        "Red Component": 0.6039
+      },
+      "Ansi 2 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.2980392156862745,
+        "Color Space": "sRGB",
+        "Green Component": 0.48627450980392156,
+        "Red Component": 0.1803921568627451
+      },
+      "Ansi 3 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.12549019607843137,
+        "Color Space": "sRGB",
+        "Green Component": 0.3843137254901961,
+        "Red Component": 0.5411764705882353
+      },
+      "Ansi 3 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.4196,
+        "Color Space": "sRGB",
+        "Green Component": 0.7882,
+        "Red Component": 0.9098
+      },
+      "Ansi 3 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.12549019607843137,
+        "Color Space": "sRGB",
+        "Green Component": 0.3843137254901961,
+        "Red Component": 0.5411764705882353
+      },
+      "Ansi 4 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5843137254901961,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.09411764705882353
+      },
+      "Ansi 4 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8,
+        "Color Space": "sRGB",
+        "Green Component": 0.6078,
+        "Red Component": 0.4157
+      },
+      "Ansi 4 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.5843137254901961,
+        "Color Space": "sRGB",
+        "Green Component": 0.3058823529411765,
+        "Red Component": 0.09411764705882353
+      },
+      "Ansi 5 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.30196078431372547,
+        "Color Space": "sRGB",
+        "Green Component": 0.16862745098039217,
+        "Red Component": 0.5333333333333333
+      },
+      "Ansi 5 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.5294,
+        "Red Component": 0.6078
+      },
+      "Ansi 5 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.30196078431372547,
+        "Color Space": "sRGB",
+        "Green Component": 0.16862745098039217,
+        "Red Component": 0.5333333333333333
+      },
+      "Ansi 6 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.28627450980392155,
+        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
+        "Red Component": 0.023529411764705882
+      },
+      "Ansi 6 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.549,
+        "Color Space": "sRGB",
+        "Green Component": 0.7451,
+        "Red Component": 0.2353
+      },
+      "Ansi 6 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.28627450980392155,
+        "Color Space": "sRGB",
+        "Green Component": 0.3764705882352941,
+        "Red Component": 0.023529411764705882
+      },
+      "Ansi 7 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.41568627450980394,
+        "Red Component": 0.4196078431372549
+      },
+      "Ansi 7 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8549,
+        "Color Space": "sRGB",
+        "Green Component": 0.8824,
+        "Red Component": 0.8863
+      },
+      "Ansi 7 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.39215686274509803,
+        "Color Space": "sRGB",
+        "Green Component": 0.41568627450980394,
+        "Red Component": 0.4196078431372549
+      },
+      "Ansi 8 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.45098039215686275,
+        "Color Space": "sRGB",
+        "Green Component": 0.47058823529411764,
+        "Red Component": 0.47843137254901963
+      },
+      "Ansi 8 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.6078,
+        "Color Space": "sRGB",
+        "Green Component": 0.6471,
+        "Red Component": 0.651
+      },
+      "Ansi 8 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.45098039215686275,
+        "Color Space": "sRGB",
+        "Green Component": 0.47058823529411764,
+        "Red Component": 0.47843137254901963
+      },
+      "Ansi 9 Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.15294117647058825,
+        "Color Space": "sRGB",
+        "Green Component": 0.20784313725490197,
+        "Red Component": 0.5490196078431373
+      },
+      "Ansi 9 Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.6627,
+        "Color Space": "sRGB",
+        "Green Component": 0.6627,
+        "Red Component": 0.9569
+      },
+      "Ansi 9 Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.15294117647058825,
+        "Color Space": "sRGB",
+        "Green Component": 0.20784313725490197,
+        "Red Component": 0.5490196078431373
+      },
+      "Archive Directory": "/Users/mfr/data/iterm2_logs/claude",
+      "Background Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Background Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.1412,
+        "Color Space": "sRGB",
+        "Green Component": 0.149,
+        "Red Component": 0.149
+      },
+      "Background Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Badge Color": {
+        "Red Component": 0.8509803921568627,
+        "Color Space": "sRGB",
+        "Blue Component": 0.3411764705882353,
+        "Alpha Component": 1,
+        "Green Component": 0.4666666666666667
+      },
+      "Badge Color (Dark)": {
+        "Red Component": 0.8509803921568627,
+        "Color Space": "sRGB",
+        "Blue Component": 0.3411764705882353,
+        "Alpha Component": 1,
+        "Green Component": 0.4666666666666667
+      },
+      "Badge Color (Light)": {
+        "Red Component": 0.8509803921568627,
+        "Color Space": "sRGB",
+        "Blue Component": 0.3411764705882353,
+        "Alpha Component": 1,
+        "Green Component": 0.4666666666666667
+      },
+      "Badge Font": "LiterationSansNF",
+      "Blur": false,
+      "Blur Radius": 39,
+      "Bold Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Bold Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8824,
+        "Color Space": "sRGB",
+        "Green Component": 0.8941,
+        "Red Component": 0.898
+      },
+      "Bold Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Cursor Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Guide Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Guide Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Guide Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.3412,
+        "Color Space": "sRGB",
+        "Green Component": 0.4667,
+        "Red Component": 0.851
+      },
+      "Cursor Text Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Cursor Text Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.1412,
+        "Color Space": "sRGB",
+        "Green Component": 0.149,
+        "Red Component": 0.149
+      },
+      "Cursor Text Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.9608,
+        "Color Space": "sRGB",
+        "Green Component": 0.9765,
+        "Red Component": 0.9804
+      },
+      "Dynamic Profile Parent Name": "Default",
+      "Faint Text Alpha (Dark)": 0.5372395833333333,
+      "Foreground Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Foreground Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8824,
+        "Color Space": "sRGB",
+        "Green Component": 0.8941,
+        "Red Component": 0.898
+      },
+      "Foreground Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Guid": "CB6199C8-41ED-5B27-B345-D4FCEA0317CD",
+      "Has Hotkey": false,
+      "Initial Use Transparency": false,
+      "Minimum Contrast (Light)": 0.3536681547619047,
+      "Name": "Claude (Window)",
+      "Progress Bar Color Scheme": "orange",
+      "Rewritable": true,
+      "Selected Text Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Selected Text Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.8824,
+        "Color Space": "sRGB",
+        "Green Component": 0.8941,
+        "Red Component": 0.898
+      },
+      "Selected Text Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.0745,
+        "Color Space": "sRGB",
+        "Green Component": 0.0784,
+        "Red Component": 0.0784
+      },
+      "Selection Color": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.902,
+        "Color Space": "sRGB",
+        "Green Component": 0.9333,
+        "Red Component": 0.9412
+      },
+      "Selection Color (Dark)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.2039,
+        "Color Space": "sRGB",
+        "Green Component": 0.2118,
+        "Red Component": 0.2118
+      },
+      "Selection Color (Light)": {
+        "Alpha Component": 1.0,
+        "Blue Component": 0.902,
+        "Color Space": "sRGB",
+        "Green Component": 0.9333,
+        "Red Component": 0.9412
+      },
+      "Show Mark Indicators": false,
+      "Show Offscreen Command line": false,
+      "Show Offscreen Command line for Current Command": false,
+      "Show Status Bar": true,
+      "Status Bar Layout": {
+        "advanced configuration": {
+          "algorithm": 0,
+          "auto-rainbow style": 0,
+          "draw separator between status bar and terminal": false,
+          "font": ".AppleSystemUIFont 12",
+          "remove empty components": true,
+          "separator color 2": {
+            "Alpha Component": 0.04,
+            "Color Space": "sRGB",
+            "Red Component": 0.55,
+            "Green Component": 0.55,
+            "Blue Component": 0.55
+          }
+        },
+        "components": [
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "base: priority" : 10,
-                "maxwidth" : 1000000,
-                "expression" : "\\(user.ccWhere?)",
-                "minwidth" : 6,
-                "shared font" : "",
-                "base: compression resistance" : 1,
-                "shared text color" : {
-                  "Red Component" : 0.46736389398574829,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.25685083866119385,
-                  "Green Component" : 0.26314079761505127
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 10,
+                "expression": "\\(user.ccWhereSoilytix?)",
+                "minwidth": 6,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.1607843137254902,
+                  "Green Component": 0.2,
+                  "Blue Component": 0.1803921568627451
+                },
+                "shared background color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5568627450980392,
+                  "Green Component": 0.8705882352941177,
+                  "Blue Component": 0.23921568627450981
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 10,
+                "expression": "\\(user.ccWhereMine?)",
+                "minwidth": 6,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.1607843137254902,
+                  "Green Component": 0.2,
+                  "Blue Component": 0.1803921568627451
+                },
+                "shared background color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.10196078431372549,
+                  "Green Component": 0.6941176470588235,
+                  "Blue Component": 0.4470588235294118
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 10,
+                "expression": "\\(user.ccWhereOther?)",
+                "minwidth": 6,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.9607843137254902,
+                  "Green Component": 0.9529411764705882,
+                  "Blue Component": 0.9372549019607843
+                },
+                "shared background color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.2901960784313726,
+                  "Green Component": 0.3254901960784314,
+                  "Blue Component": 0.30196078431372547
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 9,
+                "expression": "\\(user.ccMode?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
                 }
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
               }
             }
           },
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccMode?)",
-                "base: priority" : 9,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.48707687854766846,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.27322781085968018,
-                  "Green Component" : 0.42356613278388977
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 3,
+                "expression": "\\(user.ccName?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "maxwidth": 260
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSpringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 1,
+                "minwidth": 8,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 }
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
               }
             }
           },
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccName?)",
-                "base: priority" : 3,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.42674708366394043,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.28102162480354309,
-                  "Green Component" : 0.49730372428894043
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 8,
+                "expression": "\\(user.ccCtxOk?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.058823529411764705,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.3843137254901961
                 },
-                "maxwidth" : 260
+                "shared font": "Menlo-Regular 11"
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
               }
             }
           },
           {
-            "class" : "iTermStatusBarSpringComponent",
-            "configuration" : {
-              "knobs" : {
-                "base: priority" : 1,
-                "minwidth" : 8,
-                "shared text color" : {
-                  "Red Component" : 0.31301099061965942,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.28735315799713135,
-                  "Green Component" : 0.49410319328308105
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 8,
+                "expression": "\\(user.ccCtxWarn?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 8,
+                "expression": "\\(user.ccCtxHigh?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8784313725490196,
+                  "Green Component": 0.3176470588235294,
+                  "Blue Component": 0.2196078431372549
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 6,
+                "expression": "\\(user.ccLimitOk?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.058823529411764705,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.3843137254901961
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 6,
+                "expression": "\\(user.ccLimitWarn?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 6,
+                "expression": "\\(user.ccLimitHigh?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.8784313725490196,
+                  "Green Component": 0.3176470588235294,
+                  "Blue Component": 0.2196078431372549
+                },
+                "shared font": "Menlo-Regular 11"
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 4,
+                "expression": "\\(user.ccCost?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 }
               },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccCtx?)",
-                "base: priority" : 8,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.31301426887512207,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.43551152944564819,
-                  "Green Component" : 0.49410122632980347
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
                 }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
               }
             }
           },
           {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccLimit?)",
-                "base: priority" : 6,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.28288781642913818,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.49035543203353882,
-                  "Green Component" : 0.39303010702133179
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
+                "base: priority": 2,
+                "expression": "\\(user.ccModel?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.3607843137254902,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.14901960784313725
+                },
+                "maxwidth": 200
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 0,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.04,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
                 }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccCost?)",
-                "base: priority" : 4,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.26971542835235596,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.48409903049468994,
-                  "Green Component" : 0.2508234977722168
-                }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccModel?)",
-                "base: priority" : 2,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.41776025295257568,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.48611515760421753,
-                  "Green Component" : 0.25935381650924683
-                },
-                "maxwidth" : 200
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
-              }
-            }
-          },
-          {
-            "class" : "iTermStatusBarSwiftyStringComponent",
-            "configuration" : {
-              "knobs" : {
-                "expression" : "\\(user.ccEffort?)",
-                "base: priority" : 2,
-                "minwidth" : 0,
-                "shared text color" : {
-                  "Red Component" : 0.4673653244972229,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 1,
-                  "Blue Component" : 0.379524827003479,
-                  "Green Component" : 0.26313775777816772
-                }
-              },
-              "layout advanced configuration dictionary value" : {
-                "algorithm" : 0,
-                "remove empty components" : true,
-                "separator color 2" : {
-                  "Red Component" : 0.54900002479553223,
-                  "Color Space" : "P3",
-                  "Alpha Component" : 0.10000000000000001,
-                  "Blue Component" : 0.54900002479553223,
-                  "Green Component" : 0.54900002479553223
-                },
-                "auto-rainbow style" : 0,
-                "draw separator between status bar and terminal" : true,
-                "font" : ".AppleSystemUIFont 12"
               }
             }
           }
-        ],
-        "advanced configuration" : {
-          "algorithm" : 0,
-          "remove empty components" : true,
-          "separator color 2" : {
-            "Red Component" : 0.54900002479553223,
-            "Color Space" : "P3",
-            "Alpha Component" : 0.10000000000000001,
-            "Blue Component" : 0.54900002479553223,
-            "Green Component" : 0.54900002479553223
-          },
-          "auto-rainbow style" : 0,
-          "draw separator between status bar and terminal" : true,
-          "font" : ".AppleSystemUIFont 12"
-        }
+        ]
       },
-      "Ansi 15 Color (Light)" : {
-        "Red Component" : 0.22745098039215686,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.21176470588235294,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 13 Color (Light)" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 11 Color (Light)" : {
-        "Red Component" : 0.43137254901960786,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.098039215686274508,
-        "Green Component" : 0.30588235294117649
-      },
-      "Cursor Guide Color" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 12 Color (Dark)" : {
-        "Red Component" : 0.62350000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.95689999999999997,
-        "Green Component" : 0.77249999999999996
-      },
-      "Ansi 3 Color" : {
-        "Red Component" : 0.54117647058823526,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.12549019607843137,
-        "Green Component" : 0.3843137254901961
-      },
-      "Cursor Guide Color (Dark)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Bold Color" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
-      },
-      "Ansi 9 Color (Light)" : {
-        "Red Component" : 0.5490196078431373,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.15294117647058825,
-        "Green Component" : 0.20784313725490197
-      },
-      "Title Components" : 1026,
-      "Ansi 14 Color" : {
-        "Red Component" : 0.054901960784313725,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.33725490196078434,
-        "Green Component" : 0.47843137254901963
-      },
-      "Ansi 2 Color" : {
-        "Red Component" : 0.1803921568627451,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.29803921568627451,
-        "Green Component" : 0.48627450980392156
-      },
-      "Ansi 9 Color (Dark)" : {
-        "Red Component" : 0.95689999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.66269999999999996,
-        "Green Component" : 0.66269999999999996
-      },
-      "Dynamic Profile Parent Name" : "Default",
-      "Tags" : [
-        "AI\/Claude"
+      "Tags": [
+        "AI/Claude"
       ],
-      "Ansi 13 Color (Dark)" : {
-        "Red Component" : 0.95289999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.77249999999999996,
-        "Green Component" : 0.66669999999999996
-      },
-      "Badge Color (Dark)" : {
-        "Red Component" : 0.85098039215686272,
-        "Color Space" : "sRGB",
-        "Blue Component" : 0.3411764705882353,
-        "Alpha Component" : 1,
-        "Green Component" : 0.46666666666666667
-      },
-      "Ansi 9 Color" : {
-        "Red Component" : 0.5490196078431373,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.15294117647058825,
-        "Green Component" : 0.20784313725490197
-      },
-      "Ansi 12 Color" : {
-        "Red Component" : 0.16470588235294117,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.74901960784313726,
-        "Green Component" : 0.41960784313725491
-      },
-      "Window Type" : 15,
-      "Cursor Color (Dark)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 8 Color (Dark)" : {
-        "Red Component" : 0.65100000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.60780000000000001,
-        "Green Component" : 0.64710000000000001
-      },
-      "Cursor Text Color" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Ansi 1 Color" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.22745098039215686,
-        "Green Component" : 0.29411764705882354
-      },
-      "Cursor Color" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Selection Color (Light)" : {
-        "Red Component" : 0.94120000000000004,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.90200000000000002,
-        "Green Component" : 0.93330000000000002
-      },
-      "Name" : "Claude (Window)",
-      "Guid" : "CB6199C8-41ED-5B27-B345-D4FCEA0317CD",
-      "Foreground Color (Light)" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
-      },
-      "Ansi 6 Color (Dark)" : {
-        "Red Component" : 0.23530000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.54900000000000004,
-        "Green Component" : 0.74509999999999998
-      },
-      "Ansi 8 Color" : {
-        "Red Component" : 0.47843137254901963,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.45098039215686275,
-        "Green Component" : 0.47058823529411764
-      },
-      "Ansi 10 Color" : {
-        "Red Component" : 0.14117647058823529,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.23529411764705882,
-        "Green Component" : 0.38823529411764707
-      },
-      "Badge Color" : {
-        "Red Component" : 0.85098039215686272,
-        "Color Space" : "sRGB",
-        "Blue Component" : 0.3411764705882353,
-        "Alpha Component" : 1,
-        "Green Component" : 0.46666666666666667
-      },
-      "Ansi 7 Color (Dark)" : {
-        "Red Component" : 0.88629999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.85489999999999999,
-        "Green Component" : 0.88239999999999996
-      },
-      "Ansi 14 Color (Dark)" : {
-        "Red Component" : 0.47449999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.70199999999999996,
-        "Green Component" : 0.84309999999999996
-      },
-      "Background Color (Light)" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Blur Radius" : 39,
-      "Background Color (Dark)" : {
-        "Red Component" : 0.14899999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.14119999999999999,
-        "Green Component" : 0.14899999999999999
-      },
-      "Ansi 5 Color (Dark)" : {
-        "Red Component" : 0.60780000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.52939999999999998
-      },
-      "Bold Color (Light)" : {
-        "Red Component" : 0.078399999999999997,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074499999999999997,
-        "Green Component" : 0.078399999999999997
-      },
-      "Selection Color (Dark)" : {
-        "Red Component" : 0.21179999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.2039,
-        "Green Component" : 0.21179999999999999
-      },
-      "Ansi 0 Color" : {
-        "Red Component" : 0.078431372549019607,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074509803921568626,
-        "Green Component" : 0.078431372549019607
-      },
-      "Ansi 0 Color (Light)" : {
-        "Red Component" : 0.078431372549019607,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.074509803921568626,
-        "Green Component" : 0.078431372549019607
-      },
-      "Ansi 1 Color (Light)" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.22745098039215686,
-        "Green Component" : 0.29411764705882354
-      },
-      "Ansi 7 Color" : {
-        "Red Component" : 0.41960784313725491,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.41568627450980394
-      },
-      "Badge Color (Light)" : {
-        "Red Component" : 0.85098039215686272,
-        "Color Space" : "sRGB",
-        "Blue Component" : 0.3411764705882353,
-        "Alpha Component" : 1,
-        "Green Component" : 0.46666666666666667
-      },
-      "Foreground Color (Dark)" : {
-        "Red Component" : 0.89800000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.88239999999999996,
-        "Green Component" : 0.89410000000000001
-      },
-      "Ansi 14 Color (Light)" : {
-        "Red Component" : 0.054901960784313725,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.33725490196078434,
-        "Green Component" : 0.47843137254901963
-      },
-      "Ansi 12 Color (Light)" : {
-        "Red Component" : 0.16470588235294117,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.74901960784313726,
-        "Green Component" : 0.41960784313725491
-      },
-      "Ansi 10 Color (Light)" : {
-        "Red Component" : 0.14117647058823529,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.23529411764705882,
-        "Green Component" : 0.38823529411764707
-      },
-      "Ansi 10 Color (Dark)" : {
-        "Red Component" : 0.65880000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.40000000000000002,
-        "Green Component" : 0.8196
-      },
-      "Progress Bar Color Scheme" : "orange",
-      "Ansi 4 Color (Dark)" : {
-        "Red Component" : 0.41570000000000001,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.80000000000000004,
-        "Green Component" : 0.60780000000000001
-      },
-      "Bold Color (Dark)" : {
-        "Red Component" : 0.89800000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.88239999999999996,
-        "Green Component" : 0.89410000000000001
-      },
-      "Cursor Color (Light)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 15 Color" : {
-        "Red Component" : 0.22745098039215686,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.21176470588235294,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 6 Color" : {
-        "Red Component" : 0.023529411764705882,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.28627450980392155,
-        "Green Component" : 0.37647058823529411
-      },
-      "Ansi 2 Color (Light)" : {
-        "Red Component" : 0.1803921568627451,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.29803921568627451,
-        "Green Component" : 0.48627450980392156
-      },
-      "Background Color" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Ansi 3 Color (Dark)" : {
-        "Red Component" : 0.90980000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.41959999999999997,
-        "Green Component" : 0.78820000000000001
-      },
-      "Cursor Guide Color (Light)" : {
-        "Red Component" : 0.85099999999999998,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.3412,
-        "Green Component" : 0.4667
-      },
-      "Ansi 3 Color (Light)" : {
-        "Red Component" : 0.54117647058823526,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.12549019607843137,
-        "Green Component" : 0.3843137254901961
-      },
-      "Archive Directory" : "\/Users\/mfr\/data\/iterm2_logs\/claude",
-      "Ansi 11 Color (Dark)" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.098000000000000004,
-        "Green Component" : 0.70199999999999996
-      },
-      "Ansi 13 Color" : {
-        "Red Component" : 0.6588235294117647,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.39215686274509803,
-        "Green Component" : 0.22745098039215686
-      },
-      "Ansi 15 Color (Dark)" : {
-        "Red Component" : 0.93730000000000002,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.92159999999999997,
-        "Green Component" : 0.93330000000000002
-      },
-      "Cursor Text Color (Light)" : {
-        "Red Component" : 0.98040000000000005,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.96079999999999999,
-        "Green Component" : 0.97650000000000003
-      },
-      "Ansi 2 Color (Dark)" : {
-        "Red Component" : 0.60389999999999999,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.52549999999999997,
-        "Green Component" : 0.79220000000000002
-      },
-      "Ansi 5 Color" : {
-        "Red Component" : 0.53333333333333333,
-        "Color Space" : "sRGB",
-        "Alpha Component" : 1,
-        "Blue Component" : 0.30196078431372547,
-        "Green Component" : 0.16862745098039217
-      }
+      "Title Components": 2,
+      "Transparency": 0.0,
+      "Use Cursor Guide": false,
+      "Use Cursor Guide (Dark)": false,
+      "Use Cursor Guide (Light)": false,
+      "Use Selected Text Color": true,
+      "Use Selected Text Color (Dark)": true,
+      "Use Selected Text Color (Light)": true,
+      "Use Separate Colors for Light and Dark Mode": true,
+      "Window Type": 15
     }
   ]
 }

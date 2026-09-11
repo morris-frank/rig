@@ -1,0 +1,361 @@
+#!/usr/bin/env bash
+# Mirrors the Soilytix Starship prompt config:
+#   /Users/mfr/code/morris-frank/config/home/.config/starship/soilytix.toml
+# The palette hex values and glyphs below are a mirrored SNAPSHOT of that
+# file, not a live read of it -- if the toml's palette or symbols change,
+# ask for this script to be refreshed too.
+#
+# Layout (left -> right), following the toml's `format` string order:
+#   [ S ] badge -> directory -> git branch -> git status -> (gap) ->
+#   env managers (pixi/direnv/nix) -> cloud context (docker/k8s/aws/gcloud/azure)
+#   -> Claude meta (model / output style / context %) -> prompt-char glyph
+#
+# Adaptations from the toml (no Starship equivalent, or none that a
+# statusLine can safely reproduce):
+#   - $fill (dynamic right-justify to terminal width) -> a fixed gap. The
+#     statusLine JSON never exposes the footer's actual render width, and
+#     `tput cols` reflects the whole terminal, which can overshoot Claude
+#     Code's own chrome -> a fixed gap is safer than risking mid-line wrap.
+#   - repo_root_style (the distinct highlight on just the repo-root path
+#     segment) is dropped -> the whole directory renders in the one plain
+#     directory style, to keep the truncate-to-repo logic simple to get
+#     right without being able to execute/preview this script beforehand.
+#   - $cmd_duration has no analogue (the JSON carries no last-command
+#     timing) -> that slot is repurposed for Claude-specific meta (model,
+#     output style, context-window %), kept in the same muted/dim style.
+#   - $character's error_symbol has no analogue (no exit-code signal in the
+#     JSON) -> only vim mode is mapped (NORMAL -> vimcmd glyph, else the
+#     default glyph). Decorative only: this statusLine isn't a live prompt.
+#   - pixi/direnv/nix_shell/docker/kubernetes/aws/gcloud/azure are detected
+#     via cheap env-var / local-config-file reads only -> never by invoking
+#     docker, kubectl, aws, gcloud or az, to avoid spawning slow or hanging
+#     CLIs on every render. Each shows its glyph + identifier, no version.
+#   - Nerd Font glyphs need a Nerd-Font-patched terminal font and true-color
+#     ANSI support to render correctly; this script was authored and edited
+#     without the ability to execute it, so please flag anything that comes
+#     out garbled (boxes, missing glyphs, colour mismatches) for a fix.
+
+input=$(cat)
+
+cwd=$(echo "$input" | jq -r '.workspace.current_dir // .cwd')
+model=$(echo "$input" | jq -r '.model.display_name // empty')
+output_style=$(echo "$input" | jq -r '.output_style.name // empty')
+ctx_used=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
+vim_mode=$(echo "$input" | jq -r '.vim.mode // empty')
+
+home="$HOME"
+
+# --- Soilytix palette, mirrored from soilytix.toml [palettes.soilytix] ---
+c_text="#29332e"
+c_lime="#86eb22"
+c_ink="#767676"
+c_muted="#837e75"
+c_risk="#b14117"
+c_border="#8fb0a6"
+c_h2="#1a4f8a"
+c_h3="#0f7a65"
+c_ink_accent="#4F7A6A"
+
+# --- Glyphs, mirrored from the toml's per-module `symbol` values, trimmed
+# of one trailing space so this script controls its own spacing. ---
+glyph_readonly="󰌾"
+glyph_branch=" "
+glyph_pixi="󰏗 "
+glyph_direnv=" "
+glyph_nix=" "
+glyph_docker=" "
+glyph_k8s="󱃾 "
+glyph_aws=" "
+glyph_gcloud="󱇶 "
+glyph_azure=" "
+glyph_readonly="${glyph_readonly% }"
+glyph_branch="${glyph_branch% }"
+glyph_pixi="${glyph_pixi% }"
+glyph_direnv="${glyph_direnv% }"
+glyph_nix="${glyph_nix% }"
+glyph_docker="${glyph_docker% }"
+glyph_k8s="${glyph_k8s% }"
+glyph_aws="${glyph_aws% }"
+glyph_gcloud="${glyph_gcloud% }"
+glyph_azure="${glyph_azure% }"
+
+# --- truecolor ANSI helpers ---
+fg() { local h="${1#\#}"; printf '\033[38;2;%d;%d;%dm' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"; }
+bg() { local h="${1#\#}"; printf '\033[48;2;%d;%d;%dm' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"; }
+BOLD=$'\033[1m'
+RESET=$'\033[0m'
+
+# --- [ S ] badge: bg:lime fg:text bold ---
+badge="$(bg "$c_lime")$(fg "$c_text")${BOLD} S ${RESET}"
+
+# --- Directory: Starship default truncates to the last 3 path components,
+# collapses $HOME to ~, and prefixes truncated paths with "…/"; inside a
+# repo, truncate_to_repo shows the full path from the repo root instead. ---
+repo_root=$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" rev-parse --show-toplevel 2>/dev/null)
+
+if [ -n "$repo_root" ]; then
+    repo_name=$(basename "$repo_root")
+    rel="${cwd#"$repo_root"}"
+    rel="${rel#/}"
+    if [ -n "$rel" ]; then
+        display_dir="${repo_name}/${rel}"
+    else
+        display_dir="${repo_name}"
+    fi
+elif [ "$cwd" = "$home" ]; then
+    display_dir="~"
+else
+    case "$cwd" in
+        "$home"/*)
+            rel="${cwd#"$home"/}"
+            # shellcheck disable=SC2088  # literal display text, not a path to expand
+            prefix="~/"
+            ;;
+        *)
+            rel="${cwd#/}"
+            prefix="/"
+            ;;
+    esac
+
+    IFS='/' read -ra segs <<< "$rel"
+    n=${#segs[@]}
+    if [ "$n" -gt 3 ]; then
+        start=$((n - 3))
+        trunc=("${segs[@]:$start:3}")
+        joined=$(IFS=/; echo "${trunc[*]}")
+        display_dir="…/${joined}"
+    else
+        display_dir="${prefix}${rel}"
+    fi
+fi
+
+dir_body="$(fg "$c_lime")${BOLD} ${display_dir}"
+if [ ! -w "$cwd" ]; then
+    # read_only glyph, fg:risk, then back to the directory colour to close out.
+    dir_body="${dir_body} $(fg "$c_risk")${glyph_readonly}$(fg "$c_lime")"
+fi
+dir_body="${dir_body} ${RESET}"
+
+# --- Git branch + status (skip optional locks so we never block/write) ---
+branch=$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" symbolic-ref --short HEAD 2>/dev/null)
+git_branch_seg=""
+git_status_seg=""
+
+if [ -n "$branch" ]; then
+    # git_branch: symbol " ", fg:ink, format "[ $symbol$branch ]"
+    git_branch_seg="$(fg "$c_ink") ${glyph_branch} ${branch} ${RESET}"
+
+    # git_status: fg:muted, format "[$all_status$ahead_behind ]"
+    status_flags=""
+    if GIT_OPTIONAL_LOCKS=0 git -C "$cwd" diff --staged --quiet 2>/dev/null; then :; else
+        status_flags="${status_flags}+"
+    fi
+    if GIT_OPTIONAL_LOCKS=0 git -C "$cwd" diff --quiet 2>/dev/null; then :; else
+        status_flags="${status_flags}!"
+    fi
+    if [ -n "$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" ls-files --others --exclude-standard 2>/dev/null)" ]; then
+        status_flags="${status_flags}?"
+    fi
+    if [ -n "$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" diff --name-only --diff-filter=U 2>/dev/null)" ]; then
+        status_flags="${status_flags}="
+    fi
+
+    counts=$(GIT_OPTIONAL_LOCKS=0 git -C "$cwd" rev-list --left-right --count '@{upstream}...HEAD' 2>/dev/null)
+    if [ -n "$counts" ]; then
+        behind=$(echo "$counts" | awk '{print $1}')
+        ahead=$(echo "$counts" | awk '{print $2}')
+        [ "$ahead" -gt 0 ] 2>/dev/null && status_flags="${status_flags}⇡${ahead}"
+        [ "$behind" -gt 0 ] 2>/dev/null && status_flags="${status_flags}⇣${behind}"
+    fi
+    if [ -n "$status_flags" ]; then
+        git_status_seg="$(fg "$c_muted")${status_flags} ${RESET}"
+    fi
+fi
+
+# --- Env managers (pixi/direnv/nix_shell): cheap env-var checks only,
+# never a project-directory scan. ---
+env_seg=""
+[ -n "$PIXI_IN_SHELL" ] && env_seg="${env_seg}$(fg "$c_lime")${glyph_pixi} ${RESET}"
+[ -n "$DIRENV_DIR" ]    && env_seg="${env_seg}$(fg "$c_border")${glyph_direnv} ${RESET}"
+[ -n "$IN_NIX_SHELL" ]  && env_seg="${env_seg}$(fg "$c_border")${glyph_nix} ${RESET}"
+
+# --- Cloud context (docker/kubernetes/aws/gcloud/azure): local config
+# reads only, never a CLI invocation. Glyph + identifier only, no version. ---
+cloud_seg=""
+
+docker_cfg="${DOCKER_CONFIG:-$home/.docker}/config.json"
+if [ -f "$docker_cfg" ]; then
+    dctx=$(jq -r '.currentContext // empty' "$docker_cfg" 2>/dev/null)
+    if [ -n "$dctx" ] && [ "$dctx" != "default" ]; then
+        cloud_seg="${cloud_seg}$(fg "$c_h3")${glyph_docker} ${dctx} ${RESET}"
+    fi
+fi
+
+kube_cfg="${KUBECONFIG:-$home/.kube/config}"
+if [ -f "$kube_cfg" ]; then
+    kctx=$(sed -n 's/^current-context: *//p' "$kube_cfg" 2>/dev/null | head -1)
+    [ -n "$kctx" ] && cloud_seg="${cloud_seg}$(fg "$c_h3")${glyph_k8s} ${kctx} ${RESET}"
+fi
+
+aws_ctx="${AWS_PROFILE:-$AWS_VAULT}"
+[ -n "$aws_ctx" ] && cloud_seg="${cloud_seg}$(fg "$c_h2")${glyph_aws} ${aws_ctx} ${RESET}"
+
+gcloud_cfg="${CLOUDSDK_CONFIG:-$home/.config/gcloud}/active_config"
+if [ -f "$gcloud_cfg" ]; then
+    gctx=$(cat "$gcloud_cfg" 2>/dev/null)
+    if [ -n "$gctx" ] && [ "$gctx" != "default" ]; then
+        cloud_seg="${cloud_seg}$(fg "$c_h2")${glyph_gcloud} ${gctx} ${RESET}"
+    fi
+fi
+
+az_ctx="${AZURE_SUBSCRIPTION_ID:-$ARM_SUBSCRIPTION_ID}"
+[ -n "$az_ctx" ] && cloud_seg="${cloud_seg}$(fg "$c_h2")${glyph_azure} ${az_ctx:0:8} ${RESET}"
+
+# --- Claude meta: repurposed cmd_duration slot (fg:muted). ---
+meta_bits=""
+[ -n "$model" ] && meta_bits="$model"
+
+if [ -n "$output_style" ] && [ "$output_style" != "default" ]; then
+    [ -n "$meta_bits" ] && meta_bits="${meta_bits} · "
+    meta_bits="${meta_bits}${output_style}"
+fi
+if [ -n "$ctx_used" ]; then
+    # Truncate rather than round, via parameter expansion. printf '%.0f' is not
+    # usable here: under a comma-decimal locale (this machine is nl_NL.UTF-8)
+    # bash rejects "34.7" as an invalid number and errors on every render, and
+    # an LC_ALL=C prefix does not fix it because bash 3.2 has already cached the
+    # locale by the time the builtin runs. One percent of rounding is not worth
+    # a subshell to awk.
+    ctx_int="${ctx_used%%.*}"
+    [ -n "$meta_bits" ] && meta_bits="${meta_bits} · "
+    meta_bits="${meta_bits}ctx:${ctx_int}%"
+fi
+meta_seg=""
+[ -n "$meta_bits" ] && meta_seg="$(fg "$c_muted")${meta_bits}${RESET}"
+
+# --- Prompt-char glyph (character: success_symbol/vimcmd_symbol). Mapped
+# only where a Claude Code equivalent exists (vim mode); no exit-code
+# analogue exists, so error_symbol is never shown. Decorative only. ---
+if [ "$vim_mode" = "NORMAL" ]; then
+    char_seg="$(fg "$c_lime")${BOLD}❮${RESET}"
+else
+    char_seg="$(fg "$c_ink_accent")${BOLD}❯${RESET}"
+fi
+
+# --- iTerm2 live user vars -------------------------------------------------
+# The identity of the session (scope, repo, mode) is pushed once by
+# ~/.claude/hooks/iterm-agent-state.sh; the live numbers only exist in this
+# payload, so they are pushed from here. Both feed the agent profiles' status
+# bar via \(user.ccCtxOk) et al -- see `iterm-profiles`.
+#
+# Same pty problem as the hook: stdout here IS the status line, so the OSC
+# sequences go to the agent's own pty, found by walking up to the first
+# ancestor with a real tty. Ten duplicated lines beats a third script.
+if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
+    _pid=$$ _dev=""
+    for _ in 1 2 3 4 5 6 7 8; do
+        _t=$(ps -o tty= -p "$_pid" 2>/dev/null | tr -d '[:space:]')
+        if [ -n "$_t" ] && [ "$_t" != "??" ] && [ -w "/dev/$_t" ]; then
+            _dev="/dev/$_t"; break
+        fi
+        _pid=$(ps -o ppid= -p "$_pid" 2>/dev/null | tr -d '[:space:]')
+        { [ -n "$_pid" ] && [ "$_pid" != 1 ] && [ "$_pid" != 0 ]; } || break
+    done
+
+    if [ -n "$_dev" ]; then
+        session_id=$(echo "$input" | jq -r '.session_id // empty')
+        session_name=$(echo "$input" | jq -r '.session_name // empty')
+        cost=$(echo "$input" | jq -r '.cost.total_cost_usd // empty')
+        lim5=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
+        lim7=$(echo "$input" | jq -r '.rate_limits.seven_day.used_percentage // empty')
+
+        # Truncate rather than round: printf '%.2f' is unusable here for the
+        # same locale reason documented above for the context percentage.
+        # Units live in the value, not in the status bar expression: the bar
+        # drops empty components, and "ctx \(user.ccCtx?)%" is never empty.
+        cost_int="${cost%%.*}"
+        cost_frac="${cost#*.}"
+        [ "$cost_frac" = "$cost" ] && cost_frac="00"
+        v_cost=""
+        [ -n "$cost" ] && v_cost="\$${cost_int}.${cost_frac:0:2}"
+
+        # One rate-limit slot, showing whichever window is closer to its cap.
+        lim5="${lim5%%.*}"; lim7="${lim7%%.*}"
+        lim_pct=""; lim_label=""
+        if [ -n "$lim5" ] || [ -n "$lim7" ]; then
+            if [ "${lim7:-0}" -gt "${lim5:-0}" ] 2>/dev/null; then
+                lim_pct="$lim7"; lim_label="7d"
+            else
+                lim_pct="$lim5"; lim_label="5h"
+            fi
+        fi
+
+        # Context and usage read as fill bars, not as bare numbers: six block
+        # cells of U+2588/U+2591 in the status bar's monospace slot. The colour
+        # is the second signal, and a status bar component's colour is a fixed
+        # knob -- so "how full" picks WHICH of an Ok/Warn/High triple carries
+        # the value, and the layout drops the two that stay empty. Same trick
+        # as the location chip in ~/.claude/hooks/iterm-agent-state.sh.
+        gauge() {  # gauge <label> <percent> -> "<label> ███░░░ 52%"
+            local pct=$2 filled= i=0 bar=""
+            [ "$pct" -gt 100 ] 2>/dev/null && pct=100
+            filled=$(( (pct * 6 + 50) / 100 ))
+            while [ "$i" -lt 6 ]; do
+                if [ "$i" -lt "$filled" ]; then bar="${bar}█"; else bar="${bar}░"; fi
+                i=$(( i + 1 ))
+            done
+            printf '%s %s %s%%' "$1" "$bar" "$pct"
+        }
+
+        ctx_pct="${ctx_used%%.*}"
+        v_ctx_ok=""; v_ctx_warn=""; v_ctx_high=""
+        if [ -n "$ctx_pct" ]; then
+            if   [ "$ctx_pct" -lt 60 ]; then v_ctx_ok=$(gauge ctx "$ctx_pct")
+            elif [ "$ctx_pct" -lt 85 ]; then v_ctx_warn=$(gauge ctx "$ctx_pct")
+            else                             v_ctx_high=$(gauge ctx "$ctx_pct")
+            fi
+        fi
+
+        v_lim_ok=""; v_lim_warn=""; v_lim_high=""
+        if [ -n "$lim_pct" ]; then
+            if   [ "$lim_pct" -lt 50 ]; then v_lim_ok=$(gauge "$lim_label" "$lim_pct")
+            elif [ "$lim_pct" -lt 80 ]; then v_lim_warn=$(gauge "$lim_label" "$lim_pct")
+            else                             v_lim_high=$(gauge "$lim_label" "$lim_pct")
+            fi
+        fi
+
+        # Only write when something actually changed: this renders every few
+        # hundred milliseconds and the pty write is otherwise pure noise.
+        # The effort level ("high") is deliberately not published -- the model
+        # name already says which engine this is, and the two together read as
+        # one setting split across two slots.
+        blob="${ctx_pct}|${v_cost}|${lim_label}${lim_pct}|${model}|${session_name}"
+        stamp="${TMPDIR:-/tmp}/cc-iterm-vars-${session_id:-$$}"
+        if [ "$(cat "$stamp" 2>/dev/null)" != "$blob" ]; then
+            printf '%s' "$blob" > "$stamp"
+            for kv in "ccCtxOk=$v_ctx_ok" "ccCtxWarn=$v_ctx_warn" "ccCtxHigh=$v_ctx_high" \
+                      "ccLimitOk=$v_lim_ok" "ccLimitWarn=$v_lim_warn" "ccLimitHigh=$v_lim_high" \
+                      "ccCost=$v_cost" "ccModel=$model" "ccName=$session_name"; do
+                printf '\033]1337;SetUserVar=%s=%s\007' \
+                    "${kv%%=*}" \
+                    "$(printf '%s' "${kv#*=}" | base64 | tr -d '\n')" > "$_dev"
+            done
+        fi
+    fi
+fi
+
+# --- Assemble: left cluster (badge, dir, git) ... fixed gap ("$fill"
+# approximation, see header note) ... right cluster (env, cloud, meta, char) ---
+left="${badge}${dir_body}${git_branch_seg}${git_status_seg}"
+
+right=""
+[ -n "$env_seg" ] && right="${right}${env_seg}"
+[ -n "$cloud_seg" ] && right="${right}${cloud_seg}"
+if [ -n "$meta_seg" ]; then
+    [ -n "$right" ] && right="${right} "
+    right="${right}${meta_seg}"
+fi
+[ -n "$right" ] && right="${right}  "
+right="${right}${char_seg}"
+
+printf '%s   %s' "$left" "$right"

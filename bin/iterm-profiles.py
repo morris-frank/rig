@@ -19,8 +19,8 @@ lineage as a child that overrides colours and inherits the rest:
 Emitters pick the lineage from $ITERM_PROFILE (see iterm-location.zsh and
 ~/.claude/hooks/iterm-agent-state.sh).
 
-Non-colour keys already in a generated file -- fonts, Initial Text, the
-status bar layout -- are round-tripped, so this is safe to re-run. GUIDs are
+Non-colour keys already in a generated file -- fonts, Initial Text -- are
+round-tripped, so this is safe to re-run. GUIDs are
 kept where a profile already exists and derived from the name otherwise, so
 open windows keep working.
 """
@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import json
 import plistlib
+import subprocess
 import sys
 import uuid
 from pathlib import Path
@@ -69,14 +70,142 @@ CHROME = {
     "Use Cursor Guide": False,
     "Use Cursor Guide (Dark)": False,
     "Use Cursor Guide (Light)": False,
+    # Session name only. The parents (and the old generated Claude profile)
+    # also carried bit 1024 -- the "115X61" cell count -- which is noise in a
+    # tab strip where every tab is a split-pane agent session anyway. What a
+    # tab actually holds is written by the tab-state-aggregator instead.
+    "Title Components": 2,
 }
 
-# The status bar is one layout for every profile, taken from the Default
-# profile in the plist -- the same "edit it in the UI, then re-run" deal the
-# colour presets get. Before this it was per-profile and had drifted: the
-# hotkey lineage still carried the old three-component layout whose Composer
-# put a command input in the bar of every non-agent session.
-STATUS_BAR_SOURCE = "Default"
+# Global prefs that are not profile keys and so cannot ride along in a dynamic
+# profile. These are written into the plist itself, which iTerm2 rewrites from
+# memory on quit -- so the patch only runs when iTerm2 is NOT running, and is
+# skipped with a note otherwise.
+PLIST_GLOBALS = {
+    # The floating copy/share/bookmark toolbar that shell integration hangs off
+    # every command block. It is meant to follow the selected command; in a
+    # full-screen TUI it ends up drawn over several blocks at once, so it is off.
+    "ShowButtonsForSelectedCommand": False,
+    # Quiet the rules between panes: the Minimal theme's divider at its
+    # faintest, one point wide.
+    "minimalSplitPaneDividerProminence": 0.05,
+    "splitPaneDividerWidth": 1,
+}
+
+# --- status bar ------------------------------------------------------------
+#
+# Generated here rather than copied out of a profile in the plist. It used to
+# be hand-maintained in iTerm2's UI, but it cannot be any more: a component's
+# colour is a fixed knob, so "colour by where you are" and "colour by how full
+# the context is" have to be expressed as several components that differ only
+# in colour, of which exactly one is ever non-empty. The layout drops empty
+# components, so only the live one is drawn. Composing that by hand in a GUI is
+# not maintainable; composing it from a table is.
+#
+# Text colours are the hard constraint: a component has ONE colour for both
+# appearances, and the light (#FAF9F5/#F5F3EF) and dark (#262624/#29332E)
+# grounds leave only a narrow band of mid-tones that clear ~3.5:1 on both.
+# Every INK value below sits in that band. Brand Lime and Mint do not -- they
+# are chip backgrounds, never ink -- so where you are is drawn as a filled
+# chip with its own ink, which is legible in either appearance by construction
+# and gives the status bar the same branded block the shell prompt carries.
+
+BONE = "#F5F3EF"
+OBSIDIAN = "#29332E"
+LIME = "#8EDE3D"
+MINT = "#1AB172"
+SLATE = "#4A534D"
+
+# Mid-tones, each ~3.3-3.9:1 against both the light and the dark ground.
+INK_GREEN = "#5C9A26"   # lime family
+INK_MINT = "#0F9A62"    # mint family -- "healthy"
+INK_WARN = "#D96A22"    # warn family -- "getting full"
+INK_RISK = "#E05138"    # "nearly out"
+INK_MUTED = "#8A857C"
+
+# Location chip: (user var, background, ink). The hooks set exactly one.
+WHERE_CHIPS = [
+    ("ccWhereSoilytix", LIME, OBSIDIAN),
+    ("ccWhereMine", MINT, OBSIDIAN),
+    ("ccWhereOther", SLATE, BONE),
+]
+
+# Gauge: (var stem, priority). Each gets an ok/warn/high triple; the statusline
+# picks which one to fill, so the colour is the gradient.
+GAUGES = [("ccCtx", 8), ("ccLimit", 6)]
+GAUGE_INKS = {"Ok": INK_MINT, "Warn": INK_WARN, "High": INK_RISK}
+# The bar glyphs are U+2588 block elements, so the component is pinned to a
+# monospace font -- in the proportional UI font a partly-filled bar jitters.
+GAUGE_FONT = "Menlo-Regular 11"
+
+UI_FONT = ".AppleSystemUIFont 12"
+
+ADVANCED = {
+    "algorithm": 0,
+    "auto-rainbow style": 0,
+    # One of the rules this setup spends its time removing: the hairline
+    # between the status bar and the terminal split the one continuous surface
+    # the Minimal tab style otherwise gives.
+    "draw separator between status bar and terminal": False,
+    "font": UI_FONT,
+    "remove empty components": True,
+    "separator color 2": {"Alpha Component": 0.04, "Color Space": "sRGB",
+                          "Red Component": 0.55, "Green Component": 0.55,
+                          "Blue Component": 0.55},
+}
+
+
+def rgb(hexstr: str, alpha: float = 1.0) -> dict:
+    h = hexstr.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    return {"Alpha Component": alpha, "Color Space": "sRGB",
+            "Red Component": r, "Green Component": g, "Blue Component": b}
+
+
+def swifty(expression, priority, ink, *, background=None, font=None,
+           maxwidth=None, minwidth=0, resist=False) -> dict:
+    knobs = {
+        "base: priority": priority,
+        "expression": expression,
+        "minwidth": minwidth,
+        "shared text color": rgb(ink),
+    }
+    if background:
+        knobs["shared background color"] = rgb(background)
+    if font:
+        knobs["shared font"] = font
+    if maxwidth:
+        knobs["maxwidth"] = maxwidth
+    if resist:
+        knobs["base: compression resistance"] = 1
+    return {"class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+                "knobs": knobs,
+                "layout advanced configuration dictionary value": ADVANCED}}
+
+
+def status_bar() -> dict:
+    components = [
+        swifty(f"\\(user.{var}?)", 10, ink, background=bg,
+               minwidth=6, resist=True)
+        for var, bg, ink in WHERE_CHIPS
+    ]
+    components.append(swifty("\\(user.ccMode?)", 9, INK_WARN))
+    components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=260))
+    components.append({
+        "class": "iTermStatusBarSpringComponent",
+        "configuration": {
+            "knobs": {"base: priority": 1, "minwidth": 8,
+                      "shared text color": rgb(INK_MUTED)},
+            "layout advanced configuration dictionary value": ADVANCED}})
+    for stem, priority in GAUGES:
+        for level, ink in GAUGE_INKS.items():
+            components.append(
+                swifty(f"\\(user.{stem}{level}?)", priority, ink,
+                       font=GAUGE_FONT))
+    components.append(swifty("\\(user.ccCost?)", 4, INK_MUTED))
+    components.append(swifty("\\(user.ccModel?)", 2, INK_GREEN, maxwidth=200))
+    return {"advanced configuration": ADVANCED, "components": components}
 
 # The terminal-palette keys this script owns. A "Custom Color Preset" is
 # nominally just these, but iTerm2's own preset export has been seen to carry
@@ -90,22 +219,6 @@ PALETTE_KEYS = {f"Ansi {i} Color" for i in range(16)} | {
     "Cursor Text Color", "Foreground Color", "Link Color",
     "Selected Text Color", "Selection Color", "Tab Color", "Underline Color",
 }
-
-
-def finite(value):
-    """Replace infinite floats, which json.dumps writes as bare Infinity.
-
-    The status bar layout carries "maxwidth": inf for uncapped components.
-    Python round-trips that happily; iTerm2's JSON parser rejects the whole
-    file. A large finite width is indistinguishable in practice.
-    """
-    if isinstance(value, dict):
-        return {k: finite(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [finite(v) for v in value]
-    if isinstance(value, float) and value == float("inf"):
-        return 1_000_000
-    return value
 
 
 def guid_for(name: str, known: dict[str, str]) -> str:
@@ -135,13 +248,38 @@ def colour_keys(light: dict, dark: dict) -> dict:
     return out
 
 
+def patch_plist_globals(plist: dict) -> None:
+    """Write PLIST_GLOBALS into the live prefs file, if that is safe.
+
+    Unlike everything else here, these are not profile keys, so they cannot
+    ride a dynamic profile and be picked up live -- they only exist in
+    com.googlecode.iterm2.plist, which iTerm2 rewrites from memory when it
+    quits. Editing it under a running iTerm2 therefore loses the edit, so this
+    only writes when iTerm2 is not running and otherwise says so.
+    """
+    # Matched on the executable path out of ps: the process's comm is the full
+    # path inside the bundle, so `pgrep -x iTerm2` never matches it, and pgrep
+    # -f is not always allowed to see other users' argv.
+    running = subprocess.run(["ps", "-A", "-o", "comm="],
+                             capture_output=True, text=True).stdout
+    if "/iTerm.app/Contents/MacOS/iTerm2" in running:
+        pending = {k: v for k, v in PLIST_GLOBALS.items() if plist.get(k) != v}
+        if pending:
+            print(f"iTerm2 is running -- {', '.join(sorted(pending))} not written; "
+                  "quit iTerm2 and re-run")
+        return
+    if all(plist.get(k) == v for k, v in PLIST_GLOBALS.items()):
+        return
+    plist.update(PLIST_GLOBALS)
+    PLIST.write_bytes(plistlib.dumps(plist))
+    print(f"{PLIST.name}: " + ", ".join(f"{k}={v!r}" for k, v in PLIST_GLOBALS.items()))
+
+
 def main() -> int:
     plist = plistlib.loads(PLIST.read_bytes())
     presets = plist["Custom Color Presets"]
     chrome = dict(CHROME)
-    chrome["Status Bar Layout"] = finite(next(
-        b["Status Bar Layout"] for b in plist["New Bookmarks"]
-        if b.get("Name") == STATUS_BAR_SOURCE))
+    chrome["Status Bar Layout"] = status_bar()
     missing = {p for l, d, _ in IDENTITIES.values() for p in (l, d)} - set(presets)
     if missing:
         sys.exit(f"missing colour presets in {PLIST.name}: {sorted(missing)}")
@@ -180,6 +318,8 @@ def main() -> int:
         path.write_text(json.dumps({"Profiles": profiles}, indent=2, allow_nan=False) + "\n")
         print(f"{path.name}: " + ", ".join(f'{p["Name"]!r} -> {p["Dynamic Profile Parent Name"]!r}'
                                           for p in profiles))
+
+    patch_plist_globals(plist)
     return 0
 
 
