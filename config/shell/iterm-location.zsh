@@ -15,10 +15,11 @@
 # the profile we started in, which is the lineage we must not leave.
 #
 # Nothing here colours the tab. Tab colour is reserved for one signal only --
-# an agent that is blocked on you -- so a wall of tabs stays quiet until
-# something actually wants you. Location lives in the status bar instead,
-# in the same location chip an agent session uses, so a plain shell and an
-# agent read identically.
+# an agent that is blocked on you -- and even that is written tab-wide by the
+# tab-state-aggregator, never per session, so a wall of tabs stays quiet until
+# something actually wants you. Location lives in the status bar instead, in
+# the same location slot an agent session uses, so a plain shell and an agent
+# read identically.
 #
 # A Claude/Codex session's own identity always wins while it's running:
 # nothing cd's while an agent holds the foreground, so this and the hook never
@@ -54,11 +55,11 @@ _iterm_location() {
   fi
   where=$scope
   [[ -n "$repo" ]] && where="$scope/$repo"
-  # Where you are is a filled brand chip in the status bar, and a component's
+  # Where you are is the scope's own brand colour, bold, and a component's
   # colour is a fixed knob -- so the colour comes from WHICH of the three
   # buckets is filled. Exactly one is non-empty; the layout drops the others.
-  # Same buckets, same padding as the agent hook, so a plain shell and an agent
-  # read identically.
+  # Same buckets as the agent hook, so a plain shell and an agent read
+  # identically.
   case "$scope" in
     soilytix)     chip=Soilytix ;;
     morris-frank) chip=Mine ;;

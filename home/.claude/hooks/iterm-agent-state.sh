@@ -13,13 +13,17 @@
 # and the orange means the same thing every time. Which project a session is
 # in lives in the status bar (the location chip), not in the tab.
 #
-# The same value is also stashed as the ccColor user var (no #, no OSC framing)
-# so the tab-state-aggregator AutoLaunch script -- which reconciles a tab's
-# colour across all of its split panes, not just the focused one -- can raise
-# one pane's attn to the whole tab. Sessions that are not in attn leave it
-# empty, so there is nothing for it to propagate. That same script also writes
-# the tab's title -- a row of one glyph per pane -- from ccAgent and jobName.
-# See ~/Library/Application Support/iTerm2/Scripts/AutoLaunch/.
+# Nothing here writes that colour to the tab, though: a tab is a stack of split
+# panes and iTerm2 draws the strip from whichever one has focus, so a
+# per-session `SetColors=tab=` says which pane you clicked last, not what the
+# tab holds -- and an idle pane's "default" wiped a sibling's attn the moment
+# you looked at it. That session override is gone. The state is published as
+# the ccColor user var (no #, no OSC framing) and the tab-state-aggregator
+# AutoLaunch script owns the tab: it takes the worst state across every pane
+# and paints the whole tab, focus or not, the way iTerm2's own progress bar
+# already behaves. That script also writes the tab's title -- a row of one
+# glyph per pane -- from ccAgent and jobName. See
+# ~/Library/Application Support/iTerm2/Scripts/AutoLaunch/.
 #
 # The PROFILE is the agent-identity signal -- the whole background/foreground/
 # ANSI scheme plus the agent status bar: claude -> Claude, codex -> Codex. On
@@ -82,18 +86,17 @@ set_var() {
   printf '\033]1337;SetUserVar=%s=%s\007' \
     "$1" "$(printf '%s' "${2:-}" | base64 | tr -d '\n')" > "$dev"
 }
-set_tab() { printf '\033]1337;SetColors=tab=%s\007' "$1" > "$dev"; }
 set_profile() { printf '\033]1337;SetProfile=%s\007' "$1" > "$dev"; }
 
 jqp() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 
-# Where you are is drawn as a filled brand chip, and a status bar component's
-# colour is a fixed knob -- so the colour has to come from WHICH component is
-# filled. There is one per bucket (Lime for soilytix, Mint for personal, slate
-# for anywhere else) and exactly one is ever non-empty; the layout drops the
-# other two. The padding is what makes it read as a chip. Mirrors the same
-# buckets in ~/.config/shell/iterm-location.zsh, so a plain shell and an agent
-# read identically.
+# Where you are is drawn in the scope's own brand colour, bold, and a status
+# bar component's colour is a fixed knob -- so the colour has to come from
+# WHICH component is filled. There is one per bucket (lime ink for soilytix,
+# terracotta for personal, muted for anywhere else) and exactly one is ever
+# non-empty; the layout drops the other two. Mirrors the same buckets in
+# ~/.config/shell/iterm-location.zsh, so a plain shell and an agent read
+# identically.
 set_where() {
   local where=$scope chip b
   [[ -n "$repo" ]] && where="$scope/$repo"
@@ -141,9 +144,8 @@ esac
 
 # --- end: give the tab back before doing anything else ---
 if [[ "$event" == "end" ]]; then
-  # Profile first: it drops session overrides, which would wipe the tab reset.
+  # Profile first: it drops session overrides, which would wipe the badge.
   set_profile "$shell_profile"
-  set_tab default
   printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
   for v in ccAgent ccModel ccMode ccName ccState ccCost ccColor \
            ccCtxOk ccCtxWarn ccCtxHigh ccLimitOk ccLimitWarn ccLimitHigh; do
@@ -170,8 +172,8 @@ esac
 
 # Agent identity is the profile, independent of scope and state. It goes
 # first: switching profile reapplies every profile key and drops session
-# overrides, which would otherwise wipe the tab colour, badge and user vars
-# set below. macOS appearance is the profile's own business.
+# overrides, which would otherwise wipe the badge and user vars set below.
+# macOS appearance is the profile's own business.
 if [[ "$event" == "start" ]]; then
   case "$agent" in
     claude) set_profile "Claude$suffix" ;;
@@ -179,7 +181,6 @@ if [[ "$event" == "start" ]]; then
   esac
 fi
 
-set_tab "${colour:-default}"
 set_var ccState "$state"
 set_var ccColor "$colour"
 

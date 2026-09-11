@@ -27,6 +27,8 @@ open windows keep working.
 
 from __future__ import annotations
 
+import colorsys
+import copy
 import json
 import plistlib
 import subprocess
@@ -62,6 +64,11 @@ NS = uuid.UUID("6ba7b811-9dad-11d1-80b4-00c04fd430c8")
 # the whole surface is one solid profile background.
 CHROME = {
     "Blur": False,
+    # The tab icon is the focused session's app icon, so in a tab of split
+    # panes it says which pane you clicked last -- not what the tab holds. The
+    # title already carries one glyph per pane, which is the honest version of
+    # the same signal, so the icon is off. 0 = none, 1 = automatic.
+    "Icon": 0,
     "Initial Use Transparency": False,
     "Show Mark Indicators": False,
     "Show Offscreen Command line": False,
@@ -82,6 +89,13 @@ CHROME = {
 # memory on quit -- so the patch only runs when iTerm2 is NOT running, and is
 # skipped with a note otherwise.
 PLIST_GLOBALS = {
+    # The tab's second line and the dot beside it are OSC 21337 session status
+    # ("idle" / "working"), which an agent writes per session -- so a tab of
+    # panes shows whichever one has focus. The text duplicates what the
+    # progress bar already says, and the dot says it less clearly, so both are
+    # off. The progress bar is untouched: it is the one tab signal iTerm2
+    # already aggregates over every pane.
+    "ShowSessionStatusInTabSubtitle": False,
     # The floating copy/share/bookmark toolbar that shell integration hangs off
     # every command block. It is meant to follow the selected command; in a
     # full-screen TUI it ends up drawn over several blocks at once, so it is off.
@@ -105,30 +119,32 @@ PLIST_GLOBALS = {
 # Text colours are the hard constraint: a component has ONE colour for both
 # appearances, and the light (#FAF9F5/#F5F3EF) and dark (#262624/#29332E)
 # grounds leave only a narrow band of mid-tones that clear ~3.5:1 on both.
-# Every INK value below sits in that band. Brand Lime and Mint do not -- they
-# are chip backgrounds, never ink -- so where you are is drawn as a filled
-# chip with its own ink, which is legible in either appearance by construction
-# and gives the status bar the same branded block the shell prompt carries.
+# Every INK value below sits in that band -- brand Lime, Mint and Terracotta
+# themselves do not, so each family is represented by its darkened, both-
+# grounds member. Where you are is drawn in that ink, bold, on the bar's own
+# ground: a filled brand block read as far too loud next to chrome this quiet,
+# and a faint fill is not an option either, since one background colour would
+# have to sit on both the light and the dark bar.
 
-BONE = "#F5F3EF"
-OBSIDIAN = "#29332E"
-LIME = "#8EDE3D"
-MINT = "#1AB172"
-SLATE = "#4A534D"
-
-# Mid-tones, each ~3.3-3.9:1 against both the light and the dark ground.
-INK_GREEN = "#5C9A26"  # lime family
+# Mid-tones, each ~3.3-4.1:1 against both the light and the dark ground.
+INK_GREEN = "#5C9A26"  # Soilytix lime family
+INK_TERRA = "#C96A52"  # personal terracotta family (#D78A7A, darkened to clear)
 INK_MINT = "#0F9A62"  # mint family -- "healthy"
 INK_WARN = "#D96A22"  # warn family -- "getting full"
 INK_RISK = "#E05138"  # "nearly out"
 INK_MUTED = "#8A857C"
 
-# Location chip: (user var, background, ink). The hooks set exactly one.
-WHERE_CHIPS = [
-    ("ccWhereSoilytix", LIME, OBSIDIAN),
-    ("ccWhereMine", MINT, OBSIDIAN),
-    ("ccWhereOther", SLATE, BONE),
+# Location: (user var, ink). The hooks set exactly one -- and the ink is the
+# scope's own brand, not one house palette: Soilytix work is Soilytix lime,
+# personal work is the terracotta accent from the maurice-document tokens, and
+# anywhere else is unbranded muted. Mint was simply wrong here; it said
+# "Soilytix" in a personal repo.
+WHERE_INKS = [
+    ("ccWhereSoilytix", INK_GREEN),
+    ("ccWhereMine", INK_TERRA),
+    ("ccWhereOther", INK_MUTED),
 ]
+WHERE_FONT = ".AppleSystemUIFontBold 12"
 
 # Gauge: (var stem, priority). Each gets an ok/warn/high triple; the statusline
 # picks which one to fill, so the colour is the gradient.
@@ -159,6 +175,35 @@ ADVANCED = {
 }
 
 
+# --- background brightness -------------------------------------------------
+#
+# Identity is hue, never brightness. The agent and plain-shell backgrounds had
+# drifted to four different lightnesses, so switching profile read as the
+# lights going up or down rather than as a change of identity. Claude is the
+# anchor: every other generated identity keeps its own hue and saturation and
+# is pinned to Claude's HSL lightness, light and dark. Soilytix is exempt --
+# Bone and Obsidian are brand tokens and are used exactly.
+#
+# A plain shell is the same background with the tint taken out: Claude's
+# lightness at zero saturation. That is not a generated profile (Default and
+# Hotkey Window are the lineage *parents*), so it is patched into the plist
+# alongside PLIST_GLOBALS, under the same quit-iTerm2 gate.
+ANCHOR = "claude"
+ANCHORED = ("codex",)
+PLAIN_PARENTS = ("Default", "Hotkey Window")
+
+
+def _hls(colour: dict) -> tuple[float, float, float]:
+    return colorsys.rgb_to_hls(colour["Red Component"], colour["Green Component"], colour["Blue Component"])
+
+
+def relight(colour: dict, lightness: float, saturation: float | None = None) -> dict:
+    """Same hue, a new lightness -- and optionally a new saturation."""
+    h, _, s = _hls(colour)
+    r, g, b = colorsys.hls_to_rgb(h, lightness, s if saturation is None else saturation)
+    return dict(colour, **{"Red Component": r, "Green Component": g, "Blue Component": b})
+
+
 def rgb(hexstr: str, alpha: float = 1.0) -> dict:
     h = hexstr.lstrip("#")
     r, g, b = (int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))
@@ -187,7 +232,7 @@ def swifty(expression, priority, ink, *, background=None, font=None, maxwidth=No
 
 
 def status_bar() -> dict:
-    components = [swifty(f"\\(user.{var}?)", 10, ink, background=bg, minwidth=6, resist=True) for var, bg, ink in WHERE_CHIPS]
+    components = [swifty(f"\\(user.{var}?)", 10, ink, font=WHERE_FONT, minwidth=6, resist=True) for var, ink in WHERE_INKS]
     components.append(swifty("\\(user.ccMode?)", 9, INK_WARN))
     components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=260))
     components.append(
@@ -256,39 +301,60 @@ def colour_keys(light: dict, dark: dict) -> dict:
     return out
 
 
-def patch_plist_globals(plist: dict) -> None:
-    """Write PLIST_GLOBALS into the live prefs file, if that is safe.
+def patch_plist(plist: dict, plain: dict) -> None:
+    """Write PLIST_GLOBALS and the plain-shell parents into the live prefs file.
 
-    Unlike everything else here, these are not profile keys, so they cannot
-    ride a dynamic profile and be picked up live -- they only exist in
-    com.googlecode.iterm2.plist, which iTerm2 rewrites from memory when it
-    quits. Editing it under a running iTerm2 therefore loses the edit, so this
-    only writes when iTerm2 is not running and otherwise says so.
+    Unlike everything else here, these are not keys a dynamic profile can carry
+    -- the globals are not profile keys at all, and Default / Hotkey Window are
+    the lineage parents, which live only in com.googlecode.iterm2.plist. iTerm2
+    rewrites that file from memory when it quits, so editing it under a running
+    iTerm2 loses the edit: this only writes when iTerm2 is not running and
+    otherwise says what is still pending.
     """
+    parents = [b for b in plist.get("New Bookmarks", []) if b.get("Name") in PLAIN_PARENTS]
+    pending = sorted(k for k, v in PLIST_GLOBALS.items() if plist.get(k) != v)
+    pending += sorted(b["Name"] for b in parents if any(b.get(k) != v for k, v in plain.items()))
+    if not pending:
+        return
     # Matched on the executable path out of ps: the process's comm is the full
     # path inside the bundle, so `pgrep -x iTerm2` never matches it, and pgrep
     # -f is not always allowed to see other users' argv.
     running = subprocess.run(["ps", "-A", "-o", "comm="], capture_output=True, text=True).stdout
     if "/iTerm.app/Contents/MacOS/iTerm2" in running:
-        pending = {k: v for k, v in PLIST_GLOBALS.items() if plist.get(k) != v}
-        if pending:
-            print(f"iTerm2 is running -- {', '.join(sorted(pending))} not written; " "quit iTerm2 and re-run")
-        return
-    if all(plist.get(k) == v for k, v in PLIST_GLOBALS.items()):
+        print(f"iTerm2 is running -- {', '.join(pending)} not written; quit iTerm2 and re-run")
         return
     plist.update(PLIST_GLOBALS)
+    for bookmark in parents:
+        bookmark.update(plain)
     PLIST.write_bytes(plistlib.dumps(plist))
-    print(f"{PLIST.name}: " + ", ".join(f"{k}={v!r}" for k, v in PLIST_GLOBALS.items()))
+    print(f"{PLIST.name}: " + ", ".join(pending))
 
 
 def main() -> int:
     plist = plistlib.loads(PLIST.read_bytes())
-    presets = plist["Custom Color Presets"]
+    # Deep-copied: the anchoring below rewrites backgrounds, and the presets
+    # are the hand-editable source of truth -- a patched copy must never be
+    # written back over what the user tweaked in iTerm2's UI.
+    presets = copy.deepcopy(plist["Custom Color Presets"])
     chrome = dict(CHROME)
     chrome["Status Bar Layout"] = status_bar()
     missing = {p for l, d, _ in IDENTITIES.values() for p in (l, d)} - set(presets)
     if missing:
         sys.exit(f"missing colour presets in {PLIST.name}: {sorted(missing)}")
+
+    anchor = [presets[name]["Background Color"] for name in IDENTITIES[ANCHOR][:2]]
+    light_l, dark_l = (_hls(c)[1] for c in anchor)
+    for stem in ANCHORED:
+        for name, lightness in zip(IDENTITIES[stem][:2], (light_l, dark_l)):
+            presets[name]["Background Color"] = relight(presets[name]["Background Color"], lightness)
+    plain_light, plain_dark = (relight(c, l, 0.0) for c, l in zip(anchor, (light_l, dark_l)))
+    plain = {
+        "Background Color": plain_light,
+        "Background Color (Light)": plain_light,
+        "Background Color (Dark)": plain_dark,
+        "Use Separate Colors for Light and Dark Mode": True,
+        "Icon": 0,
+    }
 
     for stem, (light_name, dark_name, extra) in IDENTITIES.items():
         path = OUTDIR / f"{stem}.json"
@@ -323,7 +389,7 @@ def main() -> int:
         path.write_text(json.dumps({"Profiles": profiles}, indent=2, allow_nan=False) + "\n")
         print(f"{path.name}: " + ", ".join(f'{p["Name"]!r} -> {p["Dynamic Profile Parent Name"]!r}' for p in profiles))
 
-    patch_plist_globals(plist)
+    patch_plist(plist, plain)
     return 0
 
 

@@ -490,6 +490,7 @@
       },
       "Guid": "BF5B0B62-772D-55BE-9B24-9602C53064ED",
       "Has Hotkey": false,
+      "Icon": 0,
       "Initial Use Transparency": false,
       "Link Color": {
         "Alpha Component": 1.0,
@@ -586,17 +587,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.3607843137254902,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.14901960784313725
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.5568627450980392,
-                  "Green Component": 0.8705882352941177,
-                  "Blue Component": 0.23921568627450981
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -625,17 +620,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.788235294117647,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.3215686274509804
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.10196078431372549,
-                  "Green Component": 0.6941176470588235,
-                  "Blue Component": 0.4470588235294118
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -664,17 +653,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.9607843137254902,
-                  "Green Component": 0.9529411764705882,
-                  "Blue Component": 0.9372549019607843
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.2901960784313726,
-                  "Green Component": 0.3254901960784314,
-                  "Blue Component": 0.30196078431372547
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -1547,6 +1530,7 @@
       },
       "Guid": "B0AD27B3-690B-58AE-A986-AEE7E4EFBDAC",
       "Has Hotkey": false,
+      "Icon": 0,
       "Initial Use Transparency": false,
       "Link Color": {
         "Alpha Component": 1.0,
@@ -1643,17 +1627,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.3607843137254902,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.14901960784313725
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.5568627450980392,
-                  "Green Component": 0.8705882352941177,
-                  "Blue Component": 0.23921568627450981
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -1682,17 +1660,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.788235294117647,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.3215686274509804
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.10196078431372549,
-                  "Green Component": 0.6941176470588235,
-                  "Blue Component": 0.4470588235294118
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -1721,17 +1693,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.9607843137254902,
-                  "Green Component": 0.9529411764705882,
-                  "Blue Component": 0.9372549019607843
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.2901960784313726,
-                  "Green Component": 0.3254901960784314,
-                  "Blue Component": 0.30196078431372547
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {

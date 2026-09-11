@@ -492,6 +492,7 @@
       },
       "Guid": "B1C54A65-FBF8-44C5-9DA9-C8046C47C4FA",
       "Has Hotkey": false,
+      "Icon": 0,
       "Initial Use Transparency": false,
       "Minimum Contrast (Light)": 0.3536681547619047,
       "Name": "Claude",
@@ -569,17 +570,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.3607843137254902,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.14901960784313725
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.5568627450980392,
-                  "Green Component": 0.8705882352941177,
-                  "Blue Component": 0.23921568627450981
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -608,17 +603,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.788235294117647,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.3215686274509804
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.10196078431372549,
-                  "Green Component": 0.6941176470588235,
-                  "Blue Component": 0.4470588235294118
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -647,17 +636,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.9607843137254902,
-                  "Green Component": 0.9529411764705882,
-                  "Blue Component": 0.9372549019607843
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.2901960784313726,
-                  "Green Component": 0.3254901960784314,
-                  "Blue Component": 0.30196078431372547
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -1532,6 +1515,7 @@
       },
       "Guid": "CB6199C8-41ED-5B27-B345-D4FCEA0317CD",
       "Has Hotkey": false,
+      "Icon": 0,
       "Initial Use Transparency": false,
       "Minimum Contrast (Light)": 0.3536681547619047,
       "Name": "Claude (Window)",
@@ -1609,17 +1593,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.3607843137254902,
+                  "Green Component": 0.6039215686274509,
+                  "Blue Component": 0.14901960784313725
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.5568627450980392,
-                  "Green Component": 0.8705882352941177,
-                  "Blue Component": 0.23921568627450981
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -1648,17 +1626,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.1607843137254902,
-                  "Green Component": 0.2,
-                  "Blue Component": 0.1803921568627451
+                  "Red Component": 0.788235294117647,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.3215686274509804
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.10196078431372549,
-                  "Green Component": 0.6941176470588235,
-                  "Blue Component": 0.4470588235294118
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {
@@ -1687,17 +1659,11 @@
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.9607843137254902,
-                  "Green Component": 0.9529411764705882,
-                  "Blue Component": 0.9372549019607843
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
                 },
-                "shared background color": {
-                  "Alpha Component": 1.0,
-                  "Color Space": "sRGB",
-                  "Red Component": 0.2901960784313726,
-                  "Green Component": 0.3254901960784314,
-                  "Blue Component": 0.30196078431372547
-                },
+                "shared font": ".AppleSystemUIFontBold 12",
                 "base: compression resistance": 1
               },
               "layout advanced configuration dictionary value": {

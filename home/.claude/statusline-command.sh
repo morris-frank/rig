@@ -1,12 +1,25 @@
 #!/usr/bin/env bash
-# Mirrors the Soilytix Starship prompt config:
-#   /Users/mfr/code/morris-frank/config/home/.config/starship/soilytix.toml
-# The palette hex values and glyphs below are a mirrored SNAPSHOT of that
-# file, not a live read of it -- if the toml's palette or symbols change,
-# ask for this script to be refreshed too.
+# Mirrors the Starship prompt, and mirrors *which* Starship prompt: mise puts
+# a different config on each tree (~/.config/mise/config.toml and the per-scope
+# mise.toml files), so this picks its palette and its badge the same way --
+#   ~/code/soilytix     -> starship/soilytix.toml      [ S ]  on brand Lime
+#   ~/code/morris-frank -> starship/morris-frank.toml  [ MF ] on Terracotta
+#   anywhere else       -> starship/atlas.toml         no badge at all
+# It used to hardcode the Soilytix badge and Lime everywhere, which said
+# "Soilytix" in a personal repo -- a wrong indicator, worse than none.
+#
+# The palette hex values and glyphs below are a mirrored SNAPSHOT of those
+# files, not a live read of them -- if a toml's palette or symbols change, ask
+# for this script to be refreshed too. One deliberate divergence: a statusLine
+# renders on the terminal's own background, which is light or dark by macOS
+# appearance and unknowable from here, so where a toml uses an ink tuned for a
+# light surface (lime_ink, terracotta) this takes the darkened both-appearance
+# member of the same family instead -- the same values the iTerm2 status bar
+# uses, see `iterm-profiles`. A badge is exempt: it is a filled brand chip
+# carrying its own ink, legible either way.
 #
 # Layout (left -> right), following the toml's `format` string order:
-#   [ S ] badge -> directory -> git branch -> git status -> (gap) ->
+#   badge -> directory -> git branch -> git status -> (gap) ->
 #   env managers (pixi/direnv/nix) -> cloud context (docker/k8s/aws/gcloud/azure)
 #   -> Claude meta (model / output style / context %) -> prompt-char glyph
 #
@@ -45,16 +58,38 @@ vim_mode=$(echo "$input" | jq -r '.vim.mode // empty')
 
 home="$HOME"
 
-# --- Soilytix palette, mirrored from soilytix.toml [palettes.soilytix] ---
-c_text="#29332e"
-c_lime="#86eb22"
-c_ink="#767676"
-c_muted="#837e75"
-c_risk="#b14117"
-c_border="#8fb0a6"
-c_h2="#1a4f8a"
-c_h3="#0f7a65"
-c_ink_accent="#4F7A6A"
+# --- Palette, by which starship config this tree gets (see header) ---
+case "$cwd" in
+    "$home"/code/soilytix*)     scope="soilytix" ;;
+    "$home"/code/morris-frank*) scope="morris-frank" ;;
+    *)                          scope="atlas" ;;
+esac
+
+case "$scope" in
+    soilytix)
+        badge_text=" S "
+        c_badge_bg="#8EDE3D" ; c_badge_fg="#29332E"   # lime on obsidian
+        c_accent="#5C9A26"                            # lime family
+        c_ink_accent="#0F9A62"                        # mint family
+        c_ink="#77817A" ; c_muted="#77817A" ; c_border="#77817A"
+        c_risk="#E05138" ; c_h2="#0F9A62" ; c_h3="#0F9A62"
+        ;;
+    morris-frank)
+        badge_text=" MF "
+        c_badge_bg="#D78A7A" ; c_badge_fg="#2D2825"   # terracotta on charcoal
+        c_accent="#C96A52"                            # terracotta family
+        c_ink_accent="#5E8C7A"                        # glacier family
+        c_ink="#8C7E72" ; c_muted="#8C7E72" ; c_border="#8C7E72"
+        c_risk="#B0714A" ; c_h2="#5E8C7A" ; c_h3="#5E8C7A"
+        ;;
+    *)
+        badge_text=""                                 # atlas carries no badge
+        c_badge_bg="" ; c_badge_fg=""
+        c_accent="#8A857C" ; c_ink_accent="#5E8C7A"
+        c_ink="#8A857C" ; c_muted="#8A857C" ; c_border="#8A857C"
+        c_risk="#B0714A" ; c_h2="#8A857C" ; c_h3="#8A857C"
+        ;;
+esac
 
 # --- Glyphs, mirrored from the toml's per-module `symbol` values, trimmed
 # of one trailing space so this script controls its own spacing. ---
@@ -85,8 +120,9 @@ bg() { local h="${1#\#}"; printf '\033[48;2;%d;%d;%dm' "0x${h:0:2}" "0x${h:2:2}"
 BOLD=$'\033[1m'
 RESET=$'\033[0m'
 
-# --- [ S ] badge: bg:lime fg:text bold ---
-badge="$(bg "$c_lime")$(fg "$c_text")${BOLD} S ${RESET}"
+# --- Scope badge: the brand chip, bg:brand fg:ink bold. Empty off-brand. ---
+badge=""
+[ -n "$badge_text" ] && badge="$(bg "$c_badge_bg")$(fg "$c_badge_fg")${BOLD}${badge_text}${RESET}"
 
 # --- Directory: Starship default truncates to the last 3 path components,
 # collapses $HOME to ~, and prefixes truncated paths with "…/"; inside a
@@ -129,10 +165,10 @@ else
     fi
 fi
 
-dir_body="$(fg "$c_lime")${BOLD} ${display_dir}"
+dir_body="$(fg "$c_accent")${BOLD} ${display_dir}"
 if [ ! -w "$cwd" ]; then
     # read_only glyph, fg:risk, then back to the directory colour to close out.
-    dir_body="${dir_body} $(fg "$c_risk")${glyph_readonly}$(fg "$c_lime")"
+    dir_body="${dir_body} $(fg "$c_risk")${glyph_readonly}$(fg "$c_accent")"
 fi
 dir_body="${dir_body} ${RESET}"
 
@@ -175,7 +211,7 @@ fi
 # --- Env managers (pixi/direnv/nix_shell): cheap env-var checks only,
 # never a project-directory scan. ---
 env_seg=""
-[ -n "$PIXI_IN_SHELL" ] && env_seg="${env_seg}$(fg "$c_lime")${glyph_pixi} ${RESET}"
+[ -n "$PIXI_IN_SHELL" ] && env_seg="${env_seg}$(fg "$c_accent")${glyph_pixi} ${RESET}"
 [ -n "$DIRENV_DIR" ]    && env_seg="${env_seg}$(fg "$c_border")${glyph_direnv} ${RESET}"
 [ -n "$IN_NIX_SHELL" ]  && env_seg="${env_seg}$(fg "$c_border")${glyph_nix} ${RESET}"
 
@@ -237,7 +273,7 @@ meta_seg=""
 # only where a Claude Code equivalent exists (vim mode); no exit-code
 # analogue exists, so error_symbol is never shown. Decorative only. ---
 if [ "$vim_mode" = "NORMAL" ]; then
-    char_seg="$(fg "$c_lime")${BOLD}❮${RESET}"
+    char_seg="$(fg "$c_accent")${BOLD}❮${RESET}"
 else
     char_seg="$(fg "$c_ink_accent")${BOLD}❯${RESET}"
 fi
