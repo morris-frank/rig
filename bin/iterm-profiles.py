@@ -50,6 +50,34 @@ IDENTITIES = {
 
 NS = uuid.UUID("6ba7b811-9dad-11d1-80b4-00c04fd430c8")
 
+# Quiet chrome, identical for every identity and every lineage. These are
+# *overrides* of the parent profile, so they have to be written into each
+# child explicitly -- an absent key inherits, and the hand-maintained parents
+# have historically disagreed (cursor guide on in light mode, transparency and
+# blur on the hotkey lineage, mark indicators on everywhere). Transparency is
+# the load-bearing one: with it on, every background colour is composited with
+# the desktop, so brand Lime lands on screen as some other colour and the
+# window, tab bar and status bar each pick up a different wash. Zero it and
+# the whole surface is one solid profile background.
+CHROME = {
+    "Blur": False,
+    "Initial Use Transparency": False,
+    "Show Mark Indicators": False,
+    "Show Offscreen Command line": False,
+    "Show Offscreen Command line for Current Command": False,
+    "Transparency": 0.0,
+    "Use Cursor Guide": False,
+    "Use Cursor Guide (Dark)": False,
+    "Use Cursor Guide (Light)": False,
+}
+
+# The status bar is one layout for every profile, taken from the Default
+# profile in the plist -- the same "edit it in the UI, then re-run" deal the
+# colour presets get. Before this it was per-profile and had drifted: the
+# hotkey lineage still carried the old three-component layout whose Composer
+# put a command input in the bar of every non-agent session.
+STATUS_BAR_SOURCE = "Default"
+
 # The terminal-palette keys this script owns. A "Custom Color Preset" is
 # nominally just these, but iTerm2's own preset export has been seen to carry
 # along a stray "Badge Color" from whatever profile it was exported from --
@@ -92,7 +120,12 @@ def colour_keys(light: dict, dark: dict) -> dict:
 
 
 def main() -> int:
-    presets = plistlib.loads(PLIST.read_bytes())["Custom Color Presets"]
+    plist = plistlib.loads(PLIST.read_bytes())
+    presets = plist["Custom Color Presets"]
+    chrome = dict(CHROME)
+    chrome["Status Bar Layout"] = next(
+        b["Status Bar Layout"] for b in plist["New Bookmarks"]
+        if b.get("Name") == STATUS_BAR_SOURCE)
     missing = {p for l, d, _ in IDENTITIES.values() for p in (l, d)} - set(presets)
     if missing:
         sys.exit(f"missing colour presets in {PLIST.name}: {sorted(missing)}")
@@ -107,6 +140,7 @@ def main() -> int:
         # in the generated file and must be round-tripped, or it silently
         # vanishes (or gets clobbered by preset contamination) on the next regen.
         owned_keys = {f"{k}{suffix}" for k in PALETTE_KEYS for suffix in ("", " (Light)", " (Dark)")}
+        owned_keys |= set(chrome)
         base = next(
             ({k: v for k, v in p.items() if k not in owned_keys} for p in old),
             dict(extra),
@@ -120,6 +154,7 @@ def main() -> int:
             name = f"{stem.capitalize()}{suffix}"
             profile = dict(base)
             profile.update(colour_keys(presets[light_name], presets[dark_name]))
+            profile.update(chrome)
             profile["Name"] = name
             profile["Guid"] = guid_for(name, guids)
             profile["Dynamic Profile Parent Name"] = parent

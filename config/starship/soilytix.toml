@@ -5,7 +5,7 @@ palette = "soilytix"
 
 
 format = """
-[ S ](bg:lime fg:text bold)\
+[ S ](bg:lime fg:obsidian bold)\
 $directory\
 $git_branch\
 $git_status\
@@ -24,20 +24,20 @@ $character"""
 
 # ── Soilytix palette ────────────────────────────────────────────────
 
+# Brand tokens, plus the two darkened variants the brand defines for text on
+# a light surface: Lime and Mint themselves are chip *backgrounds* (they sit
+# at ~1.7:1 against Bone, so they are unreadable as ink).
+
 [palettes.soilytix]
-surface = "#fdfefc"
-text = "#29332e"
-title = "#3e4641"
-h2 = "#1a4f8a"
-h3 = "#0f7a65"
-mint = "#00ff87"
-lime = "#86eb22"
-border = "#8fb0a6"
-muted = "#837e75"
-risk = "#b14117"
-ink = "#767676"
-ink_accent = "#4F7A6A"
-ink_warm = "#8A6A4A"
+bone = "#F5F3EF"
+obsidian = "#29332E"
+lime = "#8EDE3D"
+lime_ink = "#4A7A0F"
+mint = "#1AB172"
+mint_ink = "#0B714E"
+warn = "#EE7931"
+risk = "#B4501A"
+muted = "#77817A"
 
 # ── Prompt layout ───────────────────────────────────────────────────
 
@@ -48,27 +48,27 @@ symbol = " "
 # ── Prompt character ────────────────────────────────────────────────
 
 [character]
-success_symbol = "[❯](bold ink_accent)"
+success_symbol = "[❯](bold mint_ink)"
 error_symbol = "[❯](bold risk)"
-vimcmd_symbol = "[❮](bold lime)"
+vimcmd_symbol = "[❮](bold lime_ink)"
 
 # ── Directory ───────────────────────────────────────────────────────
 
 [directory]
-style = "fg:lime bold"
+style = "fg:lime_ink bold"
 format = "[ $path ]($style)"
 read_only = "󰌾"
 read_only_style = "fg:risk"
 truncation_length = 3
 truncate_to_repo = true
-repo_root_style = "bg:lime fg:text"
-before_repo_root_style = "fg:surface"
+repo_root_style = "bg:lime fg:obsidian bold"
+before_repo_root_style = "fg:muted"
 
 # ── Git ─────────────────────────────────────────────────────────────
 
 [git_branch]
 symbol = " "
-style = "fg:ink"
+style = "fg:muted"
 format = "[ $symbol$branch ]($style)"
 
 [git_status]
@@ -82,37 +82,37 @@ tag_symbol = "  "
 
 [pixi]
 symbol = "󰏗 "
-style = "fg:lime"
+style = "fg:lime_ink"
 
 [direnv]
 symbol = " "
-style = "fg:border"
+style = "fg:muted"
 
 [nix_shell]
 symbol = " "
-style = "fg:border"
+style = "fg:muted"
 
 # ── Cloud / Containers ──────────────────────────────────────────────
 
 [docker_context]
 symbol = " "
-style = "fg:h3"
+style = "fg:mint_ink"
 
 [kubernetes]
 symbol = "󱃾 "
-style = "fg:h3"
+style = "fg:mint_ink"
 
 [aws]
 symbol = " "
-style = "fg:h2"
+style = "fg:mint_ink"
 
 [gcloud]
 symbol = "󱇶 "
-style = "fg:h2"
+style = "fg:mint_ink"
 
 [azure]
 symbol = " "
-style = "fg:h2"
+style = "fg:mint_ink"
 
 # ── Timing ──────────────────────────────────────────────────────────
 
