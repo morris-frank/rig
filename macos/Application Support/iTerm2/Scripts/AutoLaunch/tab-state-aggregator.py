@@ -37,11 +37,13 @@ characters. They are written as escape sequences now for that reason: a
 private-use codepoint does not survive every tool that touches this file.
 
 The tab bar draws in the system UI font, which is not the font these marks
-live in, and macOS has no supported way to swap a UI font. iTerm2 renders a
-subset of HTML in tab titles, though (HTMLTabTitles, on in the plist), so each
-mark carries its own font-family and the rest of the title stays in the UI
-font. GLYPH_FONT = "" drops the whole idea and goes back to job names, which
-is the fallback if a mark comes out a tofu box.
+live in, and macOS has no supported way to swap a UI font. Wrapping each mark
+in its own font-family was tried and does not work: iTerm2's HTMLTabTitles
+setting does not reach a title set through the API, and the tab rendered the
+span markup as text. A mark is therefore emitted as its bare codepoint and
+left to CoreText's font fallback -- MARK_STYLE = "plain". If one comes out a
+tofu box or an empty gap, MARK_STYLE = "off" goes back to job names, which
+always render.
 
 Plain shells are dropped either way: a naked zsh says nothing about what a tab
 holds, and a tab of nothing but shells says so once.
@@ -64,9 +66,11 @@ WATCHED = ("user.ccColor", "user.ccAgent", "jobName")
 # title unless the whole tab is shells.
 SHELLS = {"zsh", "bash", "fish", "sh", "dash", "tcsh", "login"}
 
-# The font the marks are drawn in -- the same Nerd Font the badge uses. Empty
-# string: no marks, job names only.
-GLYPH_FONT = "LiterationSans Nerd Font"
+# "plain": the mark as its bare codepoint, drawn by whatever font macOS falls
+# back to. "html": wrapped in a font-family -- kept only because it is the
+# obvious next idea and it does NOT work (see above). "off": job names only.
+MARK_STYLE = "plain"
+MARK_FONT = "LiterationSans Nerd Font"  # the same Nerd Font the badge uses
 
 # Only marks that are certain live here. Anything else is written out as its
 # job name, which is never wrong and never a tofu box -- a guessed codepoint
@@ -142,11 +146,13 @@ async def names(tab):
 
 
 def mark(name):
-    """A known tool's glyph in its own font; anything else, its own name."""
-    glyph = GLYPHS.get(name.rstrip("0123456789.")) if GLYPH_FONT else None
+    """A known tool's glyph; anything else, its own name."""
+    glyph = GLYPHS.get(name.rstrip("0123456789.")) if MARK_STYLE != "off" else None
     if not glyph:
         return html.escape(name)
-    return f'<span style="font-family:\'{GLYPH_FONT}\'">{glyph}</span>'
+    if MARK_STYLE == "html":
+        return '<span style="font-family:\'' + MARK_FONT + '\'">' + glyph + '</span>'
+    return glyph
 
 
 async def apply_title(tab):
