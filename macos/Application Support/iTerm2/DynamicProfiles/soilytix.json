@@ -581,7 +581,7 @@
                 "base: compression resistance": 1,
                 "base: priority": 10,
                 "expression": "\\(user.ccWhere?)",
-                "maxwidth": Infinity,
+                "maxwidth": 1000000,
                 "minwidth": 6,
                 "shared font": "",
                 "shared text color": {
@@ -1453,7 +1453,7 @@
                 "base: compression resistance": 1,
                 "base: priority": 10,
                 "expression": "\\(user.ccWhere?)",
-                "maxwidth": Infinity,
+                "maxwidth": 1000000,
                 "minwidth": 6,
                 "shared font": "",
                 "shared text color": {

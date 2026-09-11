@@ -92,6 +92,22 @@ PALETTE_KEYS = {f"Ansi {i} Color" for i in range(16)} | {
 }
 
 
+def finite(value):
+    """Replace infinite floats, which json.dumps writes as bare Infinity.
+
+    The status bar layout carries "maxwidth": inf for uncapped components.
+    Python round-trips that happily; iTerm2's JSON parser rejects the whole
+    file. A large finite width is indistinguishable in practice.
+    """
+    if isinstance(value, dict):
+        return {k: finite(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [finite(v) for v in value]
+    if isinstance(value, float) and value == float("inf"):
+        return 1_000_000
+    return value
+
+
 def guid_for(name: str, known: dict[str, str]) -> str:
     return known.get(name) or str(uuid.uuid5(NS, f"iterm-profile:{name}")).upper()
 
@@ -123,9 +139,9 @@ def main() -> int:
     plist = plistlib.loads(PLIST.read_bytes())
     presets = plist["Custom Color Presets"]
     chrome = dict(CHROME)
-    chrome["Status Bar Layout"] = next(
+    chrome["Status Bar Layout"] = finite(next(
         b["Status Bar Layout"] for b in plist["New Bookmarks"]
-        if b.get("Name") == STATUS_BAR_SOURCE)
+        if b.get("Name") == STATUS_BAR_SOURCE))
     missing = {p for l, d, _ in IDENTITIES.values() for p in (l, d)} - set(presets)
     if missing:
         sys.exit(f"missing colour presets in {PLIST.name}: {sorted(missing)}")
@@ -161,7 +177,7 @@ def main() -> int:
             profile["Has Hotkey"] = False
             profiles.append(dict(sorted(profile.items())))
 
-        path.write_text(json.dumps({"Profiles": profiles}, indent=2) + "\n")
+        path.write_text(json.dumps({"Profiles": profiles}, indent=2, allow_nan=False) + "\n")
         print(f"{path.name}: " + ", ".join(f'{p["Name"]!r} -> {p["Dynamic Profile Parent Name"]!r}'
                                           for p in profiles))
     return 0
