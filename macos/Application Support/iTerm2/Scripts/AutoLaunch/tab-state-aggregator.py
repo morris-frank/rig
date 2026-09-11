@@ -23,10 +23,18 @@ directly without needing a live pty to write escape codes into.
 It owns the tab TITLE for the same reason. A tab's default title is just the
 focused session's, which in a window where every tab is a stack of split panes
 says nothing about what the tab holds -- and carried the cell dimensions along
-with it. Instead the title is a row of one Nerd Font glyph per pane, run-length
-counted ("3 <claude> <python>"), so a tab is legible from the strip alone.
-Profile-side, "Title Components" is set to session-name-only (see
-`iterm-profiles`); this override is what is actually drawn.
+with it. Instead the title names what is running in the tab, one word per pane
+with adjacent duplicates counted ("4 claude"). Profile-side, "Title Components"
+is set to session-name-only (see `iterm-profiles`); this override is what is
+actually drawn.
+
+The words used to be Nerd Font glyphs, which was a bet on the tab bar falling
+back to an installed Nerd Font for a private-use codepoint. It does not: they
+came out empty, leaving a title of whatever was left over -- unknown jobs
+truncated to four characters -- so five panes read "2 rosa pyth". A job name
+is already short and is the thing being looked for, so it is written out now.
+Plain shells are dropped on the way: a naked zsh says nothing about what a tab
+holds, and a tab of nothing but shells says so once.
 """
 
 import asyncio
@@ -40,21 +48,11 @@ PRIORITY = {"attn": 2, "busy": 1}  # anything else (idle, or no ccState at all) 
 # itself) falling back to jobName (everything else).
 WATCHED = ("user.ccColor", "user.ccAgent", "jobName")
 
-# Nerd Font private-use marks, written literally -- the tab bar draws in the
-# system UI font and macOS falls back to an installed Nerd Font for these.
-GLYPHS = {
-    "claude": "", "codex": "",
-    "python": "", "python3": "", "ipython": "", "uv": "", "pytest": "",
-    "node": "", "npm": "", "pnpm": "", "bun": "", "deno": "", "tsx": "",
-    "git": "", "gh": "", "lazygit": "",
-    "nvim": "", "vim": "",
-    "ssh": "", "mosh": "",
-    "docker": "", "kubectl": "󱃾",
-    "zsh": "", "bash": "", "fish": "", "sh": "", "login": "",
-    "make": "", "mise": "", "cargo": "", "go": "", "psql": "",
-    "tmux": "",
-}
-MAX_MARKS = 8  # past this the row is noise; the count stands in for the rest
+# A pane sitting at a shell prompt is the absence of information: it is where
+# you would start something, not something the tab holds. Dropped from the
+# title unless the whole tab is shells.
+SHELLS = {"zsh", "bash", "fish", "sh", "dash", "tcsh", "login"}
+MAX_GROUPS = 5  # past this the title is noise; the ellipsis stands in
 
 
 def to_color(hexstr):
@@ -97,8 +95,8 @@ async def apply_to_tab(tab, color_hex):
             continue
 
 
-async def marks(tab):
-    """One mark per pane, in pane order."""
+async def names(tab):
+    """What is running in each pane, in pane order."""
     out = []
     for session in tab.sessions:
         try:
@@ -108,27 +106,31 @@ async def marks(tab):
         except Exception:
             continue
         name = name.strip().lstrip("-")  # a login shell reports as "-zsh"
-        if not name:
-            continue
-        out.append(GLYPHS.get(name, name[:4]))
+        if name:
+            out.append(name)
     return out
 
 
 async def apply_title(tab):
-    marks_ = await marks(tab)
-    if not marks_:
+    panes = await names(tab)
+    work = [n for n in panes if n not in SHELLS]
+    if not work:
+        # Nothing but shells: the tab is a shell tab and says so once, without
+        # a count -- "3 zsh" is three of the same nothing.
+        work = sorted(set(panes))
+    if not work:
         return
-    # Run-length count adjacent identical marks: four claude panes is "4 <c>",
-    # not the same glyph four times.
+    # Run-length count adjacent identical names: four claude panes is
+    # "4 claude", not the word four times.
     groups = []
-    for mark in marks_:
-        if groups and groups[-1][0] == mark:
+    for name in work:
+        if groups and groups[-1][0] == name:
             groups[-1][1] += 1
         else:
-            groups.append([mark, 1])
-    if len(groups) > MAX_MARKS:
-        groups = groups[:MAX_MARKS] + [["…", 1]]
-    title = "  ".join(m if n == 1 else f"{n} {m}" for m, n in groups)
+            groups.append([name, 1])
+    if len(groups) > MAX_GROUPS:
+        groups = groups[:MAX_GROUPS] + [["…", 1]]
+    title = " · ".join(m if n == 1 else f"{n} {m}" for m, n in groups)
     try:
         await tab.async_set_title(title)
     except Exception:

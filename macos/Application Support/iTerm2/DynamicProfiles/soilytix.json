@@ -561,6 +561,7 @@
       "Show Mark Indicators": false,
       "Show Offscreen Command line": false,
       "Show Offscreen Command line for Current Command": false,
+      "Show Status Bar": true,
       "Status Bar Layout": {
         "advanced configuration": {
           "algorithm": 0,
@@ -1601,6 +1602,7 @@
       "Show Mark Indicators": false,
       "Show Offscreen Command line": false,
       "Show Offscreen Command line for Current Command": false,
+      "Show Status Bar": true,
       "Status Bar Layout": {
         "advanced configuration": {
           "algorithm": 0,

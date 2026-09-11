@@ -77,6 +77,11 @@ CHROME = {
     "Use Cursor Guide": False,
     "Use Cursor Guide (Dark)": False,
     "Use Cursor Guide (Light)": False,
+    # Every profile shows the bar, plain shells included. With one bar per
+    # window (see SeparateStatusBarsPerPane) a profile that does not show one
+    # blanks the window's bar whenever it takes focus, so the bar would come
+    # and go as you move between panes. Soilytix had drifted to off.
+    "Show Status Bar": True,
     # Session name only. The parents (and the old generated Claude profile)
     # also carried bit 1024 -- the "115X61" cell count -- which is noise in a
     # tab strip where every tab is a split-pane agent session anyway. What a
@@ -100,6 +105,13 @@ PLIST_GLOBALS = {
     # every command block. It is meant to follow the selected command; in a
     # full-screen TUI it ends up drawn over several blocks at once, so it is off.
     "ShowButtonsForSelectedCommand": False,
+    # One status bar per window, not per pane. A per-pane bar is drawn in a
+    # per-pane title bar, and iTerm2 gives every pane in the window one the
+    # moment a single pane needs it -- so starting an agent beside a shell grew
+    # a strip on the shell too, reading "-zsh": the one thing about that pane
+    # that was never in question. Off, a shell pane stays naked and the window
+    # carries one bar for whatever has focus.
+    "SeparateStatusBarsPerPane": False,
     # Quiet the rules between panes: the Minimal theme's divider at its
     # faintest, one point wide.
     "minimalSplitPaneDividerProminence": 0.05,
@@ -356,6 +368,12 @@ def main() -> int:
         "Background Color (Dark)": plain_dark,
         "Use Separate Colors for Light and Dark Mode": True,
         "Icon": 0,
+        # The parents carry the bar too, for the reason in CHROME: one bar per
+        # window means the profile with focus decides whether there is a bar at
+        # all. A plain shell fills only the location chip -- the agent slots
+        # stay empty and the layout drops them.
+        "Show Status Bar": True,
+        "Status Bar Layout": chrome["Status Bar Layout"],
     }
 
     for stem, (light_name, dark_name, extra) in IDENTITIES.items():
