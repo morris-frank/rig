@@ -117,10 +117,10 @@ MINT = "#1AB172"
 SLATE = "#4A534D"
 
 # Mid-tones, each ~3.3-3.9:1 against both the light and the dark ground.
-INK_GREEN = "#5C9A26"   # lime family
-INK_MINT = "#0F9A62"    # mint family -- "healthy"
-INK_WARN = "#D96A22"    # warn family -- "getting full"
-INK_RISK = "#E05138"    # "nearly out"
+INK_GREEN = "#5C9A26"  # lime family
+INK_MINT = "#0F9A62"  # mint family -- "healthy"
+INK_WARN = "#D96A22"  # warn family -- "getting full"
+INK_RISK = "#E05138"  # "nearly out"
 INK_MUTED = "#8A857C"
 
 # Location chip: (user var, background, ink). The hooks set exactly one.
@@ -149,21 +149,23 @@ ADVANCED = {
     "draw separator between status bar and terminal": False,
     "font": UI_FONT,
     "remove empty components": True,
-    "separator color 2": {"Alpha Component": 0.04, "Color Space": "sRGB",
-                          "Red Component": 0.55, "Green Component": 0.55,
-                          "Blue Component": 0.55},
+    "separator color 2": {
+        "Alpha Component": 0.01,
+        "Color Space": "sRGB",
+        "Red Component": 0.55,
+        "Green Component": 0.55,
+        "Blue Component": 0.55,
+    },
 }
 
 
 def rgb(hexstr: str, alpha: float = 1.0) -> dict:
     h = hexstr.lstrip("#")
-    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
-    return {"Alpha Component": alpha, "Color Space": "sRGB",
-            "Red Component": r, "Green Component": g, "Blue Component": b}
+    r, g, b = (int(h[i : i + 2], 16) / 255 for i in (0, 2, 4))
+    return {"Alpha Component": alpha, "Color Space": "sRGB", "Red Component": r, "Green Component": g, "Blue Component": b}
 
 
-def swifty(expression, priority, ink, *, background=None, font=None,
-           maxwidth=None, minwidth=0, resist=False) -> dict:
+def swifty(expression, priority, ink, *, background=None, font=None, maxwidth=None, minwidth=0, resist=False) -> dict:
     knobs = {
         "base: priority": priority,
         "expression": expression,
@@ -178,34 +180,32 @@ def swifty(expression, priority, ink, *, background=None, font=None,
         knobs["maxwidth"] = maxwidth
     if resist:
         knobs["base: compression resistance"] = 1
-    return {"class": "iTermStatusBarSwiftyStringComponent",
-            "configuration": {
-                "knobs": knobs,
-                "layout advanced configuration dictionary value": ADVANCED}}
+    return {
+        "class": "iTermStatusBarSwiftyStringComponent",
+        "configuration": {"knobs": knobs, "layout advanced configuration dictionary value": ADVANCED},
+    }
 
 
 def status_bar() -> dict:
-    components = [
-        swifty(f"\\(user.{var}?)", 10, ink, background=bg,
-               minwidth=6, resist=True)
-        for var, bg, ink in WHERE_CHIPS
-    ]
+    components = [swifty(f"\\(user.{var}?)", 10, ink, background=bg, minwidth=6, resist=True) for var, bg, ink in WHERE_CHIPS]
     components.append(swifty("\\(user.ccMode?)", 9, INK_WARN))
     components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=260))
-    components.append({
-        "class": "iTermStatusBarSpringComponent",
-        "configuration": {
-            "knobs": {"base: priority": 1, "minwidth": 8,
-                      "shared text color": rgb(INK_MUTED)},
-            "layout advanced configuration dictionary value": ADVANCED}})
+    components.append(
+        {
+            "class": "iTermStatusBarSpringComponent",
+            "configuration": {
+                "knobs": {"base: priority": 1, "minwidth": 8, "shared text color": rgb(INK_MUTED)},
+                "layout advanced configuration dictionary value": ADVANCED,
+            },
+        }
+    )
     for stem, priority in GAUGES:
         for level, ink in GAUGE_INKS.items():
-            components.append(
-                swifty(f"\\(user.{stem}{level}?)", priority, ink,
-                       font=GAUGE_FONT))
+            components.append(swifty(f"\\(user.{stem}{level}?)", priority, ink, font=GAUGE_FONT))
     components.append(swifty("\\(user.ccCost?)", 4, INK_MUTED))
     components.append(swifty("\\(user.ccModel?)", 2, INK_GREEN, maxwidth=200))
     return {"advanced configuration": ADVANCED, "components": components}
+
 
 # The terminal-palette keys this script owns. A "Custom Color Preset" is
 # nominally just these, but iTerm2's own preset export has been seen to carry
@@ -215,9 +215,17 @@ def status_bar() -> dict:
 # off this explicit set instead of "whatever the preset dict happens to
 # contain" is what keeps that contamination out.
 PALETTE_KEYS = {f"Ansi {i} Color" for i in range(16)} | {
-    "Background Color", "Bold Color", "Cursor Color", "Cursor Guide Color",
-    "Cursor Text Color", "Foreground Color", "Link Color",
-    "Selected Text Color", "Selection Color", "Tab Color", "Underline Color",
+    "Background Color",
+    "Bold Color",
+    "Cursor Color",
+    "Cursor Guide Color",
+    "Cursor Text Color",
+    "Foreground Color",
+    "Link Color",
+    "Selected Text Color",
+    "Selection Color",
+    "Tab Color",
+    "Underline Color",
 }
 
 
@@ -260,13 +268,11 @@ def patch_plist_globals(plist: dict) -> None:
     # Matched on the executable path out of ps: the process's comm is the full
     # path inside the bundle, so `pgrep -x iTerm2` never matches it, and pgrep
     # -f is not always allowed to see other users' argv.
-    running = subprocess.run(["ps", "-A", "-o", "comm="],
-                             capture_output=True, text=True).stdout
+    running = subprocess.run(["ps", "-A", "-o", "comm="], capture_output=True, text=True).stdout
     if "/iTerm.app/Contents/MacOS/iTerm2" in running:
         pending = {k: v for k, v in PLIST_GLOBALS.items() if plist.get(k) != v}
         if pending:
-            print(f"iTerm2 is running -- {', '.join(sorted(pending))} not written; "
-                  "quit iTerm2 and re-run")
+            print(f"iTerm2 is running -- {', '.join(sorted(pending))} not written; " "quit iTerm2 and re-run")
         return
     if all(plist.get(k) == v for k, v in PLIST_GLOBALS.items()):
         return
@@ -299,8 +305,7 @@ def main() -> int:
             ({k: v for k, v in p.items() if k not in owned_keys} for p in old),
             dict(extra),
         )
-        for drop in ("Name", "Guid", "Dynamic Profile Parent Name",
-                     "Use Separate Colors for Light and Dark Mode"):
+        for drop in ("Name", "Guid", "Dynamic Profile Parent Name", "Use Separate Colors for Light and Dark Mode"):
             base.pop(drop, None)
 
         profiles = []
@@ -316,8 +321,7 @@ def main() -> int:
             profiles.append(dict(sorted(profile.items())))
 
         path.write_text(json.dumps({"Profiles": profiles}, indent=2, allow_nan=False) + "\n")
-        print(f"{path.name}: " + ", ".join(f'{p["Name"]!r} -> {p["Dynamic Profile Parent Name"]!r}'
-                                          for p in profiles))
+        print(f"{path.name}: " + ", ".join(f'{p["Name"]!r} -> {p["Dynamic Profile Parent Name"]!r}' for p in profiles))
 
     patch_plist_globals(plist)
     return 0

@@ -66,6 +66,8 @@
 	<false/>
 	<key>CheckTestRelease</key>
 	<true/>
+	<key>ClickToSelectCommand</key>
+	<false/>
 	<key>CodeReviewSavedPrompts</key>
 	<data>
 	W3sidGV4dCI6IlJldmlldyB0aGUgcGVuZGluZyBjaGFuZ2VzIGluIHRoaXMgcmVwby4g
@@ -101,6 +103,8 @@
 	<real>206.17578125</real>
 	<key>ConvertDosNewlines</key>
 	<true/>
+	<key>CopyLastNewline</key>
+	<false/>
 	<key>CopySelection</key>
 	<false/>
 	<key>Custom Color Presets</key>
@@ -11453,7 +11457,7 @@
 					<key>separator color 2</key>
 					<dict>
 						<key>Alpha Component</key>
-						<real>0.040000000000000001</real>
+						<real>0.01</real>
 						<key>Blue Component</key>
 						<real>0.55000000000000004</real>
 						<key>Color Space</key>
@@ -11523,7 +11527,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11593,7 +11597,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11663,7 +11667,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11718,7 +11722,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11775,7 +11779,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11828,7 +11832,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11885,7 +11889,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11942,7 +11946,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -11999,7 +12003,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -12056,7 +12060,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -12113,7 +12117,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -12170,7 +12174,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -12225,7 +12229,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -12282,7 +12286,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -13641,7 +13645,7 @@
 					<key>separator color 2</key>
 					<dict>
 						<key>Alpha Component</key>
-						<real>0.040000000000000001</real>
+						<real>0.01</real>
 						<key>Blue Component</key>
 						<real>0.55000000000000004</real>
 						<key>Color Space</key>
@@ -13711,7 +13715,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -13781,7 +13785,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -13851,7 +13855,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -13906,7 +13910,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -13963,7 +13967,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14016,7 +14020,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14073,7 +14077,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14130,7 +14134,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14187,7 +14191,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14244,7 +14248,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14301,7 +14305,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14358,7 +14362,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14413,7 +14417,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -14470,7 +14474,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -15857,7 +15861,7 @@
 					<key>separator color 2</key>
 					<dict>
 						<key>Alpha Component</key>
-						<real>0.040000000000000001</real>
+						<real>0.01</real>
 						<key>Blue Component</key>
 						<real>0.55000000000000004</real>
 						<key>Color Space</key>
@@ -15927,7 +15931,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -15997,7 +16001,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16067,7 +16071,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16122,7 +16126,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16179,7 +16183,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16232,7 +16236,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16289,7 +16293,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16346,7 +16350,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16403,7 +16407,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16460,7 +16464,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16517,7 +16521,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16574,7 +16578,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16629,7 +16633,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -16686,7 +16690,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18043,7 +18047,7 @@
 					<key>separator color 2</key>
 					<dict>
 						<key>Alpha Component</key>
-						<real>0.040000000000000001</real>
+						<real>0.01</real>
 						<key>Blue Component</key>
 						<real>0.55000000000000004</real>
 						<key>Color Space</key>
@@ -18113,7 +18117,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18183,7 +18187,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18253,7 +18257,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18308,7 +18312,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18365,7 +18369,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18418,7 +18422,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18475,7 +18479,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18532,7 +18536,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18589,7 +18593,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18646,7 +18650,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18703,7 +18707,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18760,7 +18764,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18815,7 +18819,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -18872,7 +18876,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20259,7 +20263,7 @@
 					<key>separator color 2</key>
 					<dict>
 						<key>Alpha Component</key>
-						<real>0.040000000000000001</real>
+						<real>0.01</real>
 						<key>Blue Component</key>
 						<real>0.55000000000000004</real>
 						<key>Color Space</key>
@@ -20329,7 +20333,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20399,7 +20403,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20469,7 +20473,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20524,7 +20528,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20581,7 +20585,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20634,7 +20638,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20691,7 +20695,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20748,7 +20752,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20805,7 +20809,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20862,7 +20866,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20919,7 +20923,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -20976,7 +20980,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -21031,7 +21035,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -21088,7 +21092,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22445,7 +22449,7 @@
 					<key>separator color 2</key>
 					<dict>
 						<key>Alpha Component</key>
-						<real>0.040000000000000001</real>
+						<real>0.01</real>
 						<key>Blue Component</key>
 						<real>0.55000000000000004</real>
 						<key>Color Space</key>
@@ -22515,7 +22519,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22585,7 +22589,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22655,7 +22659,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22710,7 +22714,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22767,7 +22771,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22820,7 +22824,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22877,7 +22881,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22934,7 +22938,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -22991,7 +22995,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -23048,7 +23052,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -23105,7 +23109,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -23162,7 +23166,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -23217,7 +23221,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -23274,7 +23278,7 @@
 								<key>separator color 2</key>
 								<dict>
 									<key>Alpha Component</key>
-									<real>0.040000000000000001</real>
+									<real>0.01</real>
 									<key>Blue Component</key>
 									<real>0.55000000000000004</real>
 									<key>Color Space</key>
@@ -23441,7 +23445,7 @@
 	<key>SeparateStatusBarsPerPane</key>
 	<true/>
 	<key>ShowButtonsForSelectedCommand</key>
-	<true/>
+	<false/>
 	<key>ShowFullScreenTabBar</key>
 	<true/>
 	<key>ShowHintsInSplitPaneMenuItems</key>

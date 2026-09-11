@@ -568,7 +568,7 @@
           "font": ".AppleSystemUIFont 12",
           "remove empty components": true,
           "separator color 2": {
-            "Alpha Component": 0.04,
+            "Alpha Component": 0.01,
             "Color Space": "sRGB",
             "Red Component": 0.55,
             "Green Component": 0.55,
@@ -606,7 +606,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -645,7 +645,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -684,7 +684,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -715,7 +715,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -747,7 +747,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -777,7 +777,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -809,7 +809,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -841,7 +841,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -873,7 +873,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -905,7 +905,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -937,7 +937,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -969,7 +969,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1000,7 +1000,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1032,7 +1032,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1625,7 +1625,7 @@
           "font": ".AppleSystemUIFont 12",
           "remove empty components": true,
           "separator color 2": {
-            "Alpha Component": 0.04,
+            "Alpha Component": 0.01,
             "Color Space": "sRGB",
             "Red Component": 0.55,
             "Green Component": 0.55,
@@ -1663,7 +1663,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1702,7 +1702,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1741,7 +1741,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1772,7 +1772,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1804,7 +1804,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1834,7 +1834,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1866,7 +1866,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1898,7 +1898,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1930,7 +1930,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1962,7 +1962,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -1994,7 +1994,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -2026,7 +2026,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -2057,7 +2057,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
@@ -2089,7 +2089,7 @@
                 "font": ".AppleSystemUIFont 12",
                 "remove empty components": true,
                 "separator color 2": {
-                  "Alpha Component": 0.04,
+                  "Alpha Component": 0.01,
                   "Color Space": "sRGB",
                   "Red Component": 0.55,
                   "Green Component": 0.55,
