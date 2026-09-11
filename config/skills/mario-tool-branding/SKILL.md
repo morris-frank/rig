@@ -110,6 +110,16 @@ nearest-neighbour-scaled mark.
 For a transparent character/mark, also create `icon-<slug>.svg` without the tile
 and a 512 px transparent PNG preview.
 
+### Terminal banner sprite — for CLI tools
+
+When the branded tool is a CLI, also derive a compact banner sprite from the
+same dominant silhouette. Use exactly 12 columns by 7 rows so a half-block
+renderer can preserve square source pixels in four terminal lines. The only
+bytes are `h` (highlight), `m` (mid tone), `s` (shadow), and `.` (empty); these
+name tones rather than fixed colours. Save seven quoted, comma-terminated rows
+that can be pasted directly into a Go string array, and preview the result with
+the target CLI's real renderer when one exists.
+
 ## 5. Name and save every deliverable
 
 Canonical save location:
@@ -125,6 +135,7 @@ icon-<slug>-on-obsidian-1024.png
 icon-<slug>-on-obsidian-512.png
 icon-<slug>-on-obsidian-128.png
 icon-<slug>-on-obsidian.svg          # only when a vector source exists
+icon-<slug>-banner.txt               # CLI tools only; 12x7 tone grid
 ```
 
 Generate 1024 px by default. Add 512 and 128 px when the user requests an app
@@ -144,8 +155,9 @@ xmllint --noout FILE.svg   # SVG only
 
 The 1024 raster must be 1024×1024, report `opaque=False`, and have a transparent
 corner. Confirm the subject is centered, recognizable, distinct from sibling
-icons, and matches the requested tool. Regenerate rather than delivering a
-scope-mismatched image.
+icons, and matches the requested tool. For a banner sprite, confirm there are
+seven rows, every decoded row is 12 bytes, and every pixel is one of `.hms`.
+Regenerate rather than delivering a scope-mismatched image.
 
 Report the chosen name, its one-sentence rationale, and clickable absolute paths
 to final assets. Show the primary image inline. Keep the reply concise.
