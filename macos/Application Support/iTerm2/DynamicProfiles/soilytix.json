@@ -340,24 +340,24 @@
       "Archive On Closure": true,
       "Background Color": {
         "Alpha Component": 1.0,
-        "Blue Component": 0.9372549019607843,
+        "Blue Component": 0.9638153846153846,
         "Color Space": "sRGB",
-        "Green Component": 0.9529411764705882,
-        "Red Component": 0.9607843137254902
+        "Green Component": 0.9728615384615384,
+        "Red Component": 0.9773846153846154
       },
       "Background Color (Dark)": {
         "Alpha Component": 1.0,
-        "Blue Component": 0.1804,
+        "Blue Component": 0.1451,
         "Color Space": "sRGB",
-        "Green Component": 0.2,
-        "Red Component": 0.1608
+        "Green Component": 0.16086474501108647,
+        "Red Component": 0.12933525498891354
       },
       "Background Color (Light)": {
         "Alpha Component": 1.0,
-        "Blue Component": 0.9372549019607843,
+        "Blue Component": 0.9638153846153846,
         "Color Space": "sRGB",
-        "Green Component": 0.9529411764705882,
-        "Red Component": 0.9607843137254902
+        "Green Component": 0.9728615384615384,
+        "Red Component": 0.9773846153846154
       },
       "Badge Color": {
         "Red Component": 0.043137254901960784,
@@ -1380,24 +1380,24 @@
       "Archive On Closure": true,
       "Background Color": {
         "Alpha Component": 1.0,
-        "Blue Component": 0.9372549019607843,
+        "Blue Component": 0.9638153846153846,
         "Color Space": "sRGB",
-        "Green Component": 0.9529411764705882,
-        "Red Component": 0.9607843137254902
+        "Green Component": 0.9728615384615384,
+        "Red Component": 0.9773846153846154
       },
       "Background Color (Dark)": {
         "Alpha Component": 1.0,
-        "Blue Component": 0.1804,
+        "Blue Component": 0.1451,
         "Color Space": "sRGB",
-        "Green Component": 0.2,
-        "Red Component": 0.1608
+        "Green Component": 0.16086474501108647,
+        "Red Component": 0.12933525498891354
       },
       "Background Color (Light)": {
         "Alpha Component": 1.0,
-        "Blue Component": 0.9372549019607843,
+        "Blue Component": 0.9638153846153846,
         "Color Space": "sRGB",
-        "Green Component": 0.9529411764705882,
-        "Red Component": 0.9607843137254902
+        "Green Component": 0.9728615384615384,
+        "Red Component": 0.9773846153846154
       },
       "Badge Color": {
         "Red Component": 0.043137254901960784,

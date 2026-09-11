@@ -4,7 +4,7 @@ add_newline = true
 palette = "morris-frank"
 
 format = """
-[ MF ](bg:terracotta fg:ink bold)\
+[ MF ](bg:terracotta fg:charcoal bold)\
 $directory\
 $git_branch\
 $git_status\
@@ -21,7 +21,14 @@ $cmd_duration\
 $line_break\
 $character"""
 
-# ── Atlas palette ───────────────────────────────────────────────────
+# ── Personal palette ────────────────────────────────────────────────
+
+# The maurice-document tokens, plus the darkened variants they need as *ink*:
+# Terracotta and Glacier are accent fills and sit near 2.5:1 on a light
+# surface, so they are unreadable as text. The _ink members clear ~3.5:1 on
+# both the light and the dark terminal ground, which is the same band
+# `iterm-profiles` and ~/.claude/statusline-command.sh draw from -- prompt,
+# status bar and Claude footer therefore carry one set of values.
 
 [palettes.morris-frank]
 alabaster = "#FAF8F5"
@@ -41,6 +48,10 @@ slate = "#4A3E36"
 ink = "#767676"
 ink_accent = "#4F7A6A"
 ink_warm = "#8A6A4A"
+terracotta_ink = "#C96A52"
+glacier_ink = "#5E8C7A"
+muted = "#8C7E72"
+risk = "#B0714A"
 
 # ── Prompt layout ───────────────────────────────────────────────────
 
@@ -58,15 +69,15 @@ vimcmd_symbol = "[❮](bold earth)"
 # ── Directory ───────────────────────────────────────────────────────
 
 [directory]
-style = "fg:terracotta bold"
+style = "fg:terracotta_ink bold"
 format = "[ $path ]($style)"
 repo_root_format = '[$before_root_path]($before_repo_root_style)[$repo_root ]($repo_root_style)[$path]($style)[$read_only]($read_only_style) '
 read_only = "󰌾"
 read_only_style = "fg:risk"
 truncation_length = 3
 truncate_to_repo = true
-repo_root_style = "bg:terracotta fg:ink"
-before_repo_root_style = "fg:surface"
+repo_root_style = "bg:terracotta fg:charcoal"
+before_repo_root_style = "fg:muted"
 
 # ── Git ─────────────────────────────────────────────────────────────
 
@@ -86,37 +97,37 @@ tag_symbol = "  "
 
 [pixi]
 symbol = "󰏗 "
-style = "fg:terracotta"
+style = "fg:terracotta_ink"
 
 [direnv]
 symbol = " "
-style = "fg:border"
+style = "fg:muted"
 
 [nix_shell]
 symbol = " "
-style = "fg:border"
+style = "fg:muted"
 
 # ── Cloud / Containers ──────────────────────────────────────────────
 
 [docker_context]
 symbol = " "
-style = "fg:h3"
+style = "fg:glacier_ink"
 
 [kubernetes]
 symbol = "󱃾 "
-style = "fg:h3"
+style = "fg:glacier_ink"
 
 [aws]
 symbol = " "
-style = "fg:h2"
+style = "fg:glacier_ink"
 
 [gcloud]
 symbol = "󱇶 "
-style = "fg:h2"
+style = "fg:glacier_ink"
 
 [azure]
 symbol = " "
-style = "fg:h2"
+style = "fg:glacier_ink"
 
 # ── Timing ──────────────────────────────────────────────────────────
 

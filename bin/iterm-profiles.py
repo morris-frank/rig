@@ -177,19 +177,21 @@ ADVANCED = {
 
 # --- background brightness -------------------------------------------------
 #
-# Identity is hue, never brightness. The agent and plain-shell backgrounds had
-# drifted to four different lightnesses, so switching profile read as the
-# lights going up or down rather than as a change of identity. Claude is the
-# anchor: every other generated identity keeps its own hue and saturation and
-# is pinned to Claude's HSL lightness, light and dark. Soilytix is exempt --
-# Bone and Obsidian are brand tokens and are used exactly.
+# Identity is hue, never brightness. The backgrounds had drifted to four
+# different lightnesses, so switching profile read as the lights going up or
+# down rather than as a change of identity. Claude is the anchor: every other
+# identity keeps its own hue and saturation and is pinned to Claude's HSL
+# lightness, light and dark. Soilytix included -- Bone and Obsidian stay the
+# brand tokens everywhere they are seen as colour (ink, chips, documents), but
+# a terminal background is a surface, and a surface that changes brightness
+# when you cd is the thing being fixed.
 #
 # A plain shell is the same background with the tint taken out: Claude's
 # lightness at zero saturation. That is not a generated profile (Default and
 # Hotkey Window are the lineage *parents*), so it is patched into the plist
 # alongside PLIST_GLOBALS, under the same quit-iTerm2 gate.
 ANCHOR = "claude"
-ANCHORED = ("codex",)
+ANCHORED = ("codex", "soilytix")
 PLAIN_PARENTS = ("Default", "Hotkey Window")
 
 
