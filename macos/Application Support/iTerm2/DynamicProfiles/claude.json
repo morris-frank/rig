@@ -262,7 +262,6 @@
         ],
         "advanced configuration" : {
           "font" : ".SFNS-Medium 12",
-          "remove empty components" : true,
           "separator color 2" : {
             "Red Component" : 0.54900000000000004,
             "Color Space" : "sRGB",
@@ -270,6 +269,7 @@
             "Alpha Component" : 0.10000000000000001,
             "Green Component" : 0.54900000000000004
           },
+          "remove empty components" : true,
           "auto-rainbow style" : 0,
           "draw separator between status bar and terminal" : true,
           "algorithm" : 0
@@ -969,7 +969,6 @@
         ],
         "advanced configuration" : {
           "font" : ".SFNS-Medium 12",
-          "remove empty components" : true,
           "separator color 2" : {
             "Red Component" : 0.54900000000000004,
             "Color Space" : "sRGB",
@@ -977,6 +976,7 @@
             "Alpha Component" : 0.10000000000000001,
             "Green Component" : 0.54900000000000004
           },
+          "remove empty components" : true,
           "auto-rainbow style" : 0,
           "draw separator between status bar and terminal" : true,
           "algorithm" : 0
