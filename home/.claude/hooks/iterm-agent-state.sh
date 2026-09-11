@@ -178,7 +178,8 @@ if [[ "$event" == "end" ]]; then
   # Profile first: it drops session overrides, which would wipe the badge.
   set_profile "$shell_profile"
   printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
-  for v in ccAgent ccModel ccMode ccName ccState ccCost ccColor \
+  for v in ccAgent ccModel ccMode ccName ccState ccColor \
+           ccCostOk ccCostWarn ccCostHigh \
            ccCtxOk ccCtxWarn ccCtxHigh ccLimitOk ccLimitWarn ccLimitHigh; do
     set_var "$v" ""
   done

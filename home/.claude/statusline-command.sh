@@ -315,6 +315,19 @@ if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
         v_cost=""
         [ -n "$cost" ] && v_cost="\$${cost_int}.${cost_frac:0:2}"
 
+        # Cost rides the same Ok/Warn/High gradient as the gauges, for the same
+        # reason: a component's colour is a fixed knob, so "how much" picks
+        # WHICH of the three carries the value. Under $2 is the resting state
+        # most sessions never leave, $2-4 is worth noticing, past $4 is worth a
+        # decision -- a /clear, a smaller model, or just knowing.
+        v_cost_ok=""; v_cost_warn=""; v_cost_high=""
+        if [ -n "$v_cost" ]; then
+            if   [ "${cost_int:-0}" -lt 2 ] 2>/dev/null; then v_cost_ok="$v_cost"
+            elif [ "${cost_int:-0}" -lt 4 ] 2>/dev/null; then v_cost_warn="$v_cost"
+            else                                              v_cost_high="$v_cost"
+            fi
+        fi
+
         # One rate-limit slot, showing whichever window is closer to its cap.
         lim5="${lim5%%.*}"; lim7="${lim7%%.*}"
         lim_pct=""; lim_label=""
@@ -326,7 +339,7 @@ if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
             fi
         fi
 
-        # Context and usage read as fill bars, not as bare numbers: six block
+        # Context and usage read as fill bars, not as bare numbers: seven block
         # cells of U+2588/U+2591 in the status bar's monospace slot. The colour
         # is the second signal, and a status bar component's colour is a fixed
         # knob -- so "how full" picks WHICH of an Ok/Warn/High triple carries
@@ -335,8 +348,8 @@ if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
         gauge() {  # gauge <label> <percent> -> "<label> ███░░░ 52%"
             local pct=$2 filled= i=0 bar=""
             [ "$pct" -gt 100 ] 2>/dev/null && pct=100
-            filled=$(( (pct * 6 + 50) / 100 ))
-            while [ "$i" -lt 6 ]; do
+            filled=$(( (pct * 7 + 50) / 100 ))
+            while [ "$i" -lt 7 ]; do
                 if [ "$i" -lt "$filled" ]; then bar="${bar}█"; else bar="${bar}░"; fi
                 i=$(( i + 1 ))
             done
@@ -381,7 +394,8 @@ if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
             if [ -n "$_att" ] && [ -w "/dev/$_att" ]; then _dev="/dev/$_att"; fi
             for kv in "ccCtxOk=$v_ctx_ok" "ccCtxWarn=$v_ctx_warn" "ccCtxHigh=$v_ctx_high" \
                       "ccLimitOk=$v_lim_ok" "ccLimitWarn=$v_lim_warn" "ccLimitHigh=$v_lim_high" \
-                      "ccCost=$v_cost" "ccModel=$model" "ccName=$session_name"; do
+                      "ccCostOk=$v_cost_ok" "ccCostWarn=$v_cost_warn" "ccCostHigh=$v_cost_high" \
+                      "ccModel=$model" "ccName=$session_name"; do
                 printf '\033]1337;SetUserVar=%s=%s\007' \
                     "${kv%%=*}" \
                     "$(printf '%s' "${kv#*=}" | base64 | tr -d '\n')" > "$_dev"

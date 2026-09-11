@@ -169,10 +169,9 @@ WHERE_FONT = ".AppleSystemUIFontBold 12"
 GAUGES = [("ccCtx", 8, INK_MINT), ("ccLimit", 6, INK_GLACIER)]
 # The bar glyphs are U+2588 block elements, so the component is pinned to a
 # monospace font -- in the proportional UI font a partly-filled bar jitters.
-# Two points over the UI font: six cells of solid block at the UI size read as
-# a thin rule, and the gauges are the one thing in the bar worth seeing from
-# across the room.
-GAUGE_FONT = "Menlo-Regular 13"
+# At the UI size: a bar is made longer by adding a cell (seven, in the
+# statusline), not by setting it larger than everything around it.
+GAUGE_FONT = "Menlo-Regular 11"
 
 UI_FONT = ".AppleSystemUIFont 12"
 
@@ -277,7 +276,11 @@ def status_bar() -> dict:
     for stem, priority, ok_ink in GAUGES:
         for level, ink in (("Ok", ok_ink), ("Warn", INK_WARN), ("High", INK_RISK)):
             components.append(swifty(f"\\(user.{stem}{level}?)", priority, ink, font=GAUGE_FONT))
-    components.append(swifty("\\(user.ccCost?)", 4, INK_MUTED))
+    # Cost takes the same Ok/Warn/High treatment as the gauges: muted while it
+    # is unremarkable, and the gradient once it is not. The statusline owns the
+    # thresholds.
+    for level, ink in (("Ok", INK_MUTED), ("Warn", INK_WARN), ("High", INK_RISK)):
+        components.append(swifty(f"\\(user.ccCost{level}?)", 4, ink))
     components.append(swifty("\\(user.ccModel?)", 2, INK_GREEN, maxwidth=200))
     return {"advanced configuration": ADVANCED, "components": components}
 

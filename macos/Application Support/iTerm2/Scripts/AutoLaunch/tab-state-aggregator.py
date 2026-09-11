@@ -28,16 +28,27 @@ with adjacent duplicates counted ("4 claude"). Profile-side, "Title Components"
 is set to session-name-only (see `iterm-profiles`); this override is what is
 actually drawn.
 
-The words used to be Nerd Font glyphs, which was a bet on the tab bar falling
-back to an installed Nerd Font for a private-use codepoint. It does not: they
-came out empty, leaving a title of whatever was left over -- unknown jobs
-truncated to four characters -- so five panes read "2 rosa pyth". A job name
-is already short and is the thing being looked for, so it is written out now.
-Plain shells are dropped on the way: a naked zsh says nothing about what a tab
+A known tool is drawn as its Nerd Font mark, anything else as its job name.
+The table of marks was silently emptied once -- every value a zero-length
+string -- which is not a thing you notice by reading it, but it made a tab of
+claude + rosalina + python + two shells read "2 rosa pyth": every known tool
+contributed nothing, and what was left were unknown jobs truncated to four
+characters. They are written as escape sequences now for that reason: a
+private-use codepoint does not survive every tool that touches this file.
+
+The tab bar draws in the system UI font, which is not the font these marks
+live in, and macOS has no supported way to swap a UI font. iTerm2 renders a
+subset of HTML in tab titles, though (HTMLTabTitles, on in the plist), so each
+mark carries its own font-family and the rest of the title stays in the UI
+font. GLYPH_FONT = "" drops the whole idea and goes back to job names, which
+is the fallback if a mark comes out a tofu box.
+
+Plain shells are dropped either way: a naked zsh says nothing about what a tab
 holds, and a tab of nothing but shells says so once.
 """
 
 import asyncio
+import html
 
 import iterm2
 
@@ -52,6 +63,25 @@ WATCHED = ("user.ccColor", "user.ccAgent", "jobName")
 # you would start something, not something the tab holds. Dropped from the
 # title unless the whole tab is shells.
 SHELLS = {"zsh", "bash", "fish", "sh", "dash", "tcsh", "login"}
+
+# The font the marks are drawn in -- the same Nerd Font the badge uses. Empty
+# string: no marks, job names only.
+GLYPH_FONT = "LiterationSans Nerd Font"
+
+# Only marks that are certain live here. Anything else is written out as its
+# job name, which is never wrong and never a tofu box -- a guessed codepoint
+# is both. A trailing version is trimmed before the lookup, so the "python3.14"
+# that a uv-installed tool reports still finds "python".
+GLYPHS = {
+    "claude": "\uec82",  # the same mark the agent hook sets as the badge
+    "codex": "\uec81",  # OpenAI
+    "python": "\ue73c",
+    "node": "\ue718",
+    "git": "\ue702",
+    "docker": "\ue7b0",
+    "vim": "\ue62b", "nvim": "\ue62b",
+    "zsh": "\uf120", "bash": "\uf120", "sh": "\uf120", "fish": "\uf120", "login": "\uf120",
+}
 MAX_GROUPS = 5  # past this the title is noise; the ellipsis stands in
 
 
@@ -111,6 +141,14 @@ async def names(tab):
     return out
 
 
+def mark(name):
+    """A known tool's glyph in its own font; anything else, its own name."""
+    glyph = GLYPHS.get(name.rstrip("0123456789.")) if GLYPH_FONT else None
+    if not glyph:
+        return html.escape(name)
+    return f'<span style="font-family:\'{GLYPH_FONT}\'">{glyph}</span>'
+
+
 async def apply_title(tab):
     panes = await names(tab)
     work = [n for n in panes if n not in SHELLS]
@@ -120,8 +158,9 @@ async def apply_title(tab):
         work = sorted(set(panes))
     if not work:
         return
-    # Run-length count adjacent identical names: four claude panes is
-    # "4 claude", not the word four times.
+    work = [mark(n) for n in work]
+    # Run-length count adjacent identical marks: four claude panes is
+    # "4 <claude>", not the same mark four times.
     groups = []
     for name in work:
         if groups and groups[-1][0] == name:
