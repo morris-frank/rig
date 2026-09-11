@@ -641,6 +641,7 @@
         "Blue Component" : 0.93725490196078431,
         "Green Component" : 0.95294117647058818
       },
+      "Archive On Closure" : true,
       "Background Color (Dark)" : {
         "Red Component" : 0.1608,
         "Color Space" : "sRGB",
