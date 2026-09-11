@@ -87,6 +87,26 @@ set_profile() { printf '\033]1337;SetProfile=%s\007' "$1" > "$dev"; }
 
 jqp() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 
+# Where you are is drawn as a filled brand chip, and a status bar component's
+# colour is a fixed knob -- so the colour has to come from WHICH component is
+# filled. There is one per bucket (Lime for soilytix, Mint for personal, slate
+# for anywhere else) and exactly one is ever non-empty; the layout drops the
+# other two. The padding is what makes it read as a chip. Mirrors the same
+# buckets in ~/.config/shell/iterm-location.zsh, so a plain shell and an agent
+# read identically.
+set_where() {
+  local where=$scope chip b
+  [[ -n "$repo" ]] && where="$scope/$repo"
+  case "$scope" in
+    soilytix)     chip=Soilytix ;;
+    morris-frank) chip=Mine ;;
+    *)            chip=Other ;;
+  esac
+  for b in Soilytix Mine Other; do
+    if [[ "$b" == "$chip" ]]; then set_var "ccWhere$b" " $where "; else set_var "ccWhere$b" ""; fi
+  done
+}
+
 dir=${CLAUDE_PROJECT_DIR:-$(jqp '.cwd')}
 dir=${dir:-$PWD}
 
@@ -125,11 +145,13 @@ if [[ "$event" == "end" ]]; then
   set_profile "$shell_profile"
   set_tab default
   printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
-  for v in ccAgent ccScope ccRepo ccWhereSoilytix ccWhereMine ccWhereOther \
-           ccModel ccMode ccName ccState ccCost ccColor \
+  for v in ccAgent ccModel ccMode ccName ccState ccCost ccColor \
            ccCtxOk ccCtxWarn ccCtxHigh ccLimitOk ccLimitWarn ccLimitHigh; do
     set_var "$v" ""
   done
+  # The location chip is handed over, not cleared: nothing runs chpwd when the
+  # agent exits, so clearing it would leave the bar blank until the next cd.
+  set_where
   exit 0
 fi
 
@@ -172,22 +194,7 @@ if [[ "$event" == "start" || "$event" == "busy" ]]; then
   # components -- an expression like "\(user.ccScope?)/\(user.ccRepo?)" would
   # render a bare "soilytix/" at a scope root, and the component would never be
   # empty enough to drop.
-  #
-  # Where you are is drawn as a filled brand chip, and a status bar component's
-  # colour is a fixed knob -- so the colour has to come from WHICH component is
-  # filled. There is one per bucket (Lime for soilytix, Mint for personal,
-  # slate for anywhere else) and exactly one is ever non-empty; the layout
-  # drops the other two. The padding is what makes it read as a chip.
-  where=$scope
-  [[ -n "$repo" ]] && where="$scope/$repo"
-  case "$scope" in
-    soilytix)     chip=Soilytix ;;
-    morris-frank) chip=Mine ;;
-    *)            chip=Other ;;
-  esac
-  for b in Soilytix Mine Other; do
-    if [[ "$b" == "$chip" ]]; then set_var "ccWhere$b" " $where "; else set_var "ccWhere$b" ""; fi
-  done
+  set_where
   case "$mode" in
     plan)              set_var ccMode "plan" ;;
     acceptEdits)       set_var ccMode "accept edits" ;;
