@@ -128,16 +128,40 @@ jqp() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 # non-empty; the layout drops the other two. Mirrors the same buckets in
 # ~/.config/shell/iterm-location.zsh, so a plain shell and an agent read
 # identically.
+#
+# The name is the middle of one path, not a chip beside it: ccPathHead carries
+# the ancestors above the scope, abbreviated to a character each the way
+# iTerm2's own working-directory component does it, and ccPathTail the
+# remainder inside the repo -- both muted, so the bar reads one item,
+# "~/c/soilytix/mario/src", with colour only on the part that names the work.
+abbrev() {
+  local out="" s IFS=/
+  for s in $1; do
+    [[ -z "$s" ]] && continue
+    case "$s" in .?*) out="$out${s:0:2}/" ;; *) out="$out${s:0:1}/" ;; esac
+  done
+  [[ "$1" == /* ]] && out="/$out"
+  printf '%s' "$out"
+}
+
 set_where() {
-  local where=$scope chip b
+  local where=$scope chip b anc sub
   [[ -n "$repo" ]] && where="$scope/$repo"
+  anc=${dir%%/$where*}
+  sub=${dir#$anc/$where}
+  case "$anc" in "$HOME"*) anc="~${anc#$HOME}" ;; esac
   case "$scope" in
     soilytix)     chip=Soilytix ;;
     morris-frank) chip=Mine ;;
     *)            chip=Other ;;
   esac
+  # Head and tail carry the bar's own padding, since they are always set -- the
+  # tail is a bare space at a repo root rather than empty, which the layout
+  # would drop along with the trailing margin.
+  set_var ccPathHead " $(abbrev "$anc")"
+  set_var ccPathTail "$sub "
   for b in Soilytix Mine Other; do
-    if [[ "$b" == "$chip" ]]; then set_var "ccWhere$b" " $where "; else set_var "ccWhere$b" ""; fi
+    if [[ "$b" == "$chip" ]]; then set_var "ccWhere$b" "$where"; else set_var "ccWhere$b" ""; fi
   done
 }
 
@@ -183,7 +207,7 @@ if [[ "$event" == "end" ]]; then
            ccCtxOk ccCtxWarn ccCtxHigh ccLimitOk ccLimitWarn ccLimitHigh; do
     set_var "$v" ""
   done
-  # The location chip is handed over, not cleared: nothing runs chpwd when the
+  # The location is handed over, not cleared: nothing runs chpwd when the
   # agent exits, so clearing it would leave the bar blank until the next cd.
   set_where
   exit 0

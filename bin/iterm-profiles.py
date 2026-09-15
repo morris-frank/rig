@@ -153,6 +153,14 @@ INK_MUTED = "#8A857C"
 # personal work is the terracotta accent from the maurice-document tokens, and
 # anywhere else is unbranded muted. Mint was simply wrong here; it said
 # "Soilytix" in a personal repo.
+#
+# These three are the *middle* of the path, not a separate chip. The name and
+# the working directory used to be two items saying overlapping things --
+# "soilytix/mario" beside "~/c/s/mario" -- so they are now one, split across
+# components only because a component has one colour: ccPathHead carries the
+# abbreviated ancestors and ccPathTail the remainder inside the repo, both in
+# path muted, with the branded scope/repo between them. The bar reads
+# "~/c/soilytix/mario/src" with colour on the part that identifies the work.
 WHERE_INKS = [
     ("ccWhereSoilytix", INK_GREEN),
     ("ccWhereMine", INK_TERRA),
@@ -273,15 +281,20 @@ def builtin(cls, priority, knobs=None) -> dict:
 
 
 def status_bar() -> dict:
-    components = [swifty(f"\\(user.{var}?)", 10, ink, font=WHERE_FONT, minwidth=6, resist=True) for var, ink in WHERE_INKS]
+    # Head, name, tail: one path, three components (see WHERE_INKS). The tail
+    # is the lowest priority in the bar, so on a crowded agent pane the depth
+    # inside the repo is the first thing dropped and the name survives; the
+    # head is short enough to keep. This is also what replaced iTerm2's own
+    # working-directory component, and with it that component's click-to-open
+    # recent-directories menu -- a builtin cannot be trimmed to the ancestors
+    # or recoloured per scope, so it could not be half of a two-tone path.
+    components = [swifty("\\(user.ccPathHead?)", 7, INK_MUTED, resist=True)]
+    components += [swifty(f"\\(user.{var}?)", 10, ink, font=WHERE_FONT, minwidth=6, resist=True) for var, ink in WHERE_INKS]
+    components.append(swifty("\\(user.ccPathTail?)", 2, INK_MUTED, maxwidth=260))
     components.append(swifty("\\(user.ccMode?)", 9, INK_WARN))
-    # The title takes the middle: it starts right of the location chip and runs
-    # as far as the spring allows, since nothing else is competing for that
-    # space and a truncated session name is no name at all.
-    # What a plain shell has that the chip does not: where in the repo it is
-    # sitting, and the time. Both are the lowest priority in the bar, so on an
-    # agent pane they are the first things dropped when it gets crowded.
-    components.append(builtin("iTermStatusBarWorkingDirectoryComponent", 2))
+    # The title takes the middle: it starts right of the location and runs as
+    # far as the spring allows, since nothing else is competing for that space
+    # and a truncated session name is no name at all.
     components.append(swifty("\\(user.ccName?)", 3, INK_MUTED, maxwidth=620))
     components.append(
         {

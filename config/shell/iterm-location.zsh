@@ -31,8 +31,19 @@ _iterm_set_var() {
     "$1" "$(printf '%s' "${2:-}" | base64 | tr -d '\n')"
 }
 
+# Every segment of a path abbreviated to its first character, the way iTerm2's
+# own working-directory component does it: "~/code" -> "~/c/".
+_iterm_abbrev() {
+  local out="" s
+  for s in ${(s:/:)1}; do
+    if [[ "$s" == .?* ]]; then out+="${s[1,2]}/"; else out+="${s[1]}/"; fi
+  done
+  [[ "$1" == /* ]] && out="/$out"
+  print -r -- "$out"
+}
+
 _iterm_location() {
-  local base suffix profile scope repo where chip b
+  local base suffix profile scope repo where chip b anc sub
   case "${ITERM_PROFILE:-}" in
     tmux)                return ;;  # OSC here would need tmux passthrough wrapping
     Default|*"(Window)") base="Default";       suffix=" (Window)" ;;
@@ -55,6 +66,13 @@ _iterm_location() {
   fi
   where=$scope
   [[ -n "$repo" ]] && where="$scope/$repo"
+  # The name is the middle of one path, not a chip beside it: the ancestors
+  # above the scope are abbreviated and the remainder inside the repo is kept
+  # whole, both in muted path styling, so the bar reads one item --
+  # "~/c/soilytix/mario/src" with only "soilytix/mario" in the scope's colour.
+  anc=${PWD%%/$where*}
+  sub=${PWD#$anc/$where}
+  case "$anc" in "$HOME"*) anc="~${anc#$HOME}" ;; esac
   # Where you are is the scope's own brand colour, bold, and a component's
   # colour is a fixed knob -- so the colour comes from WHICH of the three
   # buckets is filled. Exactly one is non-empty; the layout drops the others.
@@ -70,8 +88,13 @@ _iterm_location() {
   printf '\033]1337;SetProfile=%s\007' "$profile"
   _iterm_set_var ccScope "$scope"
   _iterm_set_var ccRepo  "$repo"
+  # Head and tail carry the bar's own padding, since they are always set --
+  # the tail is a bare space at a repo root rather than empty, which the layout
+  # would drop along with the trailing margin.
+  _iterm_set_var ccPathHead " $(_iterm_abbrev "$anc")"
+  _iterm_set_var ccPathTail "$sub "
   for b in Soilytix Mine Other; do
-    [[ "$b" == "$chip" ]] && _iterm_set_var "ccWhere$b" " $where " || _iterm_set_var "ccWhere$b" ""
+    [[ "$b" == "$chip" ]] && _iterm_set_var "ccWhere$b" "$where" || _iterm_set_var "ccWhere$b" ""
   done
 }
 

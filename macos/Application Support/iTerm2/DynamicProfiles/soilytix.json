@@ -582,6 +582,38 @@
             "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
+                "base: priority": 7,
+                "expression": "\\(user.ccPathHead?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 1,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.01,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
                 "base: priority": 10,
                 "expression": "\\(user.ccWhereSoilytix?)",
                 "minwidth": 6,
@@ -681,16 +713,17 @@
             "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
-                "base: priority": 9,
-                "expression": "\\(user.ccMode?)",
+                "base: priority": 2,
+                "expression": "\\(user.ccPathTail?)",
                 "minwidth": 0,
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.8509803921568627,
-                  "Green Component": 0.41568627450980394,
-                  "Blue Component": 0.13333333333333333
-                }
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "maxwidth": 260
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 1,
@@ -709,16 +742,18 @@
             }
           },
           {
-            "class": "iTermStatusBarWorkingDirectoryComponent",
+            "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
-                "base: priority": 2,
+                "base: priority": 9,
+                "expression": "\\(user.ccMode?)",
+                "minwidth": 0,
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.5411764705882353,
-                  "Green Component": 0.5215686274509804,
-                  "Blue Component": 0.48627450980392156
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
                 }
               },
               "layout advanced configuration dictionary value": {
@@ -1744,6 +1779,38 @@
             "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
+                "base: priority": 7,
+                "expression": "\\(user.ccPathHead?)",
+                "minwidth": 0,
+                "shared text color": {
+                  "Alpha Component": 1.0,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "base: compression resistance": 1
+              },
+              "layout advanced configuration dictionary value": {
+                "algorithm": 1,
+                "auto-rainbow style": 0,
+                "draw separator between status bar and terminal": false,
+                "font": ".AppleSystemUIFont 12",
+                "remove empty components": true,
+                "separator color 2": {
+                  "Alpha Component": 0.01,
+                  "Color Space": "sRGB",
+                  "Red Component": 0.55,
+                  "Green Component": 0.55,
+                  "Blue Component": 0.55
+                }
+              }
+            }
+          },
+          {
+            "class": "iTermStatusBarSwiftyStringComponent",
+            "configuration": {
+              "knobs": {
                 "base: priority": 10,
                 "expression": "\\(user.ccWhereSoilytix?)",
                 "minwidth": 6,
@@ -1843,16 +1910,17 @@
             "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
-                "base: priority": 9,
-                "expression": "\\(user.ccMode?)",
+                "base: priority": 2,
+                "expression": "\\(user.ccPathTail?)",
                 "minwidth": 0,
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.8509803921568627,
-                  "Green Component": 0.41568627450980394,
-                  "Blue Component": 0.13333333333333333
-                }
+                  "Red Component": 0.5411764705882353,
+                  "Green Component": 0.5215686274509804,
+                  "Blue Component": 0.48627450980392156
+                },
+                "maxwidth": 260
               },
               "layout advanced configuration dictionary value": {
                 "algorithm": 1,
@@ -1871,16 +1939,18 @@
             }
           },
           {
-            "class": "iTermStatusBarWorkingDirectoryComponent",
+            "class": "iTermStatusBarSwiftyStringComponent",
             "configuration": {
               "knobs": {
-                "base: priority": 2,
+                "base: priority": 9,
+                "expression": "\\(user.ccMode?)",
+                "minwidth": 0,
                 "shared text color": {
                   "Alpha Component": 1.0,
                   "Color Space": "sRGB",
-                  "Red Component": 0.5411764705882353,
-                  "Green Component": 0.5215686274509804,
-                  "Blue Component": 0.48627450980392156
+                  "Red Component": 0.8509803921568627,
+                  "Green Component": 0.41568627450980394,
+                  "Blue Component": 0.13333333333333333
                 }
               },
               "layout advanced configuration dictionary value": {
