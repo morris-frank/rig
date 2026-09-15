@@ -160,7 +160,8 @@
   },
   "enabledPlugins": {
     "soilytix-engineering@soilytix": true,
-    "soilytix-general@soilytix": true
+    "soilytix-general@soilytix": true,
+    "dataverse@claude-plugins-official": true
   },
   "extraKnownMarketplaces": {
     "soilytix": {

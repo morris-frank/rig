@@ -6695,6 +6695,57 @@
 					</dict>
 					<dict>
 						<key>class</key>
+						<string>iTermStatusBarWorkingDirectoryComponent</string>
+						<key>configuration</key>
+						<dict>
+							<key>knobs</key>
+							<dict>
+								<key>base: priority</key>
+								<integer>2</integer>
+								<key>shared text color</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>1.0</real>
+									<key>Blue Component</key>
+									<real>0.48627450980392156</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.5215686274509804</real>
+									<key>Red Component</key>
+									<real>0.5411764705882353</real>
+								</dict>
+							</dict>
+							<key>layout advanced configuration dictionary value</key>
+							<dict>
+								<key>algorithm</key>
+								<integer>1</integer>
+								<key>auto-rainbow style</key>
+								<integer>0</integer>
+								<key>draw separator between status bar and terminal</key>
+								<false/>
+								<key>font</key>
+								<string>.AppleSystemUIFont 12</string>
+								<key>remove empty components</key>
+								<true/>
+								<key>separator color 2</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>0.01</real>
+									<key>Blue Component</key>
+									<real>0.55</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.55</real>
+									<key>Red Component</key>
+									<real>0.55</real>
+								</dict>
+							</dict>
+						</dict>
+					</dict>
+					<dict>
+						<key>class</key>
 						<string>iTermStatusBarSwiftyStringComponent</string>
 						<key>configuration</key>
 						<dict>
@@ -7337,6 +7388,59 @@
 									<real>0.6039215686274509</real>
 									<key>Red Component</key>
 									<real>0.3607843137254902</real>
+								</dict>
+							</dict>
+							<key>layout advanced configuration dictionary value</key>
+							<dict>
+								<key>algorithm</key>
+								<integer>1</integer>
+								<key>auto-rainbow style</key>
+								<integer>0</integer>
+								<key>draw separator between status bar and terminal</key>
+								<false/>
+								<key>font</key>
+								<string>.AppleSystemUIFont 12</string>
+								<key>remove empty components</key>
+								<true/>
+								<key>separator color 2</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>0.01</real>
+									<key>Blue Component</key>
+									<real>0.55</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.55</real>
+									<key>Red Component</key>
+									<real>0.55</real>
+								</dict>
+							</dict>
+						</dict>
+					</dict>
+					<dict>
+						<key>class</key>
+						<string>iTermStatusBarClockComponent</string>
+						<key>configuration</key>
+						<dict>
+							<key>knobs</key>
+							<dict>
+								<key>base: priority</key>
+								<integer>2</integer>
+								<key>format</key>
+								<string>HH:mm</string>
+								<key>shared text color</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>1.0</real>
+									<key>Blue Component</key>
+									<real>0.48627450980392156</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.5215686274509804</real>
+									<key>Red Component</key>
+									<real>0.5411764705882353</real>
 								</dict>
 							</dict>
 							<key>layout advanced configuration dictionary value</key>
@@ -10225,6 +10329,57 @@
 					</dict>
 					<dict>
 						<key>class</key>
+						<string>iTermStatusBarWorkingDirectoryComponent</string>
+						<key>configuration</key>
+						<dict>
+							<key>knobs</key>
+							<dict>
+								<key>base: priority</key>
+								<integer>2</integer>
+								<key>shared text color</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>1.0</real>
+									<key>Blue Component</key>
+									<real>0.48627450980392156</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.5215686274509804</real>
+									<key>Red Component</key>
+									<real>0.5411764705882353</real>
+								</dict>
+							</dict>
+							<key>layout advanced configuration dictionary value</key>
+							<dict>
+								<key>algorithm</key>
+								<integer>1</integer>
+								<key>auto-rainbow style</key>
+								<integer>0</integer>
+								<key>draw separator between status bar and terminal</key>
+								<false/>
+								<key>font</key>
+								<string>.AppleSystemUIFont 12</string>
+								<key>remove empty components</key>
+								<true/>
+								<key>separator color 2</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>0.01</real>
+									<key>Blue Component</key>
+									<real>0.55</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.55</real>
+									<key>Red Component</key>
+									<real>0.55</real>
+								</dict>
+							</dict>
+						</dict>
+					</dict>
+					<dict>
+						<key>class</key>
 						<string>iTermStatusBarSwiftyStringComponent</string>
 						<key>configuration</key>
 						<dict>
@@ -10867,6 +11022,59 @@
 									<real>0.6039215686274509</real>
 									<key>Red Component</key>
 									<real>0.3607843137254902</real>
+								</dict>
+							</dict>
+							<key>layout advanced configuration dictionary value</key>
+							<dict>
+								<key>algorithm</key>
+								<integer>1</integer>
+								<key>auto-rainbow style</key>
+								<integer>0</integer>
+								<key>draw separator between status bar and terminal</key>
+								<false/>
+								<key>font</key>
+								<string>.AppleSystemUIFont 12</string>
+								<key>remove empty components</key>
+								<true/>
+								<key>separator color 2</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>0.01</real>
+									<key>Blue Component</key>
+									<real>0.55</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.55</real>
+									<key>Red Component</key>
+									<real>0.55</real>
+								</dict>
+							</dict>
+						</dict>
+					</dict>
+					<dict>
+						<key>class</key>
+						<string>iTermStatusBarClockComponent</string>
+						<key>configuration</key>
+						<dict>
+							<key>knobs</key>
+							<dict>
+								<key>base: priority</key>
+								<integer>2</integer>
+								<key>format</key>
+								<string>HH:mm</string>
+								<key>shared text color</key>
+								<dict>
+									<key>Alpha Component</key>
+									<real>1.0</real>
+									<key>Blue Component</key>
+									<real>0.48627450980392156</real>
+									<key>Color Space</key>
+									<string>sRGB</string>
+									<key>Green Component</key>
+									<real>0.5215686274509804</real>
+									<key>Red Component</key>
+									<real>0.5411764705882353</real>
 								</dict>
 							</dict>
 							<key>layout advanced configuration dictionary value</key>
@@ -24711,7 +24919,7 @@
 	<key>ScrollableSideTabBar</key>
 	<true/>
 	<key>SeparateStatusBarsPerPane</key>
-	<false/>
+	<true/>
 	<key>ShowButtonsForSelectedCommand</key>
 	<false/>
 	<key>ShowFullScreenTabBar</key>
