@@ -337,7 +337,6 @@
         "Green Component": 0.2784313725490196,
         "Red Component": 0.6392156862745098
       },
-      "Archive On Closure": true,
       "Background Color": {
         "Alpha Component": 1.0,
         "Blue Component": 0.9607999999999999,
@@ -1534,7 +1533,6 @@
         "Green Component": 0.2784313725490196,
         "Red Component": 0.6392156862745098
       },
-      "Archive On Closure": true,
       "Background Color": {
         "Alpha Component": 1.0,
         "Blue Component": 0.9607999999999999,
