@@ -113,11 +113,22 @@ if [[ -z "$dev" ]]; then
   esac
 fi
 
+# Every sequence this script emits is buffered and written to the pty ONCE,
+# on exit. The agent's own renderer is writing to that same pty, and a frame
+# big enough to be split across several write()s can have one of ours land
+# between two bytes of a box-drawing character -- iTerm2 then drops the partial
+# UTF-8 sequence and draws its tail as replacement glyphs in the middle of a
+# border. One write instead of a dozen is one window instead of a dozen.
+osc=""
+add_osc() { local s; printf -v s "$@"; osc+="$s"; }
+flush_osc() { [[ -n "$osc" ]] && printf '%s' "$osc" > "$dev"; osc=""; }
+trap flush_osc EXIT
+
 set_var() {
-  printf '\033]1337;SetUserVar=%s=%s\007' \
-    "$1" "$(printf '%s' "${2:-}" | base64 | tr -d '\n')" > "$dev"
+  add_osc '\033]1337;SetUserVar=%s=%s\007' \
+    "$1" "$(printf '%s' "${2:-}" | base64 | tr -d '\n')"
 }
-set_profile() { printf '\033]1337;SetProfile=%s\007' "$1" > "$dev"; }
+set_profile() { add_osc '\033]1337;SetProfile=%s\007' "$1"; }
 
 jqp() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 
@@ -201,7 +212,7 @@ esac
 if [[ "$event" == "end" ]]; then
   # Profile first: it drops session overrides, which would wipe the badge.
   set_profile "$shell_profile"
-  printf '\033]1337;SetBadgeFormat=%s\007' "" > "$dev"
+  add_osc '\033]1337;SetBadgeFormat=%s\007' ""
   for v in ccAgent ccModel ccMode ccName ccState ccColor \
            ccCostOk ccCostWarn ccCostHigh \
            ccCtxOk ccCtxWarn ccCtxHigh ccLimitOk ccLimitWarn ccLimitHigh; do
@@ -275,8 +286,8 @@ if [[ "$event" == "start" || "$event" == "busy" ]]; then
     *)      badge='\(user.ccRepo)' ;;
   esac
   [[ -n "$remote" ]] && badge+=$'\n'"on $remote"
-  printf '\033]1337;SetBadgeFormat=%s\007' \
-    "$(printf '%s' "$badge" | base64 | tr -d '\n')" > "$dev"
+  add_osc '\033]1337;SetBadgeFormat=%s\007' \
+    "$(printf '%s' "$badge" | base64 | tr -d '\n')"
 fi
 
 exit 0

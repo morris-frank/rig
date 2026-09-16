@@ -392,14 +392,22 @@ if [ "${LC_TERMINAL:-}" = "iTerm2" ]; then
             _att=$(ps -eo tty=,args= | awk -v s="$session_id" \
                 '$1 != "??" && $2 ~ /claude$/ && $3 == "attach" && $4 != "" && index(s, $4) == 1 { print $1; exit }')
             if [ -n "$_att" ] && [ -w "/dev/$_att" ]; then _dev="/dev/$_att"; fi
+            # Buffered into ONE write. Claude Code is rendering to this same
+            # pty, and a frame large enough to be split across several
+            # write()s can have one of ours land between two bytes of a
+            # box-drawing character; iTerm2 drops the partial UTF-8 sequence
+            # and draws its tail as replacement glyphs inside a border.
+            _osc=""
             for kv in "ccCtxOk=$v_ctx_ok" "ccCtxWarn=$v_ctx_warn" "ccCtxHigh=$v_ctx_high" \
                       "ccLimitOk=$v_lim_ok" "ccLimitWarn=$v_lim_warn" "ccLimitHigh=$v_lim_high" \
                       "ccCostOk=$v_cost_ok" "ccCostWarn=$v_cost_warn" "ccCostHigh=$v_cost_high" \
                       "ccModel=$model" "ccName=$session_name"; do
-                printf '\033]1337;SetUserVar=%s=%s\007' \
+                printf -v _one '\033]1337;SetUserVar=%s=%s\007' \
                     "${kv%%=*}" \
-                    "$(printf '%s' "${kv#*=}" | base64 | tr -d '\n')" > "$_dev"
+                    "$(printf '%s' "${kv#*=}" | base64 | tr -d '\n')"
+                _osc="${_osc}${_one}"
             done
+            printf '%s' "$_osc" > "$_dev"
         fi
     fi
 fi
