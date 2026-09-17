@@ -91,28 +91,23 @@ case "$scope" in
         ;;
 esac
 
-# --- Glyphs, mirrored from the toml's per-module `symbol` values, trimmed
-# of one trailing space so this script controls its own spacing. ---
-glyph_readonly="󰌾"
-glyph_branch=" "
-glyph_pixi="󰏗 "
-glyph_direnv=" "
-glyph_nix=" "
-glyph_docker=" "
-glyph_k8s="󱃾 "
-glyph_aws=" "
-glyph_gcloud="󱇶 "
-glyph_azure=" "
-glyph_readonly="${glyph_readonly% }"
-glyph_branch="${glyph_branch% }"
-glyph_pixi="${glyph_pixi% }"
-glyph_direnv="${glyph_direnv% }"
-glyph_nix="${glyph_nix% }"
-glyph_docker="${glyph_docker% }"
-glyph_k8s="${glyph_k8s% }"
-glyph_aws="${glyph_aws% }"
-glyph_gcloud="${glyph_gcloud% }"
-glyph_azure="${glyph_azure% }"
+# --- Glyphs, mirrored from the toml's per-module `symbol` values. The BMP
+# private-use marks are written as octal byte escapes, not literals: a
+# codepoint in U+E000-U+F8FF does not survive every tool that touches this
+# file, and six of them had already been silently stripped to empty strings
+# -- which reads as a stray double space in the footer, not as a missing
+# glyph. bash 3.2 has neither \u nor \U, so octal is the only escape; the
+# plane-15 nf-md marks below are 4-byte UTF-8 and survive as literals. ---
+glyph_readonly="󰌾"            # nf-md-lock
+glyph_branch=$'\356\202\240'  # U+E0A0 nf-pl-branch
+glyph_pixi="󰏗"                # nf-md-package-variant-closed
+glyph_direnv=$'\356\230\225'  # U+E615 nf-seti-config
+glyph_nix=$'\357\214\223'     # U+F313 nf-linux-nixos
+glyph_docker=$'\356\236\260'  # U+E7B0 nf-dev-docker
+glyph_k8s="󱃾"                 # nf-md-kubernetes
+glyph_aws=$'\356\236\255'     # U+E7AD nf-dev-aws
+glyph_gcloud="󱇶"              # nf-md-google-cloud
+glyph_azure=$'\356\257\230'   # U+EBD8 nf-cod-azure
 
 # --- truecolor ANSI helpers ---
 fg() { local h="${1#\#}"; printf '\033[38;2;%d;%d;%dm' "0x${h:0:2}" "0x${h:2:2}" "0x${h:4:2}"; }
