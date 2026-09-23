@@ -95,6 +95,7 @@ npm "docx" # DOCX document generation tools
 npm "purgecss" # Remove unused CSS
 npm "stylelint" # CSS linter
 npm "@google/gemini-cli"
+npm "ccusage"
 
 uv "claude-swap"
 uv "llm" # LLM command-line interface
@@ -254,3 +255,5 @@ vscode "yzhang.markdown-all-in-one" # Markdown productivity
 brew "chezmoi"
 # Remote terminal application
 brew "mosh"
+cask "font-rubik-microbe"
+cask "font-micro-5-charted"
