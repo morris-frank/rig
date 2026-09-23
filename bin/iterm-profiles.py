@@ -130,7 +130,7 @@ PLIST_GLOBALS = {
 # not maintainable; composing it from a table is.
 #
 # Text colours are the hard constraint: a component has ONE colour for both
-# appearances, and the light (#FAF9F5/#F5F3EF) and dark (#262624/#29332E)
+# appearances, and the light (#FAF9F5/#F5F6F6) and dark (#262624/#29332E)
 # grounds leave only a narrow band of mid-tones that clear ~3.5:1 on both.
 # Every INK value below sits in that band -- brand Lime, Mint and Terracotta
 # themselves do not, so each family is represented by its darkened, both-
