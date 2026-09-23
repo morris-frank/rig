@@ -84,3 +84,5 @@ dmypy.json
 .pytype/
 
 .swp
+# Claude Code syncs downloaded skills into the linked skills dir
+home/.config/skills/synced/
