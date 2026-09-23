@@ -5,7 +5,6 @@
   "permissions": {
     "defaultMode": "auto"
   },
-  "model": "opus",
   "hooks": {
     "Notification": [
       {
@@ -174,6 +173,11 @@
   "outputStyle": "Concise",
   "viewMode": "focus",
   "effortLevel": "high",
+  "modelSettings": {
+    "claude-opus-5": {
+      "effortLevel": "medium"
+    }
+  },
   "autoCompactWindow": 300000,
   "askUserQuestionTimeout": "never",
   "tui": "fullscreen",
