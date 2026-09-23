@@ -428,3 +428,23 @@ _mario()
 if [ "$funcstack[1]" = "_mario" ]; then
     _mario
 fi
+
+# mario's binaries from the checkout's own build (the loop rebuilds dist/ on every new HEAD),
+# with the checkout's mise env (mise.local.toml there holds every MARIO_* setting),
+# in a subshell so the caller's directory and environment are untouched.
+# A MARIO_* the caller set (`MARIO_VAULT_DIR=/tmp/x poltergust …`) outranks the checkout's.
+_mario_env() {
+  local own; own=$(typeset -px | grep '^export MARIO_')
+  eval "$(cd "$HOME/code/soilytix/mario" && mise env -s zsh 2>/dev/null)"
+  eval "$own"
+}
+rosalina() ( _mario_env; exec "$HOME/code/soilytix/mario/dist/rosalina" "$@" )
+# A workstation reads the hosted bucket: pull publishes from it and never sweeps.
+# The bucket and a 1h gcloud token reach this one binary and nothing else.
+poltergust() (
+  _mario_env
+  export MARIO_GCS_BUCKET=${MARIO_GCS_BUCKET-soilytix-core-meeting-records}
+  export MARIO_PROFILE=${MARIO_PROFILE:-workstation}
+  export MARIO_GCS_TOKEN=${MARIO_GCS_TOKEN:-$(gcloud auth print-access-token)}
+  exec "$HOME/code/soilytix/mario/dist/poltergust" "$@"
+)
