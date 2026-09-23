@@ -118,8 +118,21 @@ clpr() {
 alias ..='cd ..'
 alias ...='cd ../..'
 
+# Copy a file's contents to the clipboard. With no file, fzf-pick one: from a
+# command's output if given, else files in the current directory.
+# e.g. clip notes.md   clip   clip fd -e md
 clip() {
-    pbcopy < "$1"
+  local sel
+  if (( $# == 1 )) && [[ -f $1 ]]; then
+    sel=$1
+  elif (( $# )); then
+    sel=$("$@" | fzf) || return 1
+  elif command -v fd >/dev/null 2>&1; then
+    sel=$(fd . --no-ignore --max-depth 1 --type f | fzf) || return 1
+  else
+    sel=$(find . -mindepth 1 -maxdepth 1 -type f ! -name '.*' | fzf) || return 1
+  fi
+  pbcopy < "$sel" && print -r -- "${sel:A}"
 }
 
 # Run a command, fzf-pick one line, copy its absolute path to the clipboard.
@@ -130,7 +143,7 @@ pick() {
   if (( $# )); then
     sel=$("$@" | fzf) || return 1
   elif command -v fd >/dev/null 2>&1; then
-    sel=$({ print -r -- .; fd . --max-depth 1 } | fzf) || return 1
+    sel=$({ print -r -- .; fd . --no-ignore --max-depth 1 } | fzf) || return 1
   else
     sel=$({ print -r -- .; find . -mindepth 1 -maxdepth 1 ! -name '.*' } | fzf) || return 1
   fi
