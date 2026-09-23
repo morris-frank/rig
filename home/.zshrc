@@ -106,7 +106,8 @@ gmerge() {
 
 alias cl='claude '
 alias clr='claude -r '
-alias clp='claude -p '
+function _clp { claude -p "$*"; }
+alias clp='noglob _clp'  # noglob so ? and * in prompts don't trigger glob errors
 clpr() {
   # claude, worktree-first, ends in a PR
   local repo; repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
