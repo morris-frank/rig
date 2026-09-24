@@ -257,3 +257,5 @@ brew "chezmoi"
 brew "mosh"
 cask "font-rubik-microbe"
 cask "font-micro-5-charted"
+# Port of OpenAI's Whisper model in C/C++
+brew "whisper-cpp"
