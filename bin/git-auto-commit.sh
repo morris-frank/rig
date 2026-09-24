@@ -128,6 +128,17 @@ confirm() {
   [[ "$(printf '%s' "${ans:-Y}" | tr '[:upper:]' '[:lower:]')" != n* ]]
 }
 
+clear_stale_index_lock() {
+  # A crashed git leaves index.lock behind and every later git call fails; offer to remove it.
+  local lock
+  lock=$(git rev-parse --path-format=absolute --git-path index.lock)
+  [[ -e "$lock" ]] || return 0
+  warn "index lock exists: $lock (another git process may be running)"
+  [[ -t 0 ]] || die "remove $lock and retry"
+  confirm "Remove the lock file and continue?" || die "aborted: $lock still present"
+  rm -f -- "$lock"
+}
+
 require_cmd() {
   local cmd
   for cmd in "$@"; do
@@ -639,6 +650,7 @@ require_cmd llm
 $open_pr && require_cmd gh
 git rev-parse --git-dir >/dev/null 2>&1 || die "not a git repository"
 cd "$(git rev-parse --show-toplevel)"
+clear_stale_index_lock
 if [[ "${GIT_AUTO_COMMIT_RUNTIME_READY:-}" != 1 ]]; then
   source_repo_dotenv . >/dev/null 2>&1 || true
 fi

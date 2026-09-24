@@ -127,6 +127,17 @@ confirm() {
   [[ "$(printf '%s' "${ans:-Y}" | tr '[:upper:]' '[:lower:]')" != n* ]]
 }
 
+clear_stale_index_lock() {
+  # A crashed git leaves index.lock behind and every later git call fails; offer to remove it.
+  local lock
+  lock=$(git rev-parse --path-format=absolute --git-path index.lock)
+  [[ -e "$lock" ]] || return 0
+  warn "index lock exists: $lock (another git process may be running)"
+  [[ -t 0 ]] || die "remove $lock and retry"
+  confirm "Remove the lock file and continue?" || die "aborted: $lock still present"
+  rm -f -- "$lock"
+}
+
 require_cmd() {
   local cmd
   for cmd in "$@"; do
@@ -215,6 +226,7 @@ relative_time() {
 main_worktree=$(git worktree list --porcelain | awk '/^worktree /{print $2; exit}')
 [[ -n "$main_worktree" ]] || die "could not determine main worktree"
 cd "$main_worktree"
+$dry_run || clear_stale_index_lock
 
 primary_branch=""
 if remote_head=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null); then
