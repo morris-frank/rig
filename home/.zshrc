@@ -104,7 +104,8 @@ gmerge() {
   GH_REPO=$repo gh pr merge "$pr" --squash "$@"
 }
 
-alias cl='claude '
+function _cl { if (( $# )); then claude "$*"; else claude; fi; }
+alias cl='noglob _cl'
 alias clr='claude -r '
 function _clp { claude -p "$*"; }
 alias clp='noglob _clp'  # noglob so ? and * in prompts don't trigger glob errors
