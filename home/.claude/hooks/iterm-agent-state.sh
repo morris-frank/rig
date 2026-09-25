@@ -8,7 +8,7 @@
 #   end     SessionEnd        -- hand the tab back to the shell
 #
 # Tab colour carries exactly ONE signal: an agent is blocked on you. Only
-# "attn" tints the tab (warn #B48240); busy and idle clear it, as does a plain
+# "attn" tints the tab (warn #E59D2A); busy and idle clear it, as does a plain
 # shell. A wall of tabs is therefore blank until something actually wants you,
 # and the orange means the same thing every time. Which project a session is
 # in lives in the status bar (the location chip), not in the tab.
@@ -232,7 +232,7 @@ remote=""
 [[ -n "${SSH_CONNECTION:-}${SSH_TTY:-}" ]] && remote=$(hostname -s 2>/dev/null)
 
 case "$event" in
-  attn) state=attn; colour=b48240 ;;   # warn -- the only state that tints a tab
+  attn) state=attn; colour=e59d2a ;;   # warn -- the only state that tints a tab
   idle) state=idle; colour="" ;;
   *)    state=busy; colour="" ;;
 esac
