@@ -446,7 +446,7 @@ fi
 # A MARIO_* the caller set (`MARIO_VAULT_DIR=/tmp/x poltergust …`) outranks the checkout's.
 _mario_env() {
   local own; own=$(typeset -px | grep '^export MARIO_')
-  eval "$(cd "$HOME/code/soilytix/mario" && mise env -s zsh 2>/dev/null)"
+  eval "$(cd -q "$HOME/code/soilytix/mario" && mise env -s zsh 2>/dev/null)"
   eval "$own"
 }
 rosalina() ( _mario_env; exec "$HOME/code/soilytix/mario/dist/rosalina" "$@" )
