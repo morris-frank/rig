@@ -73,7 +73,17 @@ alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gru
 
 alias g='git '
 alias gs='git status '
-alias gsm='git switch main && git pull && git worktree list && git branch --list '
+gsm() {
+  local lock
+  lock=$(git rev-parse --path-format=absolute --git-path index.lock) || return
+  if [[ -e $lock ]]; then
+    print -u2 "index lock exists: $lock (another git process may be running)"
+    read -q "?Remove it and continue? [y/N] " || { print; return 1 }
+    print
+    rm -f -- "$lock"
+  fi
+  git switch main && git pull && git worktree list && git branch --list
+}
 alias got='git-auto-commit'
 
 alias gbl='git branch --list '
