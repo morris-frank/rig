@@ -25,6 +25,7 @@ B2_MUSEUM="/Users/mfr/b2/morris-museum/"
 PICTURES="${B2_CLOUD}pictures"
 WD="/Volumes/Morris WD"
 TIDOREVILLE="tidoreville:/mnt/tidoreville_hdd/Pictures"
+YEAR="$(date +%Y)"
 
 # --- parse
 media=false use_local=false all=false verbose=false yes=false
@@ -63,7 +64,14 @@ pick() {
 }
 
 pick "morris-cloud → B2" && add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud" || skip "morris-cloud → B2"
-pick "pictures → immich" && add "pictures → immich" "sync|${PICTURES}|immich:libraries" || skip "pictures → immich"
+# Only the current year mirrors deletions; older years are archive — copied, never
+# pruned, so they can be deleted locally to free space and stay in immich.
+if pick "pictures → immich"; then
+  add "pictures → immich (archive)" "copy|${PICTURES}|immich:libraries|--exclude|/${YEAR}/**"
+  [[ -d "${PICTURES}/${YEAR}" ]] && add "pictures/${YEAR} → immich" "sync|${PICTURES}/${YEAR}|immich:libraries/${YEAR}"
+else
+  skip "pictures → immich"
+fi
 default_count=${#jobs[@]}
 
 $media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
@@ -128,8 +136,8 @@ run_job() {
 fail=0
 for j in "${jobs[@]}"; do
   title=${j%%|*}
-  IFS='|' read -r op src dst _ <<<"${j#*|}"
-  run_job "$title" "$op" "$src" "$dst" || fail=$((fail + 1))
+  IFS='|' read -r -a args <<<"${j#*|}"
+  run_job "$title" "${args[@]}" || fail=$((fail + 1))
 done
 
 ((fail == 0)) || die "$fail job(s) failed"
