@@ -26,6 +26,10 @@ PICTURES="${B2_CLOUD}pictures"
 WD="/Volumes/Morris WD"
 TIDOREVILLE="tidoreville:/mnt/tidoreville_hdd/Pictures"
 YEAR="$(date +%Y)"
+# Paths (relative to morris-cloud, one per line, # comments) deleted locally on
+# purpose. While gone locally they are excluded from every morris-cloud job, so
+# no sync ever prunes them remotely; if one reappears it is backed up as normal.
+ARCHIVED="${B2_CLOUD}.backup-archived"
 
 # --- parse
 media=false use_local=false all=false verbose=false yes=false
@@ -63,12 +67,45 @@ pick() {
   confirm "Run: $1?"
 }
 
-pick "morris-cloud → B2" && add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud" || skip "morris-cloud → B2"
+# --- archived paths: gone locally → excluded; present → warned and backed up
+archived=()
+if [[ -e $ARCHIVED ]]; then
+  [[ -r $ARCHIVED ]] || die "cannot read $ARCHIVED"
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%%#*}
+    line=$(printf '%s' "$line" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//; s#^/##; s#/$##')
+    [[ -n $line ]] || continue
+    if [[ -e ${B2_CLOUD}${line} ]]; then
+      warn "archived but present locally, backing up: $line"
+    else
+      archived+=("$line")
+    fi
+  done <"$ARCHIVED"
+fi
+FILTERS=$(mktemp -d "${TMPDIR:-/tmp}/backup-filter.XXXXXX")
+trap 'rm -rf "$FILTERS"' EXIT
+# filter ROOT — "|--exclude-from|FILE" for archived paths under ROOT ("" = morris-cloud)
+filter() {
+  local root=$1 f rel
+  ((${#archived[@]})) || return 0
+  f="$FILTERS/$(printf '%s' "${root:-root}" | tr '/' '_')"
+  : >"$f"
+  for rel in "${archived[@]}"; do
+    if [[ -n $root ]]; then
+      [[ $rel == "$root"/* ]] || continue
+      rel=${rel#"$root"/}
+    fi
+    printf '/%s\n/%s/**\n' "$rel" "$rel" >>"$f"
+  done
+  printf '|--exclude-from|%s' "$f"
+}
+
+pick "morris-cloud → B2" && add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud$(filter "")" || skip "morris-cloud → B2"
 # Only the current year mirrors deletions; older years are archive — copied, never
 # pruned, so they can be deleted locally to free space and stay in immich.
 if pick "pictures → immich"; then
-  add "pictures → immich (archive)" "copy|${PICTURES}|immich:libraries|--exclude|/${YEAR}/**"
-  [[ -d "${PICTURES}/${YEAR}" ]] && add "pictures/${YEAR} → immich" "sync|${PICTURES}/${YEAR}|immich:libraries/${YEAR}"
+  add "pictures → immich (archive)" "copy|${PICTURES}|immich:libraries|--exclude|/${YEAR}/**$(filter pictures)"
+  [[ -d "${PICTURES}/${YEAR}" ]] && add "pictures/${YEAR} → immich" "sync|${PICTURES}/${YEAR}|immich:libraries/${YEAR}$(filter "pictures/${YEAR}")"
 else
   skip "pictures → immich"
 fi
@@ -78,12 +115,12 @@ $media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
 
 if $use_local; then
   if ping -c 1 -t 1 tidoreville.local &>/dev/null; then
-    add "pictures → tidoreville" "copy|${PICTURES}/|${TIDOREVILLE}"
+    add "pictures → tidoreville" "copy|${PICTURES}/|${TIDOREVILLE}$(filter pictures)"
   else
     skip "tidoreville (unreachable)"
   fi
   if [[ -d $WD && -w $WD ]]; then
-    add "morris-cloud → WD" "sync|${B2_CLOUD}|${WD}/morris-cloud/"
+    add "morris-cloud → WD" "sync|${B2_CLOUD}|${WD}/morris-cloud/$(filter "")"
     $media && add "morris-media → WD" "copy|${B2_MEDIA}|${WD}/morris-media/"
   else
     skip "Morris WD (not mounted)"
