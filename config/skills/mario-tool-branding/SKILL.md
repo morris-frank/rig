@@ -56,11 +56,11 @@ Canonical references live in:
 Inspect the current assets before prompting. Prefer these style anchors when
 present:
 
-- `icon-granular-on-obsidian-1024.png` — shaded pixel cells and spacing
-- `icon-vault-on-obsidian-1024.png` — bone/mint construction
-- `icon-terraform-on-obsidian-1024.png` — product-specific accent color
-- `icon-mario-on-obsidian.svg` — minimal vector construction
-- `icon-yoshi-on-obsidian.svg` — character-vector construction
+- `granular-on-obsidian-1024.png` — shaded pixel cells and spacing
+- `vault-on-obsidian-1024.png` — bone/mint construction
+- `terraform-on-obsidian-1024.png` — product-specific accent color
+- `mario-on-obsidian.svg` — minimal vector construction
+- `yoshi-on-obsidian.svg` — character-vector construction
 
 Read `~/code/morris-frank/vault/DESIGN.md` for current tokens. The stable base is
 Obsidian `#29332E`; use the current file rather than copying the rest of the
@@ -107,7 +107,7 @@ rx="5" fill="#29332e"/>`, integer-aligned paths/rectangles, and
 exports by rasterizing the background separately and compositing a
 nearest-neighbour-scaled mark.
 
-For a transparent character/mark, also create `icon-<slug>.svg` without the tile
+For a transparent character/mark, also create `<slug>.svg` without the tile
 and a 512 px transparent PNG preview.
 
 ### Terminal banner sprite — for CLI tools
@@ -123,16 +123,61 @@ pixels use the upper tone as foreground and the lower tone as background on a
 sprite or this skill.
 
 Save seven quoted, comma-terminated rows that can be pasted directly into a Go
-string array. Generate `icon-<slug>-banner-preview.png` with the bundled
+string array. Generate `<slug>-banner-preview.png` with the bundled
 `scripts/render-banner-preview.sh`. Pass the target's Go theme file when the
 preview represents live renderer colours. For a deliberately differentiated
 palette, choose existing tokens from the vault's `DESIGN.md`, save them as
 `highlight=`, `mid=`, `shadow=`, and `background=` in
-`icon-<slug>-banner-palette.txt`, and pass that file instead. Treat such a
+`<slug>-banner-palette.txt`, and pass that file instead. Treat such a
 preview as proposed until the target renderer is wired to those colours. Use
 the intended terminal background when known, otherwise Obsidian `#29332E`.
 Also preview with the target CLI's real half-block renderer when it can accept
 the candidate sprite.
+
+### Terminal mascot — for CLI tools and terminal-facing status surfaces
+
+When the branded tool has a terminal UI, also propose a compact terminal mascot
+using the same dominant silhouette and functional metaphor. For a note taker,
+the current concept is **Toadette Terminal**: an approachable pink-capped note
+keeper holding one note card, with Soilytix Lime as the primary terminal accent.
+
+Produce three equivalent renderings, ordered by reliability:
+
+1. **Full-Unicode fallback** — plain Unicode box-drawing, block, shade, and
+   braille characters only when they preserve one terminal cell per character.
+   Keep it legible in a default monospace terminal with no special font and no
+   colour support. Include a one-line and a compact multi-line form when useful.
+2. **Nerd Font enhancement** — an optional single-cell or fixed-width glyph
+   treatment using a named Nerd Font glyph. Record the codepoint and expected
+   width. Never make Nerd Font support a layout requirement, and do not use a
+   wide emoji glyph in a line-stable status row.
+3. **ANSI colour treatment** — apply the current primary brand colour to the
+   mascot's mark, with a readable dark/background pairing and a monochrome
+   fallback. Prefer named theme roles over raw escapes; when raw output is
+   needed, provide both 16-colour ANSI and truecolour forms and reset styles at
+   the end of every sample.
+
+Read `DESIGN.md` before choosing colours. The default mapping is `brand-primary`
+(`#8EDE3D`) for the mark, `brand-primary-deep` (`#779E29`) for darker ANSI
+terminals, `text-on-dark` (`#F0EEE1`) for highlights, and `primary-dark-green`
+(`#29332E`) for the intended dark background. Treat these as defaults: use the
+target CLI's live theme when one exists, and label any design-only palette as
+proposed. Keep the mascot text-free and compact enough for a terminal header,
+prompt, status line, or help screen.
+
+Save the terminal deliverable beside the other brand assets:
+
+```text
+<slug>-terminal-mascot-unicode.txt
+<slug>-terminal-mascot-nerd-font.txt
+<slug>-terminal-mascot-ansi.txt
+<slug>-terminal-mascot-palette.txt
+```
+
+The palette file must name primary, deep, highlight, shadow, background, ANSI-16,
+and truecolour values, and identify each value as live or proposed. When a target
+CLI exists, also provide a tiny executable preview or captured sample using its
+real renderer; do not claim terminal compatibility from a static string alone.
 
 ## 5. Name and save every deliverable
 
@@ -145,13 +190,17 @@ Canonical save location:
 App icon names:
 
 ```text
-icon-<slug>-on-obsidian-1024.png
-icon-<slug>-on-obsidian-512.png
-icon-<slug>-on-obsidian-128.png
-icon-<slug>-on-obsidian.svg          # only when a vector source exists
-icon-<slug>-banner.txt               # CLI tools only; 12x7 tone grid
-icon-<slug>-banner-preview.png       # CLI tools only; resolved colours
-icon-<slug>-banner-palette.txt       # only for proposed character colours
+<slug>-on-obsidian-1024.png
+<slug>-on-obsidian-512.png
+<slug>-on-obsidian-128.png
+<slug>-on-obsidian.svg          # only when a vector source exists
+<slug>-banner.txt               # CLI tools only; 12x7 tone grid
+<slug>-banner-preview.png       # CLI tools only; resolved colours
+<slug>-banner-palette.txt       # only for proposed character colours
+<slug>-terminal-mascot-unicode.txt    # CLI tools with terminal mascot
+<slug>-terminal-mascot-nerd-font.txt  # optional Nerd Font enhancement
+<slug>-terminal-mascot-ansi.txt       # ANSI 16-colour and truecolour forms
+<slug>-terminal-mascot-palette.txt    # mascot colour mapping and provenance
 ```
 
 Generate 1024 px by default. Add 512 and 128 px when the user requests an app
@@ -176,6 +225,12 @@ seven rows, every decoded row is 12 bytes, every pixel is one of `.hms`, and
 the preview reports the expected live or explicitly proposed colours. Inspect
 the preview at native size and as a small thumbnail. Regenerate rather than
 delivering a scope-mismatched image.
+
+For a terminal mascot, verify the Unicode form renders without a special font,
+the Nerd Font form records its glyph and expected cell width, ANSI output resets
+style at the end of every sample, and the primary brand colour is present in the
+palette. Check that fallback output remains readable with colour disabled and
+that no emoji or other ambiguous-width glyph is used in a line-stable row.
 
 Report the chosen name, its one-sentence rationale, and clickable absolute paths
 to final assets. Show the primary image inline. Keep the reply concise.
