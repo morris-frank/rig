@@ -3,7 +3,7 @@ name: mario-tool-branding
 description: >-
   Name an internal CLI after a recognizable Mario-universe character, place,
   object, or concept and create its matching Soilytix pixel-vector icon and
-  terminal banner mascot. Also use when the user supplies a Mario name and asks
+  terminal mascot (.mascot.toml). Also use when the user supplies a Mario name and asks
   for its icon. Do not use for customer-facing naming or generic brand work.
 ---
 
@@ -50,10 +50,8 @@ hard-coding a stale palette.
 
 ## 3. Render one pixel-vector source
 
-Use SVG directly; do not use image generation. The icon, banner sprite, and
-terminal mascot are the same pixel-vector character, merely exported at
-different sizes. Do not invent a separate Unicode mascot or a second mascot
-concept.
+Use SVG directly; do not use image generation. The icon and every terminal
+mascot version depict the same character; do not invent a second mascot concept.
 
 Author the source with:
 
@@ -70,25 +68,47 @@ Also create a transparent character-only SVG and a 512 px transparent PNG
 preview when the source includes the tile separately. Rasterize exports with
 nearest-neighbour scaling so pixels remain crisp.
 
-## 4. Derive the CLI banner mascot
+## 4. Write the terminal mascot file
 
-Derive both the banner and terminal mascot from the exact same character grid.
-The banner sprite is the canonical terminal mascot; all terminal-facing
-documentation must say so. Use exactly 12 columns by 7 rows, preserving the
-character's dominant silhouette. The only bytes are `h`, `m`, `s`, and `.` for
-highlight, mid, shadow, and empty. Mixed vertical pixels use the upper tone as
-foreground and lower tone as background on `▀`.
+Every mascot is one standalone file, `<slug>.mascot.toml`, holding all its
+terminal versions: symbols, layout, colours and animation. The format is
+specified in the docstring of the renderer, which is the only spec:
 
-Read the target CLI's live theme when available. Otherwise use the current
-tokens from `DESIGN.md` and label the palette proposed. Generate the preview
-with the bundled `scripts/render-banner-preview.sh`, passing the target Go
-theme file or a palette file as appropriate. Preview with the real half-block
-renderer when possible.
+```text
+~/code/morris-frank/vault/brand/icon/render-terminal-mascots.py
+```
 
-Save seven quoted, comma-terminated rows that can be pasted into a Go string
-array. Do not create separate `terminal-mascot-unicode`, Nerd Font, or ANSI
-artifacts: the sprite itself is the mascot, and the CLI renderer owns its
-fallback and color treatment.
+Read it, and one or two sibling `*.mascot.toml` files, before writing. In short:
+top-level `name` (= filename), `source` and a `[palette]` of single-character
+keys (`.` is transparent), then one `[[version]]` per rendering,
+in display order. A version is `kind = "pixels"` (rows of palette keys, drawn as
+`render = "block" | "half" | "sextant" | "octant"`) or `kind = "glyphs"` (literal
+characters coloured by `default`/`fg`). `frames` is a list of frames, or the name
+of another version to reuse; two or more frames plus `fps` animate, `sequence`
+orders them (holds, blinks) and glyph `frame_fg` recolours per frame. The page
+behind a mascot is always the Soilytix TUI page, so the file carries no background.
+
+- The first version is `banner`: 12 columns by 7 rows of `h`, `m`, `s`, `.`
+  (highlight, mid, shadow, empty), derived from the icon's pixel grid. Its rows
+  are quoted and comma-terminated, so they paste straight into a Go string array.
+  Go CLIs draw it with `▀` half blocks, upper tone as foreground, lower as background.
+- Add further versions only when asked or clearly useful: `nes`/`mini` pixel art,
+  `sext`/`oct` (reuse a pixel version's frames with a packed render), or glyph
+  versions such as `dots` (braille) and `chibi` (box drawing).
+- Colours are the character's own recognizable colours; they need not be
+  Soilytix tokens. When the target Go CLI has a live theme, preview the banner
+  with it.
+- Do not create separate banner, palette, Unicode, Nerd Font or ANSI files: the
+  mascot file is the whole terminal deliverable, and the CLI renderer owns its
+  fallback and colour treatment.
+
+Preview a pixel version as a PNG (all frames side by side) with the bundled
+script, and glyph versions in the terminal:
+
+```sh
+scripts/render-mascot-preview.py <slug>.mascot.toml banner /tmp/<slug>-banner.png [--go-theme theme.go]
+~/code/morris-frank/vault/brand/icon/render-terminal-mascots.py <slug>
+```
 
 ## 5. Save deliverables
 
@@ -107,9 +127,7 @@ Use these names:
 <slug>-on-obsidian-128.png
 <slug>-character.svg
 <slug>-character-512.png
-<slug>-banner.txt
-<slug>-banner-preview.png
-<slug>-banner-palette.txt       # only when colors are proposed
+<slug>.mascot.toml
 ```
 
 Because a vector source is created, generate the 1024, 512, and 128 px icon
@@ -126,9 +144,10 @@ magick identify -format '%f %wx%h opaque=%[opaque] corner=%[pixel:p{0,0}]\n' FIL
 ```
 
 Confirm the character remains recognizable, strongly pixelated, centered, and
-distinct from sibling icons. Confirm the banner has seven rows, each row has
-12 bytes, and every byte is one of `.hms`. Confirm the preview uses live or
-explicitly proposed colors.
+distinct from sibling icons. Confirm the mascot file loads and lists its
+versions (`render-terminal-mascots.py --list`), that the `banner` version has
+seven rows of 12 bytes from `.hms`, and inspect the PNG preview of every pixel
+version.
 
 Report the chosen name, one-sentence rationale, and clickable absolute paths to
 the final assets. Show the primary image inline and keep the reply concise.
