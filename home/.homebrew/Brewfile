@@ -270,3 +270,5 @@ cask "font-iosevka"
 cask "font-gnu-unifont"
 # Web browser
 cask "opera"
+# Command-line interface for Vercel
+brew "vercel-cli"
