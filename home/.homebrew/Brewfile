@@ -272,3 +272,5 @@ cask "font-gnu-unifont"
 cask "opera"
 # Command-line interface for Vercel
 brew "vercel-cli"
+# Client for wireless screen sharing with Barco conferencing systems
+cask "clickshare"
