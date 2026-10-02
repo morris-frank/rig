@@ -2,7 +2,7 @@
 name: obsidian-note
 description: >-
   Create, normalize, rename, move, route, or file Obsidian notes in the
-  canonical vault at ~/code/morris-frank/vault. Trigger only when the user
+  canonical vault ($SOILYTIX_VAULT, else ~/code/morris-frank/vault). Trigger only when the user
   explicitly requests a note-lifecycle change such as creating a note, fixing
   its frontmatter, filing or moving it, renaming it, or deciding where it
   belongs. Do not trigger merely because Markdown, an Obsidian note, or a vault
@@ -39,8 +39,15 @@ the request with the relevant analysis or file-format workflow.
 
 ## The vault owns the rules; this skill owns the moves
 
-The only vault root is `~/code/morris-frank/vault`. There is no vault split — do
-not route to legacy Soilytix or personal vault paths.
+There is one vault. Resolve its root once, first match wins:
+
+1. `$SOILYTIX_VAULT`, when set;
+2. the repository root (`git rev-parse --show-toplevel`), when the working
+   directory is inside the vault — a repository whose root holds `index.md`
+   and `AGENTS.md`;
+3. `~/code/morris-frank/vault`.
+
+There is no vault split — do not route to legacy Soilytix or personal vault paths.
 
 **Read `index.md` at the vault root before deciding anything.** It is the single
 source of truth and it is versioned with the content it governs. It owns:
