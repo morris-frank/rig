@@ -195,6 +195,5 @@
   "crossSessionInbound": "accept",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true,
-  "fastMode": true
+  "voiceEnabled": true
 }

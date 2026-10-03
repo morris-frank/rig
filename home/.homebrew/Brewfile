@@ -274,3 +274,4 @@ cask "opera"
 brew "vercel-cli"
 # Client for wireless screen sharing with Barco conferencing systems
 cask "clickshare"
+cask "font-caskaydia-cove-nerd-font"

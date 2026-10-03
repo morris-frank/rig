@@ -15,6 +15,7 @@
 	unstash = !git stash list | fzf --prompt='Apply stash › ' | cut -d: -f1 | xargs -r git stash pop
 [core]
     pager = delta
+	excludesfile = /Users/mfr/.config/git/ignore
 [interactive]
     diffFilter = delta --color-only
 [delta]

@@ -81,3 +81,18 @@ dmypy.json
 .pytype/
 
 mise.local.toml
+# Moved from .git/info/exclude, which go-git does not read: what Claude Code
+# writes there, the terraform auto-mode swap, and obsidian-git's askpass.
+**/.claude/scheduled_tasks.lock
+**/.claude/scheduled_tasks.json
+**/.claude/routines/.state/
+**/.claude/worktrees/
+**/.claude/checkpoints/
+**/.claude/mailbox/
+**/.claude/agent-registry.json
+**/.claude/agent-memory-local
+**/.claude/first-run
+**/.claude/assistant-daemon-state.json
+.claude/auto-mode.sh
+.claude/auto-mode.d/
+.obsidian/plugins/obsidian-git/obsidian_askpass.sh
