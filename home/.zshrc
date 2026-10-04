@@ -52,26 +52,21 @@ export PATH="$HOME/.local/bin:$PATH"
 # -----------------------------------------------------------------------------
 alias q='exit'
 alias s='sudo '
-
+alias ..='cd ..'
+alias ...='cd ../..'
 alias o='open '
 alias n='nano '
-alias code='cursor -n '
-#alias cot='cot --new '
 alias obs='obsidian '
-
 alias l='eza -ar --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
 alias ls='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
 alias lsc='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always --code=both'
 alias tree='eza --git --tree'
-
-
 alias enf='env|fzf'
 alias m='mise '
-
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
-# alias find='fd '
 
 alias g='git '
+
 # Local status: worktrees (when there are several), branches with upstream drift, then changes.
 gs() {
   local -a wt names; local n w=0
@@ -86,11 +81,10 @@ gs() {
   # One line per path: an over-long path loses its head to a leading ellipsis instead of wrapping.
   print -r -- "$st" | W=$COLUMNS perl -CS -pe 's{^((?:(?:\e\[[\d;]*m)*[^\e]){2}(?:\e\[[\d;]*m)* )(.*)$}{my ($p, $f) = ($1, $2); my $n = $ENV{W} - 4; $p . ($n > 10 && length $f > $n ? "\x{2026}" . substr($f, -($n - 1)) : $f)}e'
 }
-alias g.='git status '
+
 # Refresh: git-prune (stale lock, switch to main, fetch, prune branches/worktrees), pull, then gs.
 gr() { git-prune "$@" && git pull && gs }
 
-alias gbl='git branch --list '
 # Condensed graph log, newest last: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.
 gl() {
   local url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@#https://#; s#\.git$##')
@@ -105,10 +99,6 @@ gl() {
       s{^((?:\e\[[\d;]*m|[*|/\\ _])*)}{$1 =~ tr|/\\|\\/|r}e;  # newest at the bottom: flip the graph
       unshift @l, $_; END { print @l }'
 }
-alias gwl='git worktree list '
-alias gwr='git worktree remove '
-alias gbr='git branch -D '
-alias gprune='git-prune'
 
 # Changed files in fzf, each one's diff against HEAD in the preview; enter pages it. Args: plain `git diff HEAD`.
 gd() (
@@ -150,8 +140,7 @@ clpr() {
 }
 
 
-alias ..='cd ..'
-alias ...='cd ../..'
+
 
 # Copy a file's contents to the clipboard. With no file, fzf-pick one: from a
 # command's output if given, else files in the current directory.
