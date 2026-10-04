@@ -72,7 +72,18 @@ alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gru
 # alias find='fd '
 
 alias g='git '
-alias gs='git status '
+# Local status: worktrees (when there are several), branches with upstream drift, then changes.
+gs() {
+  local -a wt names; local n w=0
+  wt=(${(f)"$(git worktree list)"}) || return
+  (( $#wt > 1 )) && print -rl -- "${wt[@]//$HOME/~}" && print
+  names=(${(f)"$(git for-each-ref --format='%(refname:short)' refs/heads)"})
+  for n in $names; (( w = $#n > w ? $#n : w ))
+  git for-each-ref --sort=-committerdate --color=always refs/heads --format="%(HEAD) %(color:bold green)%(align:$w)%(refname:short)%(end)%(color:reset)  %(color:blue)%(align:14)%(committerdate:relative)%(end)%(color:reset) %(color:cyan)%(upstream:short)%(color:reset) %(color:yellow)%(upstream:track)%(color:reset)"
+  print
+  local st=$(git -c color.status=always status -s "$@")
+  [[ -n $st ]] && print -r -- "$st" || print -P '%F{8}clean%f'
+}
 alias g.='git status '
 gsm() {
   local lock
