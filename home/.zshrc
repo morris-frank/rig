@@ -220,6 +220,7 @@ export PYTHONBREAKPOINT=ipdb.set_trace
 # Local env / secrets
 # -----------------------------------------------------------------------------
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
+export GITLEAKS_CONFIG="$HOME/.config/gitleaks/gitleaks.toml"
 
 # -----------------------------------------------------------------------------
 # iTerm2 tab color by location (consistent with agent-session theming)

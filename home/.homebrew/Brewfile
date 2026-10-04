@@ -275,3 +275,5 @@ brew "vercel-cli"
 # Client for wireless screen sharing with Barco conferencing systems
 cask "clickshare"
 cask "font-caskaydia-cove-nerd-font"
+# Sign files & verify signatures. Works with signify in OpenBSD
+brew "minisign"
