@@ -82,7 +82,9 @@ gs() {
   git for-each-ref --sort=-committerdate --color=always refs/heads --format="%(HEAD) %(color:bold green)%(align:$w)%(refname:short)%(end)%(color:reset)  %(color:blue)%(align:14)%(committerdate:relative)%(end)%(color:reset) %(color:cyan)%(upstream:short)%(color:reset) %(color:yellow)%(upstream:track)%(color:reset)"
   print
   local st=$(git -c color.status=always status -s "$@")
-  [[ -n $st ]] && print -r -- "$st" || print -P '%F{8}clean%f'
+  [[ -z $st ]] && { print -P '%F{8}clean%f'; return }
+  # One line per path: an over-long path loses its head to a leading ellipsis instead of wrapping.
+  print -r -- "$st" | W=$COLUMNS perl -CS -pe 's{^((?:(?:\e\[[\d;]*m)*[^\e]){2}(?:\e\[[\d;]*m)* )(.*)$}{my ($p, $f) = ($1, $2); my $n = $ENV{W} - 4; $p . (length $f > $n ? "\x{2026}" . substr($f, -($n - 1)) : $f)}e'
 }
 alias g.='git status '
 gsm() {
