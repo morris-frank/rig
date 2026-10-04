@@ -110,10 +110,18 @@ alias gwr='git worktree remove '
 alias gbr='git branch -D '
 alias gprune='git-prune'
 
-alias gd='git diff '
-alias gadd='git add -A '
+# Changed files in fzf, each one's diff against HEAD in the preview; enter pages it. Args: plain `git diff HEAD`.
+gd() (
+  (( $# )) && exec git diff HEAD "$@"
+  cd "$(git rev-parse --show-toplevel)" || exit
+  local files=$(git status --porcelain -uall | sed -E 's/^(..) (.* -> )?/\1\t/')
+  [[ -n $files ]] || { print -P '%F{8}clean%f'; exit }
+  local show='if [ {1} = "??" ]; then git diff --no-index -- /dev/null {2}; else git diff HEAD -- {2}; fi'
+  print -r -- "$files" | fzf --delimiter='\t' --reverse --no-sort \
+    --preview "$show | delta --paging=never --width=\$FZF_PREVIEW_COLUMNS" \
+    --preview-window=right,75%,border-left --bind "enter:execute($show | delta)"
+)
 alias gc='git-auto-commit'
-alias gp='git push origin '
 alias gcb='git-auto-commit -b'
 alias gcpr='git-auto-commit -pr'
 gmerge() {
@@ -127,7 +135,7 @@ gmerge() {
   [[ -n $pr ]] || return 1
   read -q "?Squash-merge ${repo}#${pr}? [y/N] " || { print; return 1 }
   print
-  GH_REPO=$repo gh pr merge "$pr" --squash "$@"
+  GH_REPO=$repo gh pr merge "$pr" --squash "$@" && gr
 }
 
 function _cl { if (( $# )); then claude "$*"; else claude; fi; }
@@ -200,13 +208,8 @@ compinit
 autoload -Uz bashcompinit
 bashcompinit
 
-compdef g=git
-compdef ga=git
-compdef gd=git
-compdef gc=git
-compdef gadd=git
-compdef gl=git
-compdef m=mise
+# Aliases (g, m, …) complete as what they expand to; only the git wrapper functions need telling.
+compdef _git gs=git-status gd=git-diff gl=git-log
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
 	source '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'
