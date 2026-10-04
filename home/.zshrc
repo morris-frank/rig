@@ -87,7 +87,19 @@ gsm() {
 alias got='git-auto-commit'
 
 alias gbl='git branch --list '
-alias gl='git worktree list && git branch --list && git log'
+# Condensed graph log: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.
+gl() {
+  local url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@#https://#; s#\.git$##')
+  local hash='%C(yellow)%h%C(reset)' refs=(HEAD)
+  git rev-parse -q --verify '@{u}' >/dev/null && refs+=('@{u}')
+  (( $# )) && refs=()
+  [[ $url == https://github.com/* ]] && hash="%x1b]8;;$url/commit/%H%x1b\\$hash%x1b]8;;%x1b\\"
+  git --no-pager log --graph --color=always -n 30 --date=format-local:'%m-%d %H:%M' \
+    --format="$hash %C(blue)%ad%C(reset)%C(auto)%d%C(reset) %s" "${refs[@]}" "$@" |
+    if [[ $url == https://github.com/* ]]; then
+      U=$url perl -pe 's{\(#(\d+)\)}{(\e]8;;$ENV{U}/pull/$1\e\\#$1\e]8;;\e\\)}g'
+    else cat; fi
+}
 alias gwl='git worktree list '
 alias gwr='git worktree remove '
 alias gbr='git branch -D '
