@@ -84,20 +84,11 @@ gs() {
   local st=$(git -c color.status=always status -s "$@")
   [[ -z $st ]] && { print -P '%F{8}clean%f'; return }
   # One line per path: an over-long path loses its head to a leading ellipsis instead of wrapping.
-  print -r -- "$st" | W=$COLUMNS perl -CS -pe 's{^((?:(?:\e\[[\d;]*m)*[^\e]){2}(?:\e\[[\d;]*m)* )(.*)$}{my ($p, $f) = ($1, $2); my $n = $ENV{W} - 4; $p . (length $f > $n ? "\x{2026}" . substr($f, -($n - 1)) : $f)}e'
+  print -r -- "$st" | W=$COLUMNS perl -CS -pe 's{^((?:(?:\e\[[\d;]*m)*[^\e]){2}(?:\e\[[\d;]*m)* )(.*)$}{my ($p, $f) = ($1, $2); my $n = $ENV{W} - 4; $p . ($n > 10 && length $f > $n ? "\x{2026}" . substr($f, -($n - 1)) : $f)}e'
 }
 alias g.='git status '
-gsm() {
-  local lock
-  lock=$(git rev-parse --path-format=absolute --git-path index.lock) || return
-  if [[ -e $lock ]]; then
-    print -u2 "index lock exists: $lock (another git process may be running)"
-    read -q "?Remove it and continue? [y/N] " || { print; return 1 }
-    print
-    rm -f -- "$lock"
-  fi
-  git switch main && git pull && git worktree list && git branch --list
-}
+# Refresh: git-prune (stale lock, switch to main, fetch, prune branches/worktrees), pull, then gs.
+gr() { git-prune "$@" && git pull && gs }
 
 alias gbl='git branch --list '
 # Condensed graph log, newest last: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.
