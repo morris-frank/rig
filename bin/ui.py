@@ -8,8 +8,11 @@ import os
 import shutil
 import subprocess
 import sys
+import select
 import tempfile
+import termios
 import time
+import tty
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -57,6 +60,55 @@ def _theme(name: str, default: str) -> str:
     return THEME.get(name, default)
 
 
+def _query_background() -> str:
+    """Ask the terminal for its background via OSC 11; light|dark, dark on failure."""
+    if not sys.stderr.isatty():
+        return "dark"
+    try:
+        fd = os.open("/dev/tty", os.O_RDWR | os.O_NOCTTY)
+    except OSError:
+        return "dark"
+    saved = termios.tcgetattr(fd)
+    reply = b""
+    try:
+        tty.setraw(fd)
+        os.write(fd, b"\033]11;?\033\\")
+        while select.select([fd], [], [], 0.2)[0]:
+            reply += os.read(fd, 64)
+            if reply.endswith((b"\a", b"\033\\")):
+                break
+    except OSError:
+        pass
+    finally:
+        termios.tcsetattr(fd, termios.TCSANOW, saved)
+        os.close(fd)
+    parts = reply.decode("ascii", "ignore").partition("rgb:")[2].split("/")
+    try:
+        r, g, b = (int(p[:2], 16) for p in parts[:3])
+    except ValueError:
+        return "dark"
+    return "light" if (r * 299 + g * 587 + b * 114) / 1000 > 127 else "dark"
+
+
+def _appearance() -> str:
+    """light|dark, by the same rules as cli_terminal_background in .cli-common.sh."""
+    for name in ("CLI_TERMINAL_BACKGROUND", "CLI_THEME", "MAURICE_THEME"):
+        if os.environ.get(name) in ("light", "dark"):
+            return os.environ[name]
+    idx = os.environ.get("COLORFGBG", "").rpartition(";")[2]
+    if idx.isdigit():
+        return "light" if int(idx) == 7 or int(idx) >= 9 else "dark"
+    return _query_background()
+
+
+APPEARANCE = _appearance().upper()
+
+
+def _color(role: str) -> str:
+    """Role colour as #RRGGBB: an explicit CLI_COLOR_<ROLE>, else the appearance's pair."""
+    return os.environ.get(f"CLI_COLOR_{role}") or _theme(f"CLI_COLOR_{role}", "") or _theme(f"CLI_{APPEARANCE}_{role}", "")
+
+
 def _stream_supports_style(stream) -> bool:
     return bool(getattr(stream, "isatty", lambda: False)())
 
@@ -67,22 +119,25 @@ def _sgr(*codes: str, stream=sys.stderr) -> str:
     return f"\033[{';'.join(codes)}m"
 
 
-def _theme_fg(name: str, default: str, *, bold: bool = False, faint: bool = False, stream=sys.stderr) -> str:
-    codes: list[str] = []
-    if bold:
-        codes.append("1")
-    if faint:
-        codes.append("2")
-    codes.extend(["38", "5", _theme(name, default)])
-    return _sgr(*codes, stream=stream)
+def _fg_codes(hex_color: str) -> list[str]:
+    h = hex_color.lstrip("#")
+    if len(h) != 6:
+        return []
+    return ["38", "2", *(str(int(h[i : i + 2], 16)) for i in (0, 2, 4))]
+
+
+def _role_fg(role: str, *, bold: bool = False, stream=sys.stderr) -> str:
+    codes = (["1"] if bold else []) + _fg_codes(_color(role))
+    return _sgr(*codes, stream=stream) if codes else ""
 
 
 class C:
     b = _sgr("1")
-    d = _theme_fg("CLI_COLOR_FAINT", "245", faint=True)
-    g = _theme_fg("CLI_COLOR_SUCCESS", "42", bold=True)
-    y = _theme_fg("CLI_COLOR_WARNING", "214", bold=True)
-    r = _theme_fg("CLI_COLOR_DANGER", "196", bold=True)
+    d = _role_fg("FAINT")
+    g = _role_fg("SUCCESS", bold=True)
+    y = _role_fg("WARNING", bold=True)
+    r = _role_fg("DANGER", bold=True)
+    a = _role_fg("ACCENT", bold=True)
     x = _sgr("0")
 
 
@@ -94,49 +149,41 @@ def _can_gum() -> bool:
 
 
 def _gum_env() -> dict[str, str]:
+    gum = {
+        "GUM_STYLE_FOREGROUND": _color("STRONG"),
+        "GUM_CONFIRM_PROMPT_FOREGROUND": _color("ACCENT"),
+        "GUM_CONFIRM_SELECTED_FOREGROUND": _color("ON_FILL"),
+        "GUM_CONFIRM_SELECTED_BACKGROUND": _color("FILL"),
+        "GUM_CONFIRM_UNSELECTED_FOREGROUND": _color("STRONG"),
+        "GUM_CONFIRM_UNSELECTED_BACKGROUND": _color("TRACK"),
+        "GUM_CONFIRM_SHOW_HELP": _theme("GUM_CONFIRM_SHOW_HELP", "false"),
+        "GUM_SPIN_SPINNER": _theme("GUM_SPIN_SPINNER", "minidot"),
+        "GUM_SPIN_SPINNER_FOREGROUND": _color("WORKING"),
+        "GUM_SPIN_TITLE_FOREGROUND": _color("STRONG"),
+        "GUM_FILTER_INDICATOR": _theme("GUM_FILTER_INDICATOR", "•"),
+        "GUM_FILTER_INDICATOR_FOREGROUND": _color("ACCENT"),
+        "GUM_FILTER_MATCH_FOREGROUND": _color("ACCENT"),
+        "GUM_FILTER_PROMPT_FOREGROUND": _color("ACCENT"),
+        "GUM_FILTER_HEADER_FOREGROUND": _color("STRONG"),
+        "GUM_FILTER_SHOW_HELP": _theme("GUM_FILTER_SHOW_HELP", "false"),
+        "GUM_CHOOSE_CURSOR_FOREGROUND": _color("ACCENT"),
+        "GUM_CHOOSE_SELECTED_FOREGROUND": _color("ACCENT"),
+        "GUM_CHOOSE_HEADER_FOREGROUND": _color("STRONG"),
+        "GUM_CHOOSE_SHOW_HELP": _theme("GUM_CHOOSE_SHOW_HELP", "false"),
+    }
     env = os.environ.copy()
-    env.update(
-        {
-            "GUM_STYLE_FOREGROUND": _theme("GUM_STYLE_FOREGROUND", "252"),
-            "GUM_CONFIRM_PROMPT_FOREGROUND": _theme("GUM_CONFIRM_PROMPT_FOREGROUND", "214"),
-            "GUM_CONFIRM_SELECTED_FOREGROUND": _theme("GUM_CONFIRM_SELECTED_FOREGROUND", "16"),
-            "GUM_CONFIRM_SELECTED_BACKGROUND": _theme("GUM_CONFIRM_SELECTED_BACKGROUND", "214"),
-            "GUM_CONFIRM_UNSELECTED_FOREGROUND": _theme("GUM_CONFIRM_UNSELECTED_FOREGROUND", "252"),
-            "GUM_CONFIRM_UNSELECTED_BACKGROUND": _theme("GUM_CONFIRM_UNSELECTED_BACKGROUND", "236"),
-            "GUM_CONFIRM_SHOW_HELP": _theme("GUM_CONFIRM_SHOW_HELP", "false"),
-            "GUM_SPIN_SPINNER": _theme("GUM_SPIN_SPINNER", "minidot"),
-            "GUM_SPIN_SPINNER_FOREGROUND": _theme("GUM_SPIN_SPINNER_FOREGROUND", "214"),
-            "GUM_SPIN_TITLE_FOREGROUND": _theme("GUM_SPIN_TITLE_FOREGROUND", "252"),
-            "GUM_FILTER_INDICATOR": _theme("GUM_FILTER_INDICATOR", "•"),
-            "GUM_FILTER_INDICATOR_FOREGROUND": _theme("GUM_FILTER_INDICATOR_FOREGROUND", "214"),
-            "GUM_FILTER_MATCH_FOREGROUND": _theme("GUM_FILTER_MATCH_FOREGROUND", "214"),
-            "GUM_FILTER_PROMPT_FOREGROUND": _theme("GUM_FILTER_PROMPT_FOREGROUND", "214"),
-            "GUM_FILTER_HEADER_FOREGROUND": _theme("GUM_FILTER_HEADER_FOREGROUND", "252"),
-            "GUM_FILTER_SHOW_HELP": _theme("GUM_FILTER_SHOW_HELP", "false"),
-            "GUM_CHOOSE_CURSOR_FOREGROUND": _theme("GUM_CHOOSE_CURSOR_FOREGROUND", "214"),
-            "GUM_CHOOSE_SELECTED_FOREGROUND": _theme("GUM_CHOOSE_SELECTED_FOREGROUND", "214"),
-            "GUM_CHOOSE_HEADER_FOREGROUND": _theme("GUM_CHOOSE_HEADER_FOREGROUND", "252"),
-            "GUM_CHOOSE_SHOW_HELP": _theme("GUM_CHOOSE_SHOW_HELP", "false"),
-        }
-    )
+    env.update({k: v for k, v in gum.items() if not env.get(k)})
     return env
 
 
 def _style(kind: str, text: str) -> str:
     if _can_gum():
         args = [GUM_BIN, "style"]
-        if kind == "strong":
-            args += ["--bold", "--foreground", _theme("CLI_COLOR_STRONG", "252")]
-        elif kind == "success":
-            args += ["--bold", "--foreground", _theme("CLI_COLOR_SUCCESS", "42")]
-        elif kind == "warning":
-            args += ["--bold", "--foreground", _theme("CLI_COLOR_WARNING", "214")]
-        elif kind == "danger":
-            args += ["--bold", "--foreground", _theme("CLI_COLOR_DANGER", "196")]
-        elif kind == "faint":
-            args += ["--faint", "--foreground", _theme("CLI_COLOR_FAINT", "245")]
-        else:
-            args += ["--foreground", _theme("CLI_COLOR_INFO", "252")]
+        role = {"strong": "STRONG", "success": "SUCCESS", "warning": "WARNING", "danger": "DANGER",
+                "faint": "FAINT", "accent": "ACCENT"}.get(kind, "INFO")
+        if kind not in ("faint", "info"):
+            args.append("--bold")
+        args += ["--foreground", _color(role)]
         proc = subprocess.run(args + [text], capture_output=True, text=True, env=_gum_env(), check=True)
         return proc.stdout.rstrip("\n")
 
@@ -150,6 +197,8 @@ def _style(kind: str, text: str) -> str:
         return f"{C.r}{text}{C.x}"
     if kind == "faint":
         return f"{C.d}{text}{C.x}"
+    if kind == "accent":
+        return f"{C.a}{text}{C.x}"
     return text
 
 
@@ -166,7 +215,7 @@ def faint(text: str) -> str:
 
 
 def accent(text: str) -> str:
-    return _style("warning", text)
+    return _style("accent", text)
 
 
 def rule(width: int = 60, *, char: str = "─") -> str:
@@ -185,15 +234,12 @@ def banner_text(*, stream=sys.stdout, style: str | None = None) -> str:
     if not _stream_supports_style(stream):
         return art
 
-    palette = [
-        _theme("CLI_COLOR_WARNING", "214"),
-        _theme("CLI_COLOR_STRONG", "252"),
-        _theme("CLI_COLOR_ACCENT", "220"),
-    ]
+    palette = [_color("ACCENT"), _color("STRONG"), _color("FAINT")]
     rendered: list[str] = []
     for index, line in enumerate(art.splitlines()):
-        color = palette[index % len(palette)]
-        rendered.append(f"{_sgr('38', '5', color, stream=stream)}{line}{_sgr('0', stream=stream)}")
+        codes = _fg_codes(palette[index % len(palette)])
+        start = _sgr(*codes, stream=stream) if codes else ""
+        rendered.append(f"{start}{line}{_sgr('0', stream=stream)}")
     return "\n".join(rendered)
 
 

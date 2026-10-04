@@ -73,6 +73,7 @@ alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gru
 
 alias g='git '
 alias gs='git status '
+alias g.='git status '
 gsm() {
   local lock
   lock=$(git rev-parse --path-format=absolute --git-path index.lock) || return
@@ -84,7 +85,6 @@ gsm() {
   fi
   git switch main && git pull && git worktree list && git branch --list
 }
-alias got='git-auto-commit'
 
 alias gbl='git branch --list '
 # Condensed graph log, newest last: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.
@@ -96,7 +96,7 @@ gl() {
   [[ $url == https://github.com/* ]] && hash="%x1b]8;;$url/commit/%H%x1b\\$hash%x1b]8;;%x1b\\"
   git --no-pager log --graph --color=always -n 30 --date=format-local:'%m-%d %H:%M' \
     --format="$hash %C(blue)%ad%C(reset)%C(auto)%d%C(reset) %s" "${refs[@]}" "$@" |
-    U=${url:#^https://github.com/*} perl -ne '
+    U=${(M)url:#https://github.com/*} perl -ne '
       s{\(#(\d+)\)}{(\e]8;;$ENV{U}/pull/$1\e\\#$1\e]8;;\e\\)}g if $ENV{U};
       s{^((?:\e\[[\d;]*m|[*|/\\ _])*)}{$1 =~ tr|/\\|\\/|r}e;  # newest at the bottom: flip the graph
       unshift @l, $_; END { print @l }'
@@ -110,7 +110,6 @@ alias gd='git diff '
 alias gadd='git add -A '
 alias gc='git-auto-commit'
 alias gp='git push origin '
-alias gpr='gh pr create --fill'
 alias gcb='git-auto-commit -b'
 alias gcpr='git-auto-commit -pr'
 gmerge() {
@@ -202,6 +201,7 @@ compdef ga=git
 compdef gd=git
 compdef gc=git
 compdef gadd=git
+compdef gl=git
 compdef m=mise
 
 [[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
