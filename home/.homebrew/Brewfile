@@ -206,9 +206,6 @@ cask "ukelele" # Keyboard layout editor
 # VS Code Extensions
 # ------------------------------------------------------------------------------
 
-vscode "anysphere.cursorpyright" # Pyright support for Cursor
-vscode "anysphere.remote-containers" # Remote containers
-vscode "anysphere.remote-ssh" # Remote SSH
 vscode "bradlc.vscode-tailwindcss" # Tailwind CSS support
 vscode "dart-code.dart-code" # Dart language support
 vscode "dart-code.flutter" # Flutter development
@@ -277,3 +274,5 @@ cask "clickshare"
 cask "font-caskaydia-cove-nerd-font"
 # Sign files & verify signatures. Works with signify in OpenBSD
 brew "minisign"
+# Bourne-Again SHell, a UNIX command interpreter
+brew "bash"

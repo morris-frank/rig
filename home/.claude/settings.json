@@ -1,6 +1,6 @@
 {
   "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "true"
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "permissions": {
     "defaultMode": "auto"
@@ -158,15 +158,13 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
-    "soilytix-engineering@soilytix": true,
-    "soilytix-general@soilytix": true,
-    "dataverse@claude-plugins-official": true
+    "morris-frank@morris-frank-config": true
   },
   "extraKnownMarketplaces": {
-    "soilytix": {
+    "morris-frank-config": {
       "source": {
-        "source": "github",
-        "repo": "Soilytix/claude-plugin"
+        "source": "directory",
+        "path": "/Users/mfr/code/morris-frank/config"
       }
     }
   },
@@ -186,7 +184,7 @@
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
-  "theme": "auto",
+  "theme": "custom:soilytix-dark",
   "editorMode": "normal",
   "verbose": false,
   "autoCompactEnabled": true,
@@ -195,5 +193,5 @@
   "crossSessionInbound": "accept",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true
+  "voiceEnabled": false
 }

@@ -24,7 +24,6 @@
   "editor.renderWhitespace": "all",
   "breadcrumbs.icons": false,
   "explorer.autoReveal": false,
-  "workbench.iconTheme": "ayu",
   "editor.copyWithSyntaxHighlighting": false,
   "workbench.tree.renderIndentGuides": "none",
   "files.defaultLanguage": "${activeEditorLanguage}",

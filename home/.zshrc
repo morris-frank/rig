@@ -74,7 +74,11 @@ gs() {
   (( $#wt > 1 )) && print -rl -- "${wt[@]//$HOME/~}" && print
   names=(${(f)"$(git for-each-ref --format='%(refname:short)' refs/heads)"})
   for n in $names; (( w = $#n > w ? $#n : w ))
-  git for-each-ref --sort=-committerdate --color=always refs/heads --format="%(HEAD) %(color:bold green)%(align:$w)%(refname:short)%(end)%(color:reset)  %(color:blue)%(align:14)%(committerdate:relative)%(end)%(color:reset) %(color:cyan)%(upstream:short)%(color:reset) %(color:yellow)%(upstream:track)%(color:reset)"
+  # On GitHub the upstream is an OSC 8 link to its branch page, as in gl.
+  local url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@#https://#; s#\.git$##')
+  local up='%(color:cyan)%(upstream:short)%(color:reset)'
+  [[ $url == https://github.com/* ]] && up="%(if)%(upstream)%(then)%1b]8;;$url/tree/%(upstream:lstrip=3)%1b\\$up%1b]8;;%1b\\%(end)"
+  git for-each-ref --sort=-committerdate --color=always refs/heads --format="%(HEAD) %(color:bold green)%(align:$w)%(refname:short)%(end)%(color:reset)  %(color:blue)%(align:14)%(committerdate:relative)%(end)%(color:reset) $up %(color:yellow)%(upstream:track)%(color:reset)"
   print
   local st=$(git -c color.status=always status -s "$@")
   [[ -z $st ]] && { print -P '%F{8}clean%f'; return }
@@ -133,6 +137,7 @@ gmerge() {
 
 function _cl { if (( $# )); then claude "$*"; else claude; fi; }
 alias cl='noglob _cl'
+alias cl.='cd $HOME/code; noglob _cl'
 alias clr='claude -r '
 function _clp { claude -p "$*"; }
 alias clp='noglob _clp'  # noglob so ? and * in prompts don't trigger glob errors
@@ -177,6 +182,13 @@ pick() {
   sel="${sel:A}"
   print -r -- "$sel" | pbcopy
   print -r -- "$sel"
+}
+
+# fzf over markdown files under a dir (default .), glow-rendered preview; enter pages the pick in glow.
+mdf() {
+  local sel
+  sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
+  glow -p "$sel"
 }
 
 # -----------------------------------------------------------------------------
@@ -453,8 +465,7 @@ if [ "$funcstack[1]" = "_mario" ]; then
     _mario
 fi
 
-# mario's binaries from the checkout's own build (the loop rebuilds dist/ on every new HEAD),
-# with the checkout's mise env (mise.local.toml there holds every MARIO_* setting),
+# mario's binaries, with the checkout's mise env (mise.local.toml there holds every MARIO_* setting),
 # in a subshell so the caller's directory and environment are untouched.
 # A MARIO_* the caller set (`MARIO_VAULT_DIR=/tmp/x poltergust …`) outranks the checkout's.
 mario_env() {
@@ -462,7 +473,10 @@ mario_env() {
   eval "$(cd -q "$HOME/code/soilytix/mario" && mise env -s zsh 2>/dev/null)"
   eval "$own"
 }
-rosalina() ( mario_env; exec "$HOME/code/soilytix/mario/dist/rosalina" "$@" )
+# rosalina is the loop's own binary: `rosalina upgrade` rebuilds it from origin/main after a merge.
+rosalina() ( mario_env; exec "$HOME/bin/rosalina" "$@" )
+# cappy and poltergust are the checkout's dist/, fresh only as of the last `mise run build`.
+cappy() ( mario_env; exec "$HOME/code/soilytix/mario/dist/cappy" "$@" )
 # A workstation reads the hosted bucket: pull publishes from it and never sweeps.
 # The bucket and a 1h gcloud token reach this one binary and nothing else.
 poltergust() (
