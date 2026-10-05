@@ -17,8 +17,8 @@ _BIN="$(resolve_script_dir)"
 # shellcheck source=.cli-common.sh
 source "$_BIN/.cli-common.sh"
 
-vault="${MARIO_VAULT_DIR:?MARIO_VAULT_DIR is not set}"
-inbox="${vault%/}/_inbox"
+vault="${SOILYTIX_VAULT:-${MARIO_VAULT_DIR:?neither SOILYTIX_VAULT nor MARIO_VAULT_DIR is set}}"
+inbox="${vault%/}/private/_inbox"
 [[ -d "$inbox" ]] || die "no inbox: $inbox"
 
 files=("$@")

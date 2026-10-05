@@ -134,9 +134,9 @@ terracotta supplies punctuation; space supplies structure.
 ## Sources and decisions
 
 The color and spacing tokens come from the former `maurice-styling` system and
-the Atlas Sketch palette referenced by the scripts in `vault/me`. The print
+the Atlas Sketch palette referenced by the scripts in `vault/private/me`. The print
 typography also incorporates the long-form preference recorded in
-`vault/me/preamble.tex.md`: a Palatino-like serif reading face paired with sans
+`vault/private/me/preamble.tex.md`: a Palatino-like serif reading face paired with sans
 hierarchy. Libertinus Serif and Libertinus Sans provide that relationship in a
 single, open type family.
 
@@ -242,9 +242,9 @@ decision, named next steps, or open questions with owners.
 ## Implementations
 
 - Typst documents: `home/.config/skills/maurice-document`
-- Terminal color studies and wordmarks: `vault/me/maurice_colorize.sh` and
-  `vault/me/maurice_wordmarks.sh`
-- Historical sources: `vault/me/preamble.tex.md` and the retired
+- Terminal color studies and wordmarks: `vault/private/me/maurice_colorize.sh` and
+  `vault/private/me/maurice_wordmarks.sh`
+- Historical sources: `vault/private/me/preamble.tex.md` and the retired
   `maurice-styling` skill (available in Git history)
 
 ## Changelog

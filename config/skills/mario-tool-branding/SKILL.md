@@ -41,10 +41,12 @@ that?” Keep one dominant, text-free subject.
 Canonical references live in:
 
 ```text
-~/code/morris-frank/vault/brand/icon/
+$SOILYTIX_VAULT/team/brand/icon/
 ```
 
-Inspect sibling assets and `~/code/morris-frank/vault/DESIGN.md` first. Use the
+`brand/` lives in `team/`, the vault's Soilytix/vault checkout (not
+`private/`); with `$SOILYTIX_VAULT` unset, use `$MARIO_VAULT_DIR`.
+Inspect sibling assets and `$SOILYTIX_VAULT/team/DESIGN.md` first. Use the
 current Obsidian base (`#29332E`) and current project tokens rather than
 hard-coding a stale palette.
 
@@ -75,7 +77,7 @@ terminal versions: symbols, layout, colours and animation. The format is
 specified in the docstring of the renderer, which is the only spec:
 
 ```text
-~/code/morris-frank/vault/brand/icon/render-terminal-mascots.py
+$SOILYTIX_VAULT/team/brand/icon/render-terminal-mascots.py
 ```
 
 Read it, and one or two sibling `*.mascot.toml` files, before writing. In short:
@@ -107,7 +109,7 @@ script, and glyph versions in the terminal:
 
 ```sh
 scripts/render-mascot-preview.py <slug>.mascot.toml banner /tmp/<slug>-banner.png [--go-theme theme.go]
-~/code/morris-frank/vault/brand/icon/render-terminal-mascots.py <slug>
+$SOILYTIX_VAULT/team/brand/icon/render-terminal-mascots.py <slug>
 ```
 
 ## 5. Save deliverables
@@ -115,7 +117,7 @@ scripts/render-mascot-preview.py <slug>.mascot.toml banner /tmp/<slug>-banner.pn
 Canonical location:
 
 ```text
-~/code/morris-frank/vault/brand/icon/
+$SOILYTIX_VAULT/team/brand/icon/
 ```
 
 Use these names:

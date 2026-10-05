@@ -2,7 +2,7 @@
 name: obsidian-note
 description: >-
   Create, normalize, rename, move, route, or file Obsidian notes in the
-  canonical vault ($SOILYTIX_VAULT, else ~/code/morris-frank/vault). Trigger only when the user
+  vault ($SOILYTIX_VAULT: team/ and private/ checkouts). Trigger only when the user
   explicitly requests a note-lifecycle change such as creating a note, fixing
   its frontmatter, filing or moving it, renaming it, or deciding where it
   belongs. Do not trigger merely because Markdown, an Obsidian note, or a vault
@@ -39,18 +39,29 @@ the request with the relevant analysis or file-format workflow.
 
 ## The vault owns the rules; this skill owns the moves
 
-There is one vault. Resolve its root once, first match wins:
+There is one vault: a root folder that is **not** a git repository. Resolve it
+once, first match wins:
 
 1. `$SOILYTIX_VAULT`, when set;
-2. the repository root (`git rev-parse --show-toplevel`), when the working
-   directory is inside the vault — a repository whose root holds `index.md`
-   and `AGENTS.md`;
-3. `~/code/morris-frank/vault`.
+2. `$MARIO_VAULT_DIR`, when set;
+3. the parent of the repository root (`git rev-parse --show-toplevel`), when the
+   working directory is inside `team/` or `private/`.
 
-There is no vault split — do not route to legacy Soilytix or personal vault paths.
+Otherwise ask. Under the root:
 
-**Read `index.md` at the vault root before deciding anything.** It is the single
-source of truth and it is versioned with the content it governs. It owns:
+- `team/` — the Soilytix/vault checkout, shared and reviewed in git.
+- `private/` — the morris-frank/vault checkout. The private-only paths live
+  here and only here: `diary/`, `reflection/`, `me/`, `people/`, `mail/`,
+  `_archive/`, `_inbox/`, `bookmarks/`, `_sources/`.
+- `meetings/` and the other publisher folders — written by poltergust/cappy
+  publish, outside every repository. Generator-only, like `transcripts/` below.
+
+**Never move a note into `team/` on your own.** The folder a note sits in decides
+who sees it, and that is its owner's decision. File within the checkout the note
+is already in; propose a move into `team/` and wait for a yes.
+
+**Read the destination checkout's `index.md` before deciding anything.** It is the
+single source of truth and it is versioned with the content it governs. It owns:
 
 - the **L1 domain table** and the **cascade** that places a file;
 - the **frontmatter contract** (OKF v0.1 + Soilytix keys, and the required key order);
@@ -63,7 +74,7 @@ skill is a rule that goes stale silently — the two would drift and you would h
 no way to tell which was current. If you find yourself reciting a type list or a
 folder name from memory, stop and read `index.md`.
 
-`AGENTS.md` at the vault root (`CLAUDE.md` is a symlink to it — read one, not
+`AGENTS.md` in that checkout (`CLAUDE.md` is a symlink to it — read one, not
 both) owns the **unattended sweep**: scope, guardrails, leave-and-flag classes.
 When the request is "sort the inbox" on a schedule, that section is the SOP and
 this skill is how you execute it. Both files defer to `index.md`; never re-derive
@@ -117,11 +128,11 @@ fill what is non-contradictory, use sentinels for the rest, leave ambiguous note
 where they are, and record them in the run summary. If unsure which, assume
 interactive.
 
-**Sensitivity.** The tracked tree is the shared set: if a path is tracked, it is
-already shared. Legal and contractual documents, personal financial, health or
-study material, HR and personnel matters, and unreviewed candid people-commentary
-stay in the untracked `_inbox/` — never routed into a tracked folder. `me/` is
-personal scope but *is* tracked, so non-sensitive personal material only.
+**Sensitivity.** `team/` is the shared set: anything under it is shared. Legal and
+contractual documents, personal financial, health or study material, HR and
+personnel matters, and unreviewed candid people-commentary stay in `private/` —
+in the untracked `private/_inbox/` until someone decides otherwise — and never
+reach `team/`.
 
 **Learning loop.** When the user confirms a durable rule ("files from this folder
 are always `resource: X`", "this author's notes are `type: research`", "X always
@@ -132,10 +143,10 @@ way: a confirmed new subdivision is written back into the relevant `index.md`
 ## File / route
 
 Place existing note(s) via the cascade. Input: explicit paths, or "the inbox"
-(everything directly in `_inbox/`). Filing is by **purpose, not title**.
+(everything directly in `private/_inbox/`). Filing is by **purpose, not title**.
 
-A. **Load the taxonomy** — read the vault-root `index.md`. Read candidate folder
-   cards lazily in step C.
+A. **Load the taxonomy** — read the destination checkout's root `index.md`.
+   Read candidate folder cards lazily in step C.
 B. **Understand the note** — read enough (frontmatter + body, or a safe preview
    for binaries) to know what it is *about*. If content cannot be safely
    determined (sensitive, binary-opaque, unreadable) → ambiguous (step F).
@@ -216,7 +227,7 @@ handful of files. Skipping them is how a bulk edit ships broken.
    diff that looks reasonable — a flattened list (`tags: - soilytix` instead of a
    block) reads fine to a human and is invalid YAML, which means Obsidian shows
    no metadata at all.
-2. **Link check before and after:**
+2. **Link check before and after**, from the checkout you touched:
    `python3 ".bin/2026-07-28 check_obsidian_links.py" .`
    The net dead-link count must not increase. That is the pass condition for a
    batch; if a batch raises it, revert that batch. When you rename a file, rewrite

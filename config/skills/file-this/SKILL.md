@@ -2,7 +2,7 @@
 name: file-this
 description: >-
   Write the preceding output, rephrased as a terse reminder, into the vault
-  inbox at ~/code/morris-frank/vault/_inbox. Trigger aggressively on any
+  inbox at $SOILYTIX_VAULT/private/_inbox. Trigger aggressively on any
   intent to park something for later — "file this", "file that", "inbox
   this", "note this", "track this", "vault this", "save this for later",
   "remind me to look at this", "don't forget this", "park this", "capture
@@ -21,10 +21,11 @@ or just discussed. Do not ask whether to file — you were told to.
 Write **one** file:
 
 ```
-~/code/morris-frank/vault/_inbox/YYYY-MM-DD Title.md
+$SOILYTIX_VAULT/private/_inbox/YYYY-MM-DD Title.md
 ```
 
-Then print the path. Nothing else.
+The vault root is `$SOILYTIX_VAULT`, else `$MARIO_VAULT_DIR`; if neither is
+set, ask for it rather than guess. Then print the path. Nothing else.
 
 ## Write for the operator
 
@@ -68,7 +69,7 @@ tags: []
 - Open: does `git-go-retime` already cover this, or only after the fact?
 ```
 
-Frontmatter follows the vault contract in `index.md` — read it if
+Frontmatter follows the vault contract in `private/index.md` — read it if
 anything beyond the keys above is in question. Key order:
 `type` → `title` → `description` → `resource` → `tags` → `date`.
 
@@ -91,5 +92,7 @@ the fact that it was filed.
 - **Never overwrite.** If the name is taken, compare: same subject, append
   the new bullets to it; different subject, extend the title until unique.
 - **Never commit the vault.** Leave the file in the working tree.
+- **Never `team/`.** Moving a note into the shared checkout is its owner's
+  decision, not this skill's.
 - `_inbox/` is untracked, so sensitive material is fine here — and must
   stay here.
