@@ -39,29 +39,32 @@ the request with the relevant analysis or file-format workflow.
 
 ## The vault owns the rules; this skill owns the moves
 
-There is one vault: a root folder that is **not** a git repository. Resolve it
-once, first match wins:
+The vault is a root folder that is **not** a git repository. Resolve it once,
+first match wins:
 
 1. `$SOILYTIX_VAULT`, when set;
 2. `$MARIO_VAULT_DIR`, when set;
-3. the parent of the repository root (`git rev-parse --show-toplevel`), when the
-   working directory is inside `team/` or `private/`.
+3. the parent of `git rev-parse --show-toplevel`, when the working directory is
+   inside its `team/` or `private/` checkout.
 
-Otherwise ask. Under the root:
+If none resolves, ask for the root; unattended, stop and report. Under it:
 
-- `team/` — the Soilytix/vault checkout, shared and reviewed in git.
-- `private/` — the morris-frank/vault checkout. The private-only paths live
-  here and only here: `diary/`, `reflection/`, `me/`, `people/`, `mail/`,
+- **`team/`** — the `Soilytix/vault` checkout, shared with the team and kept in
+  sync by the tooling, not by you. Anything here is shared.
+- **`private/`** — the `morris-frank/vault` checkout. The private-only paths live
+  here and nowhere else: `diary/`, `reflection/`, `me/`, `people/`, `mail/`,
   `_archive/`, `_inbox/`, `bookmarks/`, `_sources/`.
-- `meetings/` and the other publisher folders — written by poltergust/cappy
-  publish, outside every repository. Generator-only, like `transcripts/` below.
+- **`meetings/`** and the other publisher folders — written by the publishers
+  outside every repository. Not a filing target.
 
-**Never move a note into `team/` on your own.** The folder a note sits in decides
-who sees it, and that is its owner's decision. File within the checkout the note
-is already in; propose a move into `team/` and wait for a yes.
+Every note lives in exactly one checkout; pick it before anything else. A note
+whose home is unclear goes to `private/`. Moving a note into `team/` is its
+owner's decision — never yours, and never a tool's — so do it only when the
+owner asks for that move.
 
-**Read the destination checkout's `index.md` before deciding anything.** It is the
-single source of truth and it is versioned with the content it governs. It owns:
+**Read `index.md` at the root of the destination checkout before deciding
+anything.** It is the single source of truth for that checkout and it is
+versioned with the content it governs. It owns:
 
 - the **L1 domain table** and the **cascade** that places a file;
 - the **frontmatter contract** (OKF v0.1 + Soilytix keys, and the required key order);
@@ -74,7 +77,7 @@ skill is a rule that goes stale silently — the two would drift and you would h
 no way to tell which was current. If you find yourself reciting a type list or a
 folder name from memory, stop and read `index.md`.
 
-`AGENTS.md` in that checkout (`CLAUDE.md` is a symlink to it — read one, not
+`AGENTS.md` at the checkout root (`CLAUDE.md` is a symlink to it — read one, not
 both) owns the **unattended sweep**: scope, guardrails, leave-and-flag classes.
 When the request is "sort the inbox" on a schedule, that section is the SOP and
 this skill is how you execute it. Both files defer to `index.md`; never re-derive
@@ -99,14 +102,17 @@ The request maps to one of three operations; they chain naturally
 - **`transcripts/`** — **generator-only.** Never write into it and never rename
   inside it. A badly named transcript is a *generator* bug: report it, do not fix
   it in place, or the generator re-emits the bad name on its next run.
-- **`_inbox/transcripts/`** — the generator's queue, not a filing target.
+- **`private/_inbox/transcripts/`** — the generator's queue, not a filing target.
+- **`meetings/`** and the other publisher folders at the root — outside every
+  repository and written only by their publishers. Never write, rename, or file
+  into them.
 - **`bookmarks/`** — out of scope unless the user explicitly asks for bookmarks.
   It keeps its clipper schema, including `author:` wikilinks that point at person
   notes which may not exist. Those are not broken links to repair.
 - Reserved filenames, exempt from the contract and never renamed: `index.md`,
   `log.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `RUN-STATUS.md`, `INGEST*.md`.
 
-**Folder-prefix invariant.** `_name/` is a content queue — always gitignored,
+**Folder-prefix invariant.** `_name/` is a content queue under `private/` — always gitignored,
 always *visible* in Obsidian (`_inbox/`, `_archive/`, `_sources/`). `.name/` is
 tooling or machine config — *invisible* to Obsidian, which ignores every
 dot-folder. Never convert one prefix into the other: `_inbox/` must stay visible
@@ -128,11 +134,12 @@ fill what is non-contradictory, use sentinels for the rest, leave ambiguous note
 where they are, and record them in the run summary. If unsure which, assume
 interactive.
 
-**Sensitivity.** `team/` is the shared set: anything under it is shared. Legal and
-contractual documents, personal financial, health or study material, HR and
-personnel matters, and unreviewed candid people-commentary stay in `private/` —
-in the untracked `private/_inbox/` until someone decides otherwise — and never
-reach `team/`.
+**Sensitivity.** `team/` is the shared set: if a path is in it, it is already
+shared. Legal and contractual documents, personal financial, health or study
+material, HR and personnel matters, and unreviewed candid people-commentary stay
+in the untracked `private/_inbox/` — never routed into a tracked folder. `me/` is
+personal scope but *is* tracked in `private/`, so non-sensitive personal
+material only.
 
 **Learning loop.** When the user confirms a durable rule ("files from this folder
 are always `resource: X`", "this author's notes are `type: research`", "X always
@@ -145,8 +152,8 @@ way: a confirmed new subdivision is written back into the relevant `index.md`
 Place existing note(s) via the cascade. Input: explicit paths, or "the inbox"
 (everything directly in `private/_inbox/`). Filing is by **purpose, not title**.
 
-A. **Load the taxonomy** — read the destination checkout's root `index.md`.
-   Read candidate folder cards lazily in step C.
+A. **Load the taxonomy** — pick the checkout, then read its root `index.md`. Read candidate folder
+   cards lazily in step C.
 B. **Understand the note** — read enough (frontmatter + body, or a safe preview
    for binaries) to know what it is *about*. If content cannot be safely
    determined (sensitive, binary-opaque, unreadable) → ambiguous (step F).
@@ -170,7 +177,7 @@ E. **Place it** — move the file; apply the filename convention if it is off,
    and de-duplicating them breaks the reproducibility of a delivered artifact.
 F. **Ambiguity** — interactive: ask one focused question (which domain/child, or
    whether a new child is warranted), then place. Unattended: leave the file in
-   `_inbox/` and record it with the reason.
+   `private/_inbox/` and record it with the reason.
 G. **Grow the taxonomy (on confirmation only)** — append the new child to the
    relevant `index.md` `children:` list with a one-line `desc` and bump
    `updated:`; if the folder had no card, create one (set `scheme` to what the
@@ -227,7 +234,7 @@ handful of files. Skipping them is how a bulk edit ships broken.
    diff that looks reasonable — a flattened list (`tags: - soilytix` instead of a
    block) reads fine to a human and is invalid YAML, which means Obsidian shows
    no metadata at all.
-2. **Link check before and after**, from the checkout you touched:
+2. **Link check before and after**, from the root of each checkout you touched:
    `python3 ".bin/2026-07-28 check_obsidian_links.py" .`
    The net dead-link count must not increase. That is the pass condition for a
    batch; if a batch raises it, revert that batch. When you rename a file, rewrite
@@ -237,5 +244,5 @@ handful of files. Skipping them is how a bulk edit ships broken.
 
 Summarize what changed: notes created / normalized / placed, with destinations;
 keys filled versus left as a sentinel; H1s demoted and exporter preambles
-converted; files left in `_inbox/` and why; any `index.md` created or updated;
+converted; files left in `private/_inbox/` and why; any `index.md` created or updated;
 before/after dead-link counts; and open questions or rules memorized.
