@@ -191,6 +191,26 @@ mdf() {
   glow -p "$sel"
 }
 
+# Live ripgrep in fzf, one row per file ranked by match count (rg reruns per keystroke); ctrl-t toggles
+# fuzzy-filtering the file names. Preview: the file's matches in context; enter copies the path and prints it.
+rgf() {
+  local rg='rg --count-matches --with-filename --smart-case --color=never -t markdown -t txt -t rst -t org'
+  local rank="sed -E 's/^(.*):([0-9]+)\$/\\2:\\1/' | sort -t: -k1,1nr"
+  # The rg pattern, even in fzf mode, where ctrl-t has parked it in /tmp/rgf-r.
+  local pat='p={q}; [[ $FZF_PROMPT == fzf* ]] && p=$(</tmp/rgf-r);'
+  fzf --disabled --query "$*" --prompt 'rg> ' --delimiter : --nth 2.. --header 'ctrl-t: rg ⇄ fzf' \
+    --bind "start:reload:$rg -- {q} | $rank" \
+    --bind "change:reload:sleep 0.1; $rg -- {q} | $rank" \
+    --bind 'ctrl-t:transform:[[ ! $FZF_PROMPT =~ rg ]] &&
+      echo "rebind(change)+change-prompt(rg> )+disable-search+transform-query:echo \{q} > /tmp/rgf-f; cat /tmp/rgf-r" ||
+      echo "unbind(change)+change-prompt(fzf> )+enable-search+transform-query:echo \{q} > /tmp/rgf-r; cat /tmp/rgf-f"' \
+    --preview "$pat"' hl() { rg --color=always --colors match:bg:yellow --colors match:fg:black --smart-case "$@"; }
+      [[ {2..} == *.md ]] && glow -s dark -w $FZF_PREVIEW_COLUMNS {2..} | hl --passthru -- "$p" ||
+        hl --line-number --context 2 -- "$p" {2..}' \
+    --preview-window 'right,60%,border-left' \
+    --bind 'enter:become(printf %s {2..} | pbcopy; echo {2..})'
+}
+
 # -----------------------------------------------------------------------------
 # Navigation
 # -----------------------------------------------------------------------------
@@ -481,7 +501,7 @@ cappy() ( mario_env; exec "$HOME/code/soilytix/mario/dist/cappy" "$@" )
 # The bucket and a 1h gcloud token reach this one binary and nothing else.
 poltergust() (
   mario_env
-  export MARIO_GCS_BUCKET=${MARIO_GCS_BUCKET-soilytix-core-meeting-records}
+  export MARIO_GCS_BUCKET=${MARIO_GCS_BUCKET-soilytix-corpus}
   export MARIO_PROFILE=${MARIO_PROFILE:-workstation}
   export MARIO_GCS_TOKEN=${MARIO_GCS_TOKEN:-$(gcloud auth print-access-token)}
   exec "$HOME/code/soilytix/mario/dist/poltergust" "$@"

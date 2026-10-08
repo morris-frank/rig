@@ -53,7 +53,7 @@ If none resolves, ask for the root; unattended, stop and report. Under it:
   sync by the tooling, not by you. Anything here is shared.
 - **`private/`** — the `morris-frank/vault` checkout. The private-only paths live
   here and nowhere else: `diary/`, `reflection/`, `me/`, `people/`, `mail/`,
-  `_archive/`, `_inbox/`, `bookmarks/`, `_sources/`.
+  `_archive/`, `inbox/`, `bookmarks/`, `_sources/`.
 - **`meetings/`** and the other publisher folders — written by the publishers
   outside every repository. Not a filing target.
 
@@ -102,7 +102,7 @@ The request maps to one of three operations; they chain naturally
 - **`transcripts/`** — **generator-only.** Never write into it and never rename
   inside it. A badly named transcript is a *generator* bug: report it, do not fix
   it in place, or the generator re-emits the bad name on its next run.
-- **`private/_inbox/transcripts/`** — the generator's queue, not a filing target.
+- **`private/inbox/transcripts/`** — the generator's queue, not a filing target.
 - **`meetings/`** and the other publisher folders at the root — outside every
   repository and written only by their publishers. Never write, rename, or file
   into them.
@@ -113,9 +113,9 @@ The request maps to one of three operations; they chain naturally
   `log.md`, `README.md`, `AGENTS.md`, `CLAUDE.md`, `RUN-STATUS.md`, `INGEST*.md`.
 
 **Folder-prefix invariant.** `_name/` is a content queue under `private/` — always gitignored,
-always *visible* in Obsidian (`_inbox/`, `_archive/`, `_sources/`). `.name/` is
+always *visible* in Obsidian (`_archive/`, `_sources/`). `.name/` is
 tooling or machine config — *invisible* to Obsidian, which ignores every
-dot-folder. Never convert one prefix into the other: `_inbox/` must stay visible
+dot-folder. Never convert one prefix into the other: `_sources/` must stay visible
 in the app, and a dot-folder cannot be.
 
 **Never delete.** The only removable files are `~$*` Office lock files and
@@ -137,7 +137,7 @@ interactive.
 **Sensitivity.** `team/` is the shared set: if a path is in it, it is already
 shared. Legal and contractual documents, personal financial, health or study
 material, HR and personnel matters, and unreviewed candid people-commentary stay
-in the untracked `private/_inbox/` — never routed into a tracked folder. `me/` is
+in the untracked `private/inbox/` — never routed into a tracked folder. `me/` is
 personal scope but *is* tracked in `private/`, so non-sensitive personal
 material only.
 
@@ -150,7 +150,7 @@ way: a confirmed new subdivision is written back into the relevant `index.md`
 ## File / route
 
 Place existing note(s) via the cascade. Input: explicit paths, or "the inbox"
-(everything directly in `private/_inbox/`). Filing is by **purpose, not title**.
+(everything directly in `private/inbox/`). Filing is by **purpose, not title**.
 
 A. **Load the taxonomy** — pick the checkout, then read its root `index.md`. Read candidate folder
    cards lazily in step C.
@@ -177,7 +177,7 @@ E. **Place it** — move the file; apply the filename convention if it is off,
    and de-duplicating them breaks the reproducibility of a delivered artifact.
 F. **Ambiguity** — interactive: ask one focused question (which domain/child, or
    whether a new child is warranted), then place. Unattended: leave the file in
-   `private/_inbox/` and record it with the reason.
+   `private/inbox/` and record it with the reason.
 G. **Grow the taxonomy (on confirmation only)** — append the new child to the
    relevant `index.md` `children:` list with a one-line `desc` and bump
    `updated:`; if the folder had no card, create one (set `scheme` to what the
@@ -244,5 +244,5 @@ handful of files. Skipping them is how a bulk edit ships broken.
 
 Summarize what changed: notes created / normalized / placed, with destinations;
 keys filled versus left as a sentinel; H1s demoted and exporter preambles
-converted; files left in `private/_inbox/` and why; any `index.md` created or updated;
+converted; files left in `private/inbox/` and why; any `index.md` created or updated;
 before/after dead-link counts; and open questions or rules memorized.

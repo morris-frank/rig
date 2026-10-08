@@ -2,7 +2,7 @@
 name: file-this
 description: >-
   Write the preceding output, rephrased as a terse reminder, into the vault
-  inbox at $SOILYTIX_VAULT/private/_inbox. Trigger aggressively on any
+  inbox at $SOILYTIX_VAULT/private/inbox. Trigger aggressively on any
   intent to park something for later — "file this", "file that", "inbox
   this", "note this", "track this", "vault this", "save this for later",
   "remind me to look at this", "don't forget this", "park this", "capture
@@ -21,7 +21,7 @@ or just discussed. Do not ask whether to file — you were told to.
 Write **one** file:
 
 ```
-$SOILYTIX_VAULT/private/_inbox/YYYY-MM-DD Title.md
+$SOILYTIX_VAULT/private/inbox/YYYY-MM-DD Title.md
 ```
 
 The vault root is `$SOILYTIX_VAULT`, else `$MARIO_VAULT_DIR`; if neither is
@@ -88,11 +88,11 @@ the fact that it was filed.
 ## Rules
 
 - **Inbox only.** Never route into a tracked folder, never rename or touch
-  an existing note. Filing out of `_inbox/` is `obsidian-note`'s job.
+  an existing note. Filing out of `inbox/` is `obsidian-note`'s job.
 - **Never overwrite.** If the name is taken, compare: same subject, append
   the new bullets to it; different subject, extend the title until unique.
 - **Never commit the vault.** Leave the file in the working tree.
 - **Never `team/`.** Moving a note into the shared checkout is its owner's
   decision, not this skill's.
-- `_inbox/` is untracked, so sensitive material is fine here — and must
+- `inbox/` is untracked, so sensitive material is fine here — and must
   stay here.
