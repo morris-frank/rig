@@ -63,6 +63,7 @@ alias lsc='eza -lar --smart-group -F always --icons=always --color=always --colo
 alias tree='eza --git --tree'
 alias enf='env|fzf'
 alias m='mise '
+alias mr='mise run '
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 
 alias g='git '
