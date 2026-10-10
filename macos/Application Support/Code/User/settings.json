@@ -172,5 +172,6 @@
   "cursor.composer.textSizeScale": 0.85,
   "cursor.composer.usageSummaryDisplay": "always",
   "gitlens.graph.details.location": "auto",
-  "claudeCode.hideOnboarding": true
+  "claudeCode.hideOnboarding": true,
+  "claudeCode.preferredLocation": "panel"
 }
