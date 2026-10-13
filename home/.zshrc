@@ -494,10 +494,9 @@ mario_env() {
   eval "$(cd -q "$HOME/code/soilytix/mario" && mise env -s zsh 2>/dev/null)"
   eval "$own"
 }
-# rosalina is the loop's own binary: `rosalina upgrade` rebuilds it from origin/main after a merge.
-rosalina() ( mario_env; exec "$HOME/bin/rosalina" "$@" )
-# cappy and poltergust are the checkout's dist/, fresh only as of the last `mise run build`.
-cappy() ( mario_env; exec "$HOME/code/soilytix/mario/dist/cappy" "$@" )
+# rosalina and cappy run as installed (~/bin/cappy links into ~/Applications/Cappy.app);
+# their settings live in ~/.config/mario/rosalina.env. `mise run install-local` hot-swaps both.
+path=("$HOME/bin" $path)
 # A workstation reads the hosted bucket: pull publishes from it and never sweeps.
 # The bucket and a 1h gcloud token reach this one binary and nothing else.
 poltergust() (
