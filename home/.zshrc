@@ -65,6 +65,7 @@ alias enf='env|fzf'
 alias m='mise '
 alias mr='mise run '
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
+alias yt-dlp='noglob yt-dlp --cookies-from-browser chrome -P ~/Downloads'
 
 alias g='git '
 
@@ -225,7 +226,7 @@ fi
 # -----------------------------------------------------------------------------
 # Completions
 # -----------------------------------------------------------------------------
-fpath=("$HOME/.local/share/git" "$HOME/.local/share/zsh/completions" $fpath)
+fpath=("$HOME/.zfunc" "$HOME/.local/share/git" "$HOME/.local/share/zsh/completions" $fpath)
 
 autoload -Uz compinit
 compinit
@@ -272,7 +273,6 @@ export GITLEAKS_CONFIG="$HOME/.config/gitleaks/gitleaks.toml"
 # -----------------------------------------------------------------------------
 [[ -f "$HOME/.config/shell/iterm-location.zsh" ]] && source "$HOME/.config/shell/iterm-location.zsh"
 
-fpath+=~/.zfunc; autoload -Uz compinit; compinit
 
 compdef _mario mario
 
