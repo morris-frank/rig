@@ -158,13 +158,21 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
-    "morris-frank@morris-frank-config": true
+    "morris-frank@morris-frank-config": true,
+    "soilytix-general@soilytix": true,
+    "soilytix-engineering@soilytix": true
   },
   "extraKnownMarketplaces": {
     "morris-frank-config": {
       "source": {
         "source": "directory",
         "path": "/Users/mfr/code/morris-frank/config"
+      }
+    },
+    "soilytix": {
+      "source": {
+        "source": "github",
+        "repo": "Soilytix/claude-plugin"
       }
     }
   },
