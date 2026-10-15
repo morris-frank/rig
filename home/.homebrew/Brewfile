@@ -276,3 +276,5 @@ cask "font-caskaydia-cove-nerd-font"
 brew "minisign"
 # Bourne-Again SHell, a UNIX command interpreter
 brew "bash"
+# Interact with Google Gemini AI models from the command-line
+brew "gemini-cli"
