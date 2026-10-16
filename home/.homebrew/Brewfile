@@ -268,7 +268,6 @@ cask "font-gnu-unifont"
 # Web browser
 cask "opera"
 # Command-line interface for Vercel
-brew "vercel-cli"
 # Client for wireless screen sharing with Barco conferencing systems
 cask "clickshare"
 cask "font-caskaydia-cove-nerd-font"
@@ -278,3 +277,9 @@ brew "minisign"
 brew "bash"
 # Interact with Google Gemini AI models from the command-line
 brew "gemini-cli"
+cask "font-libre-caslon-text"
+# Command-line interface for Vercel
+cask "vercel"
+cask "font-caveat-brush"
+cask "font-caveat"
+cask "font-alegreya-sans"
