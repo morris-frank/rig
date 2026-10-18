@@ -383,8 +383,29 @@ maybe_unlock_worktree() {
   return 1
 }
 
+# in_use <path> — a worktree mario's work loop fenced (its integrator removes
+# those, after checking the lane's ledger), or one some process has its cwd in
+# (an agent or shell working there), is never removed: a merged PR does not
+# mean nobody is working on that branch name again (2026-10-18, two live lane
+# worktrees and their uncommitted edits lost to `gr`).
+fence_root="${MARIO_WORKSPACE_ROOT:-$HOME/code}/fences/"
+live_cwds=$(lsof -a -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' || true)
+in_use() {
+  local path=$1
+  [[ "$path/" == "$fence_root"* ]] && { warn "  worktree $path is a mario fence; the work loop cleans it"; return 0; }
+  if printf '%s\n' "$live_cwds" | awk -v p="$path" '$0 == p || index($0, p "/") == 1 { f=1 } END { exit !f }'; then
+    warn "  worktree $path has a process working in it; leaving it alone"
+    return 0
+  fi
+  return 1
+}
+
 delete_branch_and_worktree() {
   local branch=$1 path=${2:-} locked=${3:-0} reason=$4
+  if [[ -n "$path" ]] && in_use "$path"; then
+    kept_count=$((kept_count + 1))
+    return 0
+  fi
   if $dry_run; then
     if [[ -n "$path" ]]; then
       say "  $(style_text faint "[dry-run] would remove worktree $path and delete branch $branch")"
@@ -520,6 +541,13 @@ if [[ -s "$worktree_records" ]] && awk -F'\t' '$2==""{f=1} END{exit !f}' "$workt
     if [[ -n "$primary_branch" && -n "$o_head" ]] &&
       git -C "$main_worktree" merge-base --is-ancestor "$o_head" "refs/heads/$primary_branch" 2>/dev/null; then
       merged_into_primary=true
+    fi
+
+    if in_use "$o_path"; then
+      say "$head_line"
+      kept_count=$((kept_count + 1))
+      say ""
+      continue
     fi
 
     if ! $o_dirty && $merged_into_primary; then
