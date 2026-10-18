@@ -170,5 +170,6 @@
   "cursor.composer.usageSummaryDisplay": "always",
   "gitlens.graph.details.location": "auto",
   "claudeCode.hideOnboarding": true,
-  "claudeCode.preferredLocation": "panel"
+  "claudeCode.preferredLocation": "panel",
+  "explorer.confirmDelete": false
 }

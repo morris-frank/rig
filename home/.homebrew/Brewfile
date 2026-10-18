@@ -80,7 +80,6 @@ brew "zoxide" # Smarter cd command
 brew "zsh" # Z shell
 
 cask "android-platform-tools" # Android SDK component
-cask "blackhole-2ch" # Virtual Audio Driver
 cask "codexbar" # Menu bar usage monitor for Codex and Claude
 cask "db-browser-for-sqlite" # SQLite database browser
 cask "dbeaver-community" # Universal database tool and SQL client
@@ -291,3 +290,11 @@ cask "font-rock-salt"
 cask "font-grape-nuts"
 cask "font-rubik-80s-fade"
 cask "font-monoton"
+cask "font-news-cycle"
+cask "font-coral-pixels"
+cask "font-honk"
+cask "font-rubik-iso"
+cask "font-rubik-pixels"
+cask "font-rubik-dirt"
+cask "font-rubik-glitch"
+cask "font-jacquard-12"
