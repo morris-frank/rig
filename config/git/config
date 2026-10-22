@@ -30,3 +30,5 @@
 	prune = true
 [advice]
 	diverging = false
+[credential "https://corpus.soilytix.com"]
+	helper = !cappy git-credential

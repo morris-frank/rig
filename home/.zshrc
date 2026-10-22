@@ -122,7 +122,6 @@ gd() (
 )
 alias gc='git-auto-commit'
 alias gcb='git-auto-commit -b'
-alias gcpr='git-auto-commit -pr'
 gmerge() {
   local repo pr
   repo=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) \

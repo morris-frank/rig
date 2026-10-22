@@ -298,3 +298,5 @@ cask "font-rubik-pixels"
 cask "font-rubik-dirt"
 cask "font-rubik-glitch"
 cask "font-jacquard-12"
+# Microsoft Azure CLI 2.0
+cask "azure-cli"
