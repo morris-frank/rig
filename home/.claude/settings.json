@@ -3,7 +3,10 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "permissions": {
-    "defaultMode": "auto"
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/Users/mfr/vault"
+    ]
   },
   "hooks": {
     "Notification": [
@@ -159,20 +162,14 @@
   },
   "enabledPlugins": {
     "morris-frank@morris-frank-config": true,
-    "soilytix-general@soilytix": true,
-    "soilytix-engineering@soilytix": true
+    "soilytix-engineering@claudeai-soilytix-claude-plugin": true,
+    "soilytix-general@soilytix": true
   },
   "extraKnownMarketplaces": {
     "morris-frank-config": {
       "source": {
         "source": "directory",
         "path": "/Users/mfr/code/morris-frank/config"
-      }
-    },
-    "soilytix": {
-      "source": {
-        "source": "github",
-        "repo": "Soilytix/claude-plugin"
       }
     }
   },
@@ -195,7 +192,9 @@
   "theme": "custom:soilytix-dark",
   "editorMode": "normal",
   "verbose": false,
+  "preferredNotifChannel": "notifications_disabled",
   "autoCompactEnabled": true,
+  "switchModelsOnFlag": true,
   "teammateMode": "iterm2",
   "remoteControlAtStartup": true,
   "crossSessionInbound": "accept",
