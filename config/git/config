@@ -31,4 +31,5 @@
 [advice]
 	diverging = false
 [credential "https://corpus.soilytix.com"]
+	helper = 
 	helper = !cappy git-credential

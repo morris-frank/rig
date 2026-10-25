@@ -4,12 +4,14 @@
 
 
 brew "atuin" # Improved shell history and sync
+brew "bash" # Bourne-Again SHell, a UNIX command interpreter
 brew "bat" # cat replacement with syntax highlighting
 brew "betterleaks" # Secrets scanner built for configurability and speed
 brew "bitwarden-cli" # Bitwarden password manager CLI
 brew "bun" # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "cairo" # Vector graphics library with cross-device output support
 brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
+brew "chezmoi" # Manage dotfiles across multiple machines, securely
 brew "cmake" # Cross-platform build system
 brew "cmark" # Strongly specified, highly compatible implementation of Markdown
 brew "cocoapods" # Dependency manager for iOS projects
@@ -26,6 +28,7 @@ brew "fswatch"# Monitor a directory for changes and run a shell command
 brew "fx" # Terminal JSON viewer
 brew "fzf" # Fuzzy finder for files, commands, and text
 brew "gawk" # GNU awk utility
+brew "gemini-cli" # Interact with Google Gemini AI models from the command-line
 brew "gh" # GitHub command-line tool
 brew "git-delta" # Syntax-highlighted git diffs
 brew "git-extras" # Additional Git commands
@@ -42,7 +45,9 @@ brew "just" # Handy way to save and run project-specific commands
 brew "libpq" # Postgres C API library
 brew "librsvg" # Library to render SVG files using Cairo
 brew "libtiff" # TIFF library and utilities
+brew "minisign" # Sign files and verify signatures
 brew "mise" # Polyglot runtime manager (asdf rust clone)
+brew "mosh" # Remote terminal application
 brew "node" # JavaScript runtime
 brew "openblas" # Optimized BLAS library
 brew "pandoc" # Swiss-army knife of markup format conversion
@@ -95,6 +100,7 @@ npm "purgecss" # Remove unused CSS
 npm "stylelint" # CSS linter
 npm "@google/gemini-cli"
 npm "ccusage"
+npm "cf"
 
 uv "claude-swap"
 uv "llm" # LLM command-line interface
@@ -110,9 +116,11 @@ brew "doctl" # DigitalOcean CLI
 brew "infisical/get-cli/infisical" # Infisical secrets management CLI
 brew "rclone" # Sync files to cloud storage
 
+cask "azure-cli" # Microsoft Azure CLI
 cask "gcloud-cli" # Google Cloud SDK
 cask "mullvad-vpn" # VPN client
 cask "ngrok" # Secure tunnels to localhost
+cask "vercel" # Command-line interface for Vercel
 
 # ------------------------------------------------------------------------------
 # Media, Data & Scientific
@@ -129,6 +137,7 @@ brew "samtools" # Genomics BAM/CRAM toolkit
 brew "shapelib" # GIS shapefile utilities
 brew "ttfautohint" # TrueType font autohinter
 brew "typst" # Modern typesetting system
+brew "whisper-cpp" # Port of OpenAI's Whisper model in C/C++
 
 cask "blender" # 3D modelling and rendering
 cask "gimp" # Image editor
@@ -139,29 +148,61 @@ cask "iina" # Media player
 # Fonts
 # ------------------------------------------------------------------------------
 
+cask "font-alegreya-sans"
 cask "font-atkinson-hyperlegible-next"
 cask "font-atkynson-mono-nerd-font"
 cask "font-bigblue-terminal-nerd-font"
+cask "font-cascadia-mono"
+cask "font-cascadia-mono-nf"
+cask "font-caskaydia-cove-nerd-font"
+cask "font-caskaydia-mono-nerd-font"
+cask "font-caveat"
+cask "font-caveat-brush"
 cask "font-consolas-for-powerline"
+cask "font-coral-pixels"
 cask "font-et-book"
 cask "font-fantasque-sans-mono-nerd-font"
 cask "font-fira-code-nerd-font"
 cask "font-fira-mono-nerd-font"
 cask "font-geist-mono-nerd-font"
+cask "font-gnu-unifont"
+cask "font-grape-nuts"
+cask "font-homemade-apple"
+cask "font-honk"
 cask "font-ibm-plex-mono"
 cask "font-ibm-plex-sans"
 cask "font-im-fell-double-pica"
 cask "font-im-fell-dw-pica"
 cask "font-im-fell-english"
+cask "font-indie-flower"
 cask "font-instrument-sans"
 cask "font-instrument-serif"
+cask "font-iosevka"
+cask "font-iosevka-nerd-font"
+cask "font-iosevka-term-nerd-font"
+cask "font-iosevka-term-slab-nerd-font"
+cask "font-jacquard-12"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-josefin-sans"
 cask "font-junicode"
 cask "font-liberation-nerd-font"
 cask "font-liberation"
+cask "font-libre-caslon-text"
 cask "font-manrope"
+cask "font-micro-5-charted"
+cask "font-monoton"
+cask "font-news-cycle"
 cask "font-newsreader"
+cask "font-noto-sans-symbols-2"
+cask "font-patrick-hand"
+cask "font-reenie-beanie"
+cask "font-rock-salt"
+cask "font-rubik-80s-fade"
+cask "font-rubik-dirt"
+cask "font-rubik-glitch"
+cask "font-rubik-iso"
+cask "font-rubik-microbe"
+cask "font-rubik-pixels"
 cask "font-sf-mono-nerd-font-ligaturized"
 cask "font-sf-pro"
 cask "font-spectral"
@@ -177,6 +218,7 @@ cask "amical" # AI dictation app
 cask "android-file-transfer" # Android file transfer utility
 cask "bluesnooze" # Disable Bluetooth wakeups
 cask "chatgpt" # ChatGPT desktop app
+cask "clickshare" # Wireless screen sharing for Barco conferencing systems
 cask "codex" # OpenAI coding agent
 cask "firefox" # Web browser
 cask "google-chrome" # Web browser
@@ -190,6 +232,7 @@ cask "microsoft-word" # Word processor
 cask "microsoft-powerpoint" # Presentation software
 cask "music-decoy" # Music app blocker
 cask "notion" # Notes and workspace
+cask "opera" # Web browser
 cask "qlmarkdown" # Markdown Quick Look plugin
 cask "rectangle" # Window management
 cask "slack" # Team chat
@@ -242,61 +285,3 @@ vscode "tamasfe.even-better-toml" # TOML support
 vscode "teabyii.ayu" # Ayu theme
 vscode "yoavbls.pretty-ts-errors" # Improved TypeScript errors
 vscode "yzhang.markdown-all-in-one" # Markdown productivity
-
-
-# ------------------------------------------------------------------------------
-# unsorted — these where since added and not yet sorted
-# ------------------------------------------------------------------------------
-# Manage your dotfiles across multiple diverse machines, securely
-brew "chezmoi"
-# Remote terminal application
-brew "mosh"
-cask "font-rubik-microbe"
-cask "font-micro-5-charted"
-# Port of OpenAI's Whisper model in C/C++
-brew "whisper-cpp"
-cask "font-noto-sans-symbols-2"
-cask "font-cascadia-mono"
-cask "font-caskaydia-mono-nerd-font"
-cask "font-cascadia-mono-nf"
-cask "font-iosevka-term-slab-nerd-font"
-cask "font-iosevka-term-nerd-font"
-cask "font-iosevka-nerd-font"
-cask "font-iosevka"
-cask "font-gnu-unifont"
-# Web browser
-cask "opera"
-# Command-line interface for Vercel
-# Client for wireless screen sharing with Barco conferencing systems
-cask "clickshare"
-cask "font-caskaydia-cove-nerd-font"
-# Sign files & verify signatures. Works with signify in OpenBSD
-brew "minisign"
-# Bourne-Again SHell, a UNIX command interpreter
-brew "bash"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
-cask "font-libre-caslon-text"
-# Command-line interface for Vercel
-cask "vercel"
-cask "font-caveat-brush"
-cask "font-caveat"
-cask "font-alegreya-sans"
-cask "font-patrick-hand"
-cask "font-homemade-apple"
-cask "font-indie-flower"
-cask "font-reenie-beanie"
-cask "font-rock-salt"
-cask "font-grape-nuts"
-cask "font-rubik-80s-fade"
-cask "font-monoton"
-cask "font-news-cycle"
-cask "font-coral-pixels"
-cask "font-honk"
-cask "font-rubik-iso"
-cask "font-rubik-pixels"
-cask "font-rubik-dirt"
-cask "font-rubik-glitch"
-cask "font-jacquard-12"
-# Microsoft Azure CLI 2.0
-cask "azure-cli"

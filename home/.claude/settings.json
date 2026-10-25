@@ -6,6 +6,10 @@
     "defaultMode": "auto",
     "additionalDirectories": [
       "/Users/mfr/vault"
+    ],
+    "allow": [
+      "mcp__claude_ai_Linear__save_comment",
+      "mcp__claude_ai_Linear__save_issue"
     ]
   },
   "hooks": {
