@@ -601,7 +601,22 @@ push_if_remote() {
     if ((behind > 0)); then
       run_quiet "rebase" git rebase --autostash "$upstream" || die "rebase failed"
     fi
-    run_quiet "push" git push "${verify_flag[@]+"${verify_flag[@]}"}" || die "push failed"
+    # A branch protected by a "changes must go through a pull request" rule
+    # rejects the push; hand the commits to a PR instead of dying.
+    local log
+    log=$(mktemp "${TMPDIR:-/tmp}/git-auto-commit-push.XXXXXX")
+    if ! git push "${verify_flag[@]+"${verify_flag[@]}"}" >"$log" 2>&1; then
+      if grep -q 'GH013\|protected branch\|through a pull request' "$log"; then
+        rm -f "$log"
+        warn "$branch is protected; moving the commits to a pull request"
+        protected_remote=$remote protected_upstream=$upstream protected_branch=$branch
+        return 0
+      fi
+      show_command_failure "push" "$log" git push
+      rm -f "$log"
+      die "push failed"
+    fi
+    rm -f "$log"
   else
     run_quiet "push" git push "${verify_flag[@]+"${verify_flag[@]}"}" -u "$remote" "HEAD:refs/heads/$branch" || die "push failed"
   fi
@@ -1202,6 +1217,18 @@ else
   else
     push_if_remote true true
   fi
+fi
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── protected branch: move the unpushed commits onto a PR branch ────────────
+if [[ -n "${protected_branch:-}" ]]; then
+  pr_branch=$(branch_name_from_message "$msg")
+  [[ -n "$pr_branch" ]] || die "could not derive a branch name from: $msg"
+  run_quiet "branch $pr_branch" git switch -c "$pr_branch" || die "could not create branch $pr_branch"
+  git branch -f "$protected_branch" "$protected_upstream"
+  run_quiet "push" git push --no-verify -u "$protected_remote" "HEAD:refs/heads/$pr_branch" || die "push failed"
+  ok "pushed $pr_branch; $protected_branch reset to $protected_upstream"
+  open_pr=true
 fi
 # ─────────────────────────────────────────────────────────────────────────────
 
