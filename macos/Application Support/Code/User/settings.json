@@ -19,7 +19,7 @@
     140
   ],
   "editor.minimap.enabled": false,
-  "editor.fontFamily": "Source Code Pro",
+  "editor.fontFamily": "CaskaydiaCove Nerd Font",
   "editor.fontSize": 13,
   "editor.renderWhitespace": "all",
   "breadcrumbs.icons": false,
@@ -171,5 +171,13 @@
   "gitlens.graph.details.location": "auto",
   "claudeCode.hideOnboarding": true,
   "claudeCode.preferredLocation": "sidebar",
-  "explorer.confirmDelete": false
+  "explorer.confirmDelete": false,
+  "markdown.preview.fontFamily": "CaskaydiaCove Nerd Font, -apple-system, BlinkMacSystemFont, 'Segoe WPC', 'Segoe UI', system-ui, 'Ubuntu', 'Droid Sans', sans-serif",
+  "markdown.preview.typographer": true,
+  "markdown.preview.markEditorSelection": true,
+  "editor.codeLensFontFamily": "default",
+  "terminal.integrated.fontFamily": "CaskaydiaCove Nerd Font",
+  "terminal.integrated.fontLigatures.enabled": true,
+  "markdown.preview.fontSize": 13,
+  "markdown.preview.lineHeight": 1.8
 }

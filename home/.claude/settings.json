@@ -3,13 +3,17 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "permissions": {
-    "defaultMode": "auto",
-    "additionalDirectories": [
-      "/Users/mfr/vault"
-    ],
     "allow": [
       "mcp__claude_ai_Linear__save_comment",
       "mcp__claude_ai_Linear__save_issue"
+    ],
+    "deny": [
+      "Read(//Users/mfr/code/morris-frank/bowser/**)",
+      "Edit(//Users/mfr/code/morris-frank/bowser/**)"
+    ],
+    "defaultMode": "auto",
+    "additionalDirectories": [
+      "/Users/mfr/vault"
     ]
   },
   "hooks": {
@@ -98,6 +102,16 @@
             "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
+      },
+      {
+        "matcher": "^(startup|resume|clear|compact|fork)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/Users/mfr/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
       }
     ],
     "Stop": [
@@ -165,9 +179,7 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
-    "morris-frank@morris-frank-config": true,
-    "soilytix-engineering@claudeai-soilytix-claude-plugin": true,
-    "soilytix-general@soilytix": true
+    "morris-frank@morris-frank-config": true
   },
   "extraKnownMarketplaces": {
     "morris-frank-config": {
@@ -187,7 +199,7 @@
   },
   "autoCompactWindow": 300000,
   "askUserQuestionTimeout": "never",
-  "tui": "fullscreen",
+  "tui": "default",
   "voice": {
     "enabled": false,
     "mode": "hold"
@@ -204,5 +216,6 @@
   "crossSessionInbound": "accept",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": false
+  "voiceEnabled": false,
+  "cleanupPeriodDays": 100000
 }

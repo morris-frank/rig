@@ -1,12 +1,23 @@
 {
   "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' attn",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
     "SessionEnd": [
       {
         "hooks": [
           {
-            "type": "command",
             "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' end",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }
@@ -15,31 +26,18 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' start",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
           }
         ]
-      }
-    ],
-    "UserPromptSubmit": [
+      },
       {
         "hooks": [
           {
-            "type": "command",
-            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' busy",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
-    "Notification": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' attn",
-            "timeout": 5
+            "command": "bash '/Users/mfr/.codex/herdr-agent-state.sh' session",
+            "timeout": 10,
+            "type": "command"
           }
         ]
       }
@@ -48,9 +46,20 @@
       {
         "hooks": [
           {
-            "type": "command",
             "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' idle",
-            "timeout": 5
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "'/Users/mfr/.claude/hooks/iterm-agent-state.sh' busy",
+            "timeout": 5,
+            "type": "command"
           }
         ]
       }

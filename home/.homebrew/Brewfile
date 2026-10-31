@@ -101,6 +101,7 @@ npm "stylelint" # CSS linter
 npm "@google/gemini-cli"
 npm "ccusage"
 npm "cf"
+npm "@pnp/cli-microsoft365"
 
 uv "claude-swap"
 uv "llm" # LLM command-line interface
@@ -220,7 +221,6 @@ cask "bluesnooze" # Disable Bluetooth wakeups
 cask "chatgpt" # ChatGPT desktop app
 cask "clickshare" # Wireless screen sharing for Barco conferencing systems
 cask "codex" # OpenAI coding agent
-cask "firefox" # Web browser
 cask "google-chrome" # Web browser
 cask "karabiner-elements" # Keyboard remapping
 cask "localsend" # Local file transfer
@@ -285,3 +285,13 @@ vscode "tamasfe.even-better-toml" # TOML support
 vscode "teabyii.ayu" # Ayu theme
 vscode "yoavbls.pretty-ts-errors" # Improved TypeScript errors
 vscode "yzhang.markdown-all-in-one" # Markdown productivity
+# Embeddable SQL OLAP Database Management System
+brew "duckdb"
+# Deep clean and optimize your Mac
+brew "mole"
+# Agent multiplexer that lives in your terminal
+brew "herdr"
+# OpenCode V2 - the AI coding agent for the terminal
+brew "anomalyco/tap/opencode-v2"
+# Cloudflare Tunnel client (formerly Argo Tunnel)
+brew "cloudflared"
