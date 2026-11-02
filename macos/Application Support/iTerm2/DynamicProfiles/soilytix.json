@@ -283,7 +283,7 @@
         "Blue Component" : 0.8784313725490196,
         "Green Component" : 0.93725490196078431
       },
-      "Name" : "Hotkey Window",
+      "Name" : "Soilytix",
       "Guid" : "BF5B0B62-772D-55BE-9B24-9602C53064ED",
       "Foreground Color (Light)" : {
         "Red Component" : 0.16078431372549021,
@@ -692,6 +692,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -699,7 +700,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -713,18 +713,19 @@
                 "expression" : "\\(user.ccWhereSoilytix?)",
                 "shared font" : ".AppleSystemUIFontBold 12",
                 "base: priority" : 10,
-                "base: compression resistance" : 1,
-                "minwidth" : 6,
                 "shared text color" : {
                   "Red Component" : 0.36078431372549019,
                   "Color Space" : "sRGB",
                   "Alpha Component" : 1,
                   "Blue Component" : 0.14901960784313725,
                   "Green Component" : 0.60392156862745094
-                }
+                },
+                "base: compression resistance" : 1,
+                "minwidth" : 6
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -732,7 +733,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -746,18 +746,19 @@
                 "expression" : "\\(user.ccWhereMine?)",
                 "shared font" : ".AppleSystemUIFontBold 12",
                 "base: priority" : 10,
-                "base: compression resistance" : 1,
-                "minwidth" : 6,
                 "shared text color" : {
                   "Red Component" : 0.78823529411764703,
                   "Color Space" : "sRGB",
                   "Alpha Component" : 1,
                   "Blue Component" : 0.32156862745098042,
                   "Green Component" : 0.41568627450980394
-                }
+                },
+                "base: compression resistance" : 1,
+                "minwidth" : 6
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -765,7 +766,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -779,18 +779,19 @@
                 "expression" : "\\(user.ccWhereOther?)",
                 "shared font" : ".AppleSystemUIFontBold 12",
                 "base: priority" : 10,
-                "base: compression resistance" : 1,
-                "minwidth" : 6,
                 "shared text color" : {
                   "Red Component" : 0.54117647058823526,
                   "Color Space" : "sRGB",
                   "Alpha Component" : 1,
                   "Blue Component" : 0.48627450980392156,
                   "Green Component" : 0.52156862745098043
-                }
+                },
+                "base: compression resistance" : 1,
+                "minwidth" : 6
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -798,7 +799,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -823,6 +823,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -830,7 +831,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -854,6 +854,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -861,7 +862,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -886,6 +886,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -893,7 +894,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -916,6 +916,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -923,7 +924,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -948,6 +948,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -955,7 +956,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -980,6 +980,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -987,7 +988,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1012,6 +1012,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1019,7 +1020,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1044,6 +1044,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1051,7 +1052,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1076,6 +1076,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1083,7 +1084,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1108,6 +1108,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1115,7 +1116,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1139,6 +1139,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1146,7 +1147,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1170,6 +1170,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1177,7 +1178,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1201,6 +1201,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1208,7 +1209,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1233,6 +1233,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1240,7 +1241,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1263,6 +1263,7 @@
               },
               "layout advanced configuration dictionary value" : {
                 "draw separator between status bar and terminal" : false,
+                "remove empty components" : true,
                 "separator color 2" : {
                   "Red Component" : 0.55000000000000004,
                   "Color Space" : "sRGB",
@@ -1270,7 +1271,6 @@
                   "Blue Component" : 0.55000000000000004,
                   "Green Component" : 0.55000000000000004
                 },
-                "remove empty components" : true,
                 "font" : ".AppleSystemUIFont 12",
                 "auto-rainbow style" : 0,
                 "algorithm" : 1
@@ -1280,6 +1280,7 @@
         ],
         "advanced configuration" : {
           "draw separator between status bar and terminal" : false,
+          "remove empty components" : true,
           "separator color 2" : {
             "Red Component" : 0.55000000000000004,
             "Color Space" : "sRGB",
@@ -1287,7 +1288,6 @@
             "Blue Component" : 0.55000000000000004,
             "Green Component" : 0.55000000000000004
           },
-          "remove empty components" : true,
           "font" : ".AppleSystemUIFont 12",
           "auto-rainbow style" : 0,
           "algorithm" : 1
