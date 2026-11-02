@@ -6340,7 +6340,7 @@
 			<key>Option Key Sends</key>
 			<integer>2</integer>
 			<key>Prevent Opening in a Tab</key>
-			<true/>
+			<false/>
 			<key>Progress Bar Color Scheme</key>
 			<string>rainbow</string>
 			<key>Progress Bar Height</key>
@@ -12656,7 +12656,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -12715,7 +12715,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.14901960784313725</real>
 									<key>Color Space</key>
@@ -12774,7 +12774,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.32156862745098042</real>
 									<key>Color Space</key>
@@ -12833,7 +12833,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -12890,7 +12890,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -12945,7 +12945,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.13333333333333333</real>
 									<key>Color Space</key>
@@ -13002,7 +13002,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -13055,7 +13055,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -13112,7 +13112,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.3843137254901961</real>
 									<key>Color Space</key>
@@ -13169,7 +13169,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.13333333333333333</real>
 									<key>Color Space</key>
@@ -13226,7 +13226,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.2196078431372549</real>
 									<key>Color Space</key>
@@ -13283,7 +13283,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.47843137254901963</real>
 									<key>Color Space</key>
@@ -13340,7 +13340,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.13333333333333333</real>
 									<key>Color Space</key>
@@ -13397,7 +13397,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.2196078431372549</real>
 									<key>Color Space</key>
@@ -13452,7 +13452,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -13507,7 +13507,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.13333333333333333</real>
 									<key>Color Space</key>
@@ -13562,7 +13562,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.2196078431372549</real>
 									<key>Color Space</key>
@@ -13619,7 +13619,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.14901960784313725</real>
 									<key>Color Space</key>
@@ -13672,7 +13672,7 @@
 								<key>shared text color</key>
 								<dict>
 									<key>Alpha Component</key>
-									<integer>1</integer>
+									<real>1</real>
 									<key>Blue Component</key>
 									<real>0.48627450980392156</real>
 									<key>Color Space</key>
@@ -13730,7 +13730,7 @@
 			<key>Title Components</key>
 			<integer>2</integer>
 			<key>Transparency</key>
-			<integer>0</integer>
+			<real>0.0</real>
 			<key>Treat Option as Alt</key>
 			<false/>
 			<key>Unicode Normalization</key>
@@ -13759,8 +13759,6 @@
 			<true/>
 			<key>Use Non-ASCII Font</key>
 			<false/>
-			<key>Use Selected Text Color</key>
-			<true/>
 			<key>Use Selected Text Color (Dark)</key>
 			<true/>
 			<key>Use Selected Text Color (Light)</key>
@@ -14917,7 +14915,7 @@
 			<key>Option Key Sends</key>
 			<integer>2</integer>
 			<key>Prevent Opening in a Tab</key>
-			<true/>
+			<false/>
 			<key>Progress Bar Color Scheme</key>
 			<string>orange</string>
 			<key>Progress Bar Height</key>
@@ -19803,7 +19801,7 @@
 			<key>Option Key Sends</key>
 			<integer>2</integer>
 			<key>Prevent Opening in a Tab</key>
-			<true/>
+			<false/>
 			<key>Progress Bar Color Scheme</key>
 			<string>blue</string>
 			<key>Progress Bar Height</key>
@@ -24689,7 +24687,7 @@
 			<key>Option Key Sends</key>
 			<integer>2</integer>
 			<key>Prevent Opening in a Tab</key>
-			<true/>
+			<false/>
 			<key>Progress Bar Color Scheme</key>
 			<string>green</string>
 			<key>Progress Bar Height</key>

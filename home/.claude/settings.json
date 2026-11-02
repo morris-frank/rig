@@ -9,7 +9,25 @@
     ],
     "deny": [
       "Read(//Users/mfr/code/morris-frank/bowser/**)",
-      "Edit(//Users/mfr/code/morris-frank/bowser/**)"
+      "Edit(//Users/mfr/code/morris-frank/bowser/**)",
+      "Read(**/mise.local.toml)",
+      "Read(**/.mise.local.toml)",
+      "Read(**/mise.*.local.toml)",
+      "Edit(**/mise.local.toml)",
+      "Edit(**/.mise.local.toml)",
+      "Edit(**/mise.*.local.toml)",
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.development)",
+      "Read(**/.env.production)",
+      "Read(**/.env.staging)",
+      "Edit(**/.env)",
+      "Edit(**/.env.local)",
+      "Edit(**/.env.*.local)",
+      "Edit(**/.env.development)",
+      "Edit(**/.env.production)",
+      "Edit(**/.env.staging)"
     ],
     "defaultMode": "auto",
     "additionalDirectories": [

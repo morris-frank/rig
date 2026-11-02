@@ -295,3 +295,5 @@ brew "herdr"
 brew "anomalyco/tap/opencode-v2"
 # Cloudflare Tunnel client (formerly Argo Tunnel)
 brew "cloudflared"
+# Interpreter for PostScript and PDF
+brew "ghostscript"
