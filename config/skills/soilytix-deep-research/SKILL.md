@@ -7,7 +7,7 @@ description: Wrap /deep-research in Soilytix context, so a research run (standal
 
 Status: **draft** (2026-11-03).
 
-Fill the `{{…}}` slots from the user's request (ask only for the research question and decision if they're missing), then invoke `/deep-research` (`anthropic-skills:deep-research`) with the filled template as args. In a Workflow, use the filled template as the `agent()` prompt, then add a verify step that checks every claim graded "strong" against the source it cites.
+**Never ask clarifying questions.** Fill every `{{…}}` slot from the user's request with your best-guess interpretation, even when uncertain, and list each guess under "Assumptions" at the top of the output note. Pass "do not ask clarifying questions; proceed on stated assumptions" through to `/deep-research` so it doesn't stop to ask either. Then invoke `/deep-research` (`anthropic-skills:deep-research`) with the filled template as args. In a Workflow, use the filled template as the `agent()` prompt, then add a verify step that checks every claim graded "strong" against the source it cites.
 
 ## Template
 
@@ -57,7 +57,9 @@ Scope sprawl, uncosted pricing, claims about a data moat, partner dependence,
 thin depth in agri-inputs, assumptions of self-service or automation.
 
 ## Output
+Do not ask clarifying questions; proceed on the assumptions stated here.
 An Obsidian markdown note (soilytix-general:obsidian-note conventions), filed in {{vault path}}:
+0. **Assumptions**: each slot that was inferred rather than given, one line each.
 1. **Answer first**: 3–5 sentences on the decision, with a confidence level.
 2. Findings by sub-question, each with its evidence grade and citations.
 3. What this means for Soilytix: commercial focus, scientific credibility, delivery.
