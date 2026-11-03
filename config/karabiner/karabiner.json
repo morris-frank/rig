@@ -15,10 +15,8 @@
                                     {
                                         "bundle_identifiers": [
                                             "^com\\.openai\\.codex$",
-                                            "^com\\.anthropic\\.claudefordesktop$",
                                             "^com\\.linear$",
                                             "^com\\.tinyspeck\\.slackmacgap$",
-                                            "^com\\.spotify\\.client$",
                                             "^com\\.coteditor\\.CotEditor$"
                                         ],
                                         "type": "frontmost_application_if"
@@ -31,6 +29,48 @@
                                 "to": [
                                     {
                                         "key_code": "k",
+                                        "modifiers": ["command"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.anthropic\\.claudefordesktop$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "p",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "k",
+                                        "modifiers": ["shift", "command"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.spotify\\.client$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "p",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "l",
                                         "modifiers": ["command"]
                                     }
                                 ],
@@ -113,7 +153,6 @@
                                 "conditions": [
                                     {
                                         "bundle_identifiers": [
-                                            "^com\\.openai\\.codex$",
                                             "^com\\.apple\\.finder$",
                                             "^com\\.coteditor\\.CotEditor$"
                                         ],
@@ -128,6 +167,27 @@
                                     {
                                         "key_code": "s",
                                         "modifiers": ["control", "command"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^com\\.openai\\.codex$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "backslash",
+                                    "modifiers": { "mandatory": ["command"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "s",
+                                        "modifiers": ["shift", "command"]
                                     }
                                 ],
                                 "type": "basic"
@@ -421,8 +481,8 @@
                                 },
                                 "to": [
                                     {
-                                        "key_code": "quote",
-                                        "modifiers": ["control"]
+                                        "key_code": "j",
+                                        "modifiers": ["command"]
                                     }
                                 ],
                                 "type": "basic"
@@ -449,6 +509,27 @@
                                     {
                                         "key_code": "c",
                                         "modifiers": ["left_command", "left_option"]
+                                    }
+                                ],
+                                "type": "basic"
+                            },
+                            {
+                                "conditions": [
+                                    {
+                                        "bundle_identifiers": [
+                                            "^notion\\.id$"
+                                        ],
+                                        "type": "frontmost_application_if"
+                                    }
+                                ],
+                                "from": {
+                                    "key_code": "comma",
+                                    "modifiers": { "mandatory": ["command", "shift"] }
+                                },
+                                "to": [
+                                    {
+                                        "key_code": "l",
+                                        "modifiers": ["command"]
                                     }
                                 ],
                                 "type": "basic"
