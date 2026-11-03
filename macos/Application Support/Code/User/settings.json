@@ -1,7 +1,6 @@
 {
   "workbench.colorTheme": "Gruvbox Dark Hard",
   "workbench.preferredLightColorTheme": "Cursor Light",
-  "workbench.preferredDarkColorTheme": "Gruvbox Dark Hard",
   "editor.inlineSuggest.enabled": true,
   "security.workspace.trust.untrustedFiles": "open",
   "git.autofetch": true,
@@ -179,5 +178,7 @@
   "terminal.integrated.fontFamily": "CaskaydiaCove Nerd Font",
   "terminal.integrated.fontLigatures.enabled": true,
   "markdown.preview.fontSize": 13,
-  "markdown.preview.lineHeight": 1.8
+  "markdown.preview.lineHeight": 1.8,
+  "window.systemColorTheme": "auto",
+  "workbench.preferredDarkColorTheme": "Ayu Mirage"
 }

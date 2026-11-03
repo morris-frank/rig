@@ -729,7 +729,15 @@ present=""
 $staged_present && present+="S"
 ((${#unstaged[@]} > 0)) && present+="U"
 ((${#new_files[@]} > 0)) && present+="N"
-[[ -n "$present" ]] || die "nothing to stage or commit"
+if [[ -z "$present" ]]; then
+  # Say where the branch stands, so a clean tree doesn't read as a dead end.
+  show_git_status_summary "nothing to stage or commit"
+  if command -v gh >/dev/null 2>&1 &&
+    pr=$(gh pr view --json number,state,url -q '"#\(.number) \(.state | ascii_downcase) \(.url)"' 2>/dev/null); then
+    say "$(style_text strong "PR:") $pr"
+  fi
+  die "nothing to stage or commit"
+fi
 
 describe_group() {
   local g=$1 out=""
