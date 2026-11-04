@@ -42,13 +42,6 @@ cat notes.md | skill phrasing              # pipe-friendly
 cat notes.md | skill phrasing writing      # positional skills = in-process chain
 cat notes.md | skill phrasing | skill writing   # pipe chain (separate sidecars each)
 
-# Speak a text file (see "text-to-speech" below)
-text-to-speech brief.txt                                  # default provider, one voice
-text-to-speech brief.txt -p gemini --voice Kore           # pick provider and voice
-text-to-speech chat.txt --speaker Alice=af_heart --speaker Bob=am_adam
-text-to-speech --list-voices -p elevenlabs                # what can I use?
-text-to-speech brief.txt --dry-run                        # plan only, no API call
-
 # Send a Telegram message (see "telegram-send" below)
 echo "deploy finished" | telegram-send                    # stdin — the main path
 telegram-send "build failed on main"                      # positional
@@ -75,7 +68,7 @@ Hooks:
 
 `home/` is the single source of truth. `relink` walks every file under `home/` and creates an absolute symlink from `$HOME/<rel-path>` → `<repo>/home/<rel-path>`. Files ignored by git are not linked.
 
-**Naming rule for `home/.local/bin/`**: extensions are stripped on link (e.g. `git-prune.sh` → `~/.local/bin/git-prune`, `text-to-speech.py` → `~/.local/bin/text-to-speech`). Non-executable files in that directory are skipped.
+**Naming rule for `home/.local/bin/`**: extensions are stripped on link (e.g. `git-prune.sh` → `~/.local/bin/git-prune`, `telegram-send.sh` → `~/.local/bin/telegram-send`). Non-executable files in that directory are skipped.
 
 ### CLI scripts
 
@@ -156,18 +149,6 @@ Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, creat
 Output: **stdout** carries the final result only; **every stage** writes a sidecar. With a known `-f` path, sidecars accumulate on the stem (`myfile.md` → `myfile.phrasing.md` → `myfile.phrasing.writing.md`). Without a file, the first sidecar is `YYYY-mm-dd HH_mm <skill>.md` in cwd, then suffixes accumulate.
 
 The skill's `SKILL.md` body is the **system prompt**; the user prompt is a fixed default instruction plus any `-a`/`--add` text. Backends: **`claude`** (default, `MAURICE_LLM_BACKEND`) or **`or`** / **`llm`** (OpenRouter via the `llm` CLI). Skills are discovered as `<root>/<name>/SKILL.md` under `~/.config/skills` and the soilytix claude-plugin general/engineering dirs (`MAURICE_SKILL_DIRS` overrides). Frontmatter keys `model:`, `style:`, `suffix:`, `backend:` are honored.
-
-### text-to-speech
-
-`home/.local/bin/text-to-speech.py` (linked as `text-to-speech`) turns a plaintext script — typically the `voice-brief` skill's `… (voice).txt` — into an audio file next to it. Standard library only.
-
-Four providers behind one interface, chosen with `-p`/`--provider` (default `gemini`, overridable via `TTS_PROVIDER`): **inworld** (`INWORLD_API_KEY`, HTTP Basic, base64 audio in JSON), **gemini** (`GCP_SA_tts_GEMINI_API_API_KEY` — the TTS-scoped key in `~/.config/shell/secrets.zsh` — else `GEMINI_API_KEY`/`GOOGLE_API_KEY`; if none of those are set it falls back to Application Default Credentials — `gcloud auth application-default login`, `GOOGLE_APPLICATION_CREDENTIALS`, or the GCE/Cloud Run metadata server — and sends a Bearer token plus `x-goog-user-project`; the `v1beta/interactions` endpoint, raw 24 kHz mono PCM we wrap as WAV, so it emits `wav`/`pcm` only), **elevenlabs** (`ELEVENLABS_API_KEY`, raw audio bytes; a `--voice` **name** is resolved to a voice id against the account — stock voices are named `Sarah - Mature, Reassuring, Confident`, so the leading segment or an unambiguous prefix is enough, and an unset voice means the account's first. Dialogue switches the model to `eleven_v3`, the only one that voices `text-to-dialogue`), and **openrouter** (`OPENROUTER_API_KEY`, the OpenAI-shaped `/api/v1/audio/speech`, which only encodes `mp3`/`pcm`). Keys come from the environment, then a `.env` (cwd chain, the input's directory chain, `$HOME`, `$HOME/.config`, the repo), then the `llm` CLI's `~/.config/llm/keys.json`. `--list-voices` asks the API where there is one (inworld, elevenlabs) and prints the built-in list where there is not (gemini's 30 prebuilts, the default OpenRouter model's); for OpenRouter it also lists the speech-capable models, since voices there belong to the model.
-
-**Markdown and transcript notes.** Input is stripped to what should be spoken before anything else happens: YAML frontmatter, everything outside a `# Transcript` section when one exists (so the template's `# Summary` is skipped), headings, `> [!note]` callouts, code blocks, horizontal rules, HTML comments, leading `[00:00]` / `[00:31–01:05]` timings, wikilinks and markdown links, inline emphasis, and `*(laughs)*`-style stage directions. This is what makes the vault's `transcript.md` template — and notes that follow it, such as `unbiases/docs/2026-07-26 Podcast — Walking the Decision.md` — readable as-is. `--raw` disables the whole pass.
-
-**Multi-voice transcripts.** A line like `Alice: …`, `**Bob:** …`, `**Veran** …` (bold speaker, no colon — the template's form) or `[Narrator]: …` starts a turn; unlabelled lines continue the previous one, and unlabelled text *before* the first speaker is treated as a document header and skipped with a warning. A label must be short, word-like and free of sentence punctuation, so a bold lead-in like `**Level: report.** A constructed artifact…` is not read as a turn. Dialogue mode engages when two or more speakers appear *and at least one of them speaks twice* (so a sectioned brief — `Headlines: … Risks: …` — is not mistaken for a conversation), or when `--speaker`/`--dialogue` is passed; `--no-dialogue` forces one voice. Map voices with `--speaker NAME=VOICE`, else they are auto-assigned from the provider's pool (fetched from the account for elevenlabs; providers with no knowable pool fail loudly rather than guess). Gemini (≤2 speakers) and ElevenLabs (`text-to-dialogue`, ≤10 voices) do multi-speaker natively in one request; inworld and openrouter get one request per speaker stretch (consecutive turns by the same speaker are merged) and the parts are stitched.
-
-Requests are planned under each provider's per-request character limit, breaking on paragraph, then sentence, then whitespace, never mid-word, and issued `-j`/`--jobs` at a time (default 4, `1` for strictly sequential) with results reassembled in order — an 80k-character transcript is ~575 small calls on a per-turn provider, ~30 on Gemini. Voices are resolved before the first paid request, so a bad name costs nothing. MP3/Opus/FLAC/PCM parts concatenate as bytes; WAV parts are demuxed and rewritten as one valid RIFF file, so multi-request WAV output is no longer refused. `--dry-run` prints the plan, the detected speakers and the request sizes without calling anything.
 
 ### telegram-send
 
