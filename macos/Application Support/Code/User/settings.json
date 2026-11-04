@@ -182,5 +182,8 @@
   "window.systemColorTheme": "auto",
   "workbench.preferredDarkColorTheme": "Ayu Mirage",
   "chat.titleBar.openInAgentsWindow.enabled": false,
-  "chat.agent.enabled": false
+  "chat.agent.enabled": false,
+  "chat.editor.preferCopilotHarness": false,
+  "terminal.integrated.tabs.allowAgentCliTitle": false,
+  "chat.disableAIFeatures": true
 }
