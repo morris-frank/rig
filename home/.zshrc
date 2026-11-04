@@ -140,7 +140,8 @@ gmerge() {
 
 function _cl { if (( $# )); then claude "$*"; else claude; fi; }
 alias cl='noglob _cl'
-alias cl.='cd $HOME/code; noglob _cl'
+alias clc='cd $HOME/code; noglob _cl'
+alias clv='cd $HOME/vault; noglob _cl'
 alias clr='claude -r '
 function _clp { claude -p "$*"; }
 alias clp='noglob _clp'  # noglob so ? and * in prompts don't trigger glob errors

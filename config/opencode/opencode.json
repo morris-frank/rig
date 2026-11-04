@@ -1,0 +1,8 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "openrouter/z-ai/glm-5.3-flash",
+  "skills": [
+    "~/code/soilytix/claude-plugin/general/skills",
+    "~/code/soilytix/claude-plugin/engineering/skills"
+  ]
+}

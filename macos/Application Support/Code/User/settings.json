@@ -180,5 +180,7 @@
   "markdown.preview.fontSize": 13,
   "markdown.preview.lineHeight": 1.8,
   "window.systemColorTheme": "auto",
-  "workbench.preferredDarkColorTheme": "Ayu Mirage"
+  "workbench.preferredDarkColorTheme": "Ayu Mirage",
+  "chat.titleBar.openInAgentsWindow.enabled": false,
+  "chat.agent.enabled": false
 }
