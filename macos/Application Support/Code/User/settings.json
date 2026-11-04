@@ -1,6 +1,6 @@
 {
-  "workbench.colorTheme": "Gruvbox Dark Hard",
-  "workbench.preferredLightColorTheme": "Cursor Light",
+  "workbench.colorTheme": "Winter is Coming (Light)",
+  "workbench.preferredLightColorTheme": "Winter is Coming (Light)",
   "editor.inlineSuggest.enabled": true,
   "security.workspace.trust.untrustedFiles": "open",
   "git.autofetch": true,
@@ -148,7 +148,6 @@
   "git.blame.editorDecoration.enabled": true,
   "gitlens.currentLine.enabled": false,
   "todo-tree.general.tagGroups": {},
-  "window.autoDetectColorScheme": true,
   "shellformat.effectLanguages": [
     "shellscript",
     "dockerfile",
@@ -180,10 +179,11 @@
   "markdown.preview.fontSize": 13,
   "markdown.preview.lineHeight": 1.8,
   "window.systemColorTheme": "auto",
-  "workbench.preferredDarkColorTheme": "Ayu Mirage",
+  "workbench.preferredDarkColorTheme": "Monokai Pro",
   "chat.titleBar.openInAgentsWindow.enabled": false,
   "chat.agent.enabled": false,
   "chat.editor.preferCopilotHarness": false,
   "terminal.integrated.tabs.allowAgentCliTitle": false,
-  "chat.disableAIFeatures": true
+  "chat.disableAIFeatures": true,
+  "workbench.experimental.modernUIEditorTabStyle": "pill"
 }
