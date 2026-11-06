@@ -60,12 +60,13 @@ alias n='nano '
 alias obs='obsidian '
 alias l='eza -ar --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
 alias ls='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
-alias lss='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
+alias lss='eza -la --sort=name --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
 alias lsc='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always --code=both'
 alias tree='eza --git --tree'
 alias enf='env|fzf'
 alias m='mise '
 alias mr='mise run '
+alias mcl='mise config list'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias yt-dlp='noglob yt-dlp --cookies-from-browser chrome -P ~/Downloads'
 
@@ -143,6 +144,8 @@ alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
 alias clv='cd $HOME/vault; noglob _cl'
 alias clr='claude -r '
+# claude, clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on
+function clx { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
 function _clp { claude -p "$*"; }
 alias clp='noglob _clp'  # noglob so ? and * in prompts don't trigger glob errors
 clpr() {
@@ -193,6 +196,14 @@ mdf() {
   local sel
   sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
   glow -p "$sel"
+}
+
+# fzf-pick a markdown file (args as mdf), render it with typst-studio, send the PDF to Telegram.
+tgmd() {
+  local sel pdf
+  sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
+  pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
+  typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
 }
 
 # Live ripgrep in fzf, one row per file ranked by match count (rg reruns per keystroke); ctrl-t toggles
