@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Save the current Claude Code session to $VAULT/sessions/ and link it from today's daily note.
-usage: log-session [title]   (needs $CLAUDE_CODE_SESSION_ID; run from inside the session)"""
+usage: log-session [--overview-stdin] [title]   (needs $CLAUDE_CODE_SESSION_ID; run from inside the session)"""
 import glob, json, os, re, subprocess, sys
 
 VAULT = os.path.expanduser(os.environ.get("MARIO_VAULT_DIR", "~/vault"))
@@ -43,7 +43,12 @@ for line in open(src, encoding="utf-8"):
             elif b.get("type") == "tool_use": cur["tools"].append(tool_line(b))
 turns = [x for x in turns if x["text"] or x["tools"]]
 
-title = " ".join(sys.argv[1:]).strip() or custom_title or ai_title or f"Claude session {sid[:8]}"
+args = sys.argv[1:]
+overview = ""
+if args[:1] == ["--overview-stdin"]:
+    overview = sys.stdin.read().strip()
+    args = args[1:]
+title = " ".join(args).strip() or custom_title or ai_title or f"Claude session {sid[:8]}"
 bridge = os.environ.get("CLAUDE_CODE_BRIDGE_SESSION_ID")
 claude = f"https://claude.ai/code/{bridge}" if bridge else ""
 mario = f"http://127.0.0.1:8081/session?harness=claude-code&id={sid}"
@@ -51,6 +56,8 @@ name = f"{date} {re.sub(r'[\\/:*?\"<>|#^\[\]]', '', title)}".strip()
 
 out = ["---", f"title: {json.dumps(title, ensure_ascii=False)}", f"date: {date}", "type: session",
        "harness: claude-code", f"session: {sid}", f"mario: {mario}"] + ([f"claude: {claude}"] if claude else []) + ["---", ""]
+if overview:
+    out.extend([overview, "", "## Transcript", ""])
 for x in turns:
     out.append(f"### {'Maurice' if x['role'] == 'user' else 'Claude'} · {x['ts'][11:16]}\n")
     if x["text"]: out.append(x["text"] + "\n")
