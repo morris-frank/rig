@@ -96,3 +96,5 @@ mise.local.toml
 .claude/auto-mode.sh
 .claude/auto-mode.d/
 .obsidian/plugins/obsidian-git/obsidian_askpass.sh
+
+**/.claude/.cc-writes/

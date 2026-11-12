@@ -69,6 +69,9 @@ alias mr='mise run '
 alias mcl='mise config list'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias yt-dlp='noglob yt-dlp --cookies-from-browser chrome -P ~/Downloads'
+function crt { cappy recording transcribe "$1" > "${1%.*}.md"; }
+alias csd='cappy speech dialogue '
+dlg() { cappy speech dialogue "$1" && telegram-send --audio "${1%.*}.mp3"; }
 
 alias g='git '
 
@@ -125,6 +128,8 @@ gd() (
 )
 alias gc='git-auto-commit'
 alias gcb='git-auto-commit -b'
+alias gal='gcloud auth login'
+alias gaal='gcloud auth application-default login'
 gmerge() {
   local repo pr
   repo=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) \
@@ -153,6 +158,31 @@ clpr() {
   local repo; repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
   claude --permission-mode auto "$* — Do not work on main/master or the root checkout. Create a git worktree on a new branch OUTSIDE this repo, as a sibling folder: 'git worktree add ../${repo}-<branch> -b <branch>' (never inside the repo directory). Do the work there, commit, then open a PR with 'gh pr create --fill'."
 }
+
+# Last command + its output, via iTerm2 Python API + Shell Integration
+lastout() {
+  uv run -q --with iterm2 python - <<'EOF'
+import os, sys, iterm2
+
+async def main(connection):
+    session = os.environ["ITERM_SESSION_ID"].split(":")[-1]
+    prompts = await iterm2.async_list_prompts(connection, session)
+    if len(prompts) < 2:
+        sys.exit("No previous prompt found. Check that iTerm2 Shell Integration is enabled.")
+    # Newest prompt is the one running lastout itself.
+    prev = await iterm2.async_get_prompt_by_id(connection, session, prompts[-2])
+    span = iterm2.WindowedCoordRange(prev.output_range)
+    out = await iterm2.SubSelection(span, iterm2.SelectionMode.CHARACTER, False).async_get_string(connection, session)
+    sys.stdout.write(f"$ {prev.command}\n{out}" if prev.command else out)
+
+iterm2.run_until_complete(main)
+EOF
+}
+alias lc='lastout | pbcopy'
+function _clo { local ctx; ctx=$(lastout) || return; claude "$ctx${*:+
+
+$*}"; }
+alias clo='noglob _clo'  # clo [extra instructions]
 
 
 
@@ -204,6 +234,16 @@ tgmd() {
   sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
   pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
   typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
+}
+
+# As tgmd, but speaks the pick with cappy speech dialogue, sends the audio and keeps it beside the .md as <name>.dialogue.<ext>. Works on a $TMPDIR copy,
+# since cappy writes the audio beside its input (and would overwrite a meeting's original .mp3).
+tgmp3() {
+  local sel tmp audio
+  sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
+  tmp="${TMPDIR:-/tmp}/${sel:t}"
+  cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
+    cp "$audio" "${sel:r}.dialogue.${audio:e}"
 }
 
 # Live ripgrep in fzf, one row per file ranked by match count (rg reruns per keystroke); ctrl-t toggles
@@ -290,3 +330,6 @@ export GITLEAKS_CONFIG="$HOME/.config/gitleaks/gitleaks.toml"
 # mario's binaries run as installed (~/bin/cappy links into ~/Applications/Cappy.app), each reading
 # its own ~/.config/mario/<binary>.env. `mise run install-local` hot-swaps all three.
 path=("$HOME/bin" $path)
+
+# Taildrop files to the Pixel: tdrop file1 file2 ...
+tdrop() { /Applications/Tailscale.app/Contents/MacOS/Tailscale file cp "$@" pixel-10a:; }

@@ -1,6 +1,6 @@
 {
-  "workbench.colorTheme": "Winter is Coming (Light)",
-  "workbench.preferredLightColorTheme": "Winter is Coming (Light)",
+  "workbench.colorTheme": "Soilytix Dark",
+  "workbench.preferredLightColorTheme": "Soilytix Light",
   "editor.inlineSuggest.enabled": true,
   "security.workspace.trust.untrustedFiles": "open",
   "git.autofetch": true,
@@ -179,11 +179,17 @@
   "markdown.preview.fontSize": 13,
   "markdown.preview.lineHeight": 1.8,
   "window.systemColorTheme": "auto",
-  "workbench.preferredDarkColorTheme": "Monokai Pro",
+  "workbench.preferredDarkColorTheme": "Soilytix Dark",
   "chat.titleBar.openInAgentsWindow.enabled": false,
   "chat.agent.enabled": false,
   "chat.editor.preferCopilotHarness": false,
   "terminal.integrated.tabs.allowAgentCliTitle": false,
   "chat.disableAIFeatures": true,
-  "workbench.experimental.modernUIEditorTabStyle": "pill"
+  "workbench.experimental.modernUIEditorTabStyle": "pill",
+  "editor.lineHeight": 1.6,
+  "editor.cursorSurroundingLines": 2,
+  "azureTerraform.survey": {
+    "surveyPromptDate": "2026-11-14T22:09:12.754Z",
+    "surveyPromptIgnoredCount": 0
+  }
 }

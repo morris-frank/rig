@@ -1,4 +1,4 @@
-# Global preferences
+` # Global preferences
 
 - Default artifact output is a **markdown file** following the `soilytix-general:obsidian-note` skill's conventions, not a styled HTML page. Only build a designed/styled HTML artifact when explicitly asked for a visual page.
 
