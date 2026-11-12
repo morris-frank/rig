@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Daily 20:00: run the meetings-day-summary skill headless over today's
+     mario meetings; writes vault/inbox/YYYY-MM-DD Meetings day summary.md.
+     Load: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.morris-frank.meetings-day-summary.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.morris-frank.meetings-day-summary</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/mfr/.local/bin/claude</string>
+    <string>-p</string>
+    <string>/meetings-day-summary</string>
+    <string>--permission-mode</string>
+    <string>acceptEdits</string>
+    <string>--allowedTools</string>
+    <string>Read Glob Grep Write Skill Bash(date:*) Bash(ls:*) Bash(python3:*)</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/mfr/vault</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/mfr/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>HOME</key>
+    <string>/Users/mfr</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>20</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>RunAtLoad</key>
+  <false/>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>StandardOutPath</key>
+  <string>/Users/mfr/Library/Logs/meetings-day-summary.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/mfr/Library/Logs/meetings-day-summary.log</string>
+  <key>ExitTimeOut</key>
+  <integer>1800</integer>
+</dict>
+</plist>
