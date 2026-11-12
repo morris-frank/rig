@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
-"""Save the current Claude Code session to $VAULT/sessions/ and link it from today's daily note.
-usage: log-session [--overview-stdin] [title]   (needs $CLAUDE_CODE_SESSION_ID; run from inside the session)"""
-import glob, json, os, re, subprocess, sys
+"""Render visible Claude Code messages from an explicitly identified session JSONL to stdout."""
+import json, re, sys
 
-VAULT = os.path.expanduser(os.environ.get("MARIO_VAULT_DIR", "~/vault"))
 NOISE = re.compile(r"<(system-reminder|command-[a-z-]+|local-command-[a-z-]+)>.*?</\1>", re.S)
 KEYS = ["command", "file_path", "path", "pattern", "query", "url", "skill", "description", "prompt", "action"]
 
-sid = os.environ.get("CLAUDE_CODE_SESSION_ID") or sys.exit("log-session: CLAUDE_CODE_SESSION_ID is not set")
-src = next(iter(glob.glob(os.path.expanduser(f"~/.claude/projects/*/{sid}.jsonl"))), None) or sys.exit(f"log-session: no transcript for {sid}")
+src = sys.argv[1]
 
 def clean(s): return NOISE.sub("", s or "").strip()
 
@@ -43,21 +40,7 @@ for line in open(src, encoding="utf-8"):
             elif b.get("type") == "tool_use": cur["tools"].append(tool_line(b))
 turns = [x for x in turns if x["text"] or x["tools"]]
 
-args = sys.argv[1:]
-overview = ""
-if args[:1] == ["--overview-stdin"]:
-    overview = sys.stdin.read().strip()
-    args = args[1:]
-title = " ".join(args).strip() or custom_title or ai_title or f"Claude session {sid[:8]}"
-bridge = os.environ.get("CLAUDE_CODE_BRIDGE_SESSION_ID")
-claude = f"https://claude.ai/code/{bridge}" if bridge else ""
-mario = f"http://127.0.0.1:8081/session?harness=claude-code&id={sid}"
-name = f"{date} {re.sub(r'[\\/:*?\"<>|#^\[\]]', '', title)}".strip()
-
-out = ["---", f"title: {json.dumps(title, ensure_ascii=False)}", f"date: {date}", "type: session",
-       "harness: claude-code", f"session: {sid}", f"mario: {mario}"] + ([f"claude: {claude}"] if claude else []) + ["---", ""]
-if overview:
-    out.extend([overview, "", "## Transcript", ""])
+out = []
 for x in turns:
     out.append(f"### {'Maurice' if x['role'] == 'user' else 'Claude'} · {x['ts'][11:16]}\n")
     if x["text"]: out.append(x["text"] + "\n")
@@ -65,10 +48,4 @@ for x in turns:
         out.append(f"<details><summary>{sum(not s.startswith('  ↳') for s in x['tools'])} tool calls</summary>\n")
         out += [("  - " if s.startswith("  ↳") else "- ") + "`" + s.strip().replace("`", "'") + "`" for s in x["tools"]]
         out.append("\n</details>\n")
-os.makedirs(f"{VAULT}/sessions", exist_ok=True)
-with open(f"{VAULT}/sessions/{name}.md", "w", encoding="utf-8") as f: f.write("\n".join(out))
-
-links = " · ".join(filter(None, [f"[claude]({claude})" if claude else f"`claude --resume {sid}`", f"[mario]({mario})"]))
-bullet = f"- [[sessions/{name}|{title}]] · {links}"
-subprocess.run(["obsidian", "daily:append", f"content={bullet}"], check=True, stdout=subprocess.DEVNULL)
-print(f"{VAULT}/sessions/{name}.md ({len(turns)} turns)\n{bullet}")
+print("\n".join(out))
