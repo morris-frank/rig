@@ -15,7 +15,7 @@
     <string>--permission-mode</string>
     <string>acceptEdits</string>
     <string>--allowedTools</string>
-    <string>Read Glob Grep Write Skill Bash(date:*) Bash(ls:*) Bash(python3:*)</string>
+    <string>Read Glob Grep Write Edit Skill Bash(date:*) Bash(ls:*) Bash(python3:*)</string>
   </array>
   <key>WorkingDirectory</key>
   <string>/Users/mfr/vault</string>
