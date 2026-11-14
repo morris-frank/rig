@@ -104,7 +104,7 @@ npm "cf"
 npm "@pnp/cli-microsoft365"
 
 uv "claude-swap"
-uv "llm" # LLM command-line interface
+uv "llm", with: ["llm-openrouter"] # LLM command-line interface
 uv "tavily-cli" # Tavily search CLI
 
 # ------------------------------------------------------------------------------
@@ -297,3 +297,5 @@ brew "anomalyco/tap/opencode-v2"
 brew "cloudflared"
 # Interpreter for PostScript and PDF
 brew "ghostscript"
+# Command-line outline and bitmap font editor/converter
+brew "fontforge"
