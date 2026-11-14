@@ -20,4 +20,5 @@ GUM_LOG_MESSAGE_FOREGROUND = false
 GUM_LOG_SEPARATOR_FOREGROUND = false
 
 [tools]
+go = "latest"
 python = "3.12"

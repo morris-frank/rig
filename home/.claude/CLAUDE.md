@@ -19,3 +19,7 @@ Plan mode is an approval gate, not a research ritual, and it is no defence again
 - For a small or well-understood change, skip Explore and Plan subagents entirely (its own instructions permit this) and go straight to a plan of a few lines, then to approval. Say "this is a one-liner" out loud instead of investigating it.
 - Spend real effort on discovery only when the scope is genuinely unclear, several areas are involved, or the change is architectural.
 - A plan longer than the change it describes is a defect. Expect it to be rejected.
+
+## Finding past sessions
+
+When asked to find, search for or recall a past agent session (Claude Code or Codex), grep the local mario store at `~/.local/share/mario/sessions/projection/` with `rg`, not the CLI or a remote host. `index.jsonl` has one line per session (title, repository, branch, startedAt, location) for metadata filters, and `claude-code/` and `codex/` hold one JSON file per session for full-text search.
