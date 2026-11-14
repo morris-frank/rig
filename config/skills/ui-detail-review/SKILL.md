@@ -21,6 +21,12 @@ Read prompts from there at run time; do not paste them into the target repo or t
 If the folder is missing, stop and say so. The `typeui` MCP (`typeui_get_section_prompt`)
 is a fallback only.
 
+Bundled thresholds (from TypeUI fundamentals, MIT, typeui.sh): `accessibility.md` (WCAG
+contrast math, non-text 3:1, colour-as-information, focus, keyboard, motion, targets) and
+`ux-principles.md` (the 9-state control contract, hover/press techniques). Use them to decide
+pass/fail where a foundation prompt describes the fix but not the threshold. Both are long
+(`ux-principles.md` ~84 KB): `grep -n '^#'` and read only the section you need.
+
 ## Precedence
 
 1. The target's own design system wins over every TypeUI value: `DESIGN.md`,
@@ -95,8 +101,10 @@ Write one Markdown file (default `UI-REVIEW.md` at the target root, or where the
 3. Findings, ranked (confirmed issues first): rule id · component · `file:line` · problem ·
    smallest fix in the project's own vocabulary.
 4. Micro-interaction proposals, ranked by user value; each with effort (S/M/L).
-5. Values the design system doesn't define; conflicts between TypeUI and the system.
-6. Unverified checks.
+5. Contrast table: element · foreground · background · ratio (computed from the actual values,
+   not rounded up) · requirement · pass/fail.
+6. Values the design system doesn't define; conflicts between TypeUI and the system.
+7. Unverified checks, including viewports that couldn't be rendered.
 
 Reply in chat with the top three findings, top three proposals, and the report path.
 
