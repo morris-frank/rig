@@ -33,9 +33,12 @@ ARCHIVED="${B2_CLOUD}.backup-archived"
 
 # --- parse
 media=false use_local=false all=false verbose=false yes=false
+TARGETS="cloud immich media tidoreville wd motionstills museum"
+targets=()
 usage() {
-  say "Usage: backup [options]"
+  say "Usage: backup [options] [target…]"
   say "  default: morris-cloud→B2, pictures→immich (each confirmed separately)"
+  say "  targets: ${TARGETS// /, } — run only these (wd+media also copies media→WD)"
   say "  --media  morris-media→B2 (+ WD with --local)"
   say "  --local  tidoreville (if up), morris-cloud→WD"
   say "  --all    --media --local + motionstills/museum if present"
@@ -50,11 +53,17 @@ while [[ $# -gt 0 ]]; do
     -v | --verbose) verbose=true ;;
     -y | --yes) yes=true ;;
     -h | --help) usage 0 ;;
-    *) die "unknown option: $1 (backup -h)" ;;
+    -*) die "unknown option: $1 (backup -h)" ;;
+    *)
+      [[ " $TARGETS " == *" $1 "* ]] || die "unknown target: $1 (backup -h)"
+      targets+=("$1")
+      ;;
   esac
   shift
 done
 $all && media=true && use_local=true
+# want TARGET — true if TARGET was named on the command line
+want() { [[ " ${targets[*]-} " == *" $1 "* ]]; }
 
 command -v rclone >/dev/null || die "rclone not in PATH"
 
@@ -100,26 +109,40 @@ filter() {
   printf '|--exclude-from|%s' "$f"
 }
 
-pick "morris-cloud → B2" && add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud$(filter "")" || skip "morris-cloud → B2"
+add_cloud() { add "morris-cloud → B2" "copy|${B2_CLOUD}|B2:morris-cloud$(filter "")"; }
 # Only the current year mirrors deletions; older years are archive — copied, never
 # pruned, so they can be deleted locally to free space and stay in immich.
-if pick "pictures → immich"; then
+add_immich() {
   add "pictures → immich (archive)" "copy|${PICTURES}|immich:libraries|--exclude|/${YEAR}/**$(filter pictures)"
   [[ -d "${PICTURES}/${YEAR}" ]] && add "pictures/${YEAR} → immich" "sync|${PICTURES}/${YEAR}|immich:libraries/${YEAR}$(filter "pictures/${YEAR}")"
+  return 0
+}
+if ((${#targets[@]})); then
+  # named targets are confirmed together in the plan below
+  want cloud && add_cloud
+  want immich && add_immich
+  want media && media=true
+  if want tidoreville || want wd; then use_local=true; fi
+  default_count=0
 else
-  skip "pictures → immich"
+  pick "morris-cloud → B2" && add_cloud || skip "morris-cloud → B2"
+  pick "pictures → immich" && add_immich || skip "pictures → immich"
+  default_count=${#jobs[@]}
 fi
-default_count=${#jobs[@]}
 
 $media && add "morris-media → B2" "copy|${B2_MEDIA}|B2:morris-media"
 
 if $use_local; then
-  if ping -c 1 -t 1 tidoreville.local &>/dev/null; then
+  if ((${#targets[@]})) && ! want tidoreville; then
+    :
+  elif ping -c 1 -t 1 tidoreville.local &>/dev/null; then
     add "pictures → tidoreville" "copy|${PICTURES}/|${TIDOREVILLE}$(filter pictures)"
   else
     skip "tidoreville (unreachable)"
   fi
-  if [[ -d $WD && -w $WD ]]; then
+  if ((${#targets[@]})) && ! want wd; then
+    :
+  elif [[ -d $WD && -w $WD ]]; then
     add "morris-cloud → WD" "sync|${B2_CLOUD}|${WD}/morris-cloud/$(filter "")"
     $media && add "morris-media → WD" "copy|${B2_MEDIA}|${WD}/morris-media/"
   else
@@ -127,15 +150,15 @@ if $use_local; then
   fi
 fi
 
-if $all; then
+if $all || want motionstills; then
   [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → B2" "copy|${B2_MOTIONSTILLS}|B2:motionstills" ||
     skip "motionstills (no source)"
+  [[ -d $B2_MOTIONSTILLS && -d $WD && -w $WD ]] && add "motionstills → WD" "copy|${B2_MOTIONSTILLS}|${WD}/motionstills/"
+fi
+if $all || want museum; then
   [[ -d $B2_MUSEUM ]] && add "morris-museum → B2" "sync|${B2_MUSEUM}|B2:morris-museum" ||
     skip "morris-museum (no source)"
-  if [[ -d $WD && -w $WD ]]; then
-    [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → WD" "copy|${B2_MOTIONSTILLS}|${WD}/motionstills/"
-    [[ -d $B2_MUSEUM ]] && add "morris-museum → WD" "sync|${B2_MUSEUM}|${WD}/morris-museum/"
-  fi
+  [[ -d $B2_MUSEUM && -d $WD && -w $WD ]] && add "morris-museum → WD" "sync|${B2_MUSEUM}|${WD}/morris-museum/"
 fi
 
 [[ ${#jobs[@]} -gt 0 ]] || die "nothing to run"
