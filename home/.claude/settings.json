@@ -218,7 +218,7 @@
   },
   "autoCompactWindow": 300000,
   "askUserQuestionTimeout": "never",
-  "tui": "default",
+  "tui": "fullscreen",
   "voice": {
     "enabled": false,
     "mode": "hold"
