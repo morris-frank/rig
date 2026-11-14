@@ -123,7 +123,7 @@ components:
 
 This is the canonical cross-medium visual contract for Maurice Frank's personal
 work. It replaces the retired `maurice-styling` skill. The Typst implementation
-lives in `home/.config/skills/maurice-document`; web, slide, terminal, and image
+lives in `home/.config/skills/maurice-design`; web, slide, terminal, and image
 work should translate these same roles without inventing a parallel palette.
 
 The aesthetic is warm, editorial, and alpine. It should feel like a carefully
@@ -241,7 +241,7 @@ decision, named next steps, or open questions with owners.
 
 ## Implementations
 
-- Typst documents: `home/.config/skills/maurice-document`
+- Typst documents and screen routing: `home/.config/skills/maurice-design`
 - Terminal color studies and wordmarks: `vault/private/me/maurice_colorize.sh` and
   `vault/private/me/maurice_wordmarks.sh`
 - Historical sources: `vault/private/me/preamble.tex.md` and the retired

@@ -1,34 +1,56 @@
 ---
-name: maurice-document
+name: maurice-design
 description: >
-  Build Maurice Frank's personal reports, memos, essays, proposals, and other
-  print documents as Typst source plus a verified PDF. Uses the bundled
-  maurice-document package: warm linen paper, charcoal ink, terracotta accent,
-  Libertinus Serif body copy, and Libertinus Sans hierarchy. Trigger for
-  "Typst document", "personal report", "make this look like me", "my document
-  style", or an unbranded personal printable document. Not for Soilytix work,
-  slides, generic web UI, or Word documents.
+  Maurice Frank's personal visual language (warm editorial alpine: linen,
+  charcoal, one terracotta accent, Libertinus) applied to any personal,
+  non-Soilytix output, routed by medium: print documents (reports, memos,
+  essays, proposals) as Typst source plus a verified PDF via the bundled
+  package; HTML artifacts, SVG, widgets, charts, slides and other visual work
+  via the DESIGN.md tokens. Trigger for "make this look like me", "my style",
+  "my design tokens", "personal report", "Typst document", or any unbranded
+  personal visual or printable output. Not for Soilytix work or Word documents.
 ---
 
-# Maurice document
+# Maurice design
 
-Create a `.typ` source and compiled PDF using the local
-`@local/maurice-document:0.1.0` package bundled with this skill. The package is
-the print implementation of the repository-root `DESIGN.md` contract.
+One design system, two implementations. `references/DESIGN.md` is the
+cross-medium contract (tokens in its frontmatter, rules in its body); the
+bundled `@local/maurice-document:0.1.0` Typst package is its print
+implementation.
 
-## Visual model
+## Route by medium
+
+| Request | Route |
+|---|---|
+| Report, memo, essay, proposal, printable/PDF document | **Print** — the Typst workflow below |
+| HTML/React artifact, SVG, widget, landing page, chart, slide, image | **Screen** — read `references/DESIGN.md`, build from its tokens |
+| Target that can't take CSS variables (pptx theme, chart config) | **Screen**, translating hex values by hand, same roles |
+
+Unclear medium: default to print for prose deliverables, screen for anything
+interactive. Soilytix-branded work goes to `soilytix-document` /
+`soilytix-illustration` instead.
+
+## Visual model (both routes)
 
 - Linen `#F3EFEA`, never pure white, is the page surface.
 - Charcoal `#2D2825`, never black, is primary text.
 - Terracotta `#D78A7A` is the sole default accent. Glacier and ochre are
   supporting semantic colors, not simultaneous decoration.
-- Libertinus Serif is body text, reflecting Maurice's Palatino-like long-form
-  preference. Libertinus Sans is used for headings, labels, and metadata.
+- Libertinus Serif is long-form body text; Libertinus Sans carries headings,
+  labels, metadata and UI.
 - Hierarchy comes from scale, alignment, rules, and whitespace. Headings remain
   regular weight; bold is reserved for emphasis and functional labels.
 - Corners are crisp (2pt). No gradients, gloss, large radii, or heavy shadows.
 
-## Workflow
+## Screen route
+
+Read `references/DESIGN.md` in full and emit its frontmatter tokens as CSS
+custom properties on `:root` (or `<defs><style>` for SVG); never retype values
+from memory. Honour its Components, Layout and Do/don't sections. In a host that
+supplies its own variables, map them onto these roles rather than dropping the
+aesthetic.
+
+## Print route
 
 1. Create the document in the requested working directory. If none is stated,
    use a task-specific scratch directory.
