@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Daily 20:00: run the meetings-day-summary skill headless over today's
-     mario meetings; writes vault/inbox/YYYY-MM-DD Meetings day summary.md.
+     mario meetings; appends to that day's diary note.
      Load: launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.morris-frank.meetings-day-summary.plist -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -11,7 +11,7 @@
   <array>
     <string>/Users/mfr/.local/bin/claude</string>
     <string>-p</string>
-    <string>/meetings-day-summary</string>
+    <string>/soilytix-general:meetings-day-summary</string>
     <string>--permission-mode</string>
     <string>acceptEdits</string>
     <string>--allowedTools</string>
@@ -25,6 +25,8 @@
     <string>/Users/mfr/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
     <key>HOME</key>
     <string>/Users/mfr</string>
+    <key>SOILYTIX_VAULT</key>
+    <string>/Users/mfr/vault</string>
   </dict>
   <key>StartCalendarInterval</key>
   <dict>
