@@ -1,0 +1,26 @@
+{
+  "repo": "mario",
+  "submit": ["cappy", "backlog", "add"],
+  "done": "Done: merged on main, with `mise run check` green on the branch rebased onto origin/main.",
+  "uses": [
+    ["telegram", "Telegram bot (phone notifications, /brief, /research)", "telegram-surface"],
+    ["slack", "Slack @mario app", "slack-chat-surface"],
+    ["webui", "Rosalina worker web UI (browser dashboard)", "worker-webui"],
+    ["docling", "Docling converter service", "docling-converter"]
+  ],
+  "questions": [
+    {"key": "search", "q": "Which corpus search backend is live on the job/service?",
+     "options": [["1", "Meilisearch"], ["2", "pgvector"], ["3", "both"], ["?", "don't know"]]},
+    {"key": "notify", "q": "Without Telegram, where should work-loop notifications go?",
+     "options": [["1", "cappy / macOS notification"], ["2", "Slack"], ["3", "drop them"]],
+     "unless_used": "telegram"},
+    {"key": "v1", "q": "Are all schemaVersion-1 session sidecars gone?"}
+  ],
+  "gates": {
+    "one-search-backend": ["search", {"1": "ask", "2": "keep"}],
+    "agent-session-sidecar-v1": ["v1", {"y": "ask"}]
+  },
+  "notes": {
+    "telegram-surface": ["Telegram is unused. Work-loop notifications go to: {notify}"]
+  }
+}
