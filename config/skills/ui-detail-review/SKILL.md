@@ -14,12 +14,14 @@ description: >-
 
 # UI detail review
 
-Source library (private, verbatim TypeUI captures, never edit or copy out):
-`~/code/morris-frank/typeui-prompts/` — `ui-foundations/` and `micro-interactions/`,
-each with a `README.md` index and a `prompts.json` (`category`, `title`, `path`, `prompt`).
-Read prompts from there at run time; do not paste them into the target repo or the report.
-If the folder is missing, stop and say so. The `typeui` MCP (`typeui_get_section_prompt`)
-is a fallback only.
+Source library: `library/` next to this file — verbatim TypeUI captures (2026-11-13,
+© Bergside LLC / TypeUI, private reference: never edit, publish or paste them into the target
+repo or the report). `library/ui-foundations/` and `library/micro-interactions/` each hold a
+`README.md` index and a `prompts.json` (`category`, `title`, `path`, `prompt`); the prompt
+text lives only in the JSON. Read one rule with
+`jq -r '.[] | select(.path=="16-interruptible-motion/03-popover.md").prompt' <lib>/prompts.json`.
+To refresh, replace a folder's two files wholesale from a new capture.
+The `typeui` MCP (`typeui_get_section_prompt`) is a fallback only.
 
 Bundled thresholds (from TypeUI fundamentals, MIT, typeui.sh): `accessibility.md` (WCAG
 contrast math, non-text 3:1, colour-as-information, focus, keyboard, motion, targets) and
@@ -70,10 +72,10 @@ For each inventoried component pick the foundation categories that plausibly gov
 controls: 10–13, 15; motion: 16–18; images: 21; process: 22, 24). List candidate rules with:
 
 ```sh
-jq -r '.[] | select(.category=="press-feedback") | "\(.path)\t\(.title)"' ~/code/morris-frank/typeui-prompts/ui-foundations/prompts.json
+jq -r '.[] | select(.category=="press-feedback") | "\(.path)\t\(.title)"' library/ui-foundations/prompts.json
 ```
 
-Read only the matched rule files. Each has a **Diagnose applicability** section: follow it and
+Read only the matched rules (by `path`, as above). Each has a **Diagnose applicability** section: follow it and
 classify every instance as **confirmed issue / already working / not applicable / unverified**,
 with `file:line` evidence. Resemblance to the TypeUI demo is not evidence. Source inspection
 alone cannot confirm contrast, rendered spacing or motion feel → mark *unverified* unless you
@@ -84,7 +86,7 @@ Only where a user action currently lacks feedback, recoverability or state clari
 For the component's category, skim the prompts (titles are truncated, so read the first line):
 
 ```sh
-jq -r '.[] | select(.category=="buttons") | "\(.path)\t\(.prompt|split("\n")[0])"' ~/code/morris-frank/typeui-prompts/micro-interactions/prompts.json
+jq -r '.[] | select(.category=="buttons") | "\(.path)\t\(.prompt|split("\n")[0])"' library/micro-interactions/prompts.json
 ```
 
 Pick at most one pattern per component, at most ~8 across the review. For each proposal state:
@@ -109,6 +111,6 @@ Write one Markdown file (default `UI-REVIEW.md` at the target root, or where the
 Reply in chat with the top three findings, top three proposals, and the report path.
 
 ### 6. Apply (only on request)
-One finding or proposal at a time. Re-read its prompt file and follow its
+One finding or proposal at a time. Re-read its prompt and follow its
 **Correct confirmed issues only** and **Verification** sections. Smallest change,
 existing components and tokens, no new libraries. Report what was verified and what wasn't.
