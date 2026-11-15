@@ -153,9 +153,11 @@ if $use_local; then
 fi
 
 # One-way: copy only, so nothing deleted locally is ever removed from Drive.
+# Drive caps file creation per connection, so many small files need parallelism.
+DRIVE_OPTS="|--transfers|16|--checkers|16|--fast-list|--drive-chunk-size|64M"
 if $all || want gdrive; then
-  add "morris-cloud → Drive" "copy|${B2_CLOUD}|${GDRIVE}morris-cloud$(filter "")"
-  add "morris-media → Drive" "copy|${B2_MEDIA}|${GDRIVE}morris-media"
+  add "morris-cloud → Drive" "copy|${B2_CLOUD}|${GDRIVE}morris-cloud${DRIVE_OPTS}$(filter "")"
+  add "morris-media → Drive" "copy|${B2_MEDIA}|${GDRIVE}morris-media${DRIVE_OPTS}"
 fi
 
 if $all || want motionstills; then
