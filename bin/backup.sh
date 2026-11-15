@@ -24,6 +24,7 @@ B2_MOTIONSTILLS="/Users/mfr/b2/motionstills/"
 B2_MUSEUM="/Users/mfr/b2/morris-museum/"
 PICTURES="${B2_CLOUD}pictures"
 WD="/Volumes/Morris WD"
+GDRIVE="Gdrive mrtukkin:"
 TIDOREVILLE="tidoreville:/mnt/tidoreville_hdd/Pictures"
 YEAR="$(date +%Y)"
 # Paths (relative to morris-cloud, one per line, # comments) deleted locally on
@@ -33,7 +34,7 @@ ARCHIVED="${B2_CLOUD}.backup-archived"
 
 # --- parse
 media=false use_local=false all=false verbose=false yes=false
-TARGETS="cloud immich media tidoreville wd motionstills museum"
+TARGETS="cloud immich media gdrive tidoreville wd motionstills museum"
 targets=()
 usage() {
   say "Usage: backup [options] [target…]"
@@ -41,7 +42,8 @@ usage() {
   say "  targets: ${TARGETS// /, } — run only these (wd+media also copies media→WD)"
   say "  --media  morris-media→B2 (+ WD with --local)"
   say "  --local  tidoreville (if up), morris-cloud→WD"
-  say "  --all    --media --local + motionstills/museum if present"
+  say "  --all    --media --local + gdrive + motionstills/museum if present"
+  say "  gdrive: morris-cloud + morris-media → Google Drive (copy, never prunes)"
   say "  -v       show rclone output · -y skip confirm"
   exit "${1:-0}"
 }
@@ -148,6 +150,12 @@ if $use_local; then
   else
     skip "Morris WD (not mounted)"
   fi
+fi
+
+# One-way: copy only, so nothing deleted locally is ever removed from Drive.
+if $all || want gdrive; then
+  add "morris-cloud → Drive" "copy|${B2_CLOUD}|${GDRIVE}morris-cloud$(filter "")"
+  add "morris-media → Drive" "copy|${B2_MEDIA}|${GDRIVE}morris-media"
 fi
 
 if $all || want motionstills; then
