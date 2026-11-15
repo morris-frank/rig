@@ -33,7 +33,7 @@ YEAR="$(date +%Y)"
 ARCHIVED="${B2_CLOUD}.backup-archived"
 
 # --- parse
-media=false use_local=false all=false verbose=false yes=false
+media=false use_local=false all=false verbose=false yes=false no_b2=false
 TARGETS="cloud immich media gdrive tidoreville wd motionstills museum"
 targets=()
 usage() {
@@ -44,6 +44,7 @@ usage() {
   say "  --local  tidoreville (if up), morris-cloud→WD"
   say "  --all    --media --local + motionstills/museum if present"
   say "  gdrive: morris-cloud + morris-media → Google Drive (copy, never prunes)"
+  say "  --no-b2  skip every B2 job (local copy is incomplete)"
   say "  -v       show rclone output · -y skip confirm"
   exit "${1:-0}"
 }
@@ -52,6 +53,7 @@ while [[ $# -gt 0 ]]; do
     --media) media=true ;;
     --local) use_local=true ;;
     --all) all=true ;;
+    --no-b2) no_b2=true ;;
     -v | --verbose) verbose=true ;;
     -y | --yes) yes=true ;;
     -h | --help) usage 0 ;;
@@ -71,7 +73,10 @@ command -v rclone >/dev/null || die "rclone not in PATH"
 
 # --- jobs (title|rclone args…)
 jobs=()
-add() { jobs+=("$1|$2"); }
+add() {
+  if $no_b2 && [[ $2 == *"|B2:"* ]]; then skip "$1 (--no-b2)"; return 0; fi
+  jobs+=("$1|$2")
+}
 pick() {
   # pick "title" — true if job should run (asks unless -y)
   $yes && return 0
@@ -135,7 +140,7 @@ if ((${#targets[@]})); then
   if want tidoreville || want wd; then use_local=true; fi
   default_count=0
 else
-  pick "morris-cloud → B2" && add_cloud || skip "morris-cloud → B2"
+  if $no_b2; then skip "morris-cloud → B2 (--no-b2)"; else pick "morris-cloud → B2" && add_cloud || skip "morris-cloud → B2"; fi
   pick "pictures → immich" && add_immich || skip "pictures → immich"
   pick "morris-cloud + media → Drive" && add_gdrive || skip "Google Drive"
   default_count=${#jobs[@]}
