@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# backup — tiered rclone sync (default cloud+immich; --media --local --all)
+# backup — tiered rclone sync (default cloud+immich+gdrive; --media --local --all)
 set -euo pipefail
 
 resolve_script_dir() {
@@ -38,11 +38,11 @@ TARGETS="cloud immich media gdrive tidoreville wd motionstills museum"
 targets=()
 usage() {
   say "Usage: backup [options] [target…]"
-  say "  default: morris-cloud→B2, pictures→immich (each confirmed separately)"
+  say "  default: morris-cloud→B2, pictures→immich, gdrive (each confirmed separately)"
   say "  targets: ${TARGETS// /, } — run only these (wd+media also copies media→WD)"
   say "  --media  morris-media→B2 (+ WD with --local)"
   say "  --local  tidoreville (if up), morris-cloud→WD"
-  say "  --all    --media --local + gdrive + motionstills/museum if present"
+  say "  --all    --media --local + motionstills/museum if present"
   say "  gdrive: morris-cloud + morris-media → Google Drive (copy, never prunes)"
   say "  -v       show rclone output · -y skip confirm"
   exit "${1:-0}"
@@ -119,16 +119,25 @@ add_immich() {
   [[ -d "${PICTURES}/${YEAR}" ]] && add "pictures/${YEAR} → immich" "sync|${PICTURES}/${YEAR}|immich:libraries/${YEAR}$(filter "pictures/${YEAR}")"
   return 0
 }
+# One-way: copy only, so nothing deleted locally is ever removed from Drive.
+# Drive caps file creation per connection, so many small files need parallelism.
+DRIVE_OPTS="|--transfers|16|--checkers|16|--fast-list|--drive-chunk-size|64M"
+add_gdrive() {
+  add "morris-cloud → Drive" "copy|${B2_CLOUD}|${GDRIVE}morris-cloud${DRIVE_OPTS}$(filter "")"
+  add "morris-media → Drive" "copy|${B2_MEDIA}|${GDRIVE}morris-media${DRIVE_OPTS}"
+}
 if ((${#targets[@]})); then
   # named targets are confirmed together in the plan below
   want cloud && add_cloud
   want immich && add_immich
+  want gdrive && add_gdrive
   want media && media=true
   if want tidoreville || want wd; then use_local=true; fi
   default_count=0
 else
   pick "morris-cloud → B2" && add_cloud || skip "morris-cloud → B2"
   pick "pictures → immich" && add_immich || skip "pictures → immich"
+  pick "morris-cloud + media → Drive" && add_gdrive || skip "Google Drive"
   default_count=${#jobs[@]}
 fi
 
@@ -152,13 +161,6 @@ if $use_local; then
   fi
 fi
 
-# One-way: copy only, so nothing deleted locally is ever removed from Drive.
-# Drive caps file creation per connection, so many small files need parallelism.
-DRIVE_OPTS="|--transfers|16|--checkers|16|--fast-list|--drive-chunk-size|64M"
-if $all || want gdrive; then
-  add "morris-cloud → Drive" "copy|${B2_CLOUD}|${GDRIVE}morris-cloud${DRIVE_OPTS}$(filter "")"
-  add "morris-media → Drive" "copy|${B2_MEDIA}|${GDRIVE}morris-media${DRIVE_OPTS}"
-fi
 
 if $all || want motionstills; then
   [[ -d $B2_MOTIONSTILLS ]] && add "motionstills → B2" "copy|${B2_MOTIONSTILLS}|B2:motionstills" ||
