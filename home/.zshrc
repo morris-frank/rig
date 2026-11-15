@@ -128,6 +128,7 @@ gd() (
 )
 alias gc='git-auto-commit'
 alias gcb='git-auto-commit -b'
+alias gp='git push'
 alias gal='gcloud auth login'
 alias gaal='gcloud auth application-default login'
 gmerge() {
