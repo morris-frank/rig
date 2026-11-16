@@ -1,9 +1,11 @@
 # TypeUI UI Foundations — prompt library
 
-Source: https://www.typeui.sh/ui-foundations (captured 2026-11-13). Curated to 103 prompts: type scale, fonts, palette/shade/saturation, depth levels, photo quality, starting and personality/shared-style rules dropped as design-system-owned. Content © Bergside LLC / TypeUI — for internal reference.
+Source: https://www.typeui.sh/ui-foundations (captured 2026-11-13). 118 prompts in 24 categories. Content © Bergside LLC / TypeUI — for internal reference.
 
 ## text
 
+- [Type scale](01-text/01-type-scale.md) — `book-text/type-scale`
+- [Readable fonts](01-text/02-good-fonts.md) — `book-text/good-fonts`
 - [Font smoothing](01-text/03-font-smoothing.md) — `book-text/font-smoothing`
 - [Baselines](01-text/04-text-baseline.md) — `book-text/text-baseline`
 - [Line height](01-text/05-leading.md) — `book-text/leading`
@@ -62,6 +64,9 @@ Source: https://www.typeui.sh/ui-foundations (captured 2026-11-13). Curated to 1
 
 ## color
 
+- [Palette roles](08-color/01-palette-roles.md) — `book-color/palette-roles`
+- [Shade scale](08-color/02-shade-scale.md) — `book-color/shade-scale`
+- [Rich tints](08-color/03-saturation.md) — `book-color/saturation`
 - [Visual distinction](08-color/04-color-signals.md) — `book-color/color-signals`
 
 ## input-contrast
@@ -152,16 +157,32 @@ Source: https://www.typeui.sh/ui-foundations (captured 2026-11-13). Curated to 1
 - [Alert + inset badge](19-concentric-radius/05-alert-badge.md) — `concentric-radius/alert-badge`
 - [Tabs + inset selection](19-concentric-radius/06-tabs.md) — `concentric-radius/tabs`
 
+## depth
+
+- [Base surface](20-depth/01-ethos-level-0.md) — `book-depth/ethos-level-0`
+- [Dropdown layer](20-depth/02-ethos-level-2.md) — `book-depth/ethos-level-2`
+- [Raised card](20-depth/03-ethos-level-3.md) — `book-depth/ethos-level-3`
+- [Floating notification](20-depth/04-ethos-level-5.md) — `book-depth/ethos-level-5`
+- [Modal depth](20-depth/05-ethos-overlay.md) — `book-depth/ethos-overlay`
+
 ## images
 
+- [Photo quality](21-images/01-photo-quality.md) — `book-images/photo-quality`
 - [Intended size](21-images/02-asset-size.md) — `book-images/asset-size`
 - [Consistent frames](21-images/03-user-images.md) — `book-images/user-images`
 - [Image outline](21-images/04-image-outline.md) — `book-images/image-outline`
+
+## starting
+
+- [Feature first](22-starting/01-feature-first.md) — `book-starting/feature-first`
+- [Structure first](22-starting/02-detail-later.md) — `book-starting/detail-later`
 
 ## leveling
 
 - [Action placement](23-leveling/01-notice-decisions.md) — `book-leveling/notice-decisions`
 - [Consistent names](23-leveling/02-rebuild-practice.md) — `book-leveling/rebuild-practice`
+- [Personality](23-leveling/03-personality.md) — `book-leveling/personality`
+- [Shared styles](23-leveling/04-limited-choices.md) — `book-leveling/limited-choices`
 
 ## finishing
 

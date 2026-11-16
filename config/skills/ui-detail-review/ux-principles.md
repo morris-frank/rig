@@ -1,6 +1,797 @@
 # Interaction & Control Principles
 
-Button/control state contracts and feedback behavior — the 9-state contract and hover/press techniques.
+Universal interaction principles covering cognitive laws (Fitts', Hick's, Gestalt), 30 UX laws, button/control state contracts, and form/feedback behavior — the reasoning layer for how users interact with interfaces.
+
+---
+
+# UX Laws
+
+A consolidated, opinionated ruleset, written for AI agents and design tools so they can produce, review, or refactor user interfaces that are coherent, learnable, efficient, and respectful of human cognition.
+
+This document is intentionally **stage-agnostic** (research, IA, wireframe, hi‑fi, build, QA) and **medium-agnostic** (web, mobile, desktop, kiosk, voice, watch, TV). Apply the rules at the level of granularity that fits the artifact in front of you.
+
+---
+
+## 0. How agents must use this document
+
+1. **Treat each law as a constraint, not a suggestion.** When you generate, edit, or review UI, run the relevant rules from §3 against the artifact. If a rule is violated, fix it or surface the trade‑off explicitly.
+2. **Always consider the whole list, not your favorite three.** Many real UX failures come from over‑applying one law (e.g., aggressive minimalism violating Tesler's Law). Use §4 to resolve conflicts.
+3. **Prefer subtraction before addition.** Before adding components, copy, or color, check Occam's Razor, Hick's Law, Choice Overload, and Cognitive Load.
+4. **Never invent novelty for its own sake.** Familiarity (Jakob's Law, Mental Models) beats cleverness for almost every primary flow.
+5. **Justify every deviation.** If a generated design intentionally breaks a law, the agent must state which law, why, and what compensating control protects the user.
+6. **Apply the Universal Checklist (§5) to every screen** before declaring a task done.
+7. **Stay accessibility‑first.** None of these laws override WCAG, motion‑sensitivity, color‑contrast, or input‑modality requirements. Where a law and accessibility appear to conflict, accessibility wins and the visual treatment is re‑designed.
+
+---
+
+## 2. Universal Rules (TL;DR)
+
+These are non-negotiable defaults. If the spec doesn't say otherwise, do these.
+
+1. **One primary action per surface.** Make it visually dominant and reachable.
+2. **Group related things; separate unrelated things.** Use proximity, common region, similarity, or connectedness — at least one, never zero.
+3. **Limit choices in the critical path.** ≤ 5 options per decision point unless the task is comparison.
+4. **Hide complexity, don't delete it.** Move advanced options behind progressive disclosure; do not amputate them (Tesler's Law).
+5. **Match conventions first, innovate second.** If 80% of comparable apps put X in Y, do the same unless you have data.
+6. **Provide feedback within 100 ms; complete or progress within 400 ms.** Below 1 s use a transient indicator, above 1 s use a determinate progress signal.
+7. **Show progress, beginnings, and ends.** Every multi‑step flow has a visible map, a clear entry, and an unmistakable end state.
+8. **Front-load and end-load delight.** Make the first impression and final moment of a flow noticeably good (Peak‑End Rule, Serial Position Effect).
+9. **Reduce memory load.** Recognition over recall: keep prior choices, entered values, and contextual info visible across steps.
+10. **Be liberal in what you accept, strict in what you emit.** Inputs forgive, outputs are clean and unambiguous.
+11. **Never rely on color alone.** Encode meaning with at least two channels (color + icon, color + text, color + position).
+12. **Respect motion-reduction, dark/light, locale, and input-modality preferences.** Always.
+
+---
+
+## 3. The 30 Laws
+
+For each law: **Definition → Why it matters → Agent rules (do / do not) → When to apply → Concrete examples → Conflicts & trade‑offs → Quick checks.**
+
+---
+
+### 3.1 Aesthetic-Usability Effect
+
+> Users perceive aesthetically pleasing designs as more usable, are more tolerant of minor issues, and overlook real defects when the surface is beautiful.
+
+**Why it matters.** Visual quality buys you trust and patience, but it can also mask usability problems and bias user testing.
+
+**Agent rules — DO**
+- Apply a coherent type scale, spacing system, color palette, and elevation system on every surface.
+- Polish the *first* and *primary* surface of every flow disproportionately well.
+- Pair beauty with measured usability data (task success, time on task), not just satisfaction scores.
+
+**Agent rules — DO NOT**
+- Do not use polish to disguise broken information architecture.
+- Do not assume positive user feedback equals usability — discount surveys when they conflict with task data.
+- Do not ship visually inconsistent affordances (e.g., three button styles with the same role).
+
+**Apply when** — Always; particularly on landing, onboarding, paywalls, and demo flows.
+
+**Examples** — Use one button shape per role; align all card metadata to a baseline grid; pick a single icon family.
+
+**Conflicts** — Can over‑rule Postel's Law if "beauty" leads to rejecting valid inputs (e.g., punishing users who type a phone number with spaces).
+
+**Quick check** — Would a screenshot of this surface look intentional next to your top three reference apps?
+
+---
+
+### 3.2 Choice Overload
+
+> Too many options at one decision point degrades decision quality, increases abandonment, and worsens the felt experience even when the user eventually picks.
+
+**Agent rules — DO**
+- Cap visible choices at a decision point to **≤ 5**; if more, group, paginate, filter, or recommend.
+- Provide a default, "recommended", or "most popular" path.
+- Enable side‑by‑side comparison only where comparison is the user's actual job (pricing, plans, products).
+
+**Agent rules — DO NOT**
+- Do not present a 12‑item plan grid on a pricing page; collapse to 3–4 tiers + "see all".
+- Do not require the user to choose before they can do anything (e.g., persona pickers on first load).
+- Do not equate "more options" with "more value".
+
+**Apply when** — Pricing, settings, signup, onboarding personas, product galleries, search filters.
+
+**Examples** — Three pricing tiers with one "Recommended" badge; a filter panel that collapses below the fold; a "Best for you" section above an exhaustive grid.
+
+**Conflicts** — Tesler's Law (the choices may exist, but should be discoverable, not all visible at once).
+
+**Quick check** — How many things can a user click that move the goal forward? If > 5, prune or group.
+
+---
+
+### 3.3 Chunking
+
+> Grouping related items into meaningful units helps users scan, parse, and remember.
+
+**Agent rules — DO**
+- Break content into visually distinct groups with clear headings, separators, or containers.
+- Group form fields by topic (account, address, payment), not by data type.
+- Use 5–9 chunks per group; further nest if more.
+
+**Agent rules — DO NOT**
+- Do not present long unbroken lists, paragraphs > 4 lines, or forms > 8 fields without grouping.
+- Do not chunk arbitrarily — every group must answer a user question or task.
+
+**Apply when** — Forms, navigation, tables, long-form content, dashboards, settings.
+
+**Examples** — Stepper for checkout (Shipping → Payment → Review); section headers in settings; collapsible groups in a long FAQ.
+
+**Conflicts** — None core; works with Miller's Law and Cognitive Load.
+
+**Quick check** — Can a user describe the page structure in 5 words after a 5‑second look?
+
+---
+
+### 3.4 Cognitive Bias
+
+> Users employ mental shortcuts (heuristics) that systematically distort judgment. Designs can either exploit, accommodate, or counteract these biases.
+
+**Agent rules — DO**
+- Anticipate confirmation bias, anchoring, loss aversion, recency, and availability when designing copy, defaults, and comparisons.
+- Use defaults responsibly — they are the most powerful design lever and must be in the user's interest.
+- Surface evidence and trade‑offs for high‑stakes decisions (price, privacy, deletion).
+
+**Agent rules — DO NOT**
+- Do not design dark patterns (forced continuity, confirmshaming, sneaking, obstruction). They violate ethics and most consumer law.
+- Do not anchor with fake "compare at" prices or fictitious scarcity.
+- Do not preselect upgrades, add‑ons, or marketing consents without explicit opt‑in.
+
+**Apply when** — Pricing, opt‑in flows, destructive actions, comparison UI, financial products.
+
+**Examples** — A clearly labelled "default" plan; loss‑framed copy ("don't lose your data") only when honest; symmetrical confirm/cancel buttons for destructive actions.
+
+**Conflicts** — Aesthetic‑Usability Effect can mask manipulative defaults; ethics override beauty.
+
+**Quick check** — If the user later understood the bias used, would they thank you or sue you?
+
+---
+
+### 3.5 Cognitive Load
+
+> The total mental work an interface demands. Cognitive load = intrinsic (the task itself) + extraneous (the design's noise) + germane (learning).
+
+**Agent rules — DO**
+- Strip extraneous load: redundant copy, decorative animation, look‑alike controls, unnecessary fields.
+- Carry context across screens (selections, filters, entered data) so the user doesn't re‑build it.
+- Use plain language at a 6th–8th grade reading level for primary copy.
+- Replace jargon with concrete nouns and verbs.
+
+**Agent rules — DO NOT**
+- Do not introduce a new visual language mid‑flow.
+- Do not require the user to remember IDs, codes, or values across steps.
+- Do not couple form validation messages to fields the user has not yet visited.
+
+**Apply when** — Always.
+
+**Examples** — Sticky summary on checkout; "remember me"; pre‑filled fields from prior context; inline validation only after blur.
+
+**Conflicts** — Tesler's Law (some load is irreducible — locate it intentionally).
+
+**Quick check** — For each element on the screen, ask "what does this earn me toward the user's goal?" If the answer is "nothing", remove it.
+
+---
+
+### 3.6 Doherty Threshold
+
+> Productivity surges when system response stays under ~400 ms. Faster is felt as "instant".
+
+**Agent rules — DO**
+- Acknowledge any user input within **100 ms** (focus state, ripple, spinner appearance).
+- Complete or show determinate progress within **400 ms**.
+- For operations > 1 s, show a determinate progress bar and label what is happening.
+- Use optimistic UI for low‑risk mutations (likes, drag‑sort, toggles).
+- Use skeleton screens, not blank states or unbounded spinners.
+
+**Agent rules — DO NOT**
+- Do not use indeterminate spinners for tasks that have measurable progress.
+- Do not block the entire UI for non‑critical operations.
+- Do not animate a fake delay just for "premium feel" unless trust calibration is the explicit goal (and even then, < 1 s).
+
+**Apply when** — Every interactive element, every async operation.
+
+**Examples** — Optimistic checkbox toggle; staged "Uploading 3 / 10 files…"; skeleton list while data loads.
+
+**Conflicts** — Aesthetic‑Usability Effect — heavy animation can push you past the 400 ms threshold.
+
+**Quick check** — Time the slowest path on the surface. If > 400 ms with no feedback, fix it.
+
+---
+
+### 3.7 Fitts's Law
+
+> Time to acquire a target is proportional to the distance to it and inversely proportional to its size. Bigger and closer = faster.
+
+**Agent rules — DO**
+- Size primary touch targets at **≥ 44 × 44 px** (recommended minimum across platforms), with **≥ 8 px** spacing between adjacent targets.
+- Place primary actions at screen edges or corners on desktop (infinite‑width edges) and within the thumb arc on mobile.
+- Make the entire labeled row/card clickable, not just an inner button.
+- Increase target size in proportion to the cost of mis‑clicking (delete = larger and farther from neighbors).
+
+**Agent rules — DO NOT**
+- Do not place destructive actions adjacent to primary actions of similar size.
+- Do not require precise hover paths through nested menus without `safeArea`/intent detection.
+- Do not depend on icon‑only controls < 24 px without a tooltip and a larger hit area.
+
+**Apply when** — Every interactive control on every viewport.
+
+**Examples** — Bottom‑bar primary CTA on mobile; expanded hit area for icon buttons; menu items that span the full menu width.
+
+**Conflicts** — Choice Overload (large targets compete for attention — limit to one primary).
+
+**Quick check** — Could a user with shaky hands or gloves hit every target without zooming?
+
+---
+
+### 3.8 Flow
+
+> A state of energized focus where challenge matches skill. Interfaces should sustain it by giving feedback, removing friction, and avoiding boredom or frustration.
+
+**Agent rules — DO**
+- Provide continuous, low‑intrusion feedback (saving indicator, character count, autosave timestamp).
+- Remove modal interruptions during creation tasks (writing, designing, coding).
+- Match information density to the user's expertise: progressive disclosure for novices, dense layouts for experts.
+- Allow keyboard‑first interaction for power flows.
+
+**Agent rules — DO NOT**
+- Do not interrupt with announcements, banners, or upgrade prompts during a focused task.
+- Do not break the user's mental train with disruptive route changes mid‑flow.
+- Do not auto‑advance the focus or scroll without the user's intent.
+
+**Apply when** — Editors, dashboards, gameplay, design tools, terminal/IDE‑like UIs.
+
+**Examples** — Distraction‑free writing mode; autosave with timestamp; keyboard shortcuts surfaced contextually.
+
+**Conflicts** — Zeigarnik Effect (open loops drive return); Aesthetic‑Usability Effect (decorative motion may break flow).
+
+**Quick check** — Can the expert user drive the surface without touching the mouse for two minutes?
+
+---
+
+### 3.9 Goal-Gradient Effect
+
+> Users accelerate as they perceive themselves nearing a goal. Visible progress is fuel.
+
+**Agent rules — DO**
+- Show progress for any task with ≥ 3 steps, ≥ 30 s effort, or unknown duration.
+- Pre‑seed progress when honest ("Step 1 of 4 — 25% complete" before the user does anything).
+- Celebrate completion explicitly with a clear "done" state.
+
+**Agent rules — DO NOT**
+- Do not lie about progress (e.g., 90% then a long stall) — it destroys trust permanently.
+- Do not hide remaining effort ("almost done" vs. "2 of 5 steps left").
+- Do not reset progress on minor errors.
+
+**Apply when** — Onboarding, checkout, profile completion, training, gamified flows, long uploads.
+
+**Examples** — "Profile 60% complete — add a photo to reach 80%"; checkout breadcrumbs; "1 of 3 lessons" badges.
+
+**Conflicts** — Cognitive Bias (avoid manipulative or fake progress).
+
+**Quick check** — At any step, can the user answer "how much more?" in under 2 seconds?
+
+---
+
+### 3.10 Hick's Law
+
+> Decision time grows with the number and complexity of options.
+
+**Agent rules — DO**
+- Reduce options at every branch in the critical path.
+- Break complex choices into sequential simpler choices ("type" → "size" → "color").
+- Recommend a default for every non‑trivial choice.
+- Use progressive onboarding — introduce one feature at a time.
+
+**Agent rules — DO NOT**
+- Do not surface every preference, role, or plan on first launch.
+- Do not place exploratory options on the critical path.
+- Do not flatten a deep menu to a wide one without grouping.
+
+**Apply when** — Navigation, onboarding, action menus, pricing, configurators.
+
+**Examples** — A landing page with one primary CTA and one secondary; a configurator that asks for one choice per step; a "we recommend" badge.
+
+**Conflicts** — Tesler's Law (reduce visible options, not actual capability).
+
+**Quick check** — Count clickable destinations on the surface. If a novice cannot pick within 2 seconds, prune.
+
+---
+
+### 3.11 Jakob's Law
+
+> Users spend most of their time on other products. They expect yours to behave like the ones they already know.
+
+**Agent rules — DO**
+- Use the platform's published interface conventions by default.
+- Place common elements where the rest of the world places them: logo top‑left, account top‑right, primary nav at top or left, search top‑center or top‑right, footer at bottom.
+- Use the standard names: "Sign in", "Cart", "Settings", "Help", "Profile".
+- When changing convention, provide a transition path (preview, opt‑in, "switch back" link) for at least one release cycle.
+
+**Agent rules — DO NOT**
+- Do not invent new gestures, icons, or vocabulary for common actions.
+- Do not reuse a familiar pattern with a different meaning (e.g., a hamburger that opens a profile).
+- Do not assume your innovation is "obvious".
+
+**Apply when** — Always, especially before novel UI ideas.
+
+**Examples** — Cart icon at top‑right with a numeric badge; underlined link styling for inline links; native scroll behavior preserved.
+
+**Conflicts** — Aesthetic‑Usability Effect can tempt brand‑driven divergence — keep brand expression in non‑critical surfaces.
+
+**Quick check** — Could a first‑time user from a competitor's app complete the primary task without instruction?
+
+---
+
+### 3.12 Law of Common Region
+
+> Elements perceived inside a clearly defined boundary are seen as a group.
+
+**Agent rules — DO**
+- Use cards, panels, backgrounds, or borders to group related controls.
+- Make the container's edge meaningful (it implies "these belong together").
+- Pair common region with proximity for stronger grouping.
+
+**Agent rules — DO NOT**
+- Do not put unrelated content in the same card (e.g., user info + unrelated CTA).
+- Do not over‑draw borders — every line is cognitive cost.
+- Do not nest more than two levels of region without a strong hierarchy reason.
+
+**Apply when** — Cards, settings groups, dashboard widgets, notification toasts, tables of records.
+
+**Examples** — A pricing card grouping plan name, price, features, CTA; a settings page with bordered sections per topic.
+
+**Conflicts** — Cognitive Load (over‑bordering = noise).
+
+**Quick check** — Are all elements inside each container conceptually one unit?
+
+---
+
+### 3.13 Law of Proximity
+
+> Objects close together are perceived as related.
+
+**Agent rules — DO**
+- Place a label adjacent to its input, an icon adjacent to its action, an error message adjacent to its field.
+- Use larger spacing between unrelated groups than between elements inside a group (typically a 2× ratio).
+- Apply consistent spacing tokens (e.g., 4 / 8 / 12 / 16 / 24 / 32 / 48).
+
+**Agent rules — DO NOT**
+- Do not equalize spacing between all elements — it destroys hierarchy.
+- Do not separate a label from its input by more than the label's own height.
+- Do not center‑align long lists where proximity becomes ambiguous.
+
+**Apply when** — Forms, lists, navigation, captions, metadata, headings + bodies.
+
+**Examples** — Field labels touching their inputs; group spacing 24 px, internal spacing 8 px; section headings closer to following content than preceding.
+
+**Conflicts** — None core; foundational.
+
+**Quick check** — Squint at the surface. Do the visual groups match the conceptual groups?
+
+---
+
+### 3.14 Law of Prägnanz (Simplicity)
+
+> The eye prefers and remembers the simplest interpretation of a shape.
+
+**Agent rules — DO**
+- Reduce shapes to their simplest meaningful form.
+- Prefer regular geometry, repeated patterns, and aligned grids.
+- Remove visual noise: unnecessary lines, gradients, shadows, ornaments.
+
+**Agent rules — DO NOT**
+- Do not use ambiguous icons that require legend lookups.
+- Do not stylize controls beyond recognition (e.g., a "button" that looks like a tag).
+- Do not use illustrations that compete with controls for attention.
+
+**Apply when** — Iconography, illustrations, charts, layout grids.
+
+**Examples** — Single‑line icons in a consistent grid; clean column‑aligned layout; flat fills over heavy bevels.
+
+**Conflicts** — Aesthetic‑Usability Effect (decorative complexity may delight but should never compete with the primary task).
+
+**Quick check** — Could you sketch this UI's structure in five rectangles?
+
+---
+
+### 3.15 Law of Similarity
+
+> The eye groups visually similar elements regardless of their distance.
+
+**Agent rules — DO**
+- Use one visual style per semantic role (all primary buttons identical; all links the same color and weight; all destructive actions share an accent).
+- Differentiate clickable elements from non‑clickable text.
+- Reuse iconography across surfaces for the same meaning.
+
+**Agent rules — DO NOT**
+- Do not style two different roles identically (e.g., headings that look like buttons).
+- Do not change a control's appearance without changing its meaning.
+- Do not use color alone to convey similarity.
+
+**Apply when** — Component libraries, design systems, navigation, lists, badges.
+
+**Examples** — All "destructive" actions in a single red shade with an icon prefix; all status tags as pill shapes with role color.
+
+**Conflicts** — Von Restorff Effect (intentionally break similarity to highlight one item).
+
+**Quick check** — For every visual style on the surface, is there one and only one meaning attached to it?
+
+---
+
+### 3.16 Law of Uniform Connectedness
+
+> Elements visually connected (by lines, frames, shared backgrounds, or paths) are perceived as more related than ungrouped elements.
+
+**Agent rules — DO**
+- Use connectors, brackets, or shared backgrounds to clarify relationships (e.g., timeline links, parent‑child trees).
+- Use a row stripe or hover band to bind columns of a table row.
+- Use a connecting underline for active tabs.
+
+**Agent rules — DO NOT**
+- Do not over‑connect — connections imply causation; spurious lines mislead.
+- Do not connect items across unrelated sections.
+
+**Apply when** — Tables, trees, flow diagrams, wizards, tabs, breadcrumbs.
+
+**Examples** — Stepper with a line between steps; tab indicator bar; threaded comment indents.
+
+**Conflicts** — Prägnanz (over‑connection = visual noise).
+
+**Quick check** — Do all connecting lines correspond to a real relationship?
+
+---
+
+### 3.17 Mental Model
+
+> Users carry mental models of how systems work, built from past experience. Designs that match the model feel intuitive.
+
+**Agent rules — DO**
+- Research existing conventions in the user's domain before inventing.
+- Use the user's vocabulary (interview transcripts, support tickets, search queries) for labels.
+- Mirror the structure of the underlying real‑world process when possible (e.g., checkout = real shopping; inbox = mailroom).
+- When you must change the mental model, change one variable at a time, with explicit explanation.
+
+**Agent rules — DO NOT**
+- Do not borrow vocabulary from your internal database schema.
+- Do not assume your mental model = the user's.
+- Do not use abstractions ("workspace", "entity", "object") where concrete nouns exist.
+
+**Apply when** — IA, taxonomy, naming, navigation, error messages, empty states.
+
+**Examples** — Folder hierarchies in file managers; "Inbox / Sent / Drafts" in mail; reorder via drag.
+
+**Conflicts** — Jakob's Law (reinforces mental model alignment).
+
+**Quick check** — Ask three target users to describe what a label means without the UI in front of them.
+
+---
+
+### 3.18 Miller's Law
+
+> Working memory holds about 7 (± 2) items. The exact number is less important than the *limit*.
+
+**Agent rules — DO**
+- Chunk lists, navs, and forms into 5–9 item groups.
+- For longer lists, paginate, collapse, or filter.
+- Show only the items needed for the current step.
+
+**Agent rules — DO NOT**
+- Do not cite "7 ± 2" as a hard cap on UI element counts — the law is about cognition, not visible items. (A 100‑row list is fine if scannable.)
+- Do not split content arbitrarily to "look short".
+
+**Apply when** — Menus, settings, tag lists, multi‑step flows, cards per row.
+
+**Examples** — Top‑level nav with 5–7 items; a settings page split into 7 sections; a phone number field formatted as 3‑3‑4 chunks.
+
+**Conflicts** — Tesler's Law (don't reduce capability to satisfy a memory rule).
+
+**Quick check** — Within each group, is the count ≤ 9 *meaningful* items?
+
+---
+
+### 3.19 Occam's Razor
+
+> Among equally functional solutions, prefer the one with the fewest parts.
+
+**Agent rules — DO**
+- Audit each surface for elements you can remove without losing function.
+- Combine controls that always change together.
+- Replace text + icon + tooltip stacks with the smallest sufficient combination.
+
+**Agent rules — DO NOT**
+- Do not equate minimalism with simplicity — empty surfaces with hidden essentials are *less* simple.
+- Do not over‑abstract (e.g., one button that does seven things based on context).
+- Do not delete error states, empty states, or confirmations because they "look extra".
+
+**Apply when** — Component design, page layout, form design, copy.
+
+**Examples** — A search field that auto‑submits on Enter (no separate button needed when context is unambiguous); a single field for "address" that parses, where appropriate.
+
+**Conflicts** — Tesler's Law (minimum count, not minimum capability).
+
+**Quick check** — For every element, ask "if I remove this, what breaks?" If "nothing", remove.
+
+---
+
+### 3.20 Paradox of the Active User
+
+> Users start using software immediately and skip manuals, even when reading would save them time.
+
+**Agent rules — DO**
+- Make the product usable on first interaction with zero documentation.
+- Embed help in context: tooltips, empty states, inline examples, placeholder text.
+- Use just‑in‑time tutorials triggered by the user's first encounter with a feature.
+- Provide undo for almost every action.
+
+**Agent rules — DO NOT**
+- Do not gate features behind multi‑step onboarding.
+- Do not write paragraphs of help — write one‑liners next to the control.
+- Do not assume the user has read the marketing site.
+
+**Apply when** — All onboarding, all empty states, all new features.
+
+**Examples** — Inline placeholder text showing format ("e.g., name@company.com"); coachmark on first hover of a new icon; "undo" snackbar after delete.
+
+**Conflicts** — Choice Overload (in‑context help shouldn't add noise — show only when the user is at the relevant control).
+
+**Quick check** — Could a user complete the core task without leaving the product to read docs?
+
+---
+
+### 3.21 Pareto Principle
+
+> ~80% of effects come from ~20% of causes. A minority of features drives most usage.
+
+**Agent rules — DO**
+- Identify the top 20% of flows and surfaces by usage and design them disproportionately well.
+- Defer polish on rarely‑used surfaces to ship faster.
+- Use analytics to revisit the 20% list quarterly.
+
+**Agent rules — DO NOT**
+- Do not abandon the long tail — niche flows often serve power users and accessibility cases.
+- Do not assume your intuition matches the data.
+- Do not optimize a feature without measuring whether it's in the 20%.
+
+**Apply when** — Roadmapping, scope decisions, performance budgets, support content.
+
+**Examples** — A FAQ that ranks the top 10 questions; a homepage that surfaces the most common task as the primary CTA.
+
+**Conflicts** — Tesler's Law (the long tail still exists).
+
+**Quick check** — Can you name the three flows that account for most user value?
+
+---
+
+### 3.22 Parkinson's Law
+
+> Tasks expand to fill the time available. Reducing perceived duration improves the experience.
+
+**Agent rules — DO**
+- Set realistic expectations ("Takes about 2 minutes") and beat them.
+- Pre‑fill, autofill, smart‑defaults wherever data is known or guessable.
+- Allow the user to skip non‑essential steps.
+
+**Agent rules — DO NOT**
+- Do not add "padding" steps just to appear thorough.
+- Do not require fields the system can derive.
+- Do not under‑promise then over‑run — set honest, beat‑able estimates.
+
+**Apply when** — Onboarding, checkout, forms, setup wizards.
+
+**Examples** — Address autocomplete; saved payment methods; one‑tap signup with SSO; "skip for now".
+
+**Conflicts** — Goal‑Gradient Effect (some friction can be motivating if visible progress is shown).
+
+**Quick check** — For each required field, can the system pre‑fill it?
+
+---
+
+### 3.23 Peak-End Rule
+
+> People remember an experience by its emotional peak and its end, not its average.
+
+**Agent rules — DO**
+- Identify the natural peaks in your flow (purchase, upload complete, milestone reached) and design them to delight.
+- Polish the end state of every flow (confirmation, success page, sign‑out).
+- Remove friction at the end disproportionately — a smooth last 10% rescues a rough middle.
+
+**Agent rules — DO NOT**
+- Do not end a flow with a generic "OK" or a navigation dead‑end.
+- Do not hide the moment of value behind interstitials, modals, or upsells.
+- Do not let errors be the last thing the user sees.
+
+**Apply when** — Checkout, onboarding completion, feature first use, error recovery, sign out.
+
+**Examples** — A celebratory animation on first publish; a thoughtful empty state after deleting the last item; an upbeat confirmation page with a clear next action.
+
+**Conflicts** — Cognitive Load (delight should not interrupt; keep peaks lightweight and skippable).
+
+**Quick check** — What is the last frame of this flow? Would a user describe it positively?
+
+---
+
+### 3.24 Postel's Law
+
+> Be liberal in what you accept, conservative in what you send.
+
+**Agent rules — DO**
+- Accept input in any reasonable format (phone with/without spaces, dates in any local format, URLs with/without protocol, capitalization‑insensitive emails).
+- Normalize input silently after submission.
+- Provide clear, specific feedback when input cannot be parsed.
+
+**Agent rules — DO NOT**
+- Do not reject inputs that differ only in whitespace, case, or punctuation.
+- Do not show "invalid" before the user has finished typing.
+- Do not require the user to format data the machine can format.
+
+**Apply when** — Forms, search, command palettes, APIs, file imports.
+
+**Examples** — Phone field accepts "+1 (415) 555 0100", "415‑555‑0100", "4155550100"; search tolerant of typos; URL field that prepends `https://`.
+
+**Conflicts** — Aesthetic‑Usability Effect (don't over‑validate for the sake of "neat" data).
+
+**Quick check** — For each input, list the three weirdest valid formats. Does your code accept them?
+
+---
+
+### 3.25 Selective Attention
+
+> Users attend to a narrow subset of stimuli, usually goal‑related. Everything else is filtered out — including information you put in their face.
+
+**Agent rules — DO**
+- Reduce competing stimuli around the primary action.
+- Use motion, color, or scale sparingly to draw attention only to what matters now.
+- Test with first‑click and 5‑second tests; if users miss it, redesign.
+
+**Agent rules — DO NOT**
+- Do not place critical content where users have learned to ignore (banner blindness zones, ad slots, top‑right corners on content sites).
+- Do not animate decorations that compete with the primary action.
+- Do not rely on a single notification to communicate critical info.
+
+**Apply when** — Calls to action, status messages, errors, important system events.
+
+**Examples** — A single hero CTA with no competing motion; an error toast that uses color + icon + text; an empty state that points exactly at the next action.
+
+**Conflicts** — Aesthetic‑Usability Effect (decorative motion vs. signal).
+
+**Quick check** — In a 5‑second test, do users name the primary action?
+
+---
+
+### 3.26 Serial Position Effect
+
+> Users best remember the first and last items in a list (primacy and recency); middle items fade.
+
+**Agent rules — DO**
+- Place the most important nav items, list items, or actions at the start and end.
+- In a 7‑item nav, anchor "Home" at the start and "Sign in" / "Account" at the end.
+- Lead with the most important content; close with a clear summary or CTA.
+
+**Agent rules — DO NOT**
+- Do not bury the primary CTA in the middle of a long page.
+- Do not list items in a random order when ranking is possible.
+
+**Apply when** — Navigation, lists, forms, content sequences, slide decks, emails.
+
+**Examples** — A pricing page with the recommended plan first or last; a newsletter ending with a clear single CTA.
+
+**Conflicts** — Choice Overload (a long list still suffers even if endpoints are well placed).
+
+**Quick check** — What are the first and last items the user encounters? Do those match priority?
+
+---
+
+### 3.27 Tesler's Law (Conservation of Complexity)
+
+> Every system has irreducible complexity. The only question is who carries it: the user or the product.
+
+**Agent rules — DO**
+- Absorb complexity in the system whenever feasible (smart defaults, parsing, automation).
+- Surface unavoidable complexity in plain language with strong defaults.
+- Choose explicit "advanced" surfaces over hidden modes for power features.
+
+**Agent rules — DO NOT**
+- Do not amputate functionality to "simplify" — power users will leave.
+- Do not pretend complex problems are simple (e.g., GDPR consent without choice).
+- Do not stack five wizards to hide complexity that needs one expert form.
+
+**Apply when** — Settings, configurators, billing, data import, integrations, admin tools.
+
+**Examples** — A "basic" view with smart defaults plus a clearly labelled "Advanced" panel; an importer that auto‑maps columns but lets the user override.
+
+**Conflicts** — Hick's, Choice Overload, Occam's — Tesler's is the *check* on over‑application of those.
+
+**Quick check** — Did simplification remove a real user need? If yes, restore it (somewhere).
+
+---
+
+### 3.28 Von Restorff Effect (Isolation)
+
+> An item that breaks the pattern is remembered.
+
+**Agent rules — DO**
+- Style the primary action distinctively from secondaries (color + weight + position).
+- Highlight one (and only one) recommended option in a comparison.
+- Make destructive or irreversible actions visually distinct.
+
+**Agent rules — DO NOT**
+- Do not make many things "stand out" — if everything is highlighted, nothing is.
+- Do not rely on color alone to isolate an item (use shape, size, position).
+- Do not isolate items that don't merit attention (decorative emphasis = noise).
+
+**Apply when** — CTAs, plan comparisons, dashboards, search results, error and success states.
+
+**Examples** — One filled "Get started" button alongside ghost secondary buttons; a "Recommended" badge on a single plan; a destructive button in a unique color.
+
+**Conflicts** — Similarity (intentional break, not accidental).
+
+**Quick check** — On the surface, count visually emphasized items. If > 2 within one zone, prune.
+
+---
+
+### 3.29 Working Memory
+
+> A small (~4 chunks), short‑lived (~20–30 s) buffer for what the user is currently holding in mind.
+
+**Agent rules — DO**
+- Carry context between steps — never make the user retype, re‑select, or remember.
+- Show comparison data side‑by‑side, not sequentially.
+- Persist filters, sort, and selection across pagination and route changes.
+- Keep critical info visible: keep order summary on checkout, breadcrumbs on deep navigation.
+
+**Agent rules — DO NOT**
+- Do not show a code or token the user must remember and type into the next screen.
+- Do not require the user to recall a value from a prior step to validate the next.
+- Do not auto‑clear forms on validation errors.
+
+**Apply when** — Multi‑step flows, comparisons, search‑then‑select, tables with filters.
+
+**Examples** — A persistent cart summary; remembered filter state; a OTP input that auto‑pastes from clipboard.
+
+**Conflicts** — None core; reinforces Cognitive Load and Mental Model.
+
+**Quick check** — Could a user complete the task with a 30‑second attention span and no notes?
+
+---
+
+### 3.30 Zeigarnik Effect
+
+> Users remember and feel pulled to complete unfinished tasks more than completed ones.
+
+**Agent rules — DO**
+- Show progress meters that hint at "what remains" — they pull the user forward.
+- Use teaser content (cropped images, "and more…", "1 of 4 steps complete").
+- Save and resume — never lose half‑finished state.
+- Use friendly nudges to resume incomplete onboarding, drafts, or carts.
+
+**Agent rules — DO NOT**
+- Do not abandon partial progress on logout, refresh, or tab change.
+- Do not weaponize the effect with manipulative reminders ("you forgot something!" with urgency lies).
+- Do not nag — one well‑timed reminder beats five.
+
+**Apply when** — Profile completion, drafts, carts, multi‑step setup, learning courses.
+
+**Examples** — "Profile 60% complete" with a single missing item shown; "Pick up where you left off" on return; saved draft auto‑recovered.
+
+**Conflicts** — Cognitive Bias / ethics — never use the effect to coerce.
+
+**Quick check** — If a user leaves mid‑flow and returns tomorrow, can they resume in one click?
+
+---
+
+## 4. Resolving Conflicts Between Laws
+
+Apply this priority order when laws collide:
+
+1. **Accessibility & ethics** (WCAG, motion sensitivity, dark patterns) override everything.
+2. **Mental Model & Jakob's Law** before stylistic differentiation.
+3. **Tesler's Law** caps over‑simplification — never amputate capability.
+4. **Cognitive Load & Selective Attention** beat Aesthetic‑Usability.
+5. **Postel's Law** beats strict input validation when the user's intent is clear.
+6. **Peak‑End Rule** trumps consistency at the start and end of flows (you may indulge a delightful exception).
+7. **Von Restorff Effect** trumps Similarity *only* for the primary action — never for many.
+8. **Pareto** drives prioritization but never excuses neglecting accessibility for the long tail.
+
+When two equally weighted laws conflict, prefer the option that lowers cost for the user.
 
 ---
 

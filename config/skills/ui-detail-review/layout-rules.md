@@ -2,8 +2,8 @@
 
 Distilled from the rule clauses that recur across TypeUI's 449 component/section build
 prompts (typeui.sh/prompts, captured 2026-11-16; counts = prompts stating the rule).
-These are the relationships the design system usually leaves unnamed. Pixel values are
-TypeUI's examples: use the host's tokens, check the relationship.
+Check the relationship; take the value from the project's tokens, or from the source
+prompts in `library/ui-components/` (tagged `upstream`) where the project defines none.
 
 ## Controls
 

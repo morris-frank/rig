@@ -1,7 +1,13 @@
 [
   {
+    "title": "blur-swap",
+    "category": "accordion-gallery",
+    "path": "accordion-gallery/blur-swap.md",
+    "prompt": "Add expand motion to my existing accordion gallery, framework-agnostic. A row of\nimage panels shares a flex container; the hovered panel's flex-grow animates from 1\nto 3 over 400ms with cubic-bezier(0.16, 1, 0.3, 1) while its siblings ease down to\ntheir compressed share, so the row always sums to the same width. Panel images are\ncover-cropped and centered so both compressed and expanded states frame the subject.\nEach panel's caption fades in over 200ms only while its panel is expanded. On leave,\nall panels glide back to equal shares. Focus via keyboard expands the same way as\nhover, and on touch, tap expands one panel at a time."
+  },
+  {
     "title": "backdrop-scale",
-    "category": "drawers",
+    "category": "app",
     "path": "app/backdrop-scale.md",
     "prompt": "Add a backdrop-scale drawer to my existing app, framework-agnostic, animating only transform and\nopacity. On open, the page/content behind the drawer scales down to about 0.95 and dims slightly\n(iOS-style) while the panel slides in from the right edge (X 100% → 0), both on the same ~300ms\ncubic-bezier(0.32, 0.72, 0, 1) clock, so the page reads as stepping back into a stack. Reverse on\nclose. Scale and translate only (no layout), keep the scaled page non-interactive while open,\nmanage focus, and under reduced-motion skip the scale and just fade the panel in."
   },
@@ -138,6 +144,36 @@
     "prompt": "Add a plus-to-close morph to my existing buttons, framework-agnostic, animating only transform.\nOn toggle, the plus icon rotates 45 degrees, turning the plus into an X, driven by\na spring (stiffness 500, damping 22) so it lands with a slight overshoot; it springs\nback to 0 on close. The whole button scales to 0.94 while the pointer is down and\nreleases with the rotation. If the button opens a panel, run the icon rotation on\nthe same clock as the panel's enter/exit so the two read as one gesture. The\nbutton's accessible label swaps between \"Open\" and \"Close\" with the state."
   },
   {
+    "title": "image-zoom",
+    "category": "card-images",
+    "path": "card-images/image-zoom.md",
+    "prompt": "Add a zoom-on-hover to my existing card images, framework-agnostic, animating only transform. Clip the image to its frame and, on hover, scale the image up a touch (~1.08, ~400ms ease-out); scale back on pointer-leave. Image only, the card frame stays put. Under reduced-motion, don't zoom."
+  },
+  {
+    "title": "image-pan",
+    "category": "card-images",
+    "path": "card-images/image-pan.md",
+    "prompt": "Add a Ken-Burns pan on hover to my existing card images, framework-agnostic, animating only transform. Clip the image and, on hover, slowly scale it up and drift it across (~1.1s) for a gentle documentary pan; return on pointer-leave. Image only. Under reduced-motion, hold the image still."
+  },
+  {
+    "title": "image-tilt",
+    "category": "card-images",
+    "path": "card-images/image-tilt.md",
+    "prompt": "Add a 3D tilt on hover to my existing card images, framework-agnostic, animating only transform with perspective. On hover the image tilts toward the viewer (a small rotateX/rotateY plus a hair of scale, ~300ms); level out on pointer-leave. Animate the image only. Under reduced-motion, keep it flat."
+  },
+  {
+    "title": "image-focus",
+    "category": "card-images",
+    "path": "card-images/image-focus.md",
+    "prompt": "Add a focus-on-hover to my existing card images, framework-agnostic, animating only the CSS filter. At rest the image is slightly desaturated and dim; on hover it sharpens to full saturation and brightness (~350ms), returning on pointer-leave. Filter only, don't move anything. Under reduced-motion, apply the change with no transition."
+  },
+  {
+    "title": "image-scrim",
+    "category": "card-images",
+    "path": "card-images/image-scrim.md",
+    "prompt": "Add a scrim-and-caption on hover to my existing card images, framework-agnostic, animating only opacity and transform. On hover a dark gradient scrim fades in over the image and a caption slides up from the bottom (~300ms); reverse on pointer-leave. Overlay only, don't disturb the image or layout. Under reduced-motion, show the scrim and caption with no motion."
+  },
+  {
     "title": "shadow-fade",
     "category": "cards",
     "path": "cards/shadow-fade.md",
@@ -210,6 +246,66 @@
     "prompt": "Add a diagonal background-sweep on hover to my existing cards, framework-agnostic, animating only transform. On hover a soft fill with a slanted leading edge sweeps in from the left (a skewed panel, scaleX 0 to 1, ~400ms) behind the content, and sweeps back on pointer-leave. Fill only. Under reduced-motion, apply the fill with no sweep."
   },
   {
+    "title": "pie-wedge-fade",
+    "category": "carousels",
+    "path": "carousels/pie-wedge-fade.md",
+    "prompt": "Add a horizontal slide transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform. On next, the current slide translates out to the left while the next enters from the right, both moving together; on prev, mirror it. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "cross-fade",
+    "category": "carousels",
+    "path": "carousels/cross-fade.md",
+    "prompt": "Add a cross-fade transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only opacity. On next or prev, the outgoing slide fades out while the incoming one fades in over the same ~350ms, overlapping so there is never a blank frame. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "zoom-through",
+    "category": "carousels",
+    "path": "carousels/zoom-through.md",
+    "prompt": "Add a zoom transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform and opacity. On next or prev, the incoming slide scales up from about 0.85 while fading in as the outgoing one scales to about 1.1 and fades, so it reads as pushing through in depth. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "slide-and-fade",
+    "category": "carousels",
+    "path": "carousels/slide-and-fade.md",
+    "prompt": "Add a slide-and-fade transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform and opacity. On next, the incoming slide slides in a short distance from the right while fading in as the outgoing one slides left and fades; on prev, mirror it — a softer, lighter slide than a full push. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "bounce",
+    "category": "carousels",
+    "path": "carousels/bounce.md",
+    "prompt": "Add a bounce transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform. On next, the incoming slide slides in from the right on a bouncy spring (under-damped, e.g. stiffness ~500, damping ~15) so it overshoots the center slightly and settles back; on prev, mirror it, and the outgoing slide slides out the other way. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "uncover",
+    "category": "carousels",
+    "path": "carousels/uncover.md",
+    "prompt": "Add an uncover transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform. On next, the current slide slides OUT to the left to reveal the next one waiting still underneath; on prev, it slides out to the right. The outgoing slide moves off on top while the incoming one stays put. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "flip-over",
+    "category": "carousels",
+    "path": "carousels/flip-over.md",
+    "prompt": "Add a 3D flip transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform and opacity. Give the viewport perspective; on next, the current slide rotates away on the Y axis while the next rotates in from the opposite side (direction-aware), fading through the halfway point so the edge-on frame is hidden. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "deck-stack",
+    "category": "carousels",
+    "path": "carousels/deck-stack.md",
+    "prompt": "Add a stacked-deck transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform and opacity. On next or prev, the incoming slide rises up from behind (scale from about 0.9 plus a small upward slide) while fading in, as the outgoing one scales up slightly and fades, like cards lifted off a deck. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "vertical-slide",
+    "category": "carousels",
+    "path": "carousels/vertical-slide.md",
+    "prompt": "Add a blur transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only opacity and a blur filter. On next or prev, the outgoing slide blurs out (to about 12px) and fades while the incoming one fades in as its blur clears to 0, so the slides focus out and in. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
+    "title": "accordion-gallery",
+    "category": "carousels",
+    "path": "carousels/accordion-gallery.md",
+    "prompt": "Add a vertical slide transition to my existing carousels, framework-agnostic — the carousel already tracks slides and handles the next/prev arrows, so add only the slide-to-slide transition. Animate only transform. On next, the current slide translates up and out while the next enters from below; on prev, mirror it (down and in from above). Both move together. Keep it under ~450ms, interrupt cleanly to the newest slide on rapid clicks, and under reduced-motion swap slides instantly (a quick cross-fade at most)."
+  },
+  {
     "title": "tick-pop",
     "category": "checkboxes",
     "path": "checkboxes/tick-pop.md",
@@ -271,7 +367,7 @@
   },
   {
     "title": "staggered-content",
-    "category": "modals",
+    "category": "dialogs",
     "path": "dialogs/staggered-content.md",
     "prompt": "Add a scale-from-trigger open animation to my existing dialogs, framework-agnostic, animating only transform and\nopacity. The trigger button stays STATIC — it never moves or scales. On open, the dialog appears at the\ntrigger's position and scales up from about 0.4 to 1 while fading in, with a backdrop fading in behind it,\non a spring (stiffness ~350, damping ~34), so it reads as growing out of the trigger. On close it scales\nback down to ~0.4 and fades, shrinking back toward the trigger. Set the dialog's transform-origin toward the\ntrigger (its own center when the dialog is centered over the trigger; otherwise the trigger's coordinates).\nAnimate transform and opacity only, and under reduced-motion cross-fade with no scale."
   },
@@ -421,13 +517,13 @@
   },
   {
     "title": "material-underline",
-    "category": "inputs",
+    "category": "fields",
     "path": "fields/material-underline.md",
     "prompt": "Add a material-style underline animation to my existing fields, framework-agnostic,\nanimating only transform. Each field has a static 1px bottom border; on focus, a 2px\naccent underline scales horizontally from scaleX(0) to scaleX(1) with its transform\norigin at the center, over 200ms with cubic-bezier(0.16, 1, 0.3, 1). On blur it\nscales back to 0 over 150ms. The underline pairs with the label color change on frame\none so focus is signaled instantly even while the line is still growing. On invalid\nfields, the same underline renders in the error color and performs the identical\nanimation: geometry stays consistent across states."
   },
   {
     "title": "helper-text-reveal",
-    "category": "inputs",
+    "category": "form-fields",
     "path": "form-fields/helper-text-reveal.md",
     "prompt": "Add helper-text reveals to my existing form fields, framework-agnostic, animating\nonly transform and opacity. When a field receives focus, its helper line (\"8+\ncharacters, one number\") fades in while rising 4px over 200ms with cubic-bezier(0.16,\n1, 0.3, 1); on blur it fades out over 150ms. Reserve the vertical space for the\nhelper line in the layout so the form never reflows when it appears. If a validation\nerror exists, the error message occupies the same slot and replaces the helper via a\n150ms crossfade: never stack both. The error version persists on blur until resolved."
   },
@@ -553,25 +649,25 @@
   },
   {
     "title": "expanding-icon-button",
-    "category": "buttons",
+    "category": "icon-buttons",
     "path": "icon-buttons/expanding-icon-button.md",
     "prompt": "Add expand-on-hover motion to my existing icon buttons, framework-agnostic. At rest\nthe button shows only its icon at a fixed square size. On hover or focus, the\nbutton's width animates from the icon-only width to the measured icon-plus-label\nwidth over 200ms with cubic-bezier(0.16, 1, 0.3, 1), while the label fades in and\nslides 4px from the icon side, slightly delayed (about 60ms) so the room exists\nbefore the text arrives. On leave, the label fades out first, then the width\ncollapses. Measure the label width, never hardcode it, and keep the icon optically\nfixed in place during the morph."
   },
   {
     "title": "center-fill",
-    "category": "buttons",
+    "category": "icon-only-buttons",
     "path": "icon-only-buttons/center-fill.md",
     "prompt": "Add a center-fill hover to my existing icon-only buttons, framework-agnostic, animating\nonly transform and color. On hover, a circle in the hover fill color, clipped\ninside the button, scales from 0 to fully covering the face over 250ms with\nease-out, while the icon transitions to the fill's contrast color on the same\nclock; both reverse symmetrically on leave. The icon never moves or scales: only\nthe fill circle and the colors change. To avoid an antialiasing rim\nlingering where the fill and the base share a clipped edge, paint the resting\nbackground on an inner layer inset about 1px from the clip boundary and let the\narriving fill run all the way to the boundary, so the fill fully covers the\nbase's edge the moment it lands."
   },
   {
     "title": "side-sweep",
-    "category": "buttons",
+    "category": "icon-only-buttons",
     "path": "icon-only-buttons/side-sweep.md",
     "prompt": "Add a side-sweep hover to my existing icon-only buttons, framework-agnostic, animating\nonly transform and color. A fill layer in the hover color, clipped inside the\nbutton, rests translated -100% off the left edge; on hover it translates to 0 over\n250ms with ease-out, sweeping across the face, while the icon transitions to the\nfill's contrast color on the same clock. Both reverse symmetrically on leave. The\nicon never moves: only the fill layer and the colors change. To avoid an antialiasing rim\nlingering where the fill and the base share a clipped edge, paint the resting\nbackground on an inner layer inset about 1px from the clip boundary and let the\narriving fill run all the way to the boundary, so the fill fully covers the\nbase's edge the moment it lands."
   },
   {
     "title": "pinch-fill",
-    "category": "buttons",
+    "category": "icon-only-buttons",
     "path": "icon-only-buttons/pinch-fill.md",
     "prompt": "Add a pinch-fill hover to my existing icon-only buttons, framework-agnostic, animating\nonly transform and color. Two fill layers in the hover color, each half the\nbutton's height and clipped inside the button, rest translated fully off the top\nand bottom edges. On hover both translate to 0 over 250ms with ease-out, closing\ntoward the middle until they meet, while the icon transitions to the fill's\ncontrast color on the same clock. Both reverse symmetrically on leave. The icon\nnever moves: only the fill layers and colors change. To avoid an antialiasing rim\nlingering where the fill and the base share a clipped edge, paint the resting\nbackground on an inner layer inset about 1px from the clip boundary and let the\narriving fill run all the way to the boundary, so the fill fully covers the\nbase's edge the moment it lands."
   },
@@ -895,7 +991,7 @@
   },
   {
     "title": "staggered-links",
-    "category": "drawers",
+    "category": "nav-drawers",
     "path": "nav-drawers/staggered-links.md",
     "prompt": "Add staggered-link motion to my existing nav drawers, framework-agnostic, animating only\ntransform and opacity. On open, the panel first springs in from the edge (stiffness ~400, damping\n~40); then its nav rows file in behind it — each fades and slides about 16px into place, offset\n~40ms from the previous, so the list resolves top to bottom just after the panel lands. On close,\nthe panel leaves as one unit with no per-row stagger (exits are quick and quiet). Transform and\nopacity only; manage focus; under reduced-motion show the rows immediately with no stagger."
   },
@@ -973,9 +1069,15 @@
   },
   {
     "title": "spring-slide",
-    "category": "modals",
+    "category": "onboarding-modals",
     "path": "onboarding-modals/spring-slide.md",
     "prompt": "Add content-stagger motion to my existing onboarding modals, framework-agnostic,\nanimating only transform and opacity. The panel enters first (scale 0.95 to 1 with\nfade, 250ms, cubic-bezier(0.16, 1, 0.3, 1)); once it lands, the title, body, and\naction row each fade in while rising 12px, 250ms each, staggered 70ms apart. The full\nchoreography completes within about 700ms. On exit, everything leaves with the panel\nas one unit: never reverse-stagger. Reserve content staggering for first-run and\nmarketing dialogs shown once; workhorse dialogs animate as a single unit."
+  },
+  {
+    "title": "attention-pulse",
+    "category": "other",
+    "path": "other/attention-pulse.md",
+    "prompt": "Add an attention pulse to one primary CTA, framework-agnostic, animating only\ntransform and opacity. The button loops a gentle pulse: scale 1 to 1.03 and back\nwith a soft shadow ring expanding and fading, on a 2-second ease-in-out cycle.\nStop the loop permanently on the first hover, focus, or click: once the user has\nnoticed the button, the pulse has done its job. Use it on at most one element per\nscreen, and disable it entirely under a reduced-motion preference."
   },
   {
     "title": "ring-scale-in",
@@ -988,6 +1090,36 @@
     "category": "other",
     "path": "other/focus-expand.md",
     "prompt": "Add a focus-expand to my existing input fields (search, filter, tag, inline edit — whatever\nyou have), framework-agnostic, animating width (plus the focus ring). At rest the field\nis compact (about 200px); on focus it grows to an expanded width (about 320px) over\n250ms with cubic-bezier(0.16, 1, 0.3, 1). On blur it shrinks back only if the field is\nempty — a field with a value stays expanded. The focus ring still appears on frame one,\nbefore the width finishes settling. Keep any leading icon and the placeholder in place;\nonly the field's width animates, and let the surrounding layout absorb the growth\nwithout jumping."
+  },
+  {
+    "title": "border-thicken",
+    "category": "other",
+    "path": "other/border-thicken.md",
+    "prompt": "Add a hover animation to the existing solid border on my cards, framework-agnostic. Do NOT change the border's colour — keep whatever colour it is (preserve its existing value); only animate the border's form. Keep it a solid line (no dashes) with its rounded corners perfect — draw it as an SVG rounded-rect stroke on top of the card so the image never thins it. On hover, the whole border grows thicker (for example about 2px to 4px) and settles. Reverse on pointer-leave, and under reduced-motion apply the end state with no motion."
+  },
+  {
+    "title": "border-draw-around",
+    "category": "other",
+    "path": "other/border-draw-around.md",
+    "prompt": "Add a hover animation to the existing solid border on my cards, framework-agnostic. Do NOT change the border's colour — keep whatever colour it is (preserve its existing value); only animate the border's form. Keep it a solid line (no dashes) with its rounded corners perfect — draw it as an SVG rounded-rect stroke on top of the card so the image never thins it. On hover, a slightly bolder copy of the border — in the SAME colour — draws once around it clockwise (pathLength / stroke-dashoffset from 0 to the full perimeter, ~600ms), so the edge thickens progressively around the card. Reverse on pointer-leave, and under reduced-motion apply the end state with no motion."
+  },
+  {
+    "title": "border-split",
+    "category": "other",
+    "path": "other/border-split.md",
+    "prompt": "Add a hover animation to the existing solid border on my cards, framework-agnostic. Do NOT change the border's colour — keep whatever colour it is (preserve its existing value); only animate the border's form. Keep it a solid line (no dashes) with its rounded corners perfect — draw it as an SVG rounded-rect stroke on top of the card so the image never thins it. On hover, a bolder copy of the border draws from the top down both sides at once and meets at the bottom (two solid strokes growing from the top-center, ~500ms). Reverse on pointer-leave, and under reduced-motion apply the end state with no motion."
+  },
+  {
+    "title": "border-converge",
+    "category": "other",
+    "path": "other/border-converge.md",
+    "prompt": "Add a hover animation to the existing solid border on my cards, framework-agnostic. Do NOT change the border's colour — keep whatever colour it is (preserve its existing value); only animate the border's form. Keep it a solid line (no dashes) with its rounded corners perfect — draw it as an SVG rounded-rect stroke on top of the card so the image never thins it. On hover, a bolder copy of the border draws from the bottom up both sides at once and meets at the top (two solid strokes growing from the bottom-center, ~500ms). Reverse on pointer-leave, and under reduced-motion apply the end state with no motion."
+  },
+  {
+    "title": "border-pulse",
+    "category": "other",
+    "path": "other/border-pulse.md",
+    "prompt": "Add a hover animation to the existing solid border on my cards, framework-agnostic. Do NOT change the border's colour — keep whatever colour it is (preserve its existing value); only animate the border's form. Keep it a solid line (no dashes) with its rounded corners perfect — draw it as an SVG rounded-rect stroke on top of the card so the image never thins it. On hover, the border's width gently pulses (breathing about 2px to 4px and back) on a loop while hovered, its colour never changing. Reverse on pointer-leave, and under reduced-motion apply the end state with no motion."
   },
   {
     "title": "pie-sweep",
@@ -1159,55 +1291,55 @@
   },
   {
     "title": "trigger-to-modal-morph",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/trigger-to-modal-morph.md",
     "prompt": "Add a spring slide-in to my existing side drawers, framework-agnostic, animating only\ntransform and opacity. On open, the panel slides from fully off the right edge (translateX\n100%) to 0 on a spring (stiffness ~400, damping ~40) that settles crisply without overshoot,\nwhile a backdrop fades to about 40% black on the same clock. On close it slides back to 100%\nand the backdrop fades, a touch faster than the entrance. Animate transform and opacity only —\nnever width or left — so the panel stays on the compositor. Move focus into the panel on open\nand back to the trigger on close, and under reduced-motion cross-fade it in place instead of\nsliding."
   },
   {
     "title": "ease-slide",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/ease-slide.md",
     "prompt": "Add an ease slide-in to my existing side drawers, framework-agnostic, animating only transform\nand opacity. On open, the panel translates from the right edge (X 100% → 0) over 300ms with\ncubic-bezier(0.32, 0.72, 0, 1) — fast to start, landing very soft, the curve tuned for large\nsurfaces — while a backdrop fades to about 40% black. On close it slides back over ~250ms, since\nexits run faster than entrances. Transform and opacity only; move focus in on open and back on\nclose; under reduced-motion, cross-fade in place."
   },
   {
     "title": "slide-plus-fade",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/slide-plus-fade.md",
     "prompt": "Add a slide-and-fade entrance to my existing side drawers, framework-agnostic, animating only\ntransform and opacity. On open, the panel both translates in from the right edge (X 100% → 0)\nAND fades from 0 to 1 over 300ms with an ease-out curve, so it feels lighter than a hard slide,\nand the backdrop fades in on the same clock. Reverse both on close, slightly faster. Keep it to\ntransform and opacity, manage focus in and out, and under reduced-motion drop the slide and keep\nonly the fade."
   },
   {
     "title": "slide-plus-scale",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/slide-plus-scale.md",
     "prompt": "Add a slide-and-scale entrance to my existing side drawers, framework-agnostic, animating only\ntransform. On open, the panel both slides in from the right edge (X 100% → 0) AND scales up from\nabout 0.9 to 1 with its transform-origin on the right edge, so it grows out of the edge rather than\njust sliding, on a spring (stiffness ~420, damping ~34). Reverse both on close. Transform only, keep\nthe origin on the anchored edge so the scale reads as growth, manage focus in and out, and under\nreduced-motion drop the scale and slide plainly."
   },
   {
     "title": "blur-slide",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/blur-slide.md",
     "prompt": "Add a blur slide-in to my existing side drawers, framework-agnostic, animating transform and a\nblur filter. On open, the panel slides in from the right edge (X 100% → 0) over ~350ms with an\nease-out curve while its blur goes from about 12px to 0, so the panel focuses into place as it lands,\nand a backdrop fades in on the same clock. Reverse on close. Keep the blur on the panel only (not the\nbackdrop), animate transform + filter and nothing that triggers layout, manage focus, and under\nreduced-motion skip the blur and just slide."
   },
   {
     "title": "overshoot-slide",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/overshoot-slide.md",
     "prompt": "Add an overshoot slide-in to my existing side drawers, framework-agnostic, animating only\ntransform. On open, the panel slides from the right edge (X 100% → 0) on a low-damping spring\n(stiffness ~520, damping ~20) so it travels slightly past its resting edge and springs back once —\na single, subtle overshoot, never a wobble — while the backdrop fades in beneath it. On close it\nslides straight out with no overshoot. Cap the overshoot small (a few px) so text never clips\noff-screen, manage focus, and under reduced-motion swap to a plain instant open."
   },
   {
     "title": "elastic-slide",
-    "category": "drawers",
+    "category": "side-drawers",
     "path": "side-drawers/elastic-slide.md",
     "prompt": "Add an elastic slide-in to my existing side drawers, framework-agnostic, animating only transform.\nOn open, the panel slides in from the right edge with an ELASTIC, multi-bounce settle: drive x through\nkeyframes that overshoot past the resting edge and swing back a few times with shrinking amplitude —\ne.g. from 100% off-screen to about -10%, then 5%, then -2%, then 0 — over ~750ms with an ease-out curve\nand matching keyframe timings, so it visibly bounces two or three times before it rests (distinct from a\nsingle subtle overshoot). On close it slides straight out over ~220ms with no bounce. Cap the first\novershoot small (about 10% of the panel width) so content never clips off-screen, manage focus, and under\nreduced-motion swap to a plain instant open."
   },
   {
     "title": "two-tone-sweep",
-    "category": "buttons",
+    "category": "solid-buttons",
     "path": "solid-buttons/two-tone-sweep.md",
     "prompt": "Add a two-tone sweep hover to my existing solid buttons, framework-agnostic, animating only\ntransform. Behind the label, inside the clipped button, place an overlay layer in a\ndarker shade of the button's own background color, translated -100% off the left\nedge. On hover it translates to 0 over 300ms with ease-in-out, covering the face\nleft to right; on leave it slides back out the same way. The label stays the same\ncolor throughout because both layers meet its contrast requirement. Use a shade\nroughly 20-30% darker than the base, never a different hue."
   },
   {
     "title": "arrow-morph",
-    "category": "buttons",
+    "category": "solid-buttons",
     "path": "solid-buttons/arrow-morph.md",
     "prompt": "Add an arrow-morph hover to my existing solid buttons, framework-agnostic, animating\nclip-path and transform. The fill layer's clip-path morphs from a plain rectangle\nto a right-pointing arrow (right edge indented to 75% at top and bottom, peak at\n100% 50%) over 400ms with cubic-bezier(0.2, 1, 0.8, 1), and back on leave. The\nlabel translates about 10px toward the arrow's tail on the same clock so it stays\noptically centered in the remaining body. Keep both clip-path states the same\nvertex count so the morph interpolates cleanly."
   },
@@ -1333,25 +1465,25 @@
   },
   {
     "title": "character-pop",
-    "category": "inputs",
+    "category": "text-inputs",
     "path": "text-inputs/character-pop.md",
     "prompt": "Add per-character pop motion to my existing text inputs, framework-agnostic, animating\nonly transform and opacity. Render the typed value as a row of inline character spans\nover a transparent native input (the input keeps the caret and keyboard; the spans carry\nthe visible glyphs). Each new character animates the instant it is typed: opacity from 0\nto 1, scale from 0.2 to 1, and translate Y from about 2px to 0 over ~220ms with a Back\nease so it lands with a slight overshoot. Deleted characters remove instantly with no exit\nanimation. Never animate on programmatic value changes — only on user keystrokes. Under\nreduced-motion, show characters instantly with no per-letter motion."
   },
   {
     "title": "character-rise",
-    "category": "inputs",
+    "category": "text-inputs",
     "path": "text-inputs/character-rise.md",
     "prompt": "Add per-character rise motion to my existing text inputs, framework-agnostic, animating\nonly transform and opacity. Render the typed value as a row of inline character spans\nover a transparent native input. Each new character animates the instant it is typed:\nopacity from 0 to 1 and translate Y from about 9px to 0 over ~220ms with\ncubic-bezier(0.16, 1, 0.3, 1). Deleted characters remove instantly. Never animate on\nprogrammatic changes — only user keystrokes. Under reduced-motion, show characters\ninstantly."
   },
   {
     "title": "springy",
-    "category": "inputs",
+    "category": "text-inputs",
     "path": "text-inputs/springy.md",
     "prompt": "Add per-character blur-resolve motion to my existing text inputs, framework-agnostic,\nanimating only transform, opacity, and filter. Render the typed value as a row of inline\ncharacter spans over a transparent native input. Each new character animates the instant\nit is typed: opacity from 0 to 1 and blur from about 5px to 0 over ~220ms with\ncubic-bezier(0.16, 1, 0.3, 1). Deleted characters remove instantly. Never animate on\nprogrammatic changes — only user keystrokes. Under reduced-motion, show characters\ninstantly."
   },
   {
     "title": "stagger-items",
-    "category": "toasts",
+    "category": "toast-notifications",
     "path": "toast-notifications/stagger-items.md",
     "prompt": "Add stack motion to my existing toast notifications, framework-agnostic, animating\nonly transform and opacity. New toasts enter at the top of the stack, sliding in from\n16px toward the screen edge while fading and scaling from 0.95, with a spring\n(stiffness 500, damping 35). Existing toasts animate smoothly to their new positions\n(FLIP/layout animation, not manual offsets) as the stack grows and shrinks. Dismissal\nslides the toast out toward the edge over about 150ms while the survivors glide to\nfill the gap. Auto-dismiss after about 4 seconds, pausing the timer on hover."
   },
