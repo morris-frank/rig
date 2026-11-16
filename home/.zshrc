@@ -150,6 +150,8 @@ alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
 alias clv='cd $HOME/vault; noglob _cl'
 alias clr='claude -r '
+function _cls { claude "can you find the sessions that did $*"; }
+alias cls='noglob _cls'  # search past sessions by topic
 # claude, clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on
 function clx { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
 function _clp { claude -p "$*"; }
