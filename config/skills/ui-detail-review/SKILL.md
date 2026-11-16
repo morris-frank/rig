@@ -100,7 +100,12 @@ attributes (`role="dialog"`, `aria-expanded`, `aria-selected`), event handlers a
 | opens an edge panel (drawer, sheet, side panel, mobile nav) | `drawers` | `drawers`, `side-drawers`, `nav-drawers`, `app`, `mobile-hamburger-menu` | `Drawers`, `Sidebars` | 16, 20 |
 | opens an anchored menu (dropdown, popover, context menu, combobox list) | `navigation` | `dropdown-menus` | `Dropdowns` | 16, 19, 20 |
 | explains on hover/focus (tooltip, hint) | `tooltips` | `tooltips` | — | 16, 18 |
-| transient feedback (toast, snackbar, inline notice, banner) | `toasts` | `toasts`, `toast-notifications` | `Widgets` | 14, 16 |
+| transient feedback (toast, snackbar) | `toasts` | `toasts`, `toast-notifications` | `Widgets` | 14, 16 |
+| persistent notice (callout, inline alert, banner) | — | — | `Promotional Banners`, `Widgets` | 06, 08, 14 |
+| labels a status (badge, pill, tag, legend/key) | — | — | `Tables` (status badge rule) | 08, 14 |
+| expands/collapses content (disclosure, accordion, "show more") | `lists` | `accordion-gallery` | — | 16, 18 |
+| uploads a file (dropzone, file picker) | `buttons` | — | `Modals` (dropzone rules) | 10, 12 |
+| spatial canvas (map, plot area) with clickable markers | — | — | — (search *marker*, *map*) | 12, 13, 14 |
 | moves between views (tabs, nav bar, breadcrumbs, pagination, sidebar nav) | `navigation` | `tabs`, `hide-on-scroll-bar` | `Application Navbars`, `Sidebars`, `Application Shells` | 06, 12, 13 |
 | shows rows of records (list, table, feed, reorderable) | `lists` | `lists`, `list-items`, `drag-to-reorder-list` | `Tables` | 02, 04, 05 |
 | sets a continuous value (slider, range, stepper) | `sliders` | — | — | 12, 15 |
@@ -110,15 +115,15 @@ attributes (`role="dialog"`, `aria-expanded`, `aria-selected`), event handlers a
 | shows media (image, gallery, carousel, avatar) | — | `carousels`, `card-images`, `accordion-gallery` | — | 21 |
 | page frame or section (shell, hero, auth, empty/error page) | — | — | `Application Shells`, `Login Pages`, `404 Pages`, … | 05, 06, 22–24 |
 
-Foundation numbers are folder prefixes (`jq 'select(.path|startswith("16-"))'`); text,
+Foundation numbers are folder prefixes (`jq -r '.[] | select(.path|startswith("16-")) | .path'`); text,
 alignment and colour (01–03, 07, 08) apply to everything with text.
 
 4. **No row fits, or the fit is loose:** search the prompt text across all libraries by the
    behaviour's keywords and take the closest hits, recording them as *loose*:
 
 ```sh
-for l in library/*/; do jq -r --arg q 'combobox|autocomplete' \
-  '.[] | select(.prompt|test($q;"i")) | "\(input_filename|split("/")[1])\t\(.path)\t\(.title)"' $l/prompts.json; done
+for l in library/*; do jq -r --arg q 'combobox|autocomplete' \
+  '.[] | select(.prompt|test($q;"i")) | "\(input_filename|split("/")[-2])\t\(.path)\t\(.title)"' $l/prompts.json; done
 ```
 
 Keep the inventory table: element · `file:line` · call sites · roles · matched categories ·
@@ -131,16 +136,25 @@ For each inventoried component pick the foundation categories that plausibly gov
 controls: 10–13, 15; motion: 16–18; images: 21; process: 22, 24). Token-level rules (type
 scale, fonts, palette, shade scale, depth) only matter for roles the system grade left
 undefined or that fail a threshold. Frame each surface first with the UX laws that govern it
-(`ux-principles.md` §3). List candidate rules with:
+(`ux-principles.md`, first part "UX Laws", §3 "The 30 Laws"). List candidate rules by the
+folder numbers from the step 2 table:
 
 ```sh
-jq -r '.[] | select(.category=="press-feedback") | "\(.path)\t\(.title)"' library/ui-foundations/prompts.json
+jq -r '.[] | select(.path|test("^(12|13|15)-")) | "\(.path)\t\(.title)"' library/ui-foundations/prompts.json
 ```
 
-Read only the matched rules (by `path`, as above). Each has a **Diagnose applicability** section: follow it and
+Read only the matched rules, and only the parts that matter (the rest is boilerplate):
+
+```sh
+jq -r '.[] | select(.path=="13-focus-visible/01-focus-visible.md").prompt' library/ui-foundations/prompts.json \
+  | awk '/^## (Where this principle applies|Diagnose|Correct|Verification)/{p=1} /^## (My task|What the example|Report)/{p=0} p'
+```
+
+ Each has a **Diagnose applicability** section: follow it and
 classify every instance as **confirmed issue / already working / not applicable / unverified**,
 with `file:line` evidence. Resemblance to the TypeUI demo is not evidence. Source inspection
-alone cannot confirm contrast, rendered spacing or motion feel → mark *unverified* unless you
+alone cannot confirm contrast, rendered spacing, motion feel, visible focus or keyboard
+reachability → mark *unverified* unless you
 rendered it (use the `run` skill or Chrome if the user wants rendered checks).
 
 ### 3b. Composition rules
@@ -149,7 +163,7 @@ For composed surfaces (dialogs, menus, tables, toolbars, panels, shells) check
 
 ```sh
 jq -r '.[] | select(.category=="Modals") | .prompt' library/ui-components/prompts.json \
-  | grep -oE '\*\*[^*]+ rule\.\*\*[^*]+' | sort | uniq -c | sort -rn
+  | grep -oE '\*\*[^*]+ rule\.\*\*' | sort | uniq -c | sort -rn
 ```
 
 Rules repeated across prompts (button/input padding, select chevron gap, concentric nested
