@@ -75,31 +75,55 @@ replace a folder's two files wholesale from a new capture. The `typeui` MCP is a
   where it carries information) or **expressive** (marketing, onboarding, showcase, or the
   user asks for decorative motion).
 
-### 2. Inventory
-Find the UI primitives and their call sites (component dir, design-system package,
-raw `<button>/<input>/<dialog>` etc.). Map each to a micro-interaction category:
+### 2. Inventory and matching
+Works the same on a codebase, a single-file artifact or rendered HTML. Match by **what an
+element does**, never by its name: `Sheet`, `Popover`, `CommandK`, a bare `<div>` with a
+click handler are all classified by behaviour. Evidence, in order: ARIA role and state
+attributes (`role="dialog"`, `aria-expanded`, `aria-selected`), event handlers and state
+(open/close, selected index, drag), DOM shape, then name as a hint only.
 
-| Component in code | `micro-interactions/` folder |
-| --- | --- |
-| buttons, icon buttons, copy/upload/submit | `01-buttons` |
-| text inputs, textareas, password, search, number | `02-inputs` |
-| checkbox, radio, switch, segmented, select | `03-selection-controls` |
-| dialog, alert dialog, confirm | `04-modals` |
-| drawer, sheet, side panel | `05-drawers` |
-| tooltip, popover hint | `06-tooltips` |
-| toast, snackbar, inline notice | `07-toasts` |
-| tabs, nav bar, breadcrumbs, menus, pagination | `08-navigation` |
-| lists, tables, rows, reorderable items | `09-lists` |
-| slider, range, stepper | `10-sliders` |
-| cards, tiles, result panels | `11-cards` |
+1. **List the interactive and data-bearing elements**: component definitions and their call
+   sites in a codebase; distinct repeated structures in an artifact.
+2. **Assign one or more roles** from the table. A composite gets every role it contains: a
+   combobox is *text input + overlay menu + list*; a data table with row menus and pagination
+   is *table + overlay menu + segmented group + checkbox*; a stepper wizard is *progress +
+   tabs/navigation + form*. Variants keep the base role (a split button is *button + overlay
+   menu*).
+3. **Pull every library column for each role.** Category values are exact `jq` keys.
 
-Also note the matching `ui-animations/` category (same component names, e.g. `tabs`,
-`dropdown-menus`, `bar-charts`) and, for composed surfaces, the `ui-components/` category
-(`Modals`, `Tables`, `Sidebars`, `Application Shells`, …):
-`jq -r '[.[].category]|unique[]' library/<lib>/prompts.json`.
+| Role (what it does) | `micro-interactions` | `ui-animations` | `ui-components` | foundations |
+| --- | --- | --- | --- | --- |
+| triggers an action (button, icon button, FAB, copy/submit) | `buttons` | `buttons`, `solid-buttons`, `icon-buttons`, `icon-only-buttons`, `other` | — | 11, 12, 13, 15 |
+| text entry (input, textarea, search, number, password, tag) | `inputs` | `inputs`, `text-inputs`, `fields`, `form-fields` | `Modals` (field rules) | 09, 10, 11 |
+| chooses a state (checkbox, radio, switch, segmented, select) | `selection-controls` | `checkboxes`, `radio-buttons`, `toggles` | `Dropdowns` | 09, 10, 12, 14 |
+| opens a blocking layer (dialog, confirm, wizard step) | `modals` | `modals`, `dialogs`, `onboarding-modals` | `Modals` | 16, 19, 20 |
+| opens an edge panel (drawer, sheet, side panel, mobile nav) | `drawers` | `drawers`, `side-drawers`, `nav-drawers`, `app`, `mobile-hamburger-menu` | `Drawers`, `Sidebars` | 16, 20 |
+| opens an anchored menu (dropdown, popover, context menu, combobox list) | `navigation` | `dropdown-menus` | `Dropdowns` | 16, 19, 20 |
+| explains on hover/focus (tooltip, hint) | `tooltips` | `tooltips` | — | 16, 18 |
+| transient feedback (toast, snackbar, inline notice, banner) | `toasts` | `toasts`, `toast-notifications` | `Widgets` | 14, 16 |
+| moves between views (tabs, nav bar, breadcrumbs, pagination, sidebar nav) | `navigation` | `tabs`, `hide-on-scroll-bar` | `Application Navbars`, `Sidebars`, `Application Shells` | 06, 12, 13 |
+| shows rows of records (list, table, feed, reorderable) | `lists` | `lists`, `list-items`, `drag-to-reorder-list` | `Tables` | 02, 04, 05 |
+| sets a continuous value (slider, range, stepper) | `sliders` | — | — | 12, 15 |
+| groups content into a unit (card, tile, result panel, KPI) | `cards` | `cards`, `grid-of-cards`, `card-images` | `Widgets`, `Product Cards` | 05, 06, 19, 24 |
+| shows a changing figure (counter, KPI value, price) | — | `numbers` | `Widgets` | 04 |
+| shows progress or quantity (progress bar, gauge, chart) | `buttons` (loading) | `progress-bars`, `radial-gauges`, `bar-charts`, `line-charts`, `pie-charts`, `donut-charts` | `Widgets` | 08, 14 |
+| shows media (image, gallery, carousel, avatar) | — | `carousels`, `card-images`, `accordion-gallery` | — | 21 |
+| page frame or section (shell, hero, auth, empty/error page) | — | — | `Application Shells`, `Login Pages`, `404 Pages`, … | 05, 06, 22–24 |
 
-Keep a table: component → file(s) → call-site count → category (micro-interaction /
-animation / component).
+Foundation numbers are folder prefixes (`jq 'select(.path|startswith("16-"))'`); text,
+alignment and colour (01–03, 07, 08) apply to everything with text.
+
+4. **No row fits, or the fit is loose:** search the prompt text across all libraries by the
+   behaviour's keywords and take the closest hits, recording them as *loose*:
+
+```sh
+for l in library/*/; do jq -r --arg q 'combobox|autocomplete' \
+  '.[] | select(.prompt|test($q;"i")) | "\(input_filename|split("/")[1])\t\(.path)\t\(.title)"' $l/prompts.json; done
+```
+
+Keep the inventory table: element · `file:line` · call sites · roles · matched categories ·
+match strength (*direct* / *composite* / *loose*). Loose matches go into the report's
+unverified section, not into confirmed findings.
 
 ### 3. Foundations review
 For each inventoried component pick the foundation categories that plausibly govern it
