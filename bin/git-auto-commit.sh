@@ -1015,6 +1015,10 @@ msg="${msg//$'\r'/}"
 msg="${msg#"${msg%%[![:space:]]*}"}"
 msg="${msg%"${msg##*[![:space:]]}"}"
 [[ -n "$msg" ]] || die "empty commit message from llm"
+# Reasoning models (openrouter/auto can route to one) leak their thinking into
+# stdout; keep only the last line that is a Conventional Commit header.
+header=$(printf '%s\n' "$msg" | grep -E '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]*\))?!?: ' | tail -n1)
+[[ -n "$header" ]] && msg=$header
 
 $print_only && {
   printf '%s\n' "$msg"
