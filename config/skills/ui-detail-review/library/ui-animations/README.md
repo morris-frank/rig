@@ -1,15 +1,6 @@
-# TypeUI UI animations — prompt library
+# TypeUI UI animations — curated prompt library
 
-Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by target component. Source: https://www.typeui.sh/ui-animations. 281 prompts. Content © Bergside LLC / TypeUI — for internal reference.
-
-
-## accordion-gallery
-
-- blur-swap — `accordion-gallery/blur-swap.md`
-
-## app
-
-- backdrop-scale — `app/backdrop-scale.md`
+Source: https://www.typeui.sh/ui-animations (captured 2026-11-16). Curated: carousels, image cards, accordion gallery and decorative card-border/attention effects dropped; component aliases merged. 259 prompts. Content © Bergside LLC / TypeUI — for internal reference.
 
 ## bar-charts
 
@@ -38,14 +29,12 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - tap-spring — `buttons/tap-spring.md`
 - ripple-press — `buttons/ripple-press.md`
 - plus-to-close-morph — `buttons/plus-to-close-morph.md`
-
-## card-images
-
-- image-zoom — `card-images/image-zoom.md`
-- image-pan — `card-images/image-pan.md`
-- image-tilt — `card-images/image-tilt.md`
-- image-focus — `card-images/image-focus.md`
-- image-scrim — `card-images/image-scrim.md`
+- expanding-icon-button — `icon-buttons/expanding-icon-button.md`
+- center-fill — `icon-only-buttons/center-fill.md`
+- side-sweep — `icon-only-buttons/side-sweep.md`
+- pinch-fill — `icon-only-buttons/pinch-fill.md`
+- two-tone-sweep — `solid-buttons/two-tone-sweep.md`
+- arrow-morph — `solid-buttons/arrow-morph.md`
 
 ## cards
 
@@ -62,19 +51,6 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - background-bloom — `cards/background-bloom.md`
 - background-diagonal — `cards/background-diagonal.md`
 
-## carousels
-
-- pie-wedge-fade — `carousels/pie-wedge-fade.md`
-- cross-fade — `carousels/cross-fade.md`
-- zoom-through — `carousels/zoom-through.md`
-- slide-and-fade — `carousels/slide-and-fade.md`
-- bounce — `carousels/bounce.md`
-- uncover — `carousels/uncover.md`
-- flip-over — `carousels/flip-over.md`
-- deck-stack — `carousels/deck-stack.md`
-- vertical-slide — `carousels/vertical-slide.md`
-- accordion-gallery — `carousels/accordion-gallery.md`
-
 ## checkboxes
 
 - tick-pop — `checkboxes/tick-pop.md`
@@ -87,10 +63,6 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - tick-zoom — `checkboxes/tick-zoom.md`
 - tick-swing — `checkboxes/tick-swing.md`
 - tick-blur — `checkboxes/tick-blur.md`
-
-## dialogs
-
-- staggered-content — `dialogs/staggered-content.md`
 
 ## donut-charts
 
@@ -111,7 +83,16 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 
 ## drawers
 
+- backdrop-scale — `app/backdrop-scale.md`
 - origin-scale — `drawers/origin-scale.md`
+- staggered-links — `nav-drawers/staggered-links.md`
+- trigger-to-modal-morph — `side-drawers/trigger-to-modal-morph.md`
+- ease-slide — `side-drawers/ease-slide.md`
+- slide-plus-fade — `side-drawers/slide-plus-fade.md`
+- slide-plus-scale — `side-drawers/slide-plus-scale.md`
+- blur-slide — `side-drawers/blur-slide.md`
+- overshoot-slide — `side-drawers/overshoot-slide.md`
+- elastic-slide — `side-drawers/elastic-slide.md`
 
 ## dropdown-menus
 
@@ -127,14 +108,6 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - flip-down — `dropdown-menus/flip-down.md`
 - blur-reveal — `dropdown-menus/blur-reveal.md`
 - toast-stack — `dropdown-menus/toast-stack.md`
-
-## fields
-
-- material-underline — `fields/material-underline.md`
-
-## form-fields
-
-- helper-text-reveal — `form-fields/helper-text-reveal.md`
 
 ## grid-of-cards
 
@@ -162,18 +135,10 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - slow-slide — `hide-on-scroll-bar/slow-slide.md`
 - spring-fill — `hide-on-scroll-bar/spring-fill.md`
 
-## icon-buttons
-
-- expanding-icon-button — `icon-buttons/expanding-icon-button.md`
-
-## icon-only-buttons
-
-- center-fill — `icon-only-buttons/center-fill.md`
-- side-sweep — `icon-only-buttons/side-sweep.md`
-- pinch-fill — `icon-only-buttons/pinch-fill.md`
-
 ## inputs
 
+- material-underline — `fields/material-underline.md`
+- helper-text-reveal — `form-fields/helper-text-reveal.md`
 - bounce-in-entrance — `inputs/bounce-in-entrance.md`
 - input-glow — `inputs/input-glow.md`
 - underline-sweep — `inputs/underline-sweep.md`
@@ -181,6 +146,9 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - focus-lift — `inputs/focus-lift.md`
 - ripple-focus — `inputs/ripple-focus.md`
 - placeholder-rise — `inputs/placeholder-rise.md`
+- character-pop — `text-inputs/character-pop.md`
+- character-rise — `text-inputs/character-rise.md`
+- springy — `text-inputs/springy.md`
 
 ## line-charts
 
@@ -235,6 +203,7 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 
 ## modals
 
+- staggered-content — `dialogs/staggered-content.md`
 - skew-number — `modals/skew-number.md`
 - fade-up — `modals/fade-up.md`
 - zoom-settle — `modals/zoom-settle.md`
@@ -242,10 +211,7 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - fade-in-down — `modals/fade-in-down.md`
 - bounce-in — `modals/bounce-in.md`
 - flip-in-x — `modals/flip-in-x.md`
-
-## nav-drawers
-
-- staggered-links — `nav-drawers/staggered-links.md`
+- spring-slide — `onboarding-modals/spring-slide.md`
 
 ## numbers
 
@@ -262,20 +228,10 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - zoom-number — `numbers/zoom-number.md`
 - spring-pop — `numbers/spring-pop.md`
 
-## onboarding-modals
-
-- spring-slide — `onboarding-modals/spring-slide.md`
-
 ## other
 
-- attention-pulse — `other/attention-pulse.md`
 - ring-scale-in — `other/ring-scale-in.md`
 - focus-expand — `other/focus-expand.md`
-- border-thicken — `other/border-thicken.md`
-- border-draw-around — `other/border-draw-around.md`
-- border-split — `other/border-split.md`
-- border-converge — `other/border-converge.md`
-- border-pulse — `other/border-pulse.md`
 
 ## pie-charts
 
@@ -317,21 +273,6 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - dot-jelly — `radio-buttons/dot-jelly.md`
 - fade-plus-rise — `radio-buttons/fade-plus-rise.md`
 
-## side-drawers
-
-- trigger-to-modal-morph — `side-drawers/trigger-to-modal-morph.md`
-- ease-slide — `side-drawers/ease-slide.md`
-- slide-plus-fade — `side-drawers/slide-plus-fade.md`
-- slide-plus-scale — `side-drawers/slide-plus-scale.md`
-- blur-slide — `side-drawers/blur-slide.md`
-- overshoot-slide — `side-drawers/overshoot-slide.md`
-- elastic-slide — `side-drawers/elastic-slide.md`
-
-## solid-buttons
-
-- two-tone-sweep — `solid-buttons/two-tone-sweep.md`
-- arrow-morph — `solid-buttons/arrow-morph.md`
-
 ## tabs
 
 - tab-crossfade — `tabs/tab-crossfade.md`
@@ -355,18 +296,9 @@ Source: typeui.sh/ui-animations, extracted 2026-11-16. 281 prompts grouped by ta
 - anticipate — `tabs/anticipate.md`
 - slide-from-left — `tabs/slide-from-left.md`
 
-## text-inputs
-
-- character-pop — `text-inputs/character-pop.md`
-- character-rise — `text-inputs/character-rise.md`
-- springy — `text-inputs/springy.md`
-
-## toast-notifications
-
-- stagger-items — `toast-notifications/stagger-items.md`
-
 ## toasts
 
+- stagger-items — `toast-notifications/stagger-items.md`
 - rise-in — `toasts/rise-in.md`
 - edge-slide — `toasts/edge-slide.md`
 - fade-in — `toasts/fade-in.md`

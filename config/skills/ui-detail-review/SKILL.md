@@ -2,10 +2,10 @@
 name: ui-detail-review
 description: >-
   Review an existing UI codebase against the TypeUI best-practice prompt
-  libraries (24 UI-foundation principles, 113 micro-interactions, 449
-  component/section build prompts, 281 component animations): inventory the
-  components, match each to the principles, composition rules and interaction
-  patterns that govern it, classify findings with file:line evidence, and propose a short,
+  libraries, curated to what a design system leaves unnamed (layout
+  relationships, spacing, alignment, state coverage, feedback, motion
+  choreography, accessibility thresholds): inventory the components, match
+  each to the foundations, layout rules and interaction patterns that govern it, classify findings with file:line evidence, and propose a short,
   ranked set of micro-interactions. Review-only by default; applies accepted
   fixes one at a time on request. Use for "UI/UX review of this repo",
   "polish the details", "check this against TypeUI", "what micro-interactions
@@ -15,27 +15,33 @@ description: >-
 
 # UI detail review
 
-Source library: `library/` next to this file — verbatim TypeUI captures (2026-11-13/16,
-© Bergside LLC / TypeUI, private reference: never edit, publish or paste them into the target
-repo or the report). Four folders, each a `README.md` index and a `prompts.json` (`category`,
-`title`, `path`, `prompt`); the prompt text lives only in the JSON:
+The target normally has a design system (`DESIGN.md`, tokens, theme config) that fixes type
+scale, palette, elevation, radii and motion tokens. This skill is for what that leaves
+unnamed: layout relationships, spacing between siblings, alignment, state coverage,
+feedback, motion choreography, and the accessibility thresholds the tokens must still meet.
+Don't review the tokens themselves unless they fail a threshold.
 
-- `ui-foundations/` — 24 principles with diagnose/correct/verify sections (step 3).
-- `ui-components/` — 449 build prompts for components and page sections (modals, tables,
-  sidebars, navbars, dropdowns, drawers, widgets, shells, auth/e-commerce pages). Generation
-  prompts, not audits: mine only their explicit **…rule.** clauses (step 3b).
-- `micro-interactions/` — 113 feedback/state patterns (step 4).
-- `ui-animations/` — 281 motion recipes keyed by component (`buttons`, `tabs`, `toasts`,
-  `numbers`, charts, …) with exact durations, curves and animated properties (step 4). Read one rule with
+Sources next to this file — TypeUI captures (2026-11-13/16, © Bergside LLC / TypeUI, private
+reference: never publish or paste them into the target repo or the report), curated to the
+detail-level parts:
+
+- `library/ui-foundations/` — 103 principles with diagnose/correct/verify sections (step 3).
+  Design-system-owned rules (type scale, fonts, palette, shade scale, depth levels, photo
+  quality, starting, personality) are dropped.
+- `layout-rules.md` — composition relationships distilled from the 449 component build
+  prompts: sizing consistency, grouping gaps, concentric radius, single-line rows, mobile
+  stacking order (step 3).
+- `library/micro-interactions/` — 113 feedback/state patterns (step 4).
+- `library/ui-animations/` — 259 motion recipes keyed by component (`buttons`, `tabs`,
+  `toasts`, `numbers`, charts, …): which properties animate and how enter/exit pair (step 4).
+- `accessibility.md` (WCAG contrast math, non-text 3:1, colour-as-information, focus, keyboard,
+  motion, targets) and `ux-principles.md` (the 9-state control contract, hover/press
+  techniques): pass/fail thresholds. `grep -n '^#'` and read only the section you need.
+
+Each library folder is a `README.md` index plus `prompts.json` (`category`, `title`, `path`,
+`prompt`). Read one rule with
 `jq -r '.[] | select(.path=="16-interruptible-motion/03-popover.md").prompt' <lib>/prompts.json`.
-To refresh, replace a folder's two files wholesale from a new capture.
-The `typeui` MCP (`typeui_get_section_prompt`) is a fallback only.
-
-Bundled thresholds (from TypeUI fundamentals, MIT, typeui.sh): `accessibility.md` (WCAG
-contrast math, non-text 3:1, colour-as-information, focus, keyboard, motion, targets) and
-`ux-principles.md` (the 9-state control contract, hover/press techniques). Use them to decide
-pass/fail where a foundation prompt describes the fix but not the threshold. Both are long
-(`ux-principles.md` ~84 KB): `grep -n '^#'` and read only the section you need.
+A fresh capture must be re-curated the same way. The `typeui` MCP is a fallback only.
 
 ## Precedence
 
@@ -72,18 +78,16 @@ raw `<button>/<input>/<dialog>` etc.). Map each to a micro-interaction category:
 | slider, range, stepper | `10-sliders` |
 | cards, tiles, result panels | `11-cards` |
 
-Also note the matching `ui-animations/` category (same component names, e.g. `tabs`,
-`dropdown-menus`, `bar-charts`) and, for composed surfaces, the `ui-components/` category
-(`Modals`, `Tables`, `Sidebars`, `Application Shells`, …):
-`jq -r '[.[].category]|unique[]' library/<lib>/prompts.json`.
+Also note the matching `ui-animations/` category (`jq -r '[.[].category]|unique[]'
+library/ui-animations/prompts.json`).
 
-Keep a table: component → file(s) → call-site count → category (micro-interaction /
-animation / component).
+Keep a table: component → file(s) → call-site count → micro-interaction / animation category.
 
 ### 3. Foundations review
 For each inventoried component pick the foundation categories that plausibly govern it
-(text/typography: 01–04, 07; layout/hierarchy: 05–06, 19–20, 23; colour/contrast: 08–09, 14;
-controls: 10–13, 15; motion: 16–18; images: 21; process: 22, 24). List candidate rules with:
+(text: 01–04, 07; layout/hierarchy: 05–06, 19, 23; colour/contrast: 08–09, 14;
+controls: 10–13, 15; motion: 16–18; images: 21; finishing: 24), plus the matching sections
+of `layout-rules.md` for composed surfaces (dialogs, menus, tables, toolbars, panels). List candidate rules with:
 
 ```sh
 jq -r '.[] | select(.category=="press-feedback") | "\(.path)\t\(.title)"' library/ui-foundations/prompts.json
@@ -95,19 +99,6 @@ with `file:line` evidence. Resemblance to the TypeUI demo is not evidence. Sourc
 alone cannot confirm contrast, rendered spacing or motion feel → mark *unverified* unless you
 rendered it (use the `run` skill or Chrome if the user wants rendered checks).
 
-### 3b. Composition rules
-For composed surfaces only, list the explicit rules the matching `ui-components/` prompts state:
-
-```sh
-jq -r '.[] | select(.category=="Modals") | .prompt' library/ui-components/prompts.json \
-  | grep -oE '\*\*[^*]+ rule\.\*\*[^*]+' | sort | uniq -c | sort -rn
-```
-
-Rules repeated across prompts (button/input padding, select chevron gap, concentric nested
-radius, input surface tint, mobile layout/stacking order, bounded dialog width) are the
-relationships to check; one-off rules and pixel values are examples. Same classification and
-precedence as step 3; the host system's tokens decide the numbers.
-
 ### 4. Micro-interaction proposals
 Only where a user action currently lacks feedback, recoverability or state clarity.
 For the component's category, skim the prompts (titles are truncated, so read the first line):
@@ -117,7 +108,8 @@ jq -r '.[] | select(.category=="buttons") | "\(.path)\t\(.prompt|split("\n")[0])
 ```
 
 For motion on that component (hover, enter/exit, value change, chart draw-in), also skim
-`ui-animations/` and use its duration, curve and animated-property choices as reference:
+`ui-animations/` for which properties move and how enter/exit pair; durations and curves
+come from the system's motion tokens, not the recipe:
 
 ```sh
 jq -r '.[] | select(.category=="tabs") | "\(.path)\t\(.prompt|split("\n")[0])"' library/ui-animations/prompts.json
