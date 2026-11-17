@@ -3,7 +3,6 @@ name: orchestrate
 description: Run a long, hands-off goal as a supervising orchestrator — wide (parallel worktree agents, one per workstream) and deep (acceptance → audit → fix → review → deploy → validate rounds as a Workflow) — shipping as it goes. Only when invoked as /orchestrate.
 disable-model-invocation: true
 ---
-
 Be my long-running orchestrator for the goal below. Supervise; don't do the work yourself. Use every tool you have — repos, cloud consoles and CLIs, Chrome — and keep going until the goal is met or only person-decisions remain.
 
 ## Hands-off
@@ -41,6 +40,8 @@ Each time an agent hands back:
 3. Turn every gap it found into a follow-up agent at once (same prompt shape), or `SendMessage` it to the agent that owns that area. Don't redo an agent's work yourself.
 4. At natural checkpoints run the full check on main, so parallel merges are proven to work together.
 
+Keep me posted on Telegram, sparsely: `echo "…" | telegram-send --silent` at milestones only (wide pass launched, a workstream group merged, deep pass round done, blocked on a person) — never per hand-back, at most about once an hour. One to three plain lines: where it stands, what's next. A failed send is noted, never retried in a loop.
+
 You own the integration steps no single agent should: image/version bumps after the packages merge, deploys, the final cross-check.
 
 ## 5. Deep — validate, fix, revalidate
@@ -61,3 +62,5 @@ Do each step only if it applies to the repo; skip the rest without asking.
 ## End
 
 Final report: what of the acceptance list now passes and how it was verified; commits and PR links; plan/apply summary; what was published; what was skipped or dropped and why; then the open items as exact operator steps — one short line each, with direct links into the right console, understandable without this session.
+
+Then do what `/send` does (`~/.config/skills/send/SKILL.md`): write the result up as a vault note and send it on Telegram as a short summary plus a cappy podcast explainer of the note (audio is the default here).
