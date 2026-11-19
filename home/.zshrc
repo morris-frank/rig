@@ -184,7 +184,9 @@ iterm2.run_until_complete(main)
 EOF
 }
 alias lc='lastout | pbcopy'
-function _clo { local ctx; ctx=$(lastout) || return; claude "$ctx${*:+
+function _clo { local ctx; ctx=$(lastout) || return; claude "Fix the issue or bug visible in this terminal output. Find the root cause in the code and fix it.
+
+$ctx${*:+
 
 $*}"; }
 alias clo='noglob _clo'  # clo [extra instructions]
