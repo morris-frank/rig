@@ -22,4 +22,4 @@ Plan mode is an approval gate, not a research ritual, and it is no defence again
 
 ## Finding past sessions
 
-When asked to find, search for or recall a past agent session (Claude Code or Codex), grep the local mario store at `~/.local/share/mario/sessions/projection/` with `rg`, not the CLI or a remote host. `index.jsonl` has one line per session (title, repository, branch, startedAt, location) for metadata filters, and `claude-code/` and `codex/` hold one JSON file per session for full-text search.
+When asked to find, search for or recall a past agent session (Claude Code or Codex), look in the hosted mario corpus, where `cappy session push` (hourly under `cappy watch`) sends every ended session: source kind `sessions`, readable by its owner and a corpus-admin, on the corpus page and its search. Sessions that ended before that upload began are still in the frozen local store at `~/.local/share/mario/sessions/projection/`, which nothing updates any more; `rg` it for those (`index.jsonl` for metadata, `claude-code/` and `codex/` for full text).
