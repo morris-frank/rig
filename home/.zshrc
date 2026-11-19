@@ -222,7 +222,7 @@ clx() { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config
 cswap-relogin() (
   unset CLAUDE_CONFIG_DIR CLAUDE_SECURESTORAGE_CONFIG_DIR ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN
   umask 077
-  local roster pending row slot email org active profile auth failed=0 imported=0
+  local roster pending row slot email org active profile auth browser failed=0 imported=0
   print 'Checking cswap logins...'
   roster=$(cswap list --json) || return 1
   pending=$(jq -r '.accounts[] | select(.usageStatus == "relogin_required" or .usageStatus == "no_credentials")
@@ -230,6 +230,17 @@ cswap-relogin() (
   if [[ -z $pending ]]; then
     print 'No cswap accounts flagged for sign-in.'
     return 0
+  fi
+
+  if [[ -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' ]]; then
+    browser=$(mktemp) || return 1
+    trap 'rm -f -- "$browser"' EXIT
+    cat > "$browser" <<'EOF' || return 1
+#!/bin/sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --incognito "$@" </dev/null >/dev/null 2>&1 &
+EOF
+    chmod +x "$browser" || return 1
+    export BROWSER="$browser"
   fi
 
   for row in ${(f)pending}; do
