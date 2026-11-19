@@ -7,6 +7,7 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "cli_default_open_behavior": "existing_window",
   "agent": {
     "favorite_models": [],
     "model_parameters": [],
@@ -20,9 +21,6 @@
     "dark": "Zed (Default)"
   },
   "context_servers": {
-    "mcp-server-tavily": {
-      "enabled": false
-    },
     "tavily": {
       "source": "custom",
       "command": "zsh",
