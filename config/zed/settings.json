@@ -7,8 +7,21 @@
 // custom settings, run `zed: open default settings` from the
 // command palette (cmd-shift-p / ctrl-shift-p)
 {
+  "markdown_preview": {
+    "font_family": "Atkinson Hyperlegible Next"
+  },
   "cli_default_open_behavior": "existing_window",
   "agent": {
+    "default_model": {
+      "provider": "anthropic",
+      "model": "claude-sonnet-5-5",
+      "enable_thinking": true,
+      "effort": "high"
+    },
+    "thinking_display": "always_collapsed",
+    "threads_sidebar": {
+      "position": "right"
+    },
     "favorite_models": [],
     "model_parameters": [],
     "auto_compact": {
@@ -16,23 +29,24 @@
     }
   },
   "icon_theme": {
-    "mode": "dark",
+    "mode": "system",
     "light": "Zed (Default)",
     "dark": "Zed (Default)"
   },
   "context_servers": {
     "tavily": {
-      "source": "custom",
       "command": "zsh",
       "args": ["-c", "source ~/.config/shell/env.zsh && exec npx -y tavily-mcp"]
     }
   },
-  "ui_font_family": ".ZedSans",
+  "ui_font_family": "Atkinson Hyperlegible Next",
   "which_key": {
     "enabled": true
   },
   "proxy": "",
   "edit_predictions": {
+    "mode": "subtle",
+    "allow_data_collection": "no",
     "open_ai_compatible_api": {
       "prompt_format": "deepseek_coder",
       "api_url": "https://openrouter.ai/api/v1",
@@ -74,6 +88,9 @@
     140
   ],
   "agent_servers": {
+    "claude-acp": {
+      "type": "registry"
+    },
     "pi": {
       "type": "custom",
       "command": "npx",
@@ -84,7 +101,7 @@
   "ui_font_size": 15.0,
   "buffer_font_size": 13.0,
   "theme": {
-    "mode": "dark",
+    "mode": "system",
     "light": "Soilytix Light",
     "dark": "Soilytix Dark"
   },
