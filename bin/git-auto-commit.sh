@@ -1004,7 +1004,7 @@ else
   iconv -f utf-8 -t utf-8 -c "$in" >"$clean" 2>/dev/null || true
 fi
 
-run_capture_quiet "suggest" "$out" sh -c 'llm "$2" <"$1"' sh "$clean" "$PROMPT" || {
+run_capture_quiet "suggest" "$out" sh -c 'llm -m openrouter/@preset/latency "$2" <"$1"' sh "$clean" "$PROMPT" || {
   rm -f "$out" "$in" "$clean"
   error_report 1 "$LINENO" "llm failed"
 }
