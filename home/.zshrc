@@ -218,6 +218,50 @@ alias cls='noglob _cls'
 # Clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on.
 clx() { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
 
+# Renew missing or revoked cswap logins.
+cswap-relogin() (
+  unset CLAUDE_CONFIG_DIR CLAUDE_SECURESTORAGE_CONFIG_DIR ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN
+  umask 077
+  local roster pending slot email org active profile auth failed=0 imported=0
+  roster=$(cswap list --json) || return 1
+  pending=$(jq -r '.accounts[] | select(.usageStatus == "relogin_required" or .usageStatus == "no_credentials")
+    | [.number, .email, .active, (.organizationUuid // "")] | @tsv' <<< "$roster") || return 1
+  if [[ -z $pending ]]; then
+    print 'No cswap accounts flagged for sign-in.'
+    return 0
+  fi
+
+  while IFS=$'\t' read -r slot email active org; do
+    print -r -- "Sign in as $email (cswap slot $slot)."
+    if (
+      if [[ $active == false ]]; then
+        profile="$HOME/.claude-cswap-relogin/$slot"
+        mkdir -p "$profile" || return 1
+        export CLAUDE_CONFIG_DIR="$profile" CLAUDE_SECURESTORAGE_CONFIG_DIR="$profile"
+      fi
+      claude auth login --email "$email" || return 1
+      auth=$(claude auth status --json) || return 1
+      if ! jq -e --arg email "$email" --arg org "$org" '
+        .loggedIn and .email == $email and ($org == "" or .orgId == $org)
+      ' <<< "$auth" >/dev/null; then
+        print -u2 -r -- "The browser login did not match cswap slot $slot."
+        return 1
+      fi
+      cswap add
+    ); then
+      [[ $active == true ]] || imported=1
+    else
+      failed=1
+    fi
+  done <<< "$pending"
+
+  # An isolated add also changes cswap's rotation pointer. Re-anchor it to the live account.
+  if (( imported )) && [[ $(jq -r '.activeAccountNumber // empty' <<< "$roster") ]]; then
+    cswap add >/dev/null || failed=1
+  fi
+  return $failed
+)
+
 # Worktree-first, ends in a PR.
 clpr() {
   local repo; repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
