@@ -92,7 +92,6 @@ cask "gcloud-cli" # Set of tools to manage resources and applications hosted on 
 cask "iterm2" # Terminal emulator
 cask "markdown-preview" # Markdown previewer with bundled Quick Look extension
 cask "powershell@preview" # PowerShell preview release
-cask "visual-studio-code" # Code editor
 
 npm "@hubspot/cli" # HubSpot platform CLI
 npm "docx" # DOCX document generation tools
@@ -301,3 +300,5 @@ brew "ghostscript"
 brew "fontforge"
 # Smarter file explorer and cd replacement that learns from your actions and ranks files with a model trained on your machine
 brew "kshitijl/tap/psychic"
+# Binary releases of VS Code without MS branding/telemetry/licensing
+cask "vscodium"
