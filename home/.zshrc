@@ -268,13 +268,17 @@ _newest() { awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2-; }
 
 # The one file picker: fzf over paths on stdin, in input order, with a preview:
 # markdown rendered by glow, text by bat, a folder as a tree, anything else described by `file`.
+# The pick goes to stdout and, as an absolute path, to stderr, so every caller shows what it is working on.
 _fzfp() {
-  fzf --preview '
+  local sel
+  sel=$(fzf --preview '
     if [ -d {} ]; then eza --tree --level 2 --icons=always --color=always {}
     else case {} in
       *.md) glow -s dark -w $FZF_PREVIEW_COLUMNS {} ;;
       *) if file -b --mime {} | grep -q "text/\|json"; then bat --color=always --style=plain {}; else file -b {}; fi ;;
-    esac; fi'
+    esac; fi') || return
+  print -Pru2 -- "%F{8}→%f ${${sel:A}//\%/%%}"
+  print -r -- "$sel"
 }
 # Pick a file under the current directory; args go to fd, e.g. _fpick -e md notes/
 _fpick() { fd --type f "$@" | _newest | _fzfp; }
@@ -284,7 +288,7 @@ _fpick() { fd --type f "$@" | _newest | _fzfp; }
 clip() {
   local sel=$1
   [[ $# == 1 && -f $1 ]] || sel=$(_fpick "$@") || return 1
-  pbcopy < "$sel" && print -r -- "${sel:A}"
+  pbcopy < "$sel"
 }
 
 # Pick a file or folder (or a line of a command's output) and copy its absolute path.
@@ -294,9 +298,7 @@ pick() {
   if (( $# )); then sel=$("$@" | _fzfp) || return 1
   else sel=$({ print -r -- .; fd | _newest } | _fzfp) || return 1  # . first: `, ⏎` copies the folder
   fi
-  sel="${sel:A}"
-  print -r -- "$sel" | pbcopy
-  print -r -- "$sel"
+  print -rn -- "${sel:A}" | pbcopy
 }
 alias ,='pick'
 
