@@ -232,12 +232,12 @@ cswap-relogin() (
     return 0
   fi
 
-  if [[ -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' ]]; then
+  if (( $+commands[pbcopy] )); then
     browser=$(mktemp) || return 1
     trap 'rm -f -- "$browser"' EXIT
     cat > "$browser" <<'EOF' || return 1
 #!/bin/sh
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --incognito "$@" </dev/null >/dev/null 2>&1 &
+printf '%s' "$1" | pbcopy
 EOF
     chmod +x "$browser" || return 1
     export BROWSER="$browser"
@@ -246,6 +246,9 @@ EOF
   for row in ${(f)pending}; do
     IFS=$'\t' read -r slot email active org <<< "$row"
     print -r -- "Sign in as $email (cswap slot $slot)."
+    if [[ -n $browser ]]; then
+      print 'When the sign-in URL appears, paste it from the clipboard into your Incognito address bar.'
+    fi
     if (
       if [[ $active == false ]]; then
         profile="$HOME/.claude-cswap-relogin/$slot"
