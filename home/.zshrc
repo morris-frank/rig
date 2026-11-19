@@ -1,25 +1,44 @@
 # =============================================================================
 # ~/.zshrc
-# ========================================================
-# Maximum lines kept in memory
-export HISTSIZE=100000
-# Maximum lines saved to $HISTFILE
-export SAVEHIST=100000
-# Like INC_APPEND_HISTORY + re-read history whenever accessing it
-setopt SHARE_HISTORY
+# =============================================================================
 
 # -----------------------------------------------------------------------------
-# Prompt
+# History
+# -----------------------------------------------------------------------------
+HISTSIZE=100000    # lines kept in memory
+SAVEHIST=100000    # lines saved to $HISTFILE
+setopt SHARE_HISTORY  # INC_APPEND_HISTORY + re-read history whenever accessing it
+
+# -----------------------------------------------------------------------------
+# PATH and environment
+# -----------------------------------------------------------------------------
+export PNPM_HOME="$HOME/Library/pnpm"
+# mario's binaries run as installed (~/bin/cappy links into ~/Applications/Cappy.app), each reading
+# its own ~/.config/mario/<binary>.env. `mise run install-local` hot-swaps all three.
+path=(
+  "$HOME/bin"
+  "$HOME/.local/bin"
+  "$PNPM_HOME"
+  /opt/homebrew/opt/postgresql@15/bin
+  /opt/homebrew/bin
+  /opt/homebrew/sbin
+  $path
+)
+typeset -U path  # drop duplicates, first occurrence wins
+
+export PYTHONBREAKPOINT=ipdb.set_trace
+export GITLEAKS_CONFIG="$HOME/.config/gitleaks/gitleaks.toml"
+[[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
+
+# Version managers and shims; keep before anything that needs Python/Node.
+[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
+[[ -x /opt/homebrew/bin/psychic ]] && eval "$(/opt/homebrew/bin/psychic zsh)"
+
+# -----------------------------------------------------------------------------
+# Prompt and line editing
 # -----------------------------------------------------------------------------
 eval "$(starship init zsh)"
 
-# preexec() {
-#   clear
-# }
-
-# -----------------------------------------------------------------------------
-# Keymap and navigation
-# -----------------------------------------------------------------------------
 autoload -U select-word-style
 select-word-style bash
 zstyle ':zle:*' word-chars ''
@@ -28,27 +47,30 @@ bindkey "^[b" backward-word
 bindkey "^[f" forward-word
 bindkey "^[^?" backward-kill-word
 
-# -----------------------------------------------------------------------------
-# PATH
-# -----------------------------------------------------------------------------
-export PATH="/opt/homebrew/bin:/opt/homebrew/sbin:$PATH"
-export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"
-
-export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-*":$PNPM_HOME:"*) ;;
-*) export PATH="$PNPM_HOME:$PATH" ;;
-esac
-export PATH="$HOME/.local/bin:$PATH"
+# iTerm2 profile and status-bar location by cwd (consistent with agent-session theming)
+[[ -f "$HOME/.config/shell/iterm-location.zsh" ]] && source "$HOME/.config/shell/iterm-location.zsh"
 
 # -----------------------------------------------------------------------------
-# Tool shims / version managers
+# Completions
 # -----------------------------------------------------------------------------
-# Keep before Python/Node-dependent aliases and functions.
-[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
+fpath=("$HOME/.zfunc" "$HOME/.local/share/git" "$HOME/.local/share/zsh/completions" $fpath)
 
-[[ -x "/opt/homebrew/bin/psychic" ]] && eval "$("/opt/homebrew/bin/psychic" zsh)"
+autoload -Uz compinit bashcompinit
+compinit
+bashcompinit
 
+[[ -f /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc ]] &&
+  source /opt/homebrew/share/google-cloud-sdk/completion.zsh.inc
+[[ -f /opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo ]] &&
+  source /opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo
+
+__pip() {
+  compadd $(COMP_WORDS="$words[*]" COMP_CWORD=$((CURRENT - 1)) PIP_AUTO_COMPLETE=1 "$words[1]" 2>/dev/null)
+}
+compdef __pip -P 'pip[0-9.]#'
+
+# Aliases (g, m, …) complete as what they expand to; only the git wrapper functions need telling.
+compdef _git gs=git-status gd=git-diff gl=git-log
 
 # -----------------------------------------------------------------------------
 # Core aliases
@@ -58,23 +80,43 @@ alias s='sudo '
 alias ..='cd ..'
 alias ...='cd ../..'
 alias o='open '
-alias ,='pick'
 alias n='nano '
 alias obs='obsidian '
-alias l='eza -ar --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
-alias ls='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
-alias lss='eza -la --sort=name --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --no-permissions --no-user --header --git --time-style=relative --hyperlink=always'
-alias lsc='eza -lar --smart-group -F always --icons=always --color=always --color-scale all --color-scale-mode gradient --sort=age --no-permissions --no-user --header --git --time-style=relative --hyperlink=always --code=both'
-alias tree='eza --git --tree'
-alias enf='env|fzf'
 alias m='mise '
 alias mr='mise run '
 alias mcl='mise config list'
+alias enf='env | fzf'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias yt-dlp='noglob yt-dlp --cookies-from-browser chrome -P ~/Downloads'
-function crt { cappy recording transcribe "$1" > "${1%.*}.md"; }
 
+_eza='eza --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
+_ezal="$_eza -l --color-scale all --color-scale-mode gradient --no-permissions --time-style=relative"
+alias l="$_eza -ar"
+alias ls="$_ezal -ar --sort=age"
+alias lss="$_ezal -a --sort=name"
+alias lsc="$_ezal -ar --sort=age --code=both"
+alias tree='eza --git --tree'
+unset _eza _ezal
+
+if (( $+commands[zoxide] )); then
+  eval "$(zoxide init zsh)"
+  alias c='z '
+else
+  alias c='cd '
+fi
+
+# -----------------------------------------------------------------------------
+# Git
+# -----------------------------------------------------------------------------
 alias g='git '
+alias gc='git-auto-commit'
+alias gcb='git-auto-commit -b'
+alias gp='git push'
+
+# origin as an https URL (for OSC 8 links); empty when there is no origin.
+_git_url() {
+  git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@#https://#; s#\.git$##'
+}
 
 # Local status: worktrees (when there are several), branches with upstream drift, then changes.
 gs() {
@@ -84,7 +126,7 @@ gs() {
   names=(${(f)"$(git for-each-ref --format='%(refname:short)' refs/heads)"})
   for n in $names; (( w = $#n > w ? $#n : w ))
   # On GitHub the upstream is an OSC 8 link to its branch page, as in gl.
-  local url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@#https://#; s#\.git$##')
+  local url=$(_git_url)
   local up='%(color:cyan)%(upstream:short)%(color:reset)'
   [[ $url == https://github.com/* ]] && up="%(if)%(upstream)%(then)%1b]8;;$url/tree/%(upstream:lstrip=3)%1b\\$up%1b]8;;%1b\\%(end)"
   git for-each-ref --sort=-committerdate --color=always refs/heads --format="%(HEAD) %(color:bold green)%(align:$w)%(refname:short)%(end)%(color:reset)  %(color:blue)%(align:14)%(committerdate:relative)%(end)%(color:reset) $up %(color:yellow)%(upstream:track)%(color:reset)"
@@ -103,7 +145,7 @@ gr() {
 
 # Condensed graph log, newest last: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.
 gl() {
-  local url=$(git remote get-url origin 2>/dev/null | sed -E 's#^git@([^:]+):#https://\1/#; s#^ssh://git@#https://#; s#\.git$##')
+  local url=$(_git_url)
   local hash='%C(yellow)%h%C(reset)' refs=(HEAD)
   git rev-parse -q --verify '@{u}' >/dev/null && refs+=('@{u}')
   (( $# )) && refs=()
@@ -127,11 +169,8 @@ gd() (
     --preview "$show | delta --paging=never --width=\$FZF_PREVIEW_COLUMNS" \
     --preview-window=right,75%,border-left --bind "enter:execute($show | delta)"
 )
-alias gc='git-auto-commit'
-alias gcb='git-auto-commit -b'
-alias gp='git push'
-alias gal='gcloud auth login'
-alias gaal='gcloud auth application-default login'
+
+# fzf-pick an open PR, squash-merge it, then gr.
 gmerge() {
   local repo pr
   repo=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null) \
@@ -146,25 +185,43 @@ gmerge() {
   GH_REPO=$repo gh pr merge "$pr" --squash "$@" && gr
 }
 
-function _cl { if (( $# )); then claude "$*"; else claude; fi; }
+# -----------------------------------------------------------------------------
+# Cloud
+# -----------------------------------------------------------------------------
+alias gal='gcloud auth login'
+alias gaal='gcloud auth application-default login'
+
+# Taildrop files to the Pixel: tdrop file1 file2 ...
+tdrop() { /Applications/Tailscale.app/Contents/MacOS/Tailscale file cp "$@" pixel-10a:; }
+
+# -----------------------------------------------------------------------------
+# Claude (the _fn + `noglob` alias pairs keep ? and * in prompts from globbing)
+# -----------------------------------------------------------------------------
+_cl() { if (( $# )); then claude "$*"; else claude; fi; }
 alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
 alias clv='cd $HOME/vault; noglob _cl'
 alias clpl='cd $HOME/code/soilytix/platform; noglob _cl'
 alias clr='claude -r '
-function _cls { claude "Find my past agent sessions matching this description: \"$*\". List the best matches, most recent first, with date, title, repo and how to resume each."; }
-alias cls='noglob _cls'  # search past sessions by topics
-# claude, clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on
-function clx { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
-function _clp { claude -p "$*"; }
-alias clp='noglob _clp'  # noglob so ? and * in prompts don't trigger glob errors
+alias clt='tmux new -A -s claude claude'
+
+_clp() { claude -p "$*"; }
+alias clp='noglob _clp'
+
+# Search past sessions by topic.
+_cls() { claude "Find my past agent sessions matching this description: \"$*\". List the best matches, most recent first, with date, title, repo and how to resume each."; }
+alias cls='noglob _cls'
+
+# Clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on.
+clx() { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
+
+# Worktree-first, ends in a PR.
 clpr() {
-  # claude, worktree-first, ends in a PR
   local repo; repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
   claude --permission-mode auto "$* — Do not work on main/master or the root checkout. Create a git worktree on a new branch OUTSIDE this repo, as a sibling folder: 'git worktree add ../${repo}-<branch> -b <branch>' (never inside the repo directory). Do the work there, commit, then open a PR with 'gh pr create --fill'."
 }
 
-# Last command + its output, via iTerm2 Python API + Shell Integration
+# Last command + its output, via iTerm2 Python API + Shell Integration.
 lastout() {
   uv run -q --with iterm2 python - <<'EOF'
 import os, sys, iterm2
@@ -188,16 +245,21 @@ iterm2.run_until_complete(main)
 EOF
 }
 alias lc='lastout | pbcopy'
-function _clo { local ctx; ctx=$(lastout) || return; claude "Fix the issue or bug visible in this terminal output. Find the root cause in the code and fix it.
+
+# Fix whatever the last command's output shows: clo [extra instructions]
+_clo() {
+  local ctx; ctx=$(lastout) || return
+  claude "Fix the issue or bug visible in this terminal output. Find the root cause in the code and fix it.
 
 $ctx${*:+
 
-$*}"; }
-alias clo='noglob _clo'  # clo [extra instructions]
+$*}"
+}
+alias clo='noglob _clo'
 
-
-
-
+# -----------------------------------------------------------------------------
+# Pickers and clipboard
+# -----------------------------------------------------------------------------
 # Copy a file's contents to the clipboard. With no file, fzf-pick one: from a
 # command's output if given, else files in the current directory.
 # e.g. clip notes.md   clip   clip fd -e md
@@ -207,7 +269,7 @@ clip() {
     sel=$1
   elif (( $# )); then
     sel=$("$@" | fzf) || return 1
-  elif command -v fd >/dev/null 2>&1; then
+  elif (( $+commands[fd] )); then
     sel=$(fd . --no-ignore --max-depth 1 --type f | fzf) || return 1
   else
     sel=$(find . -mindepth 1 -maxdepth 1 -type f ! -name '.*' | fzf) || return 1
@@ -222,7 +284,7 @@ pick() {
   local sel
   if (( $# )); then
     sel=$("$@" | fzf) || return 1
-  elif command -v fd >/dev/null 2>&1; then
+  elif (( $+commands[fd] )); then
     sel=$({ print -r -- .; fd . --no-ignore --max-depth 1 } | fzf) || return 1
   else
     sel=$({ print -r -- .; find . -mindepth 1 -maxdepth 1 ! -name '.*' } | fzf) || return 1
@@ -231,39 +293,7 @@ pick() {
   print -r -- "$sel" | pbcopy
   print -r -- "$sel"
 }
-
-# fzf over markdown files under a dir (default .), glow-rendered preview; enter pages the pick in glow.
-mdf() {
-  local sel
-  sel=$(fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
-  glow -p "$sel"
-}
-
-# fzf-pick a markdown file (args as mdf), render it with typst-studio, send the PDF to Telegram.
-tgmd() {
-  local sel pdf
-  sel=$(fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
-  pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
-  typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
-}
-
-# As tgmd, but speaks the pick with cappy speech dialogue, sends the audio and keeps it beside the .md as <name>.dialogue.<ext>. Works on a $TMPDIR copy,
-# since cappy writes the audio beside its input (and would overwrite a meeting's original .mp3).
-csd() {
-  local sel tmp audio
-  sel=$(fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
-  tmp="${TMPDIR:-/tmp}/${sel:t}"
-  cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
-    cp "$audio" "${sel:r}.dialogue.${audio:e}"
-}
-
-# Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via telegram-send.
-tga() {
-  local name out
-  name=${${1%%\?*}:t:r}
-  out="${TMPDIR:-/tmp}/${name:-audio}.m4a"
-  ffmpeg -hide_banner -loglevel error -y -i "$1" -vn -c:a aac -b:a 128k "$out" && telegram-send "$out"
-}
+alias ,='pick'
 
 # Live ripgrep in fzf, one row per file ranked by match count (rg reruns per keystroke); ctrl-t toggles
 # fuzzy-filtering the file names. Preview: the file's matches in context; enter copies the path and prints it.
@@ -286,72 +316,48 @@ rgf() {
 }
 
 # -----------------------------------------------------------------------------
-# Navigation
+# Markdown, audio and Telegram
 # -----------------------------------------------------------------------------
-if command -v zoxide >/dev/null 2>&1; then
-	eval "$(zoxide init zsh)"
-	alias c='z '
-else
-	alias c='cd '
-fi
-
-# -----------------------------------------------------------------------------
-# Completions
-# -----------------------------------------------------------------------------
-fpath=("$HOME/.zfunc" "$HOME/.local/share/git" "$HOME/.local/share/zsh/completions" $fpath)
-
-autoload -Uz compinit
-compinit
-
-autoload -Uz bashcompinit
-bashcompinit
-
-# Aliases (g, m, …) complete as what they expand to; only the git wrapper functions need telling.
-compdef _git gs=git-status gd=git-diff gl=git-log
-
-[[ -f '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc' ]] &&
-	source '/opt/homebrew/share/google-cloud-sdk/completion.zsh.inc'
-
-[[ -f '/opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo' ]] &&
-	source '/opt/homebrew/opt/gdal/etc/bash_completion.d/gdalinfo'
-
-source <(fzf --zsh)
-
-# -----------------------------------------------------------------------------
-# Pip completion
-# -----------------------------------------------------------------------------
-__pip() {
-	compadd $(COMP_WORDS="$words[*]" \
-		COMP_CWORD=$((CURRENT - 1)) \
-		PIP_AUTO_COMPLETE=1 "$words[1]" 2>/dev/null)
+# fzf over markdown files under a dir (default .), newest name first, glow-rendered preview.
+_mdpick() {
+  fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- |
+    fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}'
 }
 
-if [[ $zsh_eval_context[-1] == loadautofunc ]]; then
-	__pip "$@"
-else
-	compdef __pip -P 'pip[0-9.]#'
-fi
+# Pick a markdown file and page it in glow.
+mdf() { local sel; sel=$(_mdpick "$@") || return 1; glow -p "$sel"; }
 
-export PYTHONBREAKPOINT=ipdb.set_trace
+# Pick a markdown file, render it with typst-studio, send the PDF to Telegram.
+tgmd() {
+  local sel pdf
+  sel=$(_mdpick "$@") || return 1
+  pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
+  typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
+}
+
+# As tgmd, but speaks the pick with cappy speech dialogue, sends the audio and keeps it beside the .md as <name>.dialogue.<ext>.
+# Works on a $TMPDIR copy, since cappy writes the audio beside its input (and would overwrite a meeting's original .mp3).
+csd() {
+  local sel tmp audio
+  sel=$(_mdpick "$@") || return 1
+  tmp="${TMPDIR:-/tmp}/${sel:t}"
+  cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
+    cp "$audio" "${sel:r}.dialogue.${audio:e}"
+}
+
+# Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via telegram-send.
+tga() {
+  local name out
+  name=${${1%%\?*}:t:r}
+  out="${TMPDIR:-/tmp}/${name:-audio}.m4a"
+  ffmpeg -hide_banner -loglevel error -y -i "$1" -vn -c:a aac -b:a 128k "$out" && telegram-send "$out"
+}
+
+# Transcribe a recording to <name>.md beside it.
+crt() { cappy recording transcribe "$1" > "${1%.*}.md"; }
 
 # -----------------------------------------------------------------------------
-# Local env / secrets
+# Last: fzf bindings, then atuin so it owns ctrl-r
 # -----------------------------------------------------------------------------
-[[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
-export GITLEAKS_CONFIG="$HOME/.config/gitleaks/gitleaks.toml"
-
-# -----------------------------------------------------------------------------
-# iTerm2 tab color by location (consistent with agent-session theming)
-# -----------------------------------------------------------------------------
-[[ -f "$HOME/.config/shell/iterm-location.zsh" ]] && source "$HOME/.config/shell/iterm-location.zsh"
-
-
-# mario's binaries run as installed (~/bin/cappy links into ~/Applications/Cappy.app), each reading
-# its own ~/.config/mario/<binary>.env. `mise run install-local` hot-swaps all three.
-path=("$HOME/bin" $path)
-
-# Taildrop files to the Pixel: tdrop file1 file2 ...
-tdrop() { /Applications/Tailscale.app/Contents/MacOS/Tailscale file cp "$@" pixel-10a:; }
-
+source <(fzf --zsh)
 eval "$(atuin init zsh)"
-alias clt='tmux new -A -s claude claude'
