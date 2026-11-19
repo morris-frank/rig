@@ -222,7 +222,8 @@ clx() { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config
 cswap-relogin() (
   unset CLAUDE_CONFIG_DIR CLAUDE_SECURESTORAGE_CONFIG_DIR ANTHROPIC_API_KEY CLAUDE_CODE_OAUTH_TOKEN
   umask 077
-  local roster pending slot email org active profile auth failed=0 imported=0
+  local roster pending row slot email org active profile auth failed=0 imported=0
+  print 'Checking cswap logins...'
   roster=$(cswap list --json) || return 1
   pending=$(jq -r '.accounts[] | select(.usageStatus == "relogin_required" or .usageStatus == "no_credentials")
     | [.number, .email, .active, (.organizationUuid // "")] | @tsv' <<< "$roster") || return 1
@@ -231,7 +232,8 @@ cswap-relogin() (
     return 0
   fi
 
-  while IFS=$'\t' read -r slot email active org; do
+  for row in ${(f)pending}; do
+    IFS=$'\t' read -r slot email active org <<< "$row"
     print -r -- "Sign in as $email (cswap slot $slot)."
     if (
       if [[ $active == false ]]; then
@@ -253,7 +255,7 @@ cswap-relogin() (
     else
       failed=1
     fi
-  done <<< "$pending"
+  done
 
   # An isolated add also changes cswap's rotation pointer. Re-anchor it to the live account.
   if (( imported )) && [[ $(jq -r '.activeAccountNumber // empty' <<< "$roster") ]]; then
