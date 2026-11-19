@@ -135,5 +135,10 @@
     "bindings": {
       "cmd-shift-,": "project_panel::CopyPath"
     }
+  },
+  {
+    "bindings": {
+      "cmd-<": "editor::CopyFileLocation"
+    }
   }
 ]
