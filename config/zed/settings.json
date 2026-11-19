@@ -1,0 +1,93 @@
+// Zed settings
+//
+// For information on how to configure Zed, see the Zed
+// documentation: https://zed.dev/docs/configuring-zed
+//
+// To see all of Zed's default settings without changing your
+// custom settings, run `zed: open default settings` from the
+// command palette (cmd-shift-p / ctrl-shift-p)
+{
+  "agent": {
+    "favorite_models": [],
+    "model_parameters": [],
+    "auto_compact": {
+      "threshold": "90%"
+    }
+  },
+  "icon_theme": {
+    "mode": "dark",
+    "light": "Zed (Default)",
+    "dark": "Zed (Default)"
+  },
+  "context_servers": {
+    "mcp-server-tavily": {
+      "enabled": false
+    },
+    "tavily": {
+      "source": "custom",
+      "command": "zsh",
+      "args": ["-c", "source ~/.config/shell/env.zsh && exec npx -y tavily-mcp"]
+    }
+  },
+  "ui_font_family": ".ZedSans",
+  "which_key": {
+    "enabled": true
+  },
+  "proxy": "",
+  "edit_predictions": {
+    "open_ai_compatible_api": {
+      "prompt_format": "deepseek_coder",
+      "api_url": "https://openrouter.ai/api/v1",
+      "model": "deepseek/deepseek-v4-flash"
+    },
+    "provider": "open_ai_compatible_api"
+  },
+  "disable_ai": false,
+  "session": {
+    "trust_all_worktrees": true
+  },
+  "telemetry": {
+    "diagnostics": false,
+    "metrics": false
+  },
+  "terminal": {
+    "max_scroll_history_lines": 5000
+  },
+  "project_panel": {
+    "auto_reveal_entries": false
+  },
+  "git": {
+    "inline_blame": {
+      "enabled": true
+    }
+  },
+  "preview_tabs": {
+    "enabled": false
+  },
+  "minimap": {
+    "show": "never"
+  },
+  "buffer_font_family": "CaskaydiaMono NFM",
+  "show_whitespaces": "all",
+  "show_edit_predictions": true,
+  "wrap_guides": [
+    26,
+    80,
+    140
+  ],
+  "agent_servers": {
+    "pi": {
+      "type": "custom",
+      "command": "npx",
+      "args": ["-y", "pi-acp"]
+    }
+  },
+  "base_keymap": "SublimeText",
+  "ui_font_size": 15.0,
+  "buffer_font_size": 13.0,
+  "theme": {
+    "mode": "dark",
+    "light": "Soilytix Light",
+    "dark": "Soilytix Dark"
+  },
+}

@@ -1,0 +1,23 @@
+// Canonical shortcuts from karabiner.json.md, bound natively (Zed has no Karabiner rules).
+// Base keymap stays SublimeText; these override it.
+[
+  {
+    "bindings": {
+      "cmd-k": "command_palette::Toggle",
+      "cmd-\\": "workspace::ToggleLeftDock",
+      "cmd-shift-\\": "workspace::ToggleRightDock",
+      "ctrl-`": "terminal_panel::Toggle",
+      "cmd-t": "terminal_panel::Toggle",
+      "cmd-shift-g": "git_panel::ToggleFocus",
+      "cmd-q": "workspace::CloseWindow"
+    }
+  },
+  {
+    "context": "Editor",
+    "bindings": { "cmd-shift-,": "editor::CopyPath" }
+  },
+  {
+    "context": "ProjectPanel",
+    "bindings": { "cmd-shift-,": "project_panel::CopyPath" }
+  }
+]

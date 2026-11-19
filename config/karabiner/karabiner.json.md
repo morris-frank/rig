@@ -20,6 +20,7 @@
 - Notion
 - Google Chrome
 - Obsidian: no Karabiner rules; the same keys are bound natively in the vault's `.obsidian/hotkeys.json`
+- Zed: no Karabiner rules; the same keys are bound natively in `home/.config/zed/keymap.json`
 
 ## Actual mapping
 
