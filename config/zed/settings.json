@@ -12,6 +12,9 @@
   },
   "cli_default_open_behavior": "existing_window",
   "agent": {
+    "sandbox_permissions": {
+      "allow_unsandboxed": true
+    },
     "default_model": {
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
@@ -20,7 +23,8 @@
     },
     "thinking_display": "always_collapsed",
     "threads_sidebar": {
-      "position": "right"
+      "default_width": 200.0,
+      "position": "left"
     },
     "favorite_models": [],
     "model_parameters": [],
@@ -30,14 +34,16 @@
   },
   "icon_theme": {
     "mode": "system",
-    "light": "Zed (Default)",
+    "light": "Warm Charmed Icons",
     "dark": "Zed (Default)"
   },
   "context_servers": {
-    "tavily": {
-      "command": "zsh",
-      "args": ["-c", "source ~/.config/shell/env.zsh && exec npx -y tavily-mcp"]
-    }
+    // Mirrors Claude Code: user-scope atuin, Notion from the operations plugin, and typeui/figma from ~/code + ~/vault.
+    "atuin": { "source": "custom", "command": "/opt/homebrew/bin/atuin", "args": ["mcp"] },
+    "notion": { "source": "custom", "url": "https://mcp.notion.com/mcp" },
+    "typeui": { "source": "custom", "url": "https://mcp.typeui.sh/mcp" },
+    "figma-desktop": { "source": "custom", "url": "http://127.0.0.1:3845/mcp" },
+    
   },
   "ui_font_family": "Atkinson Hyperlegible Next",
   "which_key": {
@@ -49,7 +55,7 @@
     "allow_data_collection": "no",
     "open_ai_compatible_api": {
       "prompt_format": "deepseek_coder",
-      "api_url": "https://openrouter.ai/api/v1",
+      "api_url": "https://eu.openrouter.ai/api/v1",
       "model": "deepseek/deepseek-v4-flash"
     },
     "provider": "open_ai_compatible_api"
