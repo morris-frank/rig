@@ -132,7 +132,7 @@ PLIST_GLOBALS = {
 # Text colours are the hard constraint: a component has ONE colour for both
 # appearances, and the light (#FAF9F5/#F5F6F6) and dark (#262624/#29332E)
 # grounds leave only a narrow band of mid-tones that clear ~3.5:1 on both.
-# Every INK value below sits in that band -- brand Lime, Mint and Terracotta
+# Every INK value below sits in that band -- brand Lime, Mint and personal Slate
 # themselves do not, so each family is represented by its darkened, both-
 # grounds member. Where you are is drawn in that ink, bold, on the bar's own
 # ground: a filled brand block read as far too loud next to chrome this quiet,
@@ -141,7 +141,7 @@ PLIST_GLOBALS = {
 
 # Mid-tones, each ~3.3-4.1:1 against both the light and the dark ground.
 INK_GREEN = "#5C9A26"  # Soilytix lime family
-INK_TERRA = "#C96A52"  # personal terracotta family (#D78A7A, darkened to clear)
+INK_SLATE = "#678578"  # personal slate-ink (DESIGN.md: #1F2A25 lifted to clear)
 INK_MINT = "#0F9A62"  # mint family -- "healthy"
 INK_GLACIER = "#5E8C7A"  # glacier family -- the personal palette's cool green
 INK_WARN = "#D96A22"  # warn family -- "getting full"
@@ -150,7 +150,7 @@ INK_MUTED = "#8A857C"
 
 # Location: (user var, ink). The hooks set exactly one -- and the ink is the
 # scope's own brand, not one house palette: Soilytix work is Soilytix lime,
-# personal work is the terracotta accent from the maurice-document tokens, and
+# personal work is slate-ink from DESIGN.md (maurice-frank.com), and
 # anywhere else is unbranded muted. Mint was simply wrong here; it said
 # "Soilytix" in a personal repo.
 #
@@ -163,7 +163,7 @@ INK_MUTED = "#8A857C"
 # "~/c/soilytix/mario/src" with colour on the part that identifies the work.
 WHERE_INKS = [
     ("ccWhereSoilytix", INK_GREEN),
-    ("ccWhereMine", INK_TERRA),
+    ("ccWhereMine", INK_SLATE),
     ("ccWhereOther", INK_MUTED),
 ]
 WHERE_FONT = ".AppleSystemUIFontBold 12"

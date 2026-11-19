@@ -3,5 +3,5 @@ name = "maurice-document"
 version = "0.1.0"
 entrypoint = "maurice-document.typ"
 authors = ["Maurice Frank"]
-description = "Warm editorial Typst documents for Maurice Frank"
+description = "Swiss-minimal Typst documents for Maurice Frank, following maurice-frank.com"
 license = "MIT"

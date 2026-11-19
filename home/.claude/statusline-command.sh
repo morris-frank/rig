@@ -3,7 +3,7 @@
 # a different config on each tree (~/.config/mise/config.toml and the per-scope
 # mise.toml files), so this picks its palette and its badge the same way --
 #   ~/code/soilytix     -> starship/soilytix.toml      [ S ]  on brand Lime
-#   ~/code/morris-frank -> starship/morris-frank.toml  [ MF ] on Terracotta
+#   ~/code/morris-frank -> starship/morris-frank.toml  [ MF ] on Slate
 #   anywhere else       -> starship/atlas.toml         no badge at all
 # It used to hardcode the Soilytix badge and Lime everywhere, which said
 # "Soilytix" in a personal repo -- a wrong indicator, worse than none.
@@ -13,7 +13,7 @@
 # for this script to be refreshed too. One deliberate divergence: a statusLine
 # renders on the terminal's own background, which is light or dark by macOS
 # appearance and unknowable from here, so where a toml uses an ink tuned for a
-# light surface (lime_ink, terracotta) this takes the darkened both-appearance
+# light surface (lime_ink) this takes the darkened both-appearance
 # member of the same family instead -- the same values the iTerm2 status bar
 # uses, see `iterm-profiles`. A badge is exempt: it is a filled brand chip
 # carrying its own ink, legible either way.
@@ -76,11 +76,11 @@ case "$scope" in
         ;;
     morris-frank)
         badge_text=" MF "
-        c_badge_bg="#D78A7A" ; c_badge_fg="#2D2825"   # terracotta on charcoal
-        c_accent="#C96A52"                            # terracotta family
-        c_ink_accent="#5E8C7A"                        # glacier family
-        c_ink="#8C7E72" ; c_muted="#8C7E72" ; c_border="#8C7E72"
-        c_risk="#B0714A" ; c_h2="#5E8C7A" ; c_h3="#5E8C7A"
+        c_badge_bg="#1F2A25" ; c_badge_fg="#FFFFFF"   # white on slate
+        c_accent="#678578"                            # slate-ink
+        c_ink_accent="#678578"                        # slate-ink
+        c_ink="#808080" ; c_muted="#808080" ; c_border="#808080"
+        c_risk="#B0714A" ; c_h2="#678578" ; c_h3="#678578"
         ;;
     *)
         badge_text=""                                 # atlas carries no badge

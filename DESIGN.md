@@ -1,255 +1,293 @@
 ---
 version: alpha
 name: Maurice Frank
-description: Warm editorial restraint. Linen, charcoal, and one alpine accent doing one job.
+description: Swiss minimal, structured editorial. White, near-black, hairlines, and one deep slate-green.
+source: ~/code/morris-frank/maurice-frank.com (tokens.css, style.css)
 colors:
-  neutral-50: "#FAF8F5"
-  neutral-100: "#F3EFEA"
-  neutral-200: "#EAE4DA"
-  neutral-300: "#DCD4C7"
-  neutral-400: "#B8AC9D"
-  neutral-600: "#8C7E72"
-  neutral-800: "#51463E"
-  neutral-900: "#2D2825"
-  terracotta: "#D78A7A"
-  terracotta-soft: "#F5D6D0"
-  glacier: "#7E9688"
-  glacier-soft: "#C4D3CB"
-  ochre: "#A78D73"
-  slate: "#4A3E36"
+  white: "#FFFFFF"
+  neutral-50: "#F8F9FA"
+  neutral-100: "#F1F3F5"
+  neutral-200: "#E5E7EB"
+  neutral-300: "#D1D5DB"
+  neutral-500: "#767676"
+  neutral-700: "#4A4A4A"
+  neutral-900: "#111111"
+  slate: "#1F2A25"
+  slate-ink: "#678578"
+  dark-bg: "#181818"
+  dark-surface: "#212121"
+  dark-subtle: "#232323"
+  dark-hover: "#2C2C2C"
+  dark-hairline: "#383838"
+  dark-medium: "#4C4C4C"
+  dark-faint: "#6A6A6A"
+  dark-muted: "#8C8C8C"
+  dark-secondary: "#B8B8B8"
+  dark-text: "#F2F2F2"
 typography:
-  display:
-    fontFamily: Libertinus Sans
-    fontSize: 3.052rem
-    fontWeight: 400
-    lineHeight: 1.2
+  title:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 1.65rem
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "-0.03em"
+  section:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 1.15rem
+    fontWeight: 700
+    lineHeight: 1.3
     letterSpacing: "-0.02em"
-  h1:
-    fontFamily: Libertinus Sans
-    fontSize: 2.441rem
-    fontWeight: 400
-    lineHeight: 1.2
-    letterSpacing: "-0.02em"
-  h2:
-    fontFamily: Libertinus Sans
-    fontSize: 1.953rem
-    fontWeight: 400
-    lineHeight: 1.2
-  h3:
-    fontFamily: Libertinus Sans
-    fontSize: 1.563rem
-    fontWeight: 400
-    lineHeight: 1.2
+  subtitle:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 0.9rem
+    fontWeight: 500
+    lineHeight: 1.4
   body:
-    fontFamily: Libertinus Sans
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 1rem
+    fontWeight: 400
+    lineHeight: 1.6
+  lead:
+    fontFamily: Atkinson Hyperlegible Next
     fontSize: 1rem
     fontWeight: 400
     lineHeight: 1.5
-  body-print:
-    fontFamily: Libertinus Serif
-    fontSize: 10.5pt
-    fontWeight: 400
-    lineHeight: 1.5
-  label:
-    fontFamily: Libertinus Sans
-    fontSize: 0.8rem
-    fontWeight: 700
-    lineHeight: 1.4
-    letterSpacing: "0.15em"
-  code:
-    fontFamily: IBM Plex Mono
+    letterSpacing: "-0.01em"
+  small:
+    fontFamily: Atkinson Hyperlegible Next
     fontSize: 0.875rem
     fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 0.68rem
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: "0.08em"
+  body-print:
+    fontFamily: Atkinson Hyperlegible Next
+    fontSize: 10pt
+    fontWeight: 400
     lineHeight: 1.5
+  code:
+    fontFamily: AtkynsonMono NF
+    fontSize: 0.85rem
+    fontWeight: 400
+    lineHeight: 1.5
+  hand:
+    fontFamily: Rock Salt
+    fontSize: 0.9rem
+    fontWeight: 400
+    lineHeight: 1.4
 rounded:
   sm: 2px
   md: 4px
-  lg: 8px
+  icon: 9px
 spacing:
+  2xs: 2px
   xs: 4px
   sm: 8px
   md: 16px
   lg: 24px
-  xl: 32px
-  xxl: 48px
-  3xl: 64px
+  xl: 36px
+  2xl: 56px
+  3xl: 80px
 components:
   page:
-    backgroundColor: "{colors.neutral-100}"
+    backgroundColor: "{colors.white}"
     textColor: "{colors.neutral-900}"
+    typography: "{typography.body}"
+  page-dark:
+    backgroundColor: "{colors.dark-bg}"
+    textColor: "{colors.dark-text}"
     typography: "{typography.body}"
   page-print:
-    backgroundColor: "{colors.neutral-100}"
+    backgroundColor: "{colors.white}"
     textColor: "{colors.neutral-900}"
     typography: "{typography.body-print}"
-  card:
-    backgroundColor: "{colors.neutral-50}"
+  section-header:
     textColor: "{colors.neutral-900}"
-    rounded: "{rounded.sm}"
-    padding: 32px
-  divider:
-    backgroundColor: "{colors.neutral-300}"
+    typography: "{typography.section}"
+  section-rule:
+    backgroundColor: "{colors.neutral-900}"
     height: 1px
-  rule-line:
-    backgroundColor: "{colors.terracotta}"
-    height: 2px
+  divider:
+    backgroundColor: "{colors.neutral-200}"
+    height: 1px
+  card:
+    backgroundColor: "{colors.white}"
+    borderColor: "{colors.neutral-200}"
+    rounded: "{rounded.md}"
+    padding: 24px
+  card-hover:
+    borderColor: "{colors.neutral-900}"
   link:
-    textColor: "{colors.neutral-800}"
-    typography: "{typography.body}"
+    textColor: inherit
+    textDecoration: "underline 0.5px, offset 3px"
+  nav-link:
+    textColor: "{colors.neutral-500}"
+    rounded: "{rounded.sm}"
+  nav-link-hover:
+    textColor: "{colors.neutral-900}"
+    backgroundColor: "{colors.neutral-50}"
+  icon-tile:
+    backgroundColor: "{colors.slate}"
+    rounded: "{rounded.icon}"
+    size: 40px
   callout:
     backgroundColor: "{colors.neutral-50}"
+    borderColor: "{colors.neutral-200}"
     textColor: "{colors.neutral-900}"
-    rounded: "{rounded.sm}"
-    padding: 16px
-  callout-accent:
-    backgroundColor: "{colors.terracotta-soft}"
-    textColor: "{colors.neutral-900}"
-    rounded: "{rounded.sm}"
-    padding: 16px
-  callout-warning:
-    backgroundColor: "{colors.neutral-200}"
-    textColor: "{colors.neutral-900}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.md}"
     padding: 16px
   code-block:
-    backgroundColor: "{colors.neutral-200}"
+    backgroundColor: "{colors.neutral-50}"
+    borderColor: "{colors.neutral-200}"
     textColor: "{colors.neutral-900}"
     typography: "{typography.code}"
-    rounded: "{rounded.sm}"
+    rounded: "{rounded.md}"
     padding: 12px
 ---
 
 ## Overview
 
-This is the canonical cross-medium visual contract for Maurice Frank's personal
-work. It replaces the retired `maurice-styling` skill. The Typst implementation
-lives in `home/.config/skills/maurice-design`; web, slide, terminal, and image
-work should translate these same roles without inventing a parallel palette.
+This is the cross-medium visual contract for Maurice Frank's personal work. It
+is **derived** from one master source, the personal site at
+`~/code/morris-frank/maurice-frank.com` (`tokens.css` and `style.css`). When
+the site changes, this file follows it; never the other way round. The Typst
+package in `home/.config/skills/maurice-design`, the starship prompt, the gum
+theme and the terminal status ink all translate these same roles.
 
-The aesthetic is warm, editorial, and alpine. It should feel like a carefully
-set field journal or independent magazine: calm, tactile, precise, and human.
-The system is deliberately small. Linen and charcoal establish the field;
-terracotta supplies punctuation; space supplies structure.
-
-## Sources and decisions
-
-The color and spacing tokens come from the former `maurice-styling` system and
-the Atlas Sketch palette referenced by the scripts in `vault/private/me`. The print
-typography also incorporates the long-form preference recorded in
-`vault/private/me/preamble.tex.md`: a Palatino-like serif reading face paired with sans
-hierarchy. Libertinus Serif and Libertinus Sans provide that relationship in a
-single, open type family.
-
-This creates one intentional medium-specific rule:
-
-- Interfaces, slides, diagrams, and short visual artifacts use Libertinus Sans
-  throughout.
-- Print and sustained-reading documents use Libertinus Serif for body copy and
-  Libertinus Sans for headings, labels, metadata, tables, and navigation.
-
-That is a refinement of the former “Sans everywhere” rule, not an accidental
-fork. The color, scale, hierarchy, and restraint remain shared.
+The aesthetic is the site's own header: **Swiss minimalist UI with structured
+editorial UX**. Pure monochrome, crisp hairline geometry, high-density clarity.
+It should feel like a well-set CV or a technical index: exact, quiet, legible,
+with structure carried by alignment and rules rather than colour.
 
 ## Colors
 
-**Linen, not white.** `neutral-100` is the default page and canvas. Use
-`neutral-200` for a secondary field and `neutral-50` for the lightest card or
-inset. Pure white is not a branded surface.
+The site's tokens are authored in OKLCH; the hex values above are their sRGB
+conversions. Light is the default; dark is a first-class appearance.
 
-**Charcoal, not black.** `neutral-900` is primary text; `neutral-800` supports
-secondary headings; `neutral-600` supports captions and metadata. Do not use
-`neutral-400` for body copy.
+| Role | Light | Dark | OKLCH source (light / dark) |
+|---|---|---|---|
+| Page (`bg-app`, `bg-surface`) | `white` | `dark-bg` / `dark-surface` | `1 0 0` / `0.21 0 0`, `0.247 0 0` |
+| Subtle field (`bg-subtle`) | `neutral-50` | `dark-subtle` | `0.982 0.0017 248` / `0.256 0 0` |
+| Hover field (`bg-hover`) | `neutral-100` | `dark-hover` | `0.963 0.0034 248` / `0.295 0 0` |
+| Hairline border | `neutral-200` | `dark-hairline` | `0.928 0.0058 265` / `0.341 0 0` |
+| Medium border | `neutral-300` | `dark-medium` | `0.872 0.0093 258` / `0.416 0 0` |
+| Primary text | `neutral-900` | `dark-text` | `0.178 0 0` / `0.961 0 0` |
+| Secondary text | `neutral-700` | `dark-secondary` | `0.409 0 0` / `0.783 0 0` |
+| Muted text, dates, metadata | `neutral-500` | `dark-muted` | `0.566 0 0` / `0.640 0 0` |
+| Strong border, icon tiles | `slate` | `dark-text` | `0.2728 0.0178 165.7` / `0.961 0 0` |
 
-**One accent at a time.** Terracotta is the default accent for links, rules,
-markers, and the one element that deserves emphasis. Glacier and ochre are
-secondary semantic options. They may replace terracotta for a coherent reason,
-but should not compete with it in the same element or composition.
+**White is the page; near-black is the ink.** `#111111`, not `#000000`, is
+primary text. Greys are neutral (the light borders carry the faintest cool
+cast, chroma under 0.01); no warm linen, no beige.
 
-Accents are punctuation, never wallpaper. Large fields remain neutral.
+**Slate is the only chroma, and it is almost black.** `slate` (`#1F2A25`) is a
+deep green-tinted near-black used for strong borders and solid icon tiles. It
+is a material, not a highlight: never a link colour, never a fill behind body
+text, never a large field.
+
+**`slate-ink` is terminal-only.** Terminal chrome (gum, starship, the iTerm2
+status bar, the Claude footer) has one colour for both appearances, so it needs
+a mid-tone that clears ~3.5:1 on both the light (`#FAF9F5`) and the dark
+(`#262624`) ground. `slate-ink` (`#678578`, OKLCH `0.59 0.04 165.7`) is slate's
+hue lifted into that band, and it is the personal identity colour in every
+terminal surface. Do not use it on a page.
 
 ## Typography
 
-Headings are regular weight. Scale, tracking, alignment, and whitespace carry
-the hierarchy. Bold is reserved for genuine emphasis and compact functional
-labels. Large headings use tight tracking; small uppercase labels use wide
-tracking.
+**Atkinson Hyperlegible Next, everywhere.** It is body, headings, labels and
+UI; the site maps even its `--font-mono` to it for dates and metadata. Bold
+(700) is the heading weight with tight negative tracking; 500/600 carry
+subtitles and uppercase labels; 400 is body. There is no serif.
 
-Long-form body copy is justified only when the renderer provides good line
-breaking and the measure is controlled, as in the Typst template. Interfaces
-and narrow columns remain left-aligned. IBM Plex Mono is for code and machine
-identifiers only.
+**Rock Salt is a single-word signature.** The site sets one word of the
+subtitle in it. Use it at most once per artifact, never for a heading, a
+sentence or UI.
+
+**Code** uses Atkinson's mono sibling (`AtkynsonMono NF`, the Nerd Font build
+of Atkinson Hyperlegible Mono installed here), falling back to IBM Plex Mono,
+and only for code and machine identifiers. Dates and labels stay in the sans,
+as on the site.
+
+Scale is compact: title 1.65rem, section 1.15rem, body 1rem at 1.6 line height,
+small text 0.85-0.875rem, labels 0.68-0.75rem. Print uses the same ratios at
+10pt body. Text is left-aligned; do not justify.
 
 ## Layout
 
-Whitespace is the primary structural device. Use a 4px base spacing scale, with
-16px as ordinary inset and 24px as ordinary separation. Prefer a few clearly
-separated zones over dense chrome. Reading measures should remain comfortable;
-print documents use asymmetric A4 margins with a slightly wider inner margin.
-
-The recurring mark is a short terracotta rule above a primary heading or a thin
-terracotta border on an editorial callout. It gives the composition a throughline
-without turning every section into a component.
+Spacing is the site's scale: 2, 4, 8, 16, 24, 36, 56, 80px. A section is a
+title followed by a **1px rule in primary ink running to the right edge** on the
+title's baseline; sections are separated by the 80px step. Pages use a narrow
+sticky sidebar (280px) beside a content column capped at 800px, within 1200px.
+High density is welcome when the alignment holds it: tables and lists carry no
+zebra striping and at most one structural rule.
 
 ## Elevation and shape
 
-Surfaces are paper-like and mostly flat. Web cards may use a very soft warm
-shadow or translucency when the background makes it useful, but neither is
-required and neither belongs in print. Corners are crisp: 2px is the default,
-4px is comfortable, and 8px is the practical maximum for ordinary components.
-Pills are reserved for actual tags or binary statuses.
+Flat. Cards are a surface with a hairline border and a 4px radius; on hover the
+border goes to primary ink and a barely-there shadow (`0 2px 10px` at 4% black)
+appears. Small controls take 2px, icon tiles 9px, avatars a circle. No
+gradients, gloss or decorative blur; the only gradients on the site are
+functional scrims over photos and video.
 
 ## Components
 
-Callouts use a neutral or terracotta-tinted field with a narrow accent edge.
-Warnings use sand and ochre, not alarm-red, unless the content describes real
-danger. Tables use hairline borders, quiet uppercase labels, and no zebra
-striping. Code blocks sit on sand with a stone border.
-
-The compact title treatment is the default for printable documents: eyebrow,
-title, optional subtitle, one metadata line, and a terracotta rule. Dedicated
-cover pages are reserved for genuinely long-form work, roughly 15 pages or
-more.
+- **Links** inherit their colour and are underlined at 0.5px with a 3px offset;
+  hover tightens the offset to 2px and thickens the line to 0.7px. Colour never
+  signals a link.
+- **Navigation** is muted text that turns primary on a subtle-field hover.
+- **Cards** as above; titles 500 weight, descriptions secondary, dates muted.
+- **Tables** are rule-free rows at 0.875rem with muted date columns.
+- **Callouts and code blocks** sit on the subtle field with a hairline border.
+  Emphasis comes from weight and position, not a coloured field.
+- **Motion** is 0.15s ease on colour, background, border and shadow only.
 
 ## Voice and information design
 
 The visual system serves a direct architect-manager voice. Lead with the model
 or conclusion. Distinguish actual from proposed, canonical from shadow, and
 decision from open question. Use statuses such as RATIFIED, PROPOSED, OPEN,
-VERIFIED, and ASSUMED when they materially improve the reader's model.
-
-Tables clarify owners, statuses, trade-offs, and decision criteria. Bullets
-expose systems. Prose explains causal logic. Every document should close with a
-decision, named next steps, or open questions with owners.
+VERIFIED and ASSUMED where they improve the reader's model. Every document
+closes with a decision, named next steps, or open questions with owners.
 
 ## Do and don't
 
 **Do**
 
-- Let linen, charcoal, and whitespace do most of the work.
-- Use one accent as a stable semantic signal.
-- Keep hierarchy quiet and editorial.
+- Let white, near-black, hairlines and alignment do the work.
+- Use bold, tightly tracked headings and a full-width rule for structure.
+- Keep dark mode equal in quality to light.
 - Preserve uncertainty and provenance visibly.
 - Compile and visually inspect printable artifacts before delivery.
 
 **Don't**
 
-- Use pure white, pure black, cool gray, neon, or several competing accents.
-- Add heavy shadows, gradients, gloss, oversized radii, or decorative motion.
-- Bold every heading or compress the layout to fit more chrome.
-- Use visual emphasis to compensate for an unclear decision or weak evidence.
-- Fork tokens in one artifact; update this contract and its implementation.
+- Introduce an accent colour, warm paper tones, or the retired terracotta,
+  linen and Libertinus system.
+- Colour links, headings or callouts for emphasis.
+- Use heavy shadows, decorative gradients, large radii or decorative motion.
+- Use Rock Salt for more than one word.
+- Fork tokens in one artifact; change the site, then this contract and its
+  implementations.
 
 ## Implementations
 
+- Master: `~/code/morris-frank/maurice-frank.com/tokens.css` and `style.css`
 - Typst documents and screen routing: `home/.config/skills/maurice-design`
-- Terminal color studies and wordmarks: `vault/private/me/maurice_colorize.sh` and
-  `vault/private/me/maurice_wordmarks.sh`
-- Historical sources: `vault/private/me/preamble.tex.md` and the retired
-  `maurice-styling` skill (available in Git history)
+- Terminal: `home/.config/starship/morris-frank.toml`, the gum variables in
+  `home/.config/mise/config.toml` and `home/code/morris-frank/mise.toml`,
+  `INK_SLATE` in `home/.local/bin/iterm-profiles.py`, and the `morris-frank`
+  branch of `home/.claude/statusline-command.sh`
 
 ## Changelog
 
+- **2026-11-19.** Realigned on maurice-frank.com as the single master source:
+  monochrome white/near-black with slate as the only chroma, Atkinson
+  Hyperlegible Next throughout, Rock Salt signature, the site's spacing, radii
+  and component rules. Retired the warm linen/charcoal/terracotta palette, the
+  Libertinus pairing, and the orphaned `assets/design-tokens.css`.
 - **2026-08-26.** Established `DESIGN.md` as the canonical personal design
-  contract. Added the Typst document implementation. Refined print typography
-  to Libertinus Serif body with Libertinus Sans hierarchy. Retired the separate
-  `maurice-styling` skill and its CSS token copy.
+  contract with a Typst implementation (Libertinus, terracotta). Superseded.

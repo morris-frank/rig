@@ -1,7 +1,7 @@
 #:schema https://mise.en.dev/schema/mise.json
 [env]
 STARSHIP_CONFIG = "{{env.HOME}}/.config/starship/soilytix.toml"
-# Unset the global (personal, terracotta) gum colours so the CLIs fall back to
+# Unset the global (personal, slate) gum colours so the CLIs fall back to
 # ~/.local/bin/.cli-theme.env: the Soilytix TUI tokens, resolved per appearance.
 GUM_STYLE_FOREGROUND = false
 GUM_CONFIRM_PROMPT_FOREGROUND = false

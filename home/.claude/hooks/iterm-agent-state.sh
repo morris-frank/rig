@@ -135,7 +135,7 @@ jqp() { printf '%s' "$payload" | jq -r "$1 // empty" 2>/dev/null; }
 # Where you are is drawn in the scope's own brand colour, bold, and a status
 # bar component's colour is a fixed knob -- so the colour has to come from
 # WHICH component is filled. There is one per bucket (lime ink for soilytix,
-# terracotta for personal, muted for anywhere else) and exactly one is ever
+# slate-ink for personal, muted for anywhere else) and exactly one is ever
 # non-empty; the layout drops the other two. Mirrors the same buckets in
 # ~/.config/shell/iterm-location.zsh, so a plain shell and an agent read
 # identically.

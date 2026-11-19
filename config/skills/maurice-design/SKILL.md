@@ -1,8 +1,9 @@
 ---
 name: maurice-design
 description: >
-  Maurice Frank's personal visual language (warm editorial alpine: linen,
-  charcoal, one terracotta accent, Libertinus) applied to any personal,
+  Maurice Frank's personal visual language, following maurice-frank.com
+  (Swiss minimal: white, near-black ink, hairlines, slate as the only
+  chroma, Atkinson Hyperlegible Next) applied to any personal,
   non-Soilytix output, routed by medium: print documents (reports, memos,
   essays, proposals) as Typst source plus a verified PDF via the bundled
   package; HTML artifacts, SVG, widgets, charts, slides and other visual work
@@ -13,8 +14,9 @@ description: >
 
 # Maurice design
 
-One design system, two implementations. `references/DESIGN.md` is the
-cross-medium contract (tokens in its frontmatter, rules in its body); the
+One design system, two implementations. The master source is the personal
+site, `~/code/morris-frank/maurice-frank.com` (`tokens.css`, `style.css`);
+`references/DESIGN.md` is its cross-medium contract (tokens in its frontmatter, rules in its body); the
 bundled `@local/maurice-document:0.1.0` Typst package is its print
 implementation.
 
@@ -32,15 +34,16 @@ interactive. Soilytix-branded work goes to `soilytix-document` /
 
 ## Visual model (both routes)
 
-- Linen `#F3EFEA`, never pure white, is the page surface.
-- Charcoal `#2D2825`, never black, is primary text.
-- Terracotta `#D78A7A` is the sole default accent. Glacier and ochre are
-  supporting semantic colors, not simultaneous decoration.
-- Libertinus Serif is long-form body text; Libertinus Sans carries headings,
-  labels, metadata and UI.
-- Hierarchy comes from scale, alignment, rules, and whitespace. Headings remain
-  regular weight; bold is reserved for emphasis and functional labels.
-- Corners are crisp (2pt). No gradients, gloss, large radii, or heavy shadows.
+- White `#FFFFFF` is the page; near-black `#111111`, never pure black, is
+  primary text. Dark mode is first-class (`#181818` page, `#F2F2F2` text).
+- Pure monochrome. Slate `#1F2A25` is the only chroma: strong borders and icon
+  tiles, never links, headings or fills behind text. No accent colour.
+- Atkinson Hyperlegible Next for everything: body, headings, labels, UI.
+  Rock Salt for at most one signature word. Code in AtkynsonMono NF.
+- Hierarchy from bold, tightly tracked headings, a 1px ink rule running from
+  each section title to the edge, muted uppercase labels, and alignment.
+- Hairline borders, 2-4px corners, flat surfaces. No gradients, gloss or
+  decorative shadow. Links inherit colour and are underlined at 0.5px.
 
 ## Screen route
 

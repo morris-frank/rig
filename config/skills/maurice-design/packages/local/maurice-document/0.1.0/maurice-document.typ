@@ -1,74 +1,71 @@
 // Maurice Frank — personal Typst document system.
-// Warm linen, charcoal ink, terracotta punctuation, editorial typography.
+// Print implementation of DESIGN.md, which follows maurice-frank.com:
+// Swiss minimal, white page, near-black ink, hairlines, Atkinson Hyperlegible Next.
 
-#let alabaster = rgb("#FAF8F5")
-#let linen = rgb("#F3EFEA")
-#let sand = rgb("#EAE4DA")
-#let stone = rgb("#DCD4C7")
-#let clay = rgb("#B8AC9D")
-#let warm-gray = rgb("#8C7E72")
-#let earth = rgb("#51463E")
-#let charcoal = rgb("#2D2825")
-#let terracotta = rgb("#D78A7A")
-#let terracotta-soft = rgb("#F5D6D0")
-#let glacier = rgb("#7E9688")
-#let glacier-soft = rgb("#C4D3CB")
-#let ochre = rgb("#A78D73")
+#let white = rgb("#FFFFFF")
+#let subtle = rgb("#F8F9FA")
+#let hover = rgb("#F1F3F5")
+#let hairline = rgb("#E5E7EB")
+#let medium = rgb("#D1D5DB")
+#let muted = rgb("#767676")
+#let secondary = rgb("#4A4A4A")
+#let ink = rgb("#111111")
+#let slate = rgb("#1F2A25")
 
-#let body-font = ("Libertinus Serif", "New Computer Modern")
-#let heading-font = ("Libertinus Sans", "Helvetica Neue", "Arial")
-#let mono-font = ("IBM Plex Mono", "Menlo")
+#let body-font = ("Atkinson Hyperlegible Next", "Helvetica Neue", "Arial")
+#let heading-font = body-font
+#let mono-font = ("AtkynsonMono NF", "IBM Plex Mono", "Menlo")
+#let hand-font = ("Rock Salt",)
 
-#let dimmed(body) = text(fill: warm-gray, size: 8.5pt, body)
-#let lead(body) = block[#set par(leading: 5.5pt); #set text(size: 13pt, fill: earth); #body]
+#let label-text(body, fill: muted) = text(font: heading-font, size: 7pt, weight: 600, tracking: 0.08em, fill: fill, upper(body))
+#let dimmed(body) = text(fill: muted, size: 8.5pt, body)
+#let hand(body) = text(font: hand-font, size: 0.9em, body)
+#let lead(body) = block[#set par(leading: 5pt); #set text(size: 11.5pt, tracking: -0.01em, fill: ink); #body]
 
 #let meta-line(label, value) = block(spacing: 4pt)[
-  #text(font: heading-font, size: 7.5pt, weight: "bold", tracking: 0.08em, fill: warm-gray, upper(label))
-  #h(0.55em)
-  #text(size: 9pt, fill: earth, value)
+  #label-text(label)
+  #h(0.5em)
+  #text(size: 9pt, fill: secondary, value)
 ]
 
-#let aside(body, fill: alabaster, stroke: stone, ink: earth, title: none) = block(
+#let aside(body, fill: subtle, stroke: hairline, edge: none, ink: ink, title: none) = block(
   width: 100%,
-  inset: (x: 13pt, y: 11pt),
+  inset: (x: 12pt, y: 10pt),
   fill: fill,
-  stroke: (left: 2pt + stroke),
-  radius: 2pt,
+  stroke: if edge == none { 0.5pt + stroke } else { (left: 1.5pt + edge, rest: 0.5pt + stroke) },
+  radius: 3pt,
   breakable: true,
 )[
   #if title != none {
-    text(font: heading-font, size: 8pt, weight: "bold", tracking: 0.1em, fill: ink, upper(title))
-    v(5pt)
+    label-text(title, fill: ink)
+    v(4pt)
   }
   #set text(fill: ink)
   #body
 ]
 
-#let summary(title: "Summary", body) = aside(
-  title: title, fill: terracotta-soft.lighten(55%), stroke: terracotta, ink: charcoal, body,
-)
+#let summary(title: "Summary", body) = aside(title: title, edge: ink, body)
 #let conclusion(title: "Conclusion", body) = summary(title: title, body)
-#let callout(body) = aside(fill: linen, stroke: terracotta, ink: charcoal, body)
-#let note(body) = aside(fill: alabaster, stroke: stone, ink: earth, body)
-#let warning(body) = aside(fill: sand, stroke: ochre, ink: charcoal, title: "Attention", body)
+#let callout(body) = aside(edge: ink)[#set text(weight: 500); #body]
+#let note(body) = aside(ink: secondary, body)
+#let warning(body) = aside(edge: slate, title: "Attention", body)
 #let accent-note(body) = block(
-  width: 100%, inset: 14pt, fill: terracotta, radius: 2pt,
-)[#set text(font: heading-font, fill: charcoal, weight: "medium"); #body]
+  width: 100%, inset: (x: 14pt, y: 12pt), stroke: (top: 1pt + ink, bottom: 1pt + ink),
+)[#set text(size: 11.5pt, weight: 700, tracking: -0.01em, fill: ink); #body]
 
 #let data-table(header: (), rows: (), columns: auto) = table(
   columns: columns,
-  inset: (x: 8pt, y: 7pt),
-  stroke: stone,
-  fill: (x, y) => if y == 0 { linen } else { none },
+  inset: (x: 6pt, y: 6pt),
+  stroke: (x, y) => if y == 0 { (bottom: 0.75pt + ink) } else { (bottom: 0.5pt + hairline) },
   align: (x, y) => if y == 0 { left + horizon } else { left + top },
-  table.header(..header.map(cell => text(font: heading-font, size: 7.5pt, weight: "bold", tracking: 0.06em, fill: warm-gray, upper(cell)))),
+  table.header(..header.map(cell => label-text(cell))),
   ..rows.flatten(),
 )
 
 #let spec-grid(columns: 2, cells: ()) = grid(
   columns: (1fr,) * columns,
   gutter: 8pt,
-  ..cells.map(cell => block(width: 100%, inset: 10pt, fill: alabaster, stroke: stone, radius: 2pt, cell)),
+  ..cells.map(cell => block(width: 100%, inset: 12pt, fill: white, stroke: 0.5pt + hairline, radius: 3pt, cell)),
 )
 
 #let maurice-document(
@@ -83,55 +80,60 @@
 ) = {
   set page(
     paper: "a4",
-    margin: (inside: 30mm, outside: 25mm, top: 27mm, bottom: 25mm),
-    fill: linen,
+    margin: (inside: 28mm, outside: 24mm, top: 26mm, bottom: 24mm),
+    fill: white,
     header: if header { context if counter(page).get().first() > 1 {
-      align(right, text(font: heading-font, size: 7.5pt, fill: warm-gray, title))
+      align(right, text(font: heading-font, size: 7.5pt, fill: muted, title))
       v(3pt)
-      line(length: 100%, stroke: 0.5pt + stone)
+      line(length: 100%, stroke: 0.5pt + hairline)
     } },
     footer: context {
-      line(length: 100%, stroke: 0.5pt + stone)
+      line(length: 100%, stroke: 0.5pt + hairline)
       v(4pt)
       grid(
         columns: (1fr, auto, 1fr),
-        text(font: heading-font, size: 7pt, weight: "bold", tracking: 0.08em, fill: warm-gray, [MAURICE FRANK]),
-        text(font: heading-font, size: 7pt, fill: clay, str(counter(page).get().first())),
-        align(right, text(font: heading-font, size: 7pt, fill: warm-gray, if footer-context == none { [] } else { footer-context })),
+        label-text[Maurice Frank],
+        text(font: heading-font, size: 7pt, fill: muted, str(counter(page).get().first())),
+        align(right, text(font: heading-font, size: 7pt, fill: muted, if footer-context == none { [] } else { footer-context })),
       )
     },
   )
-  set text(font: body-font, size: 10.5pt, fill: charcoal, lang: "en")
-  set par(justify: true, leading: 5.2pt, spacing: 8pt)
-  set list(marker: [#text(fill: terracotta)[•]], indent: 1.2em, body-indent: 0.55em, spacing: 3pt)
-  set enum(indent: 1.2em, body-indent: 0.55em, spacing: 3pt)
-  show link: it => underline(text(fill: earth, it))
+  set text(font: body-font, size: 10pt, fill: ink, lang: "en")
+  set par(justify: false, leading: 6pt, spacing: 9pt)
+  set list(marker: [#text(fill: muted)[–]], indent: 0.4em, body-indent: 0.6em, spacing: 4pt)
+  set enum(indent: 0.4em, body-indent: 0.6em, spacing: 4pt)
+  show link: it => underline(stroke: 0.4pt, offset: 2.5pt, it)
   show raw: set text(font: mono-font, size: 8.5pt)
-  show raw.where(block: true): it => block(width: 100%, inset: 10pt, fill: sand, stroke: stone, radius: 2pt, it)
+  show raw.where(block: true): it => block(width: 100%, inset: 10pt, fill: subtle, stroke: 0.5pt + hairline, radius: 3pt, it)
   show heading: it => {
-    set block(above: if it.level == 1 { 22pt } else { 15pt }, below: 8pt, breakable: false)
-    set text(font: heading-font, fill: charcoal, weight: "regular")
+    set block(above: if it.level == 1 { 26pt } else { 16pt }, below: 9pt, breakable: false)
+    set text(font: heading-font, fill: ink, weight: 700)
     if it.level == 1 {
-      line(length: 30pt, stroke: 2pt + terracotta)
-      v(6pt)
-      block[#set par(leading: 7pt); #text(size: 20pt, it.body)]
+      // The site's section header: bold title, then a 1px ink rule to the edge.
+      grid(
+        columns: (auto, 1fr),
+        column-gutter: 10pt,
+        align: (left + bottom, left + bottom),
+        text(size: 14pt, tracking: -0.02em, it.body),
+        box(height: 0.35em, line(length: 100%, stroke: 0.75pt + ink)),
+      )
     } else if it.level == 2 {
-      text(size: 14pt, fill: earth, it.body)
+      text(size: 11.5pt, tracking: -0.015em, it.body)
     } else {
-      text(size: 11pt, weight: "bold", it.body)
+      text(size: 10pt, weight: 600, it.body)
     }
   }
 
   let title-block(compact: true) = {
-    text(font: heading-font, size: 7.5pt, weight: "bold", tracking: 0.15em, fill: terracotta, upper(eyebrow))
-    v(if compact { 5pt } else { 18pt })
+    label-text(eyebrow)
+    v(if compact { 6pt } else { 18pt })
     block[
-      #set par(leading: if compact { 9pt } else { 13pt })
-      #text(font: heading-font, size: if compact { 28pt } else { 44pt }, fill: charcoal, title)
+      #set par(leading: if compact { 5pt } else { 9pt })
+      #text(font: heading-font, size: if compact { 24pt } else { 40pt }, weight: 700, tracking: -0.03em, fill: ink, title)
     ]
     if subtitle != none {
       v(if compact { 5pt } else { 12pt })
-      text(font: body-font, style: "italic", size: if compact { 12pt } else { 15pt }, fill: warm-gray, subtitle)
+      text(size: if compact { 11pt } else { 14pt }, weight: 500, fill: secondary, subtitle)
     }
     if meta.len() > 0 {
       v(if compact { 10pt } else { 24pt })
@@ -142,7 +144,7 @@
       }
     }
     v(if compact { 12pt } else { 1fr })
-    line(length: 100%, stroke: 1pt + terracotta)
+    line(length: 100%, stroke: 0.75pt + ink)
   }
 
   if cover {
@@ -152,7 +154,7 @@
     set align(left + top)
   } else {
     title-block(compact: true)
-    v(16pt)
+    v(14pt)
   }
   body
 }

@@ -4,7 +4,7 @@ add_newline = true
 palette = "morris-frank"
 
 format = """
-[ MF ](bg:terracotta fg:charcoal bold)\
+[ MF ](bg:slate fg:white bold)\
 $directory\
 $git_branch\
 $git_status\
@@ -23,34 +23,18 @@ $character"""
 
 # ── Personal palette ────────────────────────────────────────────────
 
-# The maurice-document tokens, plus the darkened variants they need as *ink*:
-# Terracotta and Glacier are accent fills and sit near 2.5:1 on a light
-# surface, so they are unreadable as text. The _ink members clear ~3.5:1 on
-# both the light and the dark terminal ground, which is the same band
-# `iterm-profiles` and ~/.claude/statusline-command.sh draw from -- prompt,
-# status bar and Claude footer therefore carry one set of values.
+# DESIGN.md tokens (maurice-frank.com): monochrome, slate the only chroma.
+# A prompt has one colour for both terminal appearances, so text uses the
+# _ink members, which clear ~3.5:1 on both the light and the dark ground --
+# the same values `iterm-profiles` and ~/.claude/statusline-command.sh use.
+# The badge is a filled chip carrying its own ink, legible either way.
 
 [palettes.morris-frank]
-alabaster = "#FAF8F5"
-linen = "#F3EFEA"
-sand = "#EAE4DA"
-stone = "#DCD4C7"
-clay = "#B8AC9D"
-warmgray = "#8C7E72"
-earth = "#51463E"
-charcoal = "#2D2825"
-terracotta = "#D78A7A"
-terracotta_light = "#F5D6D0"
-glacier = "#7E9688"
-glacier_light = "#C4D3CB"
-ochre = "#A78D73"
-slate = "#4A3E36"
-ink = "#767676"
-ink_accent = "#4F7A6A"
-ink_warm = "#8A6A4A"
-terracotta_ink = "#C96A52"
-glacier_ink = "#5E8C7A"
-muted = "#8C7E72"
+white = "#FFFFFF"
+ink = "#111111"
+slate = "#1F2A25"
+slate_ink = "#678578"
+muted = "#808080"
 risk = "#B0714A"
 
 # ── Prompt layout ───────────────────────────────────────────────────
@@ -62,28 +46,28 @@ symbol = " "
 # ── Prompt character ────────────────────────────────────────────────
 
 [character]
-success_symbol = "[❯](bold ink_accent)"
+success_symbol = "[❯](bold slate_ink)"
 error_symbol = "[❯](bold risk)"
-vimcmd_symbol = "[❮](bold earth)"
+vimcmd_symbol = "[❮](bold muted)"
 
 # ── Directory ───────────────────────────────────────────────────────
 
 [directory]
-style = "fg:terracotta_ink bold"
+style = "fg:slate_ink bold"
 format = "[ $path ]($style)"
 repo_root_format = '[$before_root_path]($before_repo_root_style)[$repo_root ]($repo_root_style)[$path]($style)[$read_only]($read_only_style) '
 read_only = "󰌾"
 read_only_style = "fg:risk"
 truncation_length = 3
 truncate_to_repo = true
-repo_root_style = "bg:terracotta fg:charcoal"
+repo_root_style = "bg:slate fg:white"
 before_repo_root_style = "fg:muted"
 
 # ── Git ─────────────────────────────────────────────────────────────
 
 [git_branch]
 symbol = " "
-style = "fg:ink"
+style = "fg:muted"
 format = "[ $symbol$branch ]($style)"
 
 [git_status]
@@ -97,7 +81,7 @@ tag_symbol = "  "
 
 [pixi]
 symbol = "󰏗 "
-style = "fg:terracotta_ink"
+style = "fg:slate_ink"
 
 [direnv]
 symbol = " "
@@ -111,23 +95,23 @@ style = "fg:muted"
 
 [docker_context]
 symbol = " "
-style = "fg:glacier_ink"
+style = "fg:muted"
 
 [kubernetes]
 symbol = "󱃾 "
-style = "fg:glacier_ink"
+style = "fg:muted"
 
 [aws]
 symbol = " "
-style = "fg:glacier_ink"
+style = "fg:muted"
 
 [gcloud]
 symbol = "󱇶 "
-style = "fg:glacier_ink"
+style = "fg:muted"
 
 [azure]
 symbol = " "
-style = "fg:glacier_ink"
+style = "fg:muted"
 
 # ── Timing ──────────────────────────────────────────────────────────
 
