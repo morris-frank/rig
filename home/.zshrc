@@ -191,8 +191,11 @@ gmerge() {
 alias gal='gcloud auth login'
 alias gaal='gcloud auth application-default login'
 
-# Taildrop files to the Pixel: tdrop file1 file2 ...
-tdrop() { /Applications/Tailscale.app/Contents/MacOS/Tailscale file cp "$@" pixel-10a:; }
+# Taildrop files to the Pixel: tdrop file1 file2 ... (no args: pick one)
+tdrop() {
+  (( $# )) || set -- "$(_fpick)" && [[ -n $1 ]] || return 1
+  /Applications/Tailscale.app/Contents/MacOS/Tailscale file cp "$@" pixel-10a:
+}
 
 # -----------------------------------------------------------------------------
 # Claude (the _fn + `noglob` alias pairs keep ? and * in prompts from globbing)
@@ -260,34 +263,33 @@ alias clo='noglob _clo'
 # -----------------------------------------------------------------------------
 # Pickers and clipboard
 # -----------------------------------------------------------------------------
-# Copy a file's contents to the clipboard. With no file, fzf-pick one: from a
-# command's output if given, else files in the current directory.
-# e.g. clip notes.md   clip   clip fd -e md
+# The one file picker: fzf over paths on stdin, newest-named first (dated notes lead), with a preview:
+# markdown rendered by glow, text by bat, a folder as a tree, anything else described by `file`.
+_fzfp() {
+  awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview '
+    if [ -d {} ]; then eza --tree --level 2 --icons=always --color=always {}
+    else case {} in
+      *.md) glow -s dark -w $FZF_PREVIEW_COLUMNS {} ;;
+      *) if file -b --mime {} | grep -q "text/\|json"; then bat --color=always --style=plain {}; else file -b {}; fi ;;
+    esac; fi'
+}
+# Pick a file under the current directory; args go to fd, e.g. _fpick -e md notes/
+_fpick() { fd --type f "$@" | _fzfp; }
+
+# Copy a file's contents to the clipboard; with no file, pick one (args as _fpick).
+# e.g. clip notes.md   clip   clip -e md
 clip() {
-  local sel
-  if (( $# == 1 )) && [[ -f $1 ]]; then
-    sel=$1
-  elif (( $# )); then
-    sel=$("$@" | fzf) || return 1
-  elif (( $+commands[fd] )); then
-    sel=$(fd . --no-ignore --max-depth 1 --type f | fzf) || return 1
-  else
-    sel=$(find . -mindepth 1 -maxdepth 1 -type f ! -name '.*' | fzf) || return 1
-  fi
+  local sel=$1
+  [[ $# == 1 && -f $1 ]] || sel=$(_fpick "$@") || return 1
   pbcopy < "$sel" && print -r -- "${sel:A}"
 }
 
-# Run a command, fzf-pick one line, copy its absolute path to the clipboard.
-# With no args, lists the current directory itself plus its files and folders.
-# e.g. pick   pick fd .   pick git ls-files
+# Pick a file or folder (or a line of a command's output) and copy its absolute path.
+# e.g. pick   pick git ls-files
 pick() {
   local sel
-  if (( $# )); then
-    sel=$("$@" | fzf) || return 1
-  elif (( $+commands[fd] )); then
-    sel=$({ print -r -- .; fd . --no-ignore --max-depth 1 } | fzf) || return 1
-  else
-    sel=$({ print -r -- .; find . -mindepth 1 -maxdepth 1 ! -name '.*' } | fzf) || return 1
+  if (( $# )); then sel=$("$@" | _fzfp) || return 1
+  else sel=$({ print -r -- .; fd } | _fzfp) || return 1
   fi
   sel="${sel:A}"
   print -r -- "$sel" | pbcopy
@@ -318,19 +320,16 @@ rgf() {
 # -----------------------------------------------------------------------------
 # Markdown, audio and Telegram
 # -----------------------------------------------------------------------------
-# fzf over markdown files under a dir (default .), newest name first, glow-rendered preview.
-_mdpick() {
-  fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- |
-    fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}'
-}
+_audio=(-e m4a -e mp3 -e wav -e ogg -e opus -e flac)
+_video=(-e mp4 -e mov -e mkv -e webm)
 
 # Pick a markdown file and page it in glow.
-mdf() { local sel; sel=$(_mdpick "$@") || return 1; glow -p "$sel"; }
+mdf() { local sel; sel=$(_fpick -e md "$@") || return 1; glow -p "$sel"; }
 
 # Pick a markdown file, render it with typst-studio, send the PDF to Telegram.
 tgmd() {
   local sel pdf
-  sel=$(_mdpick "$@") || return 1
+  sel=$(_fpick -e md "$@") || return 1
   pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
   typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
 }
@@ -339,22 +338,27 @@ tgmd() {
 # Works on a $TMPDIR copy, since cappy writes the audio beside its input (and would overwrite a meeting's original .mp3).
 csd() {
   local sel tmp audio
-  sel=$(_mdpick "$@") || return 1
+  sel=$(_fpick -e md "$@") || return 1
   tmp="${TMPDIR:-/tmp}/${sel:t}"
   cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
     cp "$audio" "${sel:r}.dialogue.${audio:e}"
 }
 
 # Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via telegram-send.
+# With no argument, pick a video.
 tga() {
   local name out
+  (( $# )) || set -- "$(_fpick $_video)" && [[ -n $1 ]] || return 1
   name=${${1%%\?*}:t:r}
   out="${TMPDIR:-/tmp}/${name:-audio}.m4a"
   ffmpeg -hide_banner -loglevel error -y -i "$1" -vn -c:a aac -b:a 128k "$out" && telegram-send "$out"
 }
 
-# Transcribe a recording to <name>.md beside it.
-crt() { cappy recording transcribe "$1" > "${1%.*}.md"; }
+# Transcribe a recording to <name>.md beside it. With no argument, pick one.
+crt() {
+  local f=${1:-$(_fpick $_audio $_video)}
+  [[ -n $f ]] && cappy recording transcribe "$f" > "${f%.*}.md"
+}
 
 # -----------------------------------------------------------------------------
 # Last: fzf bindings, then atuin so it owns ctrl-r
