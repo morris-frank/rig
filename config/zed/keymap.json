@@ -1,6 +1,118 @@
 // Canonical shortcuts from karabiner.json.md, bound natively (Zed has no Karabiner rules).
-// Base keymap stays SublimeText; these override it.
+// Base keymap stays SublimeText. The first blocks null every default `cmd-k <key>` chord
+// (from Zed's default-macos + sublime keymaps) so cmd-k opens the palette without waiting.
 [
+  {
+    "context": "Editor",
+    "bindings": {
+      "cmd-k cmd-/": null,
+      "cmd-k cmd-0": null,
+      "cmd-k cmd-1": null,
+      "cmd-k cmd-2": null,
+      "cmd-k cmd-3": null,
+      "cmd-k cmd-4": null,
+      "cmd-k cmd-5": null,
+      "cmd-k cmd-6": null,
+      "cmd-k cmd-7": null,
+      "cmd-k cmd-8": null,
+      "cmd-k cmd-9": null,
+      "cmd-k cmd-[": null,
+      "cmd-k cmd-]": null,
+      "cmd-k cmd-b": null,
+      "cmd-k cmd-d": null,
+      "cmd-k cmd-h": null,
+      "cmd-k cmd-i": null,
+      "cmd-k cmd-j": null,
+      "cmd-k cmd-l": null,
+      "cmd-k cmd-q": null,
+      "cmd-k cmd-u": null,
+      "cmd-k ctrl-cmd-d": null,
+      "cmd-k p": null,
+      "cmd-k q": null,
+      "cmd-k r": null
+    }
+  },
+  {
+    "context": "Editor && mode == full",
+    "bindings": {
+      "cmd-k z": null
+    }
+  },
+  {
+    "context": "Pane",
+    "bindings": {
+      "cmd-k cmd-w": null,
+      "cmd-k down": null,
+      "cmd-k e": null,
+      "cmd-k left": null,
+      "cmd-k right": null,
+      "cmd-k shift-enter": null,
+      "cmd-k t": null,
+      "cmd-k u": null,
+      "cmd-k up": null,
+      "cmd-k w": null
+    }
+  },
+  {
+    "context": "Editor && extension == md",
+    "bindings": {
+      "cmd-k v": null
+    }
+  },
+  {
+    "context": "Editor && extension == svg",
+    "bindings": {
+      "cmd-k v": null
+    }
+  },
+  {
+    "context": "Editor && (extension == csv || extension == tsv || extension == ssv || extension == psv || extension == jsonl || extension == ndjson)",
+    "bindings": {
+      "cmd-k v": null
+    }
+  },
+  {
+    "context": "Workspace",
+    "bindings": {
+      "cmd-k cmd-b": null,
+      "cmd-k cmd-down": null,
+      "cmd-k cmd-left": null,
+      "cmd-k cmd-m": null,
+      "cmd-k cmd-p": null,
+      "cmd-k cmd-right": null,
+      "cmd-k cmd-s": null,
+      "cmd-k cmd-shift-t": null,
+      "cmd-k cmd-t": null,
+      "cmd-k cmd-up": null,
+      "cmd-k m": null,
+      "cmd-k n": null,
+      "cmd-k s": null,
+      "cmd-k shift-down": null,
+      "cmd-k shift-left": null,
+      "cmd-k shift-right": null,
+      "cmd-k shift-up": null
+    }
+  },
+  {
+    "context": "CallHierarchyPicker > Picker > Editor",
+    "bindings": {
+      "cmd-k cmd-h": null,
+      "cmd-k left": null,
+      "cmd-k right": null
+    }
+  },
+  {
+    "context": "ImageViewer",
+    "bindings": {
+      "cmd-k r": null
+    }
+  },
+  {
+    "context": "Editor && !agent_diff",
+    "bindings": {
+      "cmd-k cmd-z": null
+    }
+  },
   {
     "bindings": {
       "cmd-k": "command_palette::Toggle",
@@ -14,10 +126,14 @@
   },
   {
     "context": "Editor",
-    "bindings": { "cmd-shift-,": "editor::CopyPath" }
+    "bindings": {
+      "cmd-shift-,": "editor::CopyPath"
+    }
   },
   {
     "context": "ProjectPanel",
-    "bindings": { "cmd-shift-,": "project_panel::CopyPath" }
+    "bindings": {
+      "cmd-shift-,": "project_panel::CopyPath"
+    }
   }
 ]
