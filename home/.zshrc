@@ -263,10 +263,13 @@ alias clo='noglob _clo'
 # -----------------------------------------------------------------------------
 # Pickers and clipboard
 # -----------------------------------------------------------------------------
-# The one file picker: fzf over paths on stdin, newest-named first (dated notes lead), with a preview:
+# Paths on stdin, newest-named first (dated notes lead).
+_newest() { awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2-; }
+
+# The one file picker: fzf over paths on stdin, in input order, with a preview:
 # markdown rendered by glow, text by bat, a folder as a tree, anything else described by `file`.
 _fzfp() {
-  awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview '
+  fzf --preview '
     if [ -d {} ]; then eza --tree --level 2 --icons=always --color=always {}
     else case {} in
       *.md) glow -s dark -w $FZF_PREVIEW_COLUMNS {} ;;
@@ -274,7 +277,7 @@ _fzfp() {
     esac; fi'
 }
 # Pick a file under the current directory; args go to fd, e.g. _fpick -e md notes/
-_fpick() { fd --type f "$@" | _fzfp; }
+_fpick() { fd --type f "$@" | _newest | _fzfp; }
 
 # Copy a file's contents to the clipboard; with no file, pick one (args as _fpick).
 # e.g. clip notes.md   clip   clip -e md
@@ -289,7 +292,7 @@ clip() {
 pick() {
   local sel
   if (( $# )); then sel=$("$@" | _fzfp) || return 1
-  else sel=$({ print -r -- .; fd } | _fzfp) || return 1
+  else sel=$({ print -r -- .; fd | _newest } | _fzfp) || return 1  # . first: `, ⏎` copies the folder
   fi
   sel="${sel:A}"
   print -r -- "$sel" | pbcopy
