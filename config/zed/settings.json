@@ -58,7 +58,7 @@
   },
   "proxy": "",
   "edit_predictions": {
-    "mode": "subtle",
+    "mode": "eager",
     "allow_data_collection": "no",
     "open_ai_compatible_api": {
       "prompt_format": "deepseek_coder",
