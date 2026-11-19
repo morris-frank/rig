@@ -39,10 +39,8 @@
   },
   "context_servers": {
     // Mirrors Claude Code: user-scope atuin, Notion from the operations plugin, and typeui/figma from ~/code + ~/vault.
-    "atuin": { "source": "custom", "command": "/opt/homebrew/bin/atuin", "args": ["mcp"] },
-    "notion": { "source": "custom", "url": "https://mcp.notion.com/mcp" },
-    "typeui": { "source": "custom", "url": "https://mcp.typeui.sh/mcp" },
-    "figma-desktop": { "source": "custom", "url": "http://127.0.0.1:3845/mcp" },
+    "atuin": { "command": "/opt/homebrew/bin/atuin", "args": ["mcp"] },
+    "notion": { "enabled": true, "url": "https://mcp.notion.com/mcp" },
     
   },
   "ui_font_family": "Atkinson Hyperlegible Next",
