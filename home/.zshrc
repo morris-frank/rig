@@ -47,6 +47,9 @@ export PATH="$HOME/.local/bin:$PATH"
 # Keep before Python/Node-dependent aliases and functions.
 [[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
 
+[[ -x "/opt/homebrew/bin/psychic" ]] && eval "$("/opt/homebrew/bin/psychic" zsh)"
+
+
 # -----------------------------------------------------------------------------
 # Core aliases
 # -----------------------------------------------------------------------------
@@ -55,7 +58,7 @@ alias s='sudo '
 alias ..='cd ..'
 alias ...='cd ../..'
 alias o='open '
-alias p='pick'
+# alias p='pick'
 alias n='nano '
 alias obs='obsidian '
 alias l='eza -ar --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
@@ -70,8 +73,6 @@ alias mcl='mise config list'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias yt-dlp='noglob yt-dlp --cookies-from-browser chrome -P ~/Downloads'
 function crt { cappy recording transcribe "$1" > "${1%.*}.md"; }
-alias csd='cappy speech dialogue '
-dlg() { cappy speech dialogue "$1" && telegram-send --audio "${1%.*}.mp3"; }
 
 alias g='git '
 
@@ -149,6 +150,7 @@ function _cl { if (( $# )); then claude "$*"; else claude; fi; }
 alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
 alias clv='cd $HOME/vault; noglob _cl'
+alias clpl='cd $HOME/code/soilytix/platform; noglob _cl'
 alias clr='claude -r '
 function _cls { claude "Find my past agent sessions matching this description: \"$*\". List the best matches, most recent first, with date, title, repo and how to resume each."; }
 alias cls='noglob _cls'  # search past sessions by topic
@@ -227,26 +229,34 @@ pick() {
 # fzf over markdown files under a dir (default .), glow-rendered preview; enter pages the pick in glow.
 mdf() {
   local sel
-  sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
+  sel=$(fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
   glow -p "$sel"
 }
 
 # fzf-pick a markdown file (args as mdf), render it with typst-studio, send the PDF to Telegram.
 tgmd() {
   local sel pdf
-  sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
+  sel=$(fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
   pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
   typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
 }
 
 # As tgmd, but speaks the pick with cappy speech dialogue, sends the audio and keeps it beside the .md as <name>.dialogue.<ext>. Works on a $TMPDIR copy,
 # since cappy writes the audio beside its input (and would overwrite a meeting's original .mp3).
-tgmp3() {
+csd() {
   local sel tmp audio
-  sel=$(fd -e md "$@" | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
+  sel=$(fd -e md "$@" | awk -F/ '{print $NF "\t" $0}' | sort -r | cut -f2- | fzf --preview 'glow -s dark -w $FZF_PREVIEW_COLUMNS {}') || return 1
   tmp="${TMPDIR:-/tmp}/${sel:t}"
   cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
     cp "$audio" "${sel:r}.dialogue.${audio:e}"
+}
+
+# Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via telegram-send.
+tga() {
+  local name out
+  name=${${1%%\?*}:t:r}
+  out="${TMPDIR:-/tmp}/${name:-audio}.m4a"
+  ffmpeg -hide_banner -loglevel error -y -i "$1" -vn -c:a aac -b:a 128k "$out" && telegram-send "$out"
 }
 
 # Live ripgrep in fzf, one row per file ranked by match count (rg reruns per keystroke); ctrl-t toggles
@@ -336,3 +346,6 @@ path=("$HOME/bin" $path)
 
 # Taildrop files to the Pixel: tdrop file1 file2 ...
 tdrop() { /Applications/Tailscale.app/Contents/MacOS/Tailscale file cp "$@" pixel-10a:; }
+
+eval "$(atuin init zsh)"
+alias clt='tmux new -A -s claude claude'

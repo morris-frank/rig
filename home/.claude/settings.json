@@ -73,6 +73,15 @@
             "command": "/Users/mfr/.config/iterm2/cc-status"
           }
         ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/atuin hook claude-code"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -81,6 +90,15 @@
           {
             "type": "command",
             "command": "/Users/mfr/.config/iterm2/cc-status"
+          }
+        ]
+      },
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/atuin hook claude-code"
           }
         ]
       }
@@ -190,6 +208,17 @@
           }
         ]
       }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/opt/homebrew/bin/atuin hook claude-code"
+          }
+        ]
+      }
     ]
   },
   "workflowKeywordTriggerEnabled": false,
@@ -220,7 +249,7 @@
   "askUserQuestionTimeout": "never",
   "tui": "fullscreen",
   "voice": {
-    "enabled": false,
+    "enabled": true,
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
@@ -235,5 +264,5 @@
   "crossSessionInbound": "accept",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": false
+  "voiceEnabled": true
 }

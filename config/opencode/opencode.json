@@ -4,5 +4,15 @@
   "skills": [
     "~/code/soilytix/claude-plugin/general/skills",
     "~/code/soilytix/claude-plugin/engineering/skills"
-  ]
+  ],
+  "mcp": {
+    "atuin": {
+      "type": "local",
+      "command": [
+        "/opt/homebrew/bin/atuin",
+        "mcp"
+      ],
+      "enabled": true
+    }
+  }
 }

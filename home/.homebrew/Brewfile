@@ -299,3 +299,5 @@ brew "cloudflared"
 brew "ghostscript"
 # Command-line outline and bitmap font editor/converter
 brew "fontforge"
+# Smarter file explorer and cd replacement that learns from your actions and ranks files with a model trained on your machine
+brew "kshitijl/tap/psychic"
