@@ -125,6 +125,12 @@
     }
   },
   {
+    "context": "Workspace",
+    "bindings": {
+      "cmd-j": "agent::NewThread"
+    }
+  },
+  {
     "context": "Editor",
     "bindings": {
       "cmd-shift-,": "editor::CopyPath"

@@ -6,6 +6,7 @@
 <dt><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>\\</kbd></dt><dd>Right sidebar</dd>
 <dt><kbd>⌃</kbd> + <kbd>\`</kbd></dt><dd>Terminal</dd>
 <dt><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>,</kbd></dt><dd>Copy link / path</dd>
+<dt><kbd>⌘</kbd> + <kbd>J</kbd></dt><dd>New AI chat (Notion native; Zed <code>agent::NewThread</code>)</dd>
 
 ## Covered apps
 - Claude Desktop
@@ -60,6 +61,9 @@
 | **Terminal — <kbd>⌃</kbd> + <kbd>\`</kbd>**                       |                                             |                                                                        |
 | `com.todesktop.230313mzl4w4u92`                                   | <kbd>⌃</kbd> + <kbd>\`</kbd>                | <kbd>⌘</kbd> + <kbd>J</kbd>                                            |
 | `com.anthropic.claudefordesktop`                                  | <kbd>⌃</kbd> + <kbd>\`</kbd>                | <kbd>⌘</kbd> + <kbd>J</kbd>                                            |
+| **New AI chat — <kbd>⌘</kbd> + <kbd>J</kbd>**                     |                                             |                                                                        |
+| `com.anthropic.claudefordesktop`                                  | <kbd>⌘</kbd> + <kbd>J</kbd>                 | <kbd>⌘</kbd> + <kbd>N</kbd>                                            |
+| `com.openai.codex`                                                | <kbd>⌘</kbd> + <kbd>J</kbd>                 | <kbd>⌘</kbd> + <kbd>N</kbd>                                            |
 | **Copy link / path — <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>,</kbd>** |                                             |                                                                        |
 | `com.apple.finder`                                                | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>,</kbd>  | <kbd>⌥</kbd> + <kbd>⌘</kbd> + <kbd>C</kbd>                             |
 | `notion.id`                                                       | <kbd>⇧</kbd> + <kbd>⌘</kbd> + <kbd>,</kbd>  | <kbd>⌘</kbd> + <kbd>L</kbd>                                            |
