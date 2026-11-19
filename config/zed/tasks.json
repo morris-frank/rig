@@ -1,0 +1,6 @@
+// Shell aliases as Zed tasks, bound under the cmd-; leader in keymap.json (cmd-; g c = gc).
+// Tasks skip .zshrc, so call the scripts, not the aliases.
+[
+  { "label": "gc", "command": "git-auto-commit", "args": ["-y"], "reveal": "always" },
+  { "label": "gcb", "command": "git-auto-commit", "args": ["-b", "-y"], "reveal": "always" }
+]

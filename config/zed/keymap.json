@@ -138,7 +138,9 @@
   },
   {
     "bindings": {
-      "cmd-<": "editor::CopyFileLocation"
+      "cmd-<": "editor::CopyFileLocation",
+      "cmd-; g c": ["task::Spawn", { "task_name": "gc" }],
+      "cmd-; g c b": ["task::Spawn", { "task_name": "gcb" }]
     }
   }
 ]

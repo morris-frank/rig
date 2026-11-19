@@ -153,7 +153,7 @@ alias clv='cd $HOME/vault; noglob _cl'
 alias clpl='cd $HOME/code/soilytix/platform; noglob _cl'
 alias clr='claude -r '
 function _cls { claude "Find my past agent sessions matching this description: \"$*\". List the best matches, most recent first, with date, title, repo and how to resume each."; }
-alias cls='noglob _cls'  # search past sessions by topic
+alias cls='noglob _cls'  # search past sessions by topics
 # claude, clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on
 function clx { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
 function _clp { claude -p "$*"; }
