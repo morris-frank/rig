@@ -58,7 +58,7 @@ alias s='sudo '
 alias ..='cd ..'
 alias ...='cd ../..'
 alias o='open '
-# alias p='pick'
+alias ,='pick'
 alias n='nano '
 alias obs='obsidian '
 alias l='eza -ar --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
@@ -172,13 +172,17 @@ import os, sys, iterm2
 async def main(connection):
     session = os.environ["ITERM_SESSION_ID"].split(":")[-1]
     prompts = await iterm2.async_list_prompts(connection, session)
-    if len(prompts) < 2:
-        sys.exit("No previous prompt found. Check that iTerm2 Shell Integration is enabled.")
-    # Newest prompt is the one running lastout itself.
-    prev = await iterm2.async_get_prompt_by_id(connection, session, prompts[-2])
-    span = iterm2.WindowedCoordRange(prev.output_range)
-    out = await iterm2.SubSelection(span, iterm2.SelectionMode.CHARACTER, False).async_get_string(connection, session)
-    sys.stdout.write(f"$ {prev.command}\n{out}" if prev.command else out)
+    # Newest prompt is the one running lastout itself; walk back to the last one that printed something.
+    for pid in reversed(prompts[:-1]):
+        prev = await iterm2.async_get_prompt_by_id(connection, session, pid)
+        if not prev or not prev.output_range:
+            continue
+        span = iterm2.WindowedCoordRange(prev.output_range)
+        out = await iterm2.SubSelection(span, iterm2.SelectionMode.CHARACTER, False).async_get_string(connection, session)
+        if out.strip():
+            sys.stdout.write(f"$ {prev.command}\n{out}" if prev.command else out)
+            return
+    sys.exit("No previous command with output found. Check that iTerm2 Shell Integration is enabled.")
 
 iterm2.run_until_complete(main)
 EOF

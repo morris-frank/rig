@@ -137,7 +137,6 @@ brew "samtools" # Genomics BAM/CRAM toolkit
 brew "shapelib" # GIS shapefile utilities
 brew "ttfautohint" # TrueType font autohinter
 brew "typst" # Modern typesetting system
-brew "whisper-cpp" # Port of OpenAI's Whisper model in C/C++
 
 cask "blender" # 3D modelling and rendering
 cask "gimp" # Image editor
@@ -270,9 +269,7 @@ vscode "ms-toolsai.jupyter-renderers" # Notebook renderers
 vscode "ms-toolsai.jupyter" # Jupyter notebooks
 vscode "ms-toolsai.vscode-jupyter-cell-tags" # Cell tags
 vscode "ms-toolsai.vscode-jupyter-slideshow" # Notebook slides
-vscode "ms-vscode-remote.vscode-remote-extensionpack" # Remote development
 vscode "ms-vscode.live-server" # Local web server
-vscode "ms-vscode.remote-server" # Remote server support
 vscode "ms-vscode.vscode-typescript-next" # TypeScript nightly
 vscode "mtxr.sqltools" # SQL client
 vscode "njpwerner.autodocstring" # Python docstrings
@@ -302,3 +299,5 @@ brew "fontforge"
 brew "kshitijl/tap/psychic"
 # Binary releases of VS Code without MS branding/telemetry/licensing
 cask "vscodium"
+# Multiplayer code editor
+cask "zed"
