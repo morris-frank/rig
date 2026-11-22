@@ -52,6 +52,14 @@ Agents' own "done" is not done. Once the wide pass has merged (and again after t
 
 Every `partial`/`missing` becomes a follow-up agent (§3 shape), then re-verify only those, up to 2 rounds. The ledger goes into the final report as-is.
 
+## 4c. Usage budget
+
+At every hand-back and before every launch, read the 5h window: `cswap list --json` (active account's `usage.fiveHour.pct` and `resetsAt`, plus the other accounts' `pct`).
+- **Always:** keep `<scratchpad>/state.md` current — running lanes with branch and worktree path, the latest verify table, next steps — so a fresh session can resume from it alone.
+- **≥ 70 %:** launch nothing new beyond what's running; hold queued follow-ups.
+- **≥ 85 %:** if another account is under 50 % and not disabled, `cswap switch` (it picks the best one), note it, and carry on. Otherwise tell every running agent (`SendMessage`) to commit and push its work-in-progress to its branch with a short handoff note in the PR or commit message, write `state.md`, and wait for `resetsAt` with a background `sleep`; then resume from `state.md`.
+- A failed or unclear `cswap` read is noted once; then pace by the 70 % rule as if it were near the limit.
+
 You own the integration steps no single agent should: image/version bumps after the packages merge, deploys, the final cross-check.
 
 ## 5. Deep — validate, fix, revalidate
