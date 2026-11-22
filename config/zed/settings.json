@@ -12,6 +12,10 @@
   },
   "cli_default_open_behavior": "existing_window",
   "agent": {
+    "tool_permissions": {
+      "default": "allow",
+      "tools": {}
+    },
     "show_turn_stats": true,
     "profiles": {
       "soilytix": {
@@ -28,7 +32,7 @@
       "provider": "anthropic",
       "model": "claude-sonnet-5-5",
       "enable_thinking": true,
-      "effort": "high"
+      "effort": "medium"
     },
     "thinking_display": "always_collapsed",
     "threads_sidebar": {
@@ -82,6 +86,9 @@
     "auto_reveal_entries": false
   },
   "git": {
+    "auto_fetch": {
+      "enabled": true
+    },
     "inline_blame": {
       "enabled": true
     }
@@ -102,6 +109,9 @@
   ],
   "agent_servers": {
     "claude-acp": {
+      "default_config_options": {
+        "effort": "medium"
+      },
       "type": "registry"
     },
     "pi": {

@@ -46,7 +46,7 @@ const fixed = await pipeline(PKGS,
 )
 
 const DEPLOY = (tag) => agent(`Deploy current main (${tag}): wait for image builds, bump the pinned versions in the infra repo per its AGENTS.md, plan, PR, merge, apply the saved plan if its rules allow. Stop and report if a plan does more than the bump. Confirm the new version is live.`, { label: `deploy:${tag}`, phase: 'Deploy' })
-const VALIDATE = (round) => agent(`${CTX}\nValidation round ${round}: you are the only agent on Chrome. Walk the hosted system like a user through every P1 item, each user story and track entry point. At most one test object per create action. Record console and network errors; exact URL and suspected cause per defect; things only a person can do go to needs_person.`, { label: `validate:${round}`, phase: 'Validate', schema: DEFECTS })
+const VALIDATE = (round) => agent(`${CTX}\nValidation round ${round}: you are the only agent on Chrome. Walk the hosted system like a user through every acceptance item (P1 and P2), each user story and track entry point. At most one test object per create action. Record console and network errors; exact URL and suspected cause per defect; things only a person can do go to needs_person.`, { label: `validate:${round}`, phase: 'Validate', schema: DEFECTS })
 
 phase('Deploy')
 const rounds = [{ deploy: await DEPLOY('after fixes') }]

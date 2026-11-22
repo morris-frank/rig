@@ -12,7 +12,7 @@ I can't answer questions during this task. You're authorized to do whatever the 
 ## 1. Spec first
 
 - Save my goal verbatim to `<scratchpad>/spec/goal.md`, plus any earlier goal in this session it builds on.
-- Mine the goal and every doc it names (notes, plans, ADRs, AGENTS.md) into `<scratchpad>/acceptance.md`: deduplicated, testable items, each phrased as *a user action on the real interface → its passing evidence*, tagged with area and P1/P2. Defects I named are mandatory P1 items. This list is the definition of done; re-read it at every checkpoint.
+- Mine the goal and every doc it names (notes, plans, ADRs, AGENTS.md) into `<scratchpad>/acceptance.md`: deduplicated, testable items, each phrased as *a user action on the real interface → its passing evidence*, tagged with an ID, area and P1/P2. Defects I named are mandatory P1 items. Small explicit asks (a wording, a visual tweak, an opinionated default) are items too, never folded into a bigger one. This list is the definition of done; re-read it at every checkpoint.
 
 ## 2. One common brief
 
@@ -22,12 +22,13 @@ Write `<scratchpad>/brief-common.md` once; every agent prompt starts with "Read 
 - domain rules (data boundaries, what never leaves its store, conservative claims, owner decisions to flag not make);
 - ship rules: branch from origin/main, direct test for new logic, full check green, rebase right before merge (others merge in parallel; resolve AGENTS.md conflicts by keeping both sides), PR, squash-merge, commit/PR attribution lines;
 - outward limits: no email/Slack/CRM writes; infra as a PR with its plan unless the repo's rules allow apply;
-- final report, under 40 lines: PRs and merge state; what now works, **verified how** (command + observed result); real-data runs; what wasn't done and why; decisions left open.
+- final report, under 40 lines: each assigned acceptance ID with done/partial/not done and its evidence; PRs and merge state; what now works, **verified how** (command + observed result); real-data runs; what wasn't done and why; decisions left open.
 
 ## 3. Wide — one agent per workstream
 
 Split the goal into workstreams (per user story, per track, per area) and launch them **all in one message** as named background agents with `isolation: "worktree"`. Each prompt:
 - `Read <brief-common> first and follow it.`
+- **Owns:** the acceptance IDs it must close, quoted in full. Every ID belongs to exactly one workstream; check that before launching.
 - **Workstream:** one line naming the outcome, then what exists today and the exact gap (files, routes, buckets).
 - **Do:** numbered steps, ending in *make it real* — run it on real data / the live system and report what that showed.
 - **Boundaries:** what not to merge or decide (e.g. "open the PR on the production repo, don't merge it"; "propose min_gain, don't set it"), and which parallel agent owns adjacent code ("don't edit X; if it merged first, pull it").
@@ -41,6 +42,15 @@ Each time an agent hands back:
 4. At natural checkpoints run the full check on main, so parallel merges are proven to work together.
 
 Keep me posted on Telegram, sparsely: `echo "…" | telegram-send --silent` at milestones only (wide pass launched, a workstream group merged, deep pass round done, blocked on a person) — never per hand-back, at most about once an hour. One to three plain lines: where it stands, what's next. A failed send is noted, never retried in a loop.
+
+## 4b. Verify against the goal
+
+Agents' own "done" is not done. Once the wide pass has merged (and again after the deep pass), launch one fresh **verifier** agent, read-only, whose only job is this. It gets `goal.md` and `acceptance.md`, not the workstream split or agent reports. It:
+1. Re-reads the goal verbatim and lists every explicit ask itself, however small; flags any ask missing from `acceptance.md`.
+2. Checks each item against merged main and the live system (code, test run, browser, object exists), never against PR descriptions.
+3. Returns a ledger `{id, ask, status: done|partial|missing|needs_person, evidence}`.
+
+Every `partial`/`missing` becomes a follow-up agent (§3 shape), then re-verify only those, up to 2 rounds. The ledger goes into the final report as-is.
 
 You own the integration steps no single agent should: image/version bumps after the packages merge, deploys, the final cross-check.
 
@@ -61,6 +71,6 @@ Do each step only if it applies to the repo; skip the rest without asking.
 
 ## End
 
-Final report: what of the acceptance list now passes and how it was verified; commits and PR links; plan/apply summary; what was published; what was skipped or dropped and why; then the open items as exact operator steps — one short line each, with direct links into the right console, understandable without this session.
+Final report: the verifier's last ledger (what passes, how verified, what's still missing); commits and PR links; plan/apply summary; what was published; what was skipped or dropped and why; then the open items as exact operator steps — one short line each, with direct links into the right console, understandable without this session.
 
 Then do what `/send` does (`~/.config/skills/send/SKILL.md`): write the result up as a vault note and send it on Telegram as a short summary plus a cappy podcast explainer of the note (audio is the default here).

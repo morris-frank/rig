@@ -121,13 +121,13 @@
       "ctrl-`": "terminal_panel::Toggle",
       "cmd-t": "terminal_panel::Toggle",
       "cmd-shift-g": "git_panel::ToggleFocus",
+      "cmd-j": [
+        "agent::NewExternalAgentThread",
+        {
+          "agent": "claude-acp"
+        }
+      ],
       "cmd-q": "workspace::CloseWindow"
-    }
-  },
-  {
-    "context": "Workspace",
-    "bindings": {
-      "cmd-j": "agent::NewThread"
     }
   },
   {
@@ -147,6 +147,24 @@
       "cmd-<": "editor::CopyFileLocation",
       "cmd-; g c": ["task::Spawn", { "task_name": "gc" }],
       "cmd-; g c b": ["task::Spawn", { "task_name": "gcb" }]
+    }
+  },
+  {
+    "context": "Workspace",
+    "unbind": {
+      "cmd-j": "workspace::ToggleBottomDock"
+    }
+  },
+  {
+    "context": "FileFinder || FileFinder > Picker > Editor || FileFinder > Picker > menu",
+    "unbind": {
+      "cmd-j": "pane::SplitDown"
+    }
+  },
+  {
+    "context": "TextFinder || TextFinder > Picker > Editor || TextFinder > Picker > menu",
+    "unbind": {
+      "cmd-j": "pane::SplitDown"
     }
   }
 ]

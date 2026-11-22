@@ -188,8 +188,8 @@ gmerge() {
 # -----------------------------------------------------------------------------
 # Cloud
 # -----------------------------------------------------------------------------
-alias gal='gcloud auth login'
-alias gaal='gcloud auth application-default login'
+alias gal='gcloud auth login --account=maurice@soilytix.com'
+alias gaal='gcloud auth application-default login --account=maurice@soilytix.com'
 
 # Taildrop files to the Pixel: tdrop file1 file2 ... (no args: pick one)
 tdrop() {
