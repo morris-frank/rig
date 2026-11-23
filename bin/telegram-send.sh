@@ -28,6 +28,9 @@ CHUNK_MAX=3500
 # so a long body paced at that rate beats a burst that trips a 429 partway.
 CHUNK_DELAY=1
 
+# The Bot API refuses an upload over 50 MB, so longer audio goes as parts.
+MEDIA_MAX=$((48 * 1024 * 1024))
+
 # --setup waits this long for you to message the bot.
 SETUP_POLL_TRIES=45
 SETUP_POLL_DELAY=2
@@ -55,7 +58,8 @@ usage() {
 # ---------------------------------------------------------------- api
 
 TG_ERR_FILE=""
-trap 'rm -f "${TG_ERR_FILE:-}"' EXIT
+PARTS_DIR=""
+trap 'rm -rf "${TG_ERR_FILE:-}" "${PARTS_DIR:-}"' EXIT
 
 tg_init() {
   # Allocate curl's stderr sink here in the parent. tg_api runs inside a command
@@ -140,9 +144,33 @@ send_chunk() {
 
 send_media() {
   local field=$1 method=$2 resp
+  if [[ $field == audio || $field == voice ]] && (($(wc -c <"$media") > MEDIA_MAX)); then
+    send_media_parts "$field" "$method"
+    return
+  fi
   local -a args=(-F "chat_id=$CHAT" -F "$field=@$media")
   $silent && args+=(-F "disable_notification=true")
   resp=$(tg_api "$method" "${args[@]}") || tg_fail "send failed" "$resp"
+}
+
+send_media_parts() {
+  # Cut $media into consecutive parts under MEDIA_MAX without re-encoding,
+  # sized from its bitrate with headroom, and send each in order.
+  local field=$1 method=$2 whole=$media seconds part first=true
+  require_cmd ffmpeg ffprobe
+  seconds=$(ffprobe -v error -show_entries format=duration:format=size -of csv=p=0 "$whole" |
+    awk -F, -v m="$MEDIA_MAX" '{ printf "%d", $1 * m / $2 * 0.9 }') || die "cannot read $whole"
+  ((seconds > 0)) || die "cannot size parts of $whole"
+  PARTS_DIR=$(mktemp -d) || die "mktemp failed"
+  part=$(basename -- "${whole%.*}")
+  ffmpeg -v error -i "$whole" -map 0:a -c copy -f segment -segment_time "$seconds" \
+    "$PARTS_DIR/$part part %03d.${whole##*.}" || die "cannot split $whole"
+  for media in "$PARTS_DIR"/*; do
+    $first || sleep "$CHUNK_DELAY"
+    first=false
+    send_media "$field" "$method"
+  done
+  media=$whole
 }
 
 # ---------------------------------------------------------------- setup
