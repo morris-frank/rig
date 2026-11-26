@@ -275,7 +275,7 @@ fi
 # ── GitHub cross-check availability ──────────────────────────────────────────
 have_gh=false
 gh_repo=""
-if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
+if command -v gh >/dev/null 2>&1; then # repo view fails unauthenticated too
   gh_repo=$(gh repo view --json nameWithOwner -q .nameWithOwner 2>/dev/null || true)
   [[ -n "$gh_repo" ]] && have_gh=true
 fi
@@ -326,7 +326,8 @@ is_dirty() {
 # (a plain records file, not an associative array, to stay compatible with
 # macOS's stock bash 3.2)
 worktree_records=$(mktemp "${TMPDIR:-/tmp}/git-prune.XXXXXX")
-trap 'rm -f "$worktree_records"' EXIT
+pr_dir=$(mktemp -d "${TMPDIR:-/tmp}/git-prune-pr.XXXXXX")
+trap 'rm -rf "$worktree_records" "$pr_dir"' EXIT
 
 wt_path="" wt_branch="" wt_locked=0 wt_head=""
 flush_worktree() {
@@ -363,6 +364,18 @@ branches=()
 while IFS= read -r b; do
   [[ -n "$b" && "$b" != "$primary_branch" ]] && branches+=("$b")
 done < <(git for-each-ref refs/heads --format='%(refname:short)')
+
+# one gh call per branch is ~0.5s, so look them all up up front, 8 at a time
+# (bash 3.2 has no `wait -n`), keyed by index since branch names hold slashes
+if $have_gh && ((${#branches[@]} > 0)); then
+  i=0
+  for branch in "${branches[@]}"; do
+    pr_lookup "$branch" >"$pr_dir/$i" &
+    i=$((i + 1))
+    ((i % 8 == 0)) && wait
+  done
+  wait
+fi
 
 say "$(style_text strong "Branches and worktrees")$(style_text faint " — $main_worktree")"
 say ""
@@ -434,12 +447,14 @@ fi
 # unbound-variable error under set -u, so guard the loop instead of relying on
 # the expansion being a no-op
 if ((${#branches[@]} > 0)); then
+branch_i=-1
 for branch in "${branches[@]}"; do
+  branch_i=$((branch_i + 1))
   path="" locked=0
   IFS=$'\t' read -r path locked < <(lookup_worktree "$branch") || true
   locked=${locked:-0}
   pr_state="" pr_title="" pr_url=""
-  IFS=$'\t' read -r pr_state pr_title pr_url < <(pr_lookup "$branch") || true
+  IFS=$'\t' read -r pr_state pr_title pr_url <"$pr_dir/$branch_i" 2>/dev/null || true
 
   ts=$(git log -1 --format=%ct "$branch" 2>/dev/null || printf '0')
   age_label=$(relative_time $((now - ts)))
