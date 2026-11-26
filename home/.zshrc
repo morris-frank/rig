@@ -419,6 +419,15 @@ csn() {
     cp "$audio" "${sel:r}.narrate.${audio:e}"
 }
 
+# As csd, but with cappy speech say; keeps the audio as <name>.say.<ext>.
+css() {
+  local sel tmp audio
+  sel=$(_fpick -e md "$@") || return 1
+  tmp="${TMPDIR:-/tmp}/${sel:t}"
+  cp "$sel" "$tmp" && cappy speech say "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
+    cp "$audio" "${sel:r}.say.${audio:e}"
+}
+
 alias tg=telegram-send
 
 # Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via telegram-send.
