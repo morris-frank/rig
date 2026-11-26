@@ -173,14 +173,16 @@ run_quiet() {
 yes=false
 dry_run=false
 fetch=true
+STALE_AFTER=$((2 * 86400)) # -y drops clean unknown-origin work idle this long
 
 usage() {
   say "Usage: git-prune [-y] [-n] [--no-fetch] [-h]"
   say "  Cross-check local branches/worktrees against GitHub, then prune"
-  say "  -y  non-interactive: perform only the safe automatic cleanup"
-  say "      (merged/closed PRs, or branches whose upstream is gone);"
-  say "      open-PR and unknown-origin branches are always asked about"
-  say "      interactively, or left alone when there is no tty"
+  say "  -y  non-interactive: the safe automatic cleanup (merged/closed PRs,"
+  say "      upstream gone), plus clean unknown-origin branches/worktrees idle"
+  say "      for 2+ days; open PRs, dirty, recent and locked ones are kept"
+  say "  without -y, open-PR and unknown-origin ones are asked about"
+  say "  interactively, or left alone when there is no tty"
   say "  -n  dry run — show what would happen, change nothing"
   say "  --no-fetch  skip 'git fetch --prune' before scanning"
   say "  -h  show this help"
@@ -375,7 +377,7 @@ kept_count=0
 maybe_unlock_worktree() {
   local path=$1 locked=$2
   [[ "$locked" == 1 ]] || return 0
-  if [[ -t 0 ]] && confirm "Worktree $path is locked (often an active agent session) — unlock and remove anyway?"; then
+  if ! $yes && [[ -t 0 ]] && confirm "Worktree $path is locked (often an active agent session) — unlock and remove anyway?"; then
     git worktree unlock "$path" 2>/dev/null || true
     return 0
   fi
@@ -492,6 +494,14 @@ for branch in "${branches[@]}"; do
   say "$head_line"
   say "  $(style_text faint "no PR found; best guess only")"
 
+  # -y: a clean unknown-origin branch idle for STALE_AFTER is dropped unasked;
+  # dirty or recent ones are kept, so -y never blocks and never loses edits
+  if $yes && [[ "$dirty_label" != dirty ]] && ((now - ts >= STALE_AFTER)); then
+    delete_branch_and_worktree "$branch" "$path" "$locked" "no PR, clean, last commit $age_label"
+    say ""
+    continue
+  fi
+
   if $yes || [[ ! -t 0 ]]; then
     skip "  kept $branch (unknown origin, no tty/-y in use)"
     kept_count=$((kept_count + 1))
@@ -568,6 +578,21 @@ if [[ -s "$worktree_records" ]] && awk -F'\t' '$2==""{f=1} END{exit !f}' "$workt
     fi
 
     say "$head_line"
+
+    if $yes && ! $o_dirty && ((now - ts >= STALE_AFTER)); then
+      if $dry_run; then
+        say "  $(style_text faint "[dry-run] would remove worktree $o_path (clean, last commit $age_label)")"
+      elif maybe_unlock_worktree "$o_path" "$o_locked"; then
+        if run_quiet "removing worktree $o_path" git worktree remove --force "$o_path"; then
+          ok "  removed $o_path (clean, last commit $age_label)"
+          deleted_count=$((deleted_count + 1))
+        else
+          warn "  could not remove worktree $o_path"
+        fi
+      fi
+      say ""
+      continue
+    fi
 
     if $yes || [[ ! -t 0 ]]; then
       skip "  kept $o_path (detached worktree, no tty/-y in use)"

@@ -138,9 +138,10 @@ gs() {
 }
 
 # Refresh: git-prune (stale lock, switch to main, fetch, prune branches/worktrees), pull, then gs.
+# Runs git-prune -y: never asks; drops safe ones and clean no-PR work idle 2+ days.
 # -k keeps every branch and worktree: just switch to main.
 gr() {
-  if [[ $1 == -k ]]; then git switch main; else git-prune "$@"; fi && git pull && gs
+  if [[ $1 == -k ]]; then git switch main; else git-prune -y "$@"; fi && git pull && gs
 }
 
 # Condensed graph log, newest last: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.
