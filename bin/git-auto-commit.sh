@@ -1004,7 +1004,9 @@ else
   iconv -f utf-8 -t utf-8 -c "$in" >"$clean" 2>/dev/null || true
 fi
 
-run_capture_quiet "suggest" "$out" sh -c 'llm -m openrouter/@preset/latency "$2" <"$1"' sh "$clean" "$PROMPT" || {
+# The preset can route to a reasoning model whose thinking eats a small token
+# cap and leaves no answer (finish_reason=length, empty stdout); raise the cap.
+run_capture_quiet "suggest" "$out" sh -c 'llm -m openrouter/@preset/latency -o max_tokens 4096 "$2" <"$1"' sh "$clean" "$PROMPT" || {
   rm -f "$out" "$in" "$clean"
   error_report 1 "$LINENO" "llm failed"
 }

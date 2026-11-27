@@ -28,7 +28,6 @@ brew "fswatch"# Monitor a directory for changes and run a shell command
 brew "fx" # Terminal JSON viewer
 brew "fzf" # Fuzzy finder for files, commands, and text
 brew "gawk" # GNU awk utility
-brew "gemini-cli" # Interact with Google Gemini AI models from the command-line
 brew "gh" # GitHub command-line tool
 brew "git-delta" # Syntax-highlighted git diffs
 brew "git-extras" # Additional Git commands
