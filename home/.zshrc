@@ -141,7 +141,9 @@ gs() {
 # Runs git-prune -y: never asks; drops safe ones and clean no-PR work idle 2+ days.
 # -k keeps every branch and worktree: just switch to main.
 gr() {
-  if [[ $1 == -k ]]; then git switch main; else git-prune -y "$@"; fi && git pull && gs
+  # merge @{u} instead of `git pull`: pull reads FETCH_HEAD, which VSCodium's autofetch can
+  # rewrite mid-pull ("Cannot fast-forward to multiple branches"); git-prune already fetched.
+  if [[ $1 == -k ]]; then git switch main && git fetch -q --no-write-fetch-head; else git-prune -y "$@"; fi && git merge -q --ff-only '@{u}' && gs
 }
 
 # Condensed graph log, newest last: HEAD and upstream side by side, hash and (#PR) as OSC 8 links on GitHub.

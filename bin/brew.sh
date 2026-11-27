@@ -79,7 +79,9 @@ main() {
       brewfile="$(global_brewfile)"
       for arg in "$@"; do
         case "$arg" in
-          -*) add_flags+=("$arg") ;;
+          --cask | --casks) add_flags+=(--cask) ;;
+          --formula | --formulae) add_flags+=(--formula) ;;
+          -*) ;;
           *)
             if brewfile_has "$brewfile" "$arg"; then
               skip "$arg already in the global Brewfile"
@@ -95,8 +97,9 @@ main() {
       else
         say "Nothing new to add to the global Brewfile."
       fi
-      say "Running: brew bundle install --global"
-      exec "$real_brew" bundle install --global
+      # Install only what was asked; `bundle install` would also upgrade everything else.
+      say "Running: brew install $*"
+      exec "$real_brew" install "$@"
       ;;
     uninstall | remove | rm)
       local subcommand="$1"
