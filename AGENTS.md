@@ -68,7 +68,7 @@ Hooks:
 
 `home/` is the single source of truth. `relink` walks every file under `home/` and creates an absolute symlink from `$HOME/<rel-path>` → `<repo>/home/<rel-path>`. Files ignored by git are not linked.
 
-**Naming rule for `home/.local/bin/`**: extensions are stripped on link (e.g. `git-prune.sh` → `~/.local/bin/git-prune`, `telegram-send.sh` → `~/.local/bin/telegram-send`). Non-executable files in that directory are skipped.
+**Naming rule for `home/.local/bin/`**: files link into `~/bin` with extensions stripped (e.g. `git-prune.sh` → `~/bin/git-prune`, `telegram-send.sh` → `~/bin/telegram-send`). Non-executable files in that directory are skipped.
 
 ### CLI scripts
 

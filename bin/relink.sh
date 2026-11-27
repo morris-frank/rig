@@ -10,8 +10,8 @@
 #              minus noise (.git, __pycache__, *.pyc, .DS_Store, .gitignore).
 #              A directory holding a .link-as-dir marker is linked whole and
 #              not descended into.
-#   target     $HOME/<path relative to home/>, except under .local/bin where the
-#              final extension is dropped (maurice.sh -> ~/.local/bin/maurice).
+#   target     $HOME/<path relative to home/>, except .local/bin/* which lands
+#              in ~/bin with the final extension dropped (maurice.sh -> ~/bin/maurice).
 #   .local/bin only executable files are linked, so non-exec helpers there
 #              (.cli-common.sh, ui.py, ...) stay reachable via the repo only.
 set -euo pipefail
@@ -66,7 +66,8 @@ while IFS= read -r -d '' src; do
   if [[ $rel == .local/bin/* && ! -d $src ]]; then
     [[ -x $src ]] || continue                       # non-exec helpers stay repo-only
     base=${rel##*/}
-    [[ $base == *.* ]] && tgtrel=${rel%/*}/${base%.*}
+    [[ $base == *.* ]] && base=${base%.*}
+    tgtrel=bin/$base
   fi
   claimant=""
   case $owners in
