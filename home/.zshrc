@@ -287,10 +287,10 @@ clpr() {
   claude --permission-mode auto "$* — Do not work on main/master or the root checkout. Create a git worktree on a new branch OUTSIDE this repo, as a sibling folder: 'git worktree add ../${repo}-<branch> -b <branch>' (never inside the repo directory). Do the work there, commit, then open a PR with 'gh pr create --fill'."
 }
 
-# merge <pr>: Claude gets PR <pr> merged, fixing CI, rebasing or resolving conflicts first if needed.
+# merge <pr>: Claude gets PR <pr> merged, fixing CI, rebasing or resolving conflicts first if needed, then gr back to main.
 merge() {
   [[ -n $1 ]] || { print "usage: merge <pr>"; return 1 }
-  claude --permission-mode auto "Get PR #$1 merged. Check its state with 'gh pr view $1' and 'gh pr checks $1'. If CI fails or review comments block it, fix them on the PR branch (in a worktree, never on main) and push. If it is behind or conflicts with the base, rebase onto the base, resolve conflicts, and force-push with --force-with-lease. Once checks pass and it is mergeable, merge it with 'gh pr merge $1 --squash --delete-branch'. Stop and ask if a conflict or fix needs a judgement call."
+  claude --permission-mode auto "Get PR #$1 merged. Check its state with 'gh pr view $1' and 'gh pr checks $1'. If CI fails or review comments block it, fix them on the PR branch (in a worktree, never on main) and push. If it is behind or conflicts with the base, rebase onto the base, resolve conflicts, and force-push with --force-with-lease. Once checks pass and it is mergeable, merge it with 'gh pr merge $1 --squash --delete-branch'. Stop and ask if a conflict or fix needs a judgement call." && gr
 }
 
 # Last command + its output, via iTerm2 Python API + Shell Integration.
