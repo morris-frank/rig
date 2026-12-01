@@ -45,12 +45,12 @@ cat notes.md | skill phrasing              # pipe-friendly
 cat notes.md | skill phrasing writing      # positional skills = in-process chain
 cat notes.md | skill phrasing | skill writing   # pipe chain (separate sidecars each)
 
-# Send a Telegram message (see "telegram-send" below)
-echo "deploy finished" | telegram-send                    # stdin — the main path
-telegram-send "build failed on main"                      # positional
-telegram-send -f report.md --markdown                     # file body, formatted
-telegram-send --voice brief.mp3                            # send a voice message
-telegram-send --setup                                     # first run: token + chat id
+# Send a Telegram message (see "tg and nblm" below)
+echo "deploy finished" | tg                    # stdin — the main path
+tg "build failed on main"                      # positional
+tg -f report.md --markdown                     # file body, formatted
+tg --voice brief.mp3                            # send a voice message
+tg --setup                                     # first run: token + chat id
 ```
 
 ## Linting / pre-commit
@@ -153,8 +153,8 @@ Output: **stdout** carries the final result only; **every stage** writes a sidec
 
 The skill's `SKILL.md` body is the **system prompt**; the user prompt is a fixed default instruction plus any `-a`/`--add` text. Backends: **`claude`** (default, `MAURICE_LLM_BACKEND`) or **`or`** / **`llm`** (OpenRouter via the `llm` CLI). Skills are discovered as `<root>/<name>/SKILL.md` under `~/.config/skills` and the soilytix claude-plugin general/engineering dirs (`MAURICE_SKILL_DIRS` overrides). Frontmatter keys `model:`, `style:`, `suffix:`, `backend:` are honored.
 
-### telegram-send and nblm
+### tg and nblm
 
-Both live in their own public repos, `morris-frank/telegram-send` and `morris-frank/nblm` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD telegram-send nblm`. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -q`.
+Both live in their own public repos, `morris-frank/tg` and `morris-frank/nblm` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD tg nblm`. `home/.local/bin/telegram-send.sh` keeps the old name working on this machine. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -q`.
 
 ## Imported Claude Cowork project instructions

@@ -102,8 +102,7 @@ npm "cf"
 npm "@pnp/cli-microsoft365"
 
 # My own tools: each repo is its own tap, installed from HEAD (brew upgrade --fetch-HEAD).
-tap "morris-frank/telegram-send", "https://github.com/morris-frank/telegram-send", trusted: true
-brew "morris-frank/telegram-send/telegram-send", args: ["HEAD"] # Telegram from the shell
+tap "morris-frank/tg", "https://github.com/morris-frank/tg", trusted: true
 tap "morris-frank/nblm", "https://github.com/morris-frank/nblm", trusted: true
 brew "morris-frank/nblm/nblm", args: ["HEAD"] # NotebookLM notebooks + audio overviews
 
@@ -314,3 +313,5 @@ cask "bitwarden"
 brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
+# Post a message, file or audio to Telegram from the shell
+brew "morris-frank/tg/tg"

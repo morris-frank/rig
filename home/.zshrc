@@ -404,7 +404,7 @@ tgmd() {
   local sel pdf
   sel=$(_fpick -e md "$@") || return 1
   pdf="${TMPDIR:-/tmp}/${${sel:t}:r}.pdf"
-  typst-studio "$sel" -o "$pdf" && telegram-send "$pdf"
+  typst-studio "$sel" -o "$pdf" && tg "$pdf"
 }
 
 # As tgmd, but speaks the pick with cappy speech dialogue, sends the audio and keeps it beside the .md as <name>.dialogue.<ext>.
@@ -416,7 +416,7 @@ csd() {
       [[ -e ${f:r}.dialogue.mp3 ]] && print -r -- $'\e[32m'"$f"$'\e[0m' || print -r -- "$f"
     done | FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --ansi" _fzfp) || return 1
   tmp="${TMPDIR:-/tmp}/${sel:t}"
-  cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
+  cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && tg "$audio" &&
     cp "$audio" "${sel:r}.dialogue.${audio:e}"
 }
 
@@ -425,7 +425,7 @@ csn() {
   local sel tmp audio
   sel=$(_fpick -e md "$@") || return 1
   tmp="${TMPDIR:-/tmp}/${sel:t}"
-  cp "$sel" "$tmp" && cappy speech narrate "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
+  cp "$sel" "$tmp" && cappy speech narrate "$tmp" | tail -1 | read -r audio && tg "$audio" &&
     cp "$audio" "${sel:r}.narrate.${audio:e}"
 }
 
@@ -434,20 +434,19 @@ css() {
   local sel tmp audio
   sel=$(_fpick -e md "$@") || return 1
   tmp="${TMPDIR:-/tmp}/${sel:t}"
-  cp "$sel" "$tmp" && cappy speech say "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
+  cp "$sel" "$tmp" && cappy speech say "$tmp" | tail -1 | read -r audio && tg "$audio" &&
     cp "$audio" "${sel:r}.say.${audio:e}"
 }
 
-alias tg=telegram-send
 
-# Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via telegram-send.
+# Audio-only .m4a from a video file or URL (ffmpeg reads http(s) directly), sent via tg.
 # With no argument, pick a video.
 tga() {
   local name out
   (( $# )) || set -- "$(_fpick $_video)" && [[ -n $1 ]] || return 1
   name=${${1%%\?*}:t:r}
   out="${TMPDIR:-/tmp}/${name:-audio}.m4a"
-  ffmpeg -hide_banner -loglevel error -y -i "$1" -vn -c:a aac -b:a 128k "$out" && telegram-send "$out"
+  ffmpeg -hide_banner -loglevel error -y -i "$1" -vn -c:a aac -b:a 128k "$out" && tg "$out"
 }
 
 # Transcribe a recording to <name>.md beside it. With no argument, pick one.

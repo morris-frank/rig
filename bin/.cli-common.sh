@@ -452,7 +452,7 @@ load_secret() {
 }
 
 require_secret() {
-  # require_secret TELEGRAM_BOT_TOKEN "run: telegram-send --setup" — value or die
+  # require_secret TELEGRAM_BOT_TOKEN "run: tg --setup" — value or die
   local value
   value=$(load_secret "$1") || die "$1 not set${2:+ — $2}"
   printf '%s' "$value"
