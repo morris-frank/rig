@@ -281,7 +281,7 @@ def toggle_pause(j):
 
 
 def delete(j):
-    if not gum_ok("confirm", "--default=false", f"Delete {j['label']}?"):
+    if not gum_ok("confirm", f"Delete {j['label']}?"):
         return
     if j["src"] == "cron":
         lines = crontab_lines()
