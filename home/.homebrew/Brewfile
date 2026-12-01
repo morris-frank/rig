@@ -304,3 +304,7 @@ cask "zed"
 brew "duti"
 # Open source desktop password manager with encrypted vault and autofilling
 cask "bitwarden"
+# Fish-like fast/unobtrusive autosuggestions for zsh
+brew "zsh-autosuggestions"
+# Fish shell like syntax highlighting for zsh
+brew "zsh-syntax-highlighting"

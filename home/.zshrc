@@ -458,3 +458,7 @@ crt() {
 # -----------------------------------------------------------------------------
 source <(fzf --zsh)
 eval "$(atuin init zsh)"
+
+# Trial: inline history suggestions (right-arrow accepts) and command highlighting; highlighting must stay last.
+source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
