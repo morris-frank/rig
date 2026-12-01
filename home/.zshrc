@@ -410,8 +410,11 @@ tgmd() {
 # As tgmd, but speaks the pick with cappy speech dialogue, sends the audio and keeps it beside the .md as <name>.dialogue.<ext>.
 # Works on a $TMPDIR copy, since cappy writes the audio beside its input (and would overwrite a meeting's original .mp3).
 csd() {
-  local sel tmp audio
-  sel=$(_fpick -e md "$@") || return 1
+  local sel tmp audio f
+  # Files that already have a .dialogue.mp3 beside them are listed in green.
+  sel=$(fd --type f -e md "$@" | _newest | while IFS= read -r f; do
+      [[ -e ${f:r}.dialogue.mp3 ]] && print -r -- $'\e[32m'"$f"$'\e[0m' || print -r -- "$f"
+    done | FZF_DEFAULT_OPTS="$FZF_DEFAULT_OPTS --ansi" _fzfp) || return 1
   tmp="${TMPDIR:-/tmp}/${sel:t}"
   cp "$sel" "$tmp" && cappy speech dialogue "$tmp" | tail -1 | read -r audio && telegram-send "$audio" &&
     cp "$audio" "${sel:r}.dialogue.${audio:e}"
