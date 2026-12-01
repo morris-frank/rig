@@ -45,7 +45,7 @@ cat notes.md | skill phrasing              # pipe-friendly
 cat notes.md | skill phrasing writing      # positional skills = in-process chain
 cat notes.md | skill phrasing | skill writing   # pipe chain (separate sidecars each)
 
-# Send a Telegram message (see "tg and nblm" below)
+# Send a Telegram message (see "Own tools" below)
 echo "deploy finished" | tg                    # stdin — the main path
 tg "build failed on main"                      # positional
 tg -f report.md --markdown                     # file body, formatted
@@ -71,21 +71,21 @@ Hooks:
 
 `home/` is the single source of truth. `relink` walks every file under `home/` and creates an absolute symlink from `$HOME/<rel-path>` → `<repo>/home/<rel-path>`. Files ignored by git are not linked.
 
-**Naming rule for `home/.local/bin/`**: files link into `~/bin` with extensions stripped (e.g. `git-prune.sh` → `~/bin/git-prune`). Non-executable files in that directory are skipped.
+**Naming rule for `home/.local/bin/`**: files link into `~/bin` with extensions stripped (e.g. `relink.sh` → `~/bin/relink`). Non-executable files in that directory are skipped.
 
 ### CLI scripts
 
 Most shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). Python CLIs import `home/.local/bin/ui.py` as `import ui`. `.cli-theme.env` sets the color palette.
 
-`relink`, `plugin-build` and `encode` source nothing. For `relink` and `plugin-build` that is deliberate: they work on a machine where the dotfiles are not linked yet — which is the one moment `relink` exists for. `encode` is a single ffmpeg call with no UI to share. `git-auto-commit` and `git-prune` are standalone for a different reason: they inline the helpers they need so each file is the whole tool.
+`relink`, `plugin-build` and `encode` source nothing. For `relink` and `plugin-build` that is deliberate: they work on a machine where the dotfiles are not linked yet — which is the one moment `relink` exists for. `encode` is a single ffmpeg call with no UI to share.
 
 `.cli-common.sh` also resolves credentials: `load_secret VAR` prints a value from the environment, falling back to `~/.config/shell/secrets.zsh`, and `require_secret VAR "hint"` dies with a setup hint when it is unset. `.zshrc` sources that file for interactive shells only, so without these a script has no credentials under cron, launchd, or a Claude Code hook. The file is sourced in a subshell, so only the requested value escapes rather than every export in it; `CLI_SECRETS_FILE` overrides the path for tests.
 
 ### git tools
 
-Two standalone scripts. Neither sources `.cli-common.sh` — each inlines the gum/logging helpers it actually needs, so either file can be copied anywhere and still run. `relink`, `plugin-build` and `encode`, which source nothing at all, are the only others with that property.
+Both now live in their own repos and install from Homebrew (see "Own tools" below); what follows describes their behaviour, and the repos are the source of truth for it. They print plain text: the gum menus became numbered prompts when they left this repo.
 
-`git-auto-commit` stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. Before staging it buckets the working tree into staged (S), unstaged tracked modifications/deletions (U), and untracked new files (N); when ≥2 buckets are present on an interactive run it shows a `gum` menu to choose how they map onto commits — everything as one commit, staged+unstaged as one commit plus new files as a second, or all three as separate commits (`choose_plan` builds only the *distinct* options, so 2-bucket cases collapse cleanly). A single bucket, `-n`, or a non-tty run skips the menu and commits everything as one. A multi-commit pick runs one group per invocation: this run stages and commits the first group (passing `preserve_staged_only=true` to the pre-commit gate so later groups' unstaged changes stay out of it), then re-execs itself with the remaining groups handed forward via `GIT_AUTO_COMMIT_PLAN` (pipe-separated group tokens, e.g. `U|N`); the last run in the chain pushes and opens the PR once. Before generating the message it runs two gates: pre-commit hooks on staged files, then a full-flow gate. The full-flow gate runs the repo's `pre-push` hooks and lets them own the test policy — it only falls back to `mise run test` directly when no `pre-push` hook ran, so a repo whose pre-push hook already runs the suite doesn't run it twice. Because that gate already executed the pre-push checks, the eventual real push uses `git push --no-verify` so the suite isn't run a third time. `--no-test` skips the full-flow gate but keeps the pre-commit hooks; `-f`/`--force` skips both.
+`git-auto-commit` stages, sends the diff to `llm`, proposes a Conventional Commit message, and offers Commit / Edit / Cancel. Before staging it buckets the working tree into staged (S), unstaged tracked modifications/deletions (U), and untracked new files (N); when ≥2 buckets are present on an interactive run it shows a numbered menu to choose how they map onto commits — everything as one commit, staged+unstaged as one commit plus new files as a second, or all three as separate commits (`choose_plan` builds only the *distinct* options, so 2-bucket cases collapse cleanly). A single bucket, `-n`, or a non-tty run skips the menu and commits everything as one. A multi-commit pick runs one group per invocation: this run stages and commits the first group (passing `preserve_staged_only=true` to the pre-commit gate so later groups' unstaged changes stay out of it), then re-execs itself with the remaining groups handed forward via `GIT_AUTO_COMMIT_PLAN` (pipe-separated group tokens, e.g. `U|N`); the last run in the chain pushes and opens the PR once. Before generating the message it runs two gates: pre-commit hooks on staged files, then a full-flow gate. The full-flow gate runs the repo's `pre-push` hooks and lets them own the test policy — it only falls back to `mise run test` directly when no `pre-push` hook ran, so a repo whose pre-push hook already runs the suite doesn't run it twice. Because that gate already executed the pre-push checks, the eventual real push uses `git push --no-verify` so the suite isn't run a third time. `--no-test` skips the full-flow gate but keeps the pre-commit hooks; `-f`/`--force` skips both.
 
 A commit's destination is the branch it is already on — for the repos here, usually `main`, which is what this repo's own standing authorization asks for. Cutting a branch is a second decision and is asked for: `-b` commits onto a fresh branch named from the message itself, slugged (`feat(scope): do a thing` → `feat/scope-do-a-thing`), and `-pr` does that and opens the pull request from it. The three are `gc`, `gcb` and `gcpr`; the destination is a flag, never a shell chain after the command, so a split-commit run forwards it and the whole chain lands in one place.
 
@@ -153,8 +153,8 @@ Output: **stdout** carries the final result only; **every stage** writes a sidec
 
 The skill's `SKILL.md` body is the **system prompt**; the user prompt is a fixed default instruction plus any `-a`/`--add` text. Backends: **`claude`** (default, `MAURICE_LLM_BACKEND`) or **`or`** / **`llm`** (OpenRouter via the `llm` CLI). Skills are discovered as `<root>/<name>/SKILL.md` under `~/.config/skills` and the soilytix claude-plugin general/engineering dirs (`MAURICE_SKILL_DIRS` overrides). Frontmatter keys `model:`, `style:`, `suffix:`, `backend:` are honored.
 
-### tg and nblm
+### Own tools: tg, nblm, git-prune, git-auto-commit, timers
 
-Both live in their own public repos, `morris-frank/tg` and `morris-frank/nblm` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD tg nblm`. `home/.local/bin/telegram-send.sh` keeps the old name working on this machine. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -q`.
+All five live in their own public repos, `morris-frank/<name>` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae into `/opt/homebrew/bin` — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD tg nblm git-prune git-auto-commit timers`. `timers` writes new jobs to `~/Library/LaunchAgents` unless `TIMERS_AGENTS_DIR` says otherwise; `.zshrc` points it (and `TIMERS_LABEL_PREFIX`, `com.morris-frank.`) at `home/Library/LaunchAgents` here, so new jobs land in this repo and are symlinked in. `git-auto-commit` uses `llm`'s default model (`openrouter/@preset/latency` here) unless `GIT_AUTO_COMMIT_MODEL` is set; brew installs its own `llm` as a dependency, but the uv one with the openrouter plugin in `~/.local/bin` comes first on `PATH`. `home/.local/bin/telegram-send.sh` keeps the old name working on this machine. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -q`.
 
 ## Imported Claude Cowork project instructions
