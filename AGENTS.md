@@ -71,7 +71,7 @@ Hooks:
 
 `home/` is the single source of truth. `relink` walks every file under `home/` and creates an absolute symlink from `$HOME/<rel-path>` → `<repo>/home/<rel-path>`. Files ignored by git are not linked.
 
-**Naming rule for `home/.local/bin/`**: files link into `~/bin` with extensions stripped (e.g. `git-prune.sh` → `~/bin/git-prune`, `telegram-send.sh` → `~/bin/telegram-send`). Non-executable files in that directory are skipped.
+**Naming rule for `home/.local/bin/`**: files link into `~/bin` with extensions stripped (e.g. `git-prune.sh` → `~/bin/git-prune`). Non-executable files in that directory are skipped.
 
 ### CLI scripts
 
@@ -153,16 +153,8 @@ Output: **stdout** carries the final result only; **every stage** writes a sidec
 
 The skill's `SKILL.md` body is the **system prompt**; the user prompt is a fixed default instruction plus any `-a`/`--add` text. Backends: **`claude`** (default, `MAURICE_LLM_BACKEND`) or **`or`** / **`llm`** (OpenRouter via the `llm` CLI). Skills are discovered as `<root>/<name>/SKILL.md` under `~/.config/skills` and the soilytix claude-plugin general/engineering dirs (`MAURICE_SKILL_DIRS` overrides). Frontmatter keys `model:`, `style:`, `suffix:`, `backend:` are honored.
 
-### telegram-send
+### telegram-send and nblm
 
-`home/.local/bin/telegram-send.sh` (linked as `telegram-send`) posts a message to Telegram through the Bot API. It exists for the unattended cases — a cron/launchd job, a Claude Code hook, the tail of a long `mise run` — which is why it is a binary rather than a shell function.
-
-The body comes from `--file`, else the positional args, else stdin; stdin is the path that matters (`… | telegram-send`). A single readable positional file is inferred as media: `.opus` and `.ogg` are sent as Telegram voice messages, while other files (for example, `.m4a`) are audio attachments. Explicit `--audio FILE` and `--voice FILE` override that inference. An all-whitespace text body is refused rather than sent. Output is **plain text by default**: piped log output is full of `_`, `*` and `[`, which MarkdownV2 would reject, so formatting is opt-in via `--html` / `--markdown`. `-c`/`--chat` overrides the target, `-s`/`--silent` delivers without a notification sound, and `-n`/`--dry-run` prints the target, parse mode and chunk breakdown without calling the API.
-
-Long bodies are split across messages: the API caps one message at 4096 UTF-16 code units, which bash cannot count (astral characters cost two each), so `CHUNK_MAX` splits at 3500 *characters* — enough headroom that the real limit is never reached. Splits prefer a newline boundary inside the window and hard-split only when a single line is oversized. Because Telegram throttles a bot to roughly one message per second in one chat, chunks after the first are paced by `CHUNK_DELAY`; a single-chunk send never sleeps.
-
-Credentials are `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`, resolved with `require_secret` (see "CLI scripts"), so the tool works under cron where `.zshrc` never runs. The token is passed to `curl` through a config file on stdin rather than argv, keeping it out of the process table. Errors report Telegram's own `description` field where the API answered and curl's message where it did not, instead of a bare status code.
-
-**Getting the credentials.** `telegram-send --setup` does the whole flow — it takes the token, verifies it with `getMe`, waits for you to message the bot, discovers the chat id, sends a test message, and prints the two `export` lines for `~/.config/shell/secrets.zsh`. By hand it is: message `@BotFather`, `/newbot`, give it a display name and a username ending in `bot`; the reply contains the token (`123456789:AAH…`). A bot cannot open a conversation, so open `t.me/<username>`, press Start and send anything, then read `.result[].message.chat.id` from `https://api.telegram.org/bot<token>/getUpdates`. Gotchas: `getUpdates` returns nothing while a webhook is set (`deleteWebhook` clears it) and updates expire after ~24h; group ids are negative and supergroups start `-100`, and a bot must be added to a group before it can post there. `/mybots` in BotFather retrieves a token later, `/revoke` rotates it.
+Both live in their own public repos, `morris-frank/telegram-send` and `morris-frank/nblm` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD telegram-send nblm`. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -q`.
 
 ## Imported Claude Cowork project instructions
