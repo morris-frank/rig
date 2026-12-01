@@ -28,6 +28,9 @@ iterm-profiles             # idempotent; quit iTerm2 before editing the plist
 plugin-build              # build dist/morris-frank.plugin for Claude CoWork
 plugin-build claude       # register marketplace + install via claude CLI
 
+# My scheduled jobs (launchd + crontab): fzf list, run/pause/edit/delete, timings in plain words via llm
+timers
+
 # Daily git workflow
 git-auto-commit           # stage, generate a Conventional Commit message via `llm`, commit, branch, push, open a PR
 git-prune                 # triage local branches/worktrees against GitHub, then prune
