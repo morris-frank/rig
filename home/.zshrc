@@ -206,7 +206,6 @@ tdrop() {
 _cl() { if (( $# )); then claude "$*"; else claude; fi; }
 alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
-alias clv='cd $HOME/vault; noglob _cl'
 alias clpl='cd $HOME/code/soilytix/platform; noglob _cl'
 alias clr='claude -r '
 alias clt='tmux new -A -s claude claude'
