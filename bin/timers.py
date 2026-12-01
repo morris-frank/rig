@@ -4,6 +4,7 @@
   timers          the TUI (fzf): type to filter, preview on the right
                   ^r run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
                   ^n new job · ^x delete · ^l refresh
+                  ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
 
 Only bespoke jobs are listed: LaunchAgents with a schedule (StartCalendarInterval,
 StartInterval, WatchPaths) minus vendor prefixes, plus crontab lines. Timings are typed
@@ -394,6 +395,49 @@ def tail(path, n=10):
         return None
 
 
+def log_paths(j):
+    if j["src"] == "cron":  # whatever the command redirects into
+        found = re.findall(r"\d?>>?\s*([^\s&|;]+)", j["cmd"])
+    else:
+        found = [j["plist"].get("StandardOutPath"), j["plist"].get("StandardErrorPath")]
+    return [os.path.expanduser(p) for p in dict.fromkeys(filter(None, found)) if p != "/dev/null"]
+
+
+def open_log(j):
+    paths = [p for p in log_paths(j) if Path(p).exists()]
+    if not paths:
+        gum("input", "--header", f"No log file for {j['label']}  (enter to go back)")
+        return
+    if shutil.which("bat"):
+        subprocess.run(["bat", "--paging=always", "--pager", "less -R +G", *paths])
+    else:
+        subprocess.run(["less", "-R", "+G", *paths])
+
+
+def copy_prompt(j):
+    kind, cmd = kind_and_command(j)
+    exit_ = j["status"] if j["status"] not in (None, "0") else "0 / unknown"
+    cwd = j["plist"].get("WorkingDirectory", "~") if j["src"] == "launchd" else "~"
+    logs = "\n\n".join(f"### {p}\n```\n{tail(p, 150) or '(empty or missing)'}\n```" for p in log_paths(j)) or "(no log configured)"
+    text = f"""This scheduled job on my Mac is failing or misbehaving. Find the cause from the log and propose a fix.
+
+- job: {j['label']} ({j['src']}, {j.get('path') or 'crontab'})
+- schedule: {human_schedule(j)}
+- state: {'paused' if j['paused'] else 'active'}, last exit status {exit_}
+- working directory: {cwd}
+- kind: {kind}
+
+## {'Prompt' if kind == 'claude prompt' else 'Command'}
+```
+{cmd}
+```
+
+## Log (last 150 lines; logs are appended, so earlier runs may show too)
+{logs}
+"""
+    subprocess.run(["pbcopy"], input=re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text), text=True)
+
+
 def preview(job_id):
     j = find(job_id)
     kind, cmd = kind_and_command(j)
@@ -413,15 +457,14 @@ def preview(job_id):
         if i is not None and args[i + 1:]:
             print(f"flags     {shlex.join(args[i + 1:])}")
     print(f"\n{YEL}── {'prompt' if kind == 'claude prompt' else 'command'} ──{OFF}\n{cmd}")
-    if j["src"] == "launchd":
-        for p in dict.fromkeys(filter(None, (j["plist"].get("StandardOutPath"), j["plist"].get("StandardErrorPath")))):
-            t = tail(p)
-            if t:
-                print(f"\n{YEL}── {p} ──{OFF}\n{DIM}{t}{OFF}")
+    for p in log_paths(j):
+        t = tail(p)
+        if t:
+            print(f"\n{YEL}── {p} ──{OFF}\n{DIM}{t}{OFF}")
 
 
 def tui():
-    head = "^r run · ^p pause/resume · ^t timing · ^e command · ^n new · ^x delete · ^l refresh"
+    head = "^r run · ^p pause/resume · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^y copy prompt · ^l refresh"
     reload = f"reload({ME} --rows)+refresh-preview"
     fzf = ["fzf", "--ansi", "-d", "\t", "--with-nth", "2", "--header", head, "--track", "--id-nth", "1",
            "--preview", f"{ME} --preview {{1}}", "--preview-window", "right,60%,wrap",
@@ -432,12 +475,14 @@ def tui():
            "--bind", f"ctrl-e:execute({ME} --edit {{1}})+{reload}",
            "--bind", f"ctrl-n:execute({ME} --new)+{reload}",
            "--bind", f"ctrl-x:execute({ME} --delete {{1}})+{reload}",
+           "--bind", f"ctrl-o:execute({ME} --log {{1}})",
+           "--bind", f"ctrl-y:execute-silent({ME} --copy {{1}})+bell",
            "--bind", f"ctrl-l:{reload}"]
     subprocess.run(fzf, stdin=subprocess.DEVNULL)
 
 
 ACTIONS = {"--run": run_now, "--pause": toggle_pause, "--timing": edit_timing, "--edit": edit_command,
-           "--delete": delete}
+           "--delete": delete, "--log": open_log, "--copy": copy_prompt}
 
 if __name__ == "__main__":
     a = sys.argv[1:]
