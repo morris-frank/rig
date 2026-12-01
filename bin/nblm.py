@@ -1229,11 +1229,16 @@ def episodes(group: str | None) -> list[dict]:
     lib = zotero_library(group) if group and zkey() else ({}, {})
     eps = []
     for nb in published():
-        if not (n := index.get(nb)):
-            print(f"publish: {nb} is not in index.json, skipped", file=sys.stderr)
-            continue
         d = OUT / nb
+        if not (n := index.get(nb)) and not (d / "notebook.json").exists():
+            print(f"publish: {nb} is not in index.json or on disk, skipped", file=sys.stderr)
+            continue
         raw = json.loads((d / "notebook.json").read_text())["raw"]
+        # an account the last sync skipped (e.g. expired licence) drops out of index.json; its folder still has it all
+        n = n or {
+            "title": raw[0] if raw and isinstance(raw[0], str) else "",
+            "audio": [f"{nb}/{p.name}" for p in sorted(d.iterdir()) if MIME.get(p.suffix[1:], "").startswith("audio/")],
+        }
         arts = json.loads(f.read_text())["raw"] if (f := d / "artifacts.json").exists() else []
         arts = {a[0]: a for a in arts if isinstance(a, list) and a} if isinstance(arts, list) else {}
         summary = plain(f.read_text().strip()) if (f := d / "summary.txt").exists() else ""
