@@ -209,6 +209,8 @@ def ask_timing(current):
     if not text:
         return None
     t = llm(TIMING_PROMPT + current, text)
+    # The model sometimes hoists StartInterval/StartCalendarInterval to the top level instead of nesting them.
+    t.setdefault("launchd", {k: t.pop(k) for k in ("StartInterval", "StartCalendarInterval") if k in t})
     if gum_ok("confirm", f"→ {t['human']}   ({json.dumps(t['launchd'])} · cron {t['cron']})  Apply?"):
         return t
     return None
