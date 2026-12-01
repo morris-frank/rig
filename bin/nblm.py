@@ -16,7 +16,7 @@
   nblm -q                     sync, then work the Zotero tag queue: each item (a paper, or one PDF
                               attachment) tagged `nblm` gets a notebook and becomes `nblm:pending`;
                               a later run files its audio back and tags it `nblm:done`
-  nblm -p                     publish the marked notebooks' audio as an unlisted podcast page + RSS feed
+  nblm -p                     publish the marked notebooks as an unlisted podcast (episodes.json + RSS)
   nblm --setup                write the config step by step (also offered when it is missing or broken)
 
 Config: ~/.local/share/nblm/config.toml ($NBLM_HOME overrides the folder):
@@ -27,7 +27,7 @@ Config: ~/.local/share/nblm/config.toml ($NBLM_HOME overrides the folder):
                   creates the notebook when -a names its email
   [zotero]        the team Zotero group (key, or $ZOTERO_API_KEY): PATH may be a zotero.org / zotero://
                   collection or item link, and audio overviews are filed back as Audio Recordings
-  [publish]       site checkout, bucket mirror, rclone remote and CDN of the podcast
+  [publish]       page URL, bucket mirror, rclone remote and CDN of the podcast
 Data: notebooks/<notebook-id>/ + index.json next to the config; nblm.log holds background runs.
 """
 
@@ -188,15 +188,15 @@ def setup() -> dict:
     if (group := ask("   Group id (empty = skip)")).isdigit():
         key = ask("   API key")
         lines += ["[zotero]", f"group = {group}", *([f"key = {q(key)}"] if key else []), ""]
-    print("\n4. Podcast (optional, ^s in the TUI): a static-site git checkout whose podcast/ is written, a local")
-    print("   mirror of a media bucket, its rclone remote, and the public URLs of both.")
-    if site := ask("   Site checkout (empty = skip)"):
-        pub = {"site": site, "url": ask("   URL its podcast/ is served at"), "media": ask("   Local bucket mirror")}
+    print("\n4. Podcast (optional, ^s in the TUI): a local mirror of a media bucket, its rclone remote, its public")
+    print("   URL, and the URL of the page that renders its podcast/episodes.json.")
+    if url := ask("   Podcast page URL (empty = skip)"):
+        pub = {"url": url, "media": ask("   Local bucket mirror")}
         pub |= {
             "remote": ask("   rclone remote of the bucket (e.g. B2:media)"),
             "cdn": ask("   Public URL of the bucket"),
         }
-        pub |= {"title": ask("   Podcast title", "Audio overviews"), "author": ask("   Author"), "head": ""}
+        pub |= {"title": ask("   Podcast title", "Audio overviews"), "author": ask("   Author")}
         lines += ["[publish]", *(f"{k} = {q(v)}" for k, v in pub.items()), ""]
     cfg = tomllib.loads("\n".join(lines))
     if why := problem(cfg):
@@ -1169,39 +1169,11 @@ def tui() -> None:
 
 
 # --- publish: the notebooks in publish.json as an unlisted podcast ---------------------------------
-# Page + feed go to <site>/podcast/ (a git checkout, pushed); audio and transcript PDFs to the bucket
-# mirror <media>/podcast/<notebook>/, copied up with rclone. Only adds files, never deletes any.
+# Everything goes to the bucket mirror <media>/podcast/ and is copied up with rclone (adds and updates,
+# never deletes): episodes.json + feed.xml at the top, audio, transcript JSON and PDF in <notebook>/.
+# The site's podcast/ page renders episodes.json; its /podcast/feed.xml redirects to the bucket's.
 
 EXT = re.compile(r"\.(pdf|md|epub|txt|docx?)$", re.I)
-CSS = """body { margin: 0; background: var(--bg-app); color: var(--text-primary); font-family: var(--font-sans);
-       font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-main { max-width: 760px; margin: 0 auto; padding: 40px 16px 80px; }
-a { color: inherit; text-decoration-color: var(--border-medium); text-underline-offset: 2px; }
-a:hover { text-decoration-color: currentColor; }
-.masthead { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 16px; margin: 0 0 18px; }
-h1 { font-size: 34px; font-weight: 700; line-height: 1.15; letter-spacing: -0.03em; margin: 0; }
-.since { color: var(--text-secondary); font-size: 17px; }
-.masthead .feed { margin-left: auto; font-size: 12.5px; color: var(--text-muted); }
-.rule { height: 1px; background: var(--text-primary); margin: 0 0 18px; }
-.note { color: var(--text-muted); font-size: 12.5px; margin: 0 0 8px; }
-article { padding: 28px 0; border-top: 1px solid var(--border-hairline); }
-.note + article { border-top: 0; }
-.meta { margin: 0; color: var(--text-muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
-        font-variant-numeric: tabular-nums; }
-h2 { font-size: 21px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; margin: 4px 0 2px; }
-.nb { margin: 0; color: var(--text-muted); font-size: 13px; }
-audio { display: block; width: 100%; height: 40px; margin: 14px 0; }
-.summary { margin: 0 0 10px; color: var(--text-secondary); }
-h3 { font-size: 10.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted);
-     margin: 16px 0 4px; }
-ol { margin: 0; padding-left: 1.4em; font-size: 13px; color: var(--text-secondary); }
-li { margin: 3px 0; overflow-wrap: anywhere; }
-li a { color: var(--text-muted); font-size: 12px; margin-left: 4px; }
-.links { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; margin: 14px 0 0; }
-.turn { display: grid; grid-template-columns: 1.4em 1fr; gap: 0 10px; margin: 0 0 12px; }
-.who { font-size: 11.5px; font-weight: 600; color: var(--text-muted); padding-top: 3px; }
-.turn p { margin: 0; }
-"""
 
 
 def norm(s: str) -> str:
@@ -1252,10 +1224,6 @@ def source(name: str, group: str | None, lib: tuple[dict, dict]) -> tuple[str, s
     return clean, name if name.startswith("https://") else ""
 
 
-def hms(s: int) -> str:
-    return f"{s // 3600}:{s // 60 % 60:02}:{s % 60:02}" if s >= 3600 else f"{s // 60}:{s % 60:02}"
-
-
 def episodes(group: str | None) -> list[dict]:
     index = {n["id"]: n for n in json.loads((OUT / "index.json").read_text())["notebooks"]}
     lib = zotero_library(group) if group and zkey() else ({}, {})
@@ -1297,118 +1265,85 @@ def episodes(group: str | None) -> list[dict]:
     return sorted(eps, key=lambda e: e["date"], reverse=True)
 
 
-def page(cfg: dict, title: str, body: str, up: str = "") -> str:
-    """One page of the podcast; `up` is the path back to podcast/ (t/ pages: '../')."""
-    e = html.escape
-    return f"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<meta name="color-scheme" content="light dark">
-<title>{e(title)}</title>
-<link rel="icon" href="{up}../favicon.jpg">
-<link rel="stylesheet" href="{up}../tokens.css">
-<link rel="stylesheet" href="{up}podcast.css">
-<link rel="alternate" type="application/rss+xml" title="{e(cfg["title"])}" href="{up}feed.xml">
-{cfg.get("head", "")}
-</head>
-<body>
-<main>
-{body}
-</main>
-</body>
-</html>
-"""
-
-
 def publish() -> None:
-    """Render the notebooks in publish.json into <site>/podcast/ (page, feed, transcript pages), copy their
-    audio and transcript PDFs to the bucket, and commit + push the site when the page changed."""
+    """Write episodes.json, per-episode transcript JSON and feed.xml for the notebooks in publish.json into the
+    bucket mirror next to their audio and transcript PDFs, and copy it all up; the site renders the JSON."""
     if not (cfg := config().get("publish")):
         sys.exit(f"publishing needs a [publish] table in {CONFIG} (nblm --setup)")
     lock = (HOME / "publish.lock").open("w")  # ^s in the TUI can start several runs: one at a time, in order
     fcntl.flock(lock, fcntl.LOCK_EX)
-    site, media = Path(cfg["site"]).expanduser() / "podcast", Path(cfg["media"]).expanduser() / "podcast"
+    media = Path(cfg["media"]).expanduser() / "podcast"
     url, cdn = cfg["url"].rstrip("/") + "/", cfg["cdn"].rstrip("/") + "/podcast/"
     eps = episodes(load()[2])
-    (site / "t").mkdir(parents=True, exist_ok=True)
     e = html.escape
-    arts, items = [], []
+    out, items = [], []
     for ep in eps:
-        a, stem = ep["audio"], ep["audio"].stem
-        (media / ep["nb"]).mkdir(parents=True, exist_ok=True)
-        if not (dst := media / ep["nb"] / a.name).exists() or dst.stat().st_size != a.stat().st_size:
+        a, stem, nb = ep["audio"], ep["audio"].stem, ep["nb"]
+        (media / nb).mkdir(parents=True, exist_ok=True)
+        if not (dst := media / nb / a.name).exists() or dst.stat().st_size != a.stat().st_size:
             shutil.copy2(a, dst)
-        audio, size = f"{cdn}{ep['nb']}/{a.name}", a.stat().st_size
-        links = [f'<a href="{audio}" download>Download {a.suffix[1:]} · {size / 1e6:.0f} MB</a>']
+        size = a.stat().st_size
+        audio = {
+            "url": f"{cdn}{nb}/{a.name}",
+            "size": size,
+            "type": "audio/x-m4a" if a.suffix == ".m4a" else MIME.get(a.suffix[1:], "audio/mpeg"),
+        }
+        tr = None
         if md := ep["transcript"]:
             pdf = transcript_pdf(md, ep["title"], "Transcript of an " + DISCLAIMER[0].lower() + DISCLAIMER[1:])
-            shutil.copy2(pdf, media / ep["nb"] / f"{stem}.transcript.pdf")
-            body = f"""<p class="note"><a href="../#{stem}">← All episodes</a></p>
-<h1>{e(ep["title"])}</h1>
-<div class="rule"></div>
-<p class="note">Transcript of an {e(DISCLAIMER[0].lower() + DISCLAIMER[1:])} Machine transcription, speakers
-labelled A and B. <a href="{cdn}{ep["nb"]}/{stem}.transcript.pdf">PDF</a></p>
-<audio controls preload="none" src="{audio}"></audio>
-""" + "\n".join(f'<div class="turn"><span class="who">{e(w)}</span><p>{e(t)}</p></div>' for w, t in turns(md))
-            (site / "t" / f"{stem}.html").write_text(page(cfg, f"{ep['title']} · transcript", body, "../"))
-            links += [
-                f'<a href="t/{stem}.html">Transcript</a>',
-                f'<a href="{cdn}{ep["nb"]}/{stem}.transcript.pdf">PDF</a>',
-            ]
-        srcs = "\n".join(
-            f"<li>{e(c)}"
-            + (f' <a href="{e(u)}">{"Zotero" if "zotero.org" in u else "link"}</a>' if u else "")
-            + "</li>"
-            for c, u in ep["sources"]
+            shutil.copy2(pdf, media / nb / f"{stem}.transcript.pdf")
+            ts = [{"speaker": w, "text": t} for w, t in turns(md)]
+            (media / nb / f"{stem}.transcript.json").write_text(json.dumps({"id": stem, "turns": ts}, indent=1))
+            tr = {"json": f"{cdn}{nb}/{stem}.transcript.json", "pdf": f"{cdn}{nb}/{stem}.transcript.pdf"}
+        summary = [p.strip() for p in ep["summary"].split("\n\n") if p.strip()]
+        sources = [{"citation": c, "url": u or None} for c, u in ep["sources"]]
+        out.append(
+            {
+                "id": stem,
+                "notebook": {"id": nb, "title": ep["notebook"]},
+                "title": ep["title"],
+                "date": ep["date"].isoformat(timespec="seconds"),
+                "duration": ep["dur"],
+                "audio": audio,
+                "summary": summary,
+                "sources": sources,
+                "transcript": tr,
+            }
         )
-        summary = "".join(f'<p class="summary">{e(p)}</p>' for p in ep["summary"].split("\n\n") if p.strip())
-        n = len(ep["sources"])
-        when = f'<time datetime="{ep["date"]:%Y-%m-%d}">{ep["date"]:%-d %b %Y}</time>'
-        meta = f"{when} · {hms(ep['dur'])} · {n} source{'s' * (n != 1)}"
-        nbline = f'<p class="nb">Notebook: {e(ep["notebook"])}</p>' if ep["notebook"] != ep["title"] else ""
-        arts.append(
-            f"""<article id="{stem}">
-<p class="meta">{meta}</p>
-<h2>{e(ep["title"])}</h2>
-{nbline}
-<audio controls preload="none" src="{audio}"></audio>
-{summary}
-<h3>Sources</h3>
-<ol>
-{srcs}
-</ol>
-<p class="links">{" ".join(links)}</p>
-</article>"""
+        srcs = "".join(
+            f"<li>{e(s['citation'])}" + (f' <a href="{e(s["url"])}">link</a>' if s["url"] else "") + "</li>"
+            for s in sources
         )
-        ctype = "audio/x-m4a" if a.suffix == ".m4a" else MIME.get(a.suffix[1:], "audio/mpeg")
-        desc = summary + f"<p>Sources:</p><ol>{srcs}</ol><p>{e(DISCLAIMER)}</p>"
+        desc = "".join(f"<p>{e(p)}</p>" for p in summary) + f"<p>Sources:</p><ol>{srcs}</ol><p>{e(DISCLAIMER)}</p>"
         items.append(
             f"""<item>
 <title>{e(ep["title"])}</title>
 <guid isPermaLink="false">{stem}</guid>
 <link>{url}#{stem}</link>
 <pubDate>{format_datetime(ep["date"])}</pubDate>
-<enclosure url="{audio}" length="{size}" type="{ctype}"/>
+<enclosure url="{audio["url"]}" length="{size}" type="{audio["type"]}"/>
 <itunes:duration>{ep["dur"]}</itunes:duration>
 <description>{e(desc)}</description>
 </item>"""
         )
-    t = sum(ep["dur"] for ep in eps)
-    total = f"{t // 3600} h {t // 60 % 60} min"
-    body = f"""<header class="masthead"><h1>{e(cfg["title"])}</h1>
-<span class="since">{len(eps)} episodes · {total}</span><a class="feed" href="feed.xml">RSS feed</a></header>
-<div class="rule"></div>
-<p class="note">{e(DISCLAIMER)} Each episode is a NotebookLM conversation about the sources listed under it, with
-NotebookLM's own summary; transcripts are machine transcriptions.</p>
-""" + "\n".join(arts)
-    (site / "podcast.css").write_text(CSS)
-    (site / "index.html").write_text(page(cfg, cfg["title"], body))
+    note = "Each episode is a NotebookLM conversation about the sources listed under it, with NotebookLM's own"
+    channel = {
+        "title": cfg["title"],
+        "author": cfg.get("author", ""),
+        "url": url,
+        "feed": f"{url}feed.xml",
+        "disclaimer": DISCLAIMER,
+        "note": note + " summary; transcripts are machine transcriptions.",
+        "updated": datetime.now(UTC).isoformat(timespec="seconds"),
+        "count": len(out),
+        "duration": sum(ep["dur"] for ep in eps),
+        "episodes": out,
+    }
+    media.mkdir(parents=True, exist_ok=True)
+    (media / "episodes.json").write_text(json.dumps(channel, indent=1, ensure_ascii=False))
     icon = urllib.parse.urljoin(url, "../favicon.jpg")
     built = format_datetime(eps[0]["date"]) if eps else ""
-    (site / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
+    (media / "feed.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
 <title>{e(cfg["title"])}</title>
@@ -1428,16 +1363,7 @@ NotebookLM's own summary; transcripts are machine transcriptions.</p>
 </rss>
 """)
     subprocess.run(["rclone", "copy", str(media), cfg["remote"].rstrip("/") + "/podcast"], check=True)
-    git = ["git", "-C", str(site.parent)]
-    if subprocess.run([*git, "status", "--porcelain", "--", "podcast"], capture_output=True, text=True).stdout:
-        subprocess.run([*git, "add", "--", "podcast"], check=True)
-        subprocess.run(
-            [*git, "commit", "-qm", f"chore(podcast): refresh {datetime.now():%Y-%m-%d}", "--", "podcast"], check=True
-        )
-        subprocess.run([*git, "push", "-q"], check=True)
-        print(f"published {len(eps)} episodes: {url}", file=sys.stderr)
-    else:
-        print(f"unchanged ({len(eps)} episodes): {url}", file=sys.stderr)
+    print(f"published {len(eps)} episodes: {url}", file=sys.stderr)
 
 
 def main() -> None:
