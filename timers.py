@@ -7,8 +7,8 @@
 
   timers          the TUI (fzf): type to filter, preview on the right
                   enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
-                  ^n new job · ^x delete · ^r refresh · esc quit
-                  ^o open log in a pager · ^c copy a debug prompt (job + log tail) to the clipboard
+                  ^n new job · ^x delete · ^r refresh · esc or ^c quit
+                  ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
 
 Only bespoke jobs are listed: LaunchAgents with a schedule (StartCalendarInterval,
 StartInterval, WatchPaths) minus vendor prefixes, plus crontab lines. Timings are typed
@@ -542,7 +542,7 @@ def preview(job_id):
 
 
 def tui():
-    head = "enter run · ^p pause · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^c copy prompt · ^r refresh"
+    head = "enter run · ^p pause · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
     reload = f"reload({ME} --rows)+refresh-preview"
     fzf = [
         "fzf",
@@ -577,7 +577,7 @@ def tui():
         "--bind",
         f"ctrl-o:execute({ME} --log {{1}})",
         "--bind",
-        f"ctrl-c:execute-silent({ME} --copy {{1}})+bell",
+        f"ctrl-y:execute-silent({ME} --copy {{1}})+bell",
         "--bind",
         f"ctrl-r:{reload}",
     ]

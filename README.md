@@ -74,9 +74,9 @@ timers
 | `^n` | new job |
 | `^x` | delete (the plist goes to the Trash) |
 | `^o` | open the log in a pager |
-| `^c` | copy a debug prompt to the clipboard |
+| `^y` | copy a debug prompt to the clipboard |
 | `^r` | refresh |
-| `esc` | quit |
+| `esc`, `^c` | quit |
 
 ## Configuration
 
