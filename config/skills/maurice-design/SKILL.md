@@ -2,12 +2,13 @@
 name: maurice-design
 description: >
   Maurice Frank's personal visual language, following maurice-frank.com
-  (Swiss minimal: white, near-black ink, hairlines, slate as the only
-  chroma, Atkinson Hyperlegible Next) applied to any personal,
+  (Swiss minimal: white, near-black ink, hairlines, pure monochrome,
+  Atkinson Hyperlegible Next) applied to any personal,
   non-Soilytix output, routed by medium: print documents (reports, memos,
   essays, proposals) as Typst source plus a verified PDF via the bundled
   package; HTML artifacts, SVG, widgets, charts, slides and other visual work
-  via the DESIGN.md tokens. Trigger for "make this look like me", "my style",
+  via the DESIGN.md tokens; repo/software icons via the bundled generator.
+  Trigger for "make this look like me", "my style",
   "my design tokens", "personal report", "Typst document", or any unbranded
   personal visual or printable output. Not for Soilytix work or Word documents.
 ---
@@ -15,7 +16,8 @@ description: >
 # Maurice design
 
 One design system, two implementations. The master source is the personal
-site, `~/code/morris-frank/maurice-frank.com` (`tokens.css`, `style.css`);
+site, `~/code/morris-frank/maurice-frank.com` (`tokens.css`, `style.css`,
+`index.html`);
 `references/DESIGN.md` is its cross-medium contract (tokens in its frontmatter, rules in its body); the
 bundled `@local/maurice-document:0.1.0` Typst package is its print
 implementation.
@@ -27,6 +29,7 @@ implementation.
 | Report, memo, essay, proposal, printable/PDF document | **Print** — the Typst workflow below |
 | HTML/React artifact, SVG, widget, landing page, chart, slide, image | **Screen** — read `references/DESIGN.md`, build from its tokens |
 | Target that can't take CSS variables (pptx theme, chart config) | **Screen**, translating hex values by hand, same roles |
+| Repo, tool or app icon | **Icons** — the section below |
 
 Unclear medium: default to print for prose deliverables, screen for anything
 interactive. Soilytix-branded work goes to `soilytix-document` /
@@ -36,14 +39,16 @@ interactive. Soilytix-branded work goes to `soilytix-document` /
 
 - White `#FFFFFF` is the page; near-black `#111111`, never pure black, is
   primary text. Dark mode is first-class (`#181818` page, `#F2F2F2` text).
-- Pure monochrome. Slate `#1F2A25` is the only chroma: strong borders and icon
-  tiles, never links, headings or fills behind text. No accent colour.
+- Pure monochrome, no accent. Colour appears only inside repo icons. Slate
+  `#1F2A25` is terminal-only now; never on a page or in a document.
 - Atkinson Hyperlegible Next for everything: body, headings, labels, UI.
-  Rock Salt for at most one signature word. Code in AtkynsonMono NF.
-- Hierarchy from bold, tightly tracked headings, a 1px ink rule running from
-  each section title to the edge, muted uppercase labels, and alignment.
-- Hairline borders, 2-4px corners, flat surfaces. No gradients, gloss or
-  decorative shadow. Links inherit colour and are underlined at 0.5px.
+  Rock Salt only for the signature word and titles of creative work (media,
+  photos), never UI or technical content. Code in AtkynsonMono NF.
+- Hierarchy from bold, tightly tracked headings, a full-width 1px ink line
+  between sections, uppercase labels, weight and alignment.
+- Borderless rows that take a subtle grey fill on hover at a 10px radius;
+  hairline borders and 4px corners only where a frame is needed; flat, no
+  decorative shadow or gradient. Links inherit colour, underlined at 0.5px.
 
 ## Screen route
 
@@ -75,6 +80,27 @@ aesthetic.
    there are no clipped elements, awkward page breaks, orphan headings, or
    unreadable tables. Deliver both `.typ` and `.pdf` unless asked otherwise.
 
+## Icons
+
+Repo and software icons are produced only through `scripts/icons.py` in this
+skill; never draw one by hand or with another tool. The full numeric spec lives
+with the generator.
+
+- A topic pictogram: what the tool is about, never a mascot or character, and
+  no text or letters.
+- Papyrus style: muted cream, sage, dusty-blue and salmon fills, dark-brown ink
+  outlines, painted edges and paper grain, a soft shadow.
+- On a monochrome rounded tile `#181818` (the site's dark page colour). This is
+  the one place colour beyond the monochrome system appears.
+- One or two big shapes; it must read at 32px.
+
+Export and verify:
+
+- 512px PNG at `icons/icon.png` in each repo (the scaffold layout); the SVG
+  source stays in the generator.
+- Look at every icon at native size and as a 32px thumbnail.
+- `xmllint --noout` on the SVG; `magick identify` to confirm 512×512.
+
 ## Content model
 
 Use native Typst headings, lists, links, and code. Use the package functions for
@@ -104,6 +130,7 @@ steps. Do not manufacture certainty or decorate weak content into importance.
 ## Boundaries
 
 - Do not use this for Soilytix-branded material; use `soilytix-document`.
+- Do not use colour outside repo icons, or slate anywhere but the terminal.
 - Do not fork colors or typography inside one document. Change the package and
   `DESIGN.md` together when the system changes.
 - Do not claim completion without compiling and visually checking the PDF.

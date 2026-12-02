@@ -16,7 +16,7 @@
 
 #lead[Structure comes from alignment and rules, not colour.]
 
-Each section opens with a bold title and a rule running to the margin, as on the site. Greys carry hierarchy; slate is the only chroma and stays near-black. One word may be set by #hand[hand].
+Each section opens with a bold title and a rule running to the margin, as on the site. Pure monochrome: greys carry hierarchy, there is no accent. One word may be set by #hand[hand].
 
 #callout[If an element needs colour to be noticed, the hierarchy has failed.]
 
@@ -34,7 +34,7 @@ Each section opens with a bold title and a rule running to the margin, as on the
   header: ([Decision], [Status], [Reason]),
   rows: (
     ([White page], [Ratified], [Matches the site's light appearance]),
-    ([Slate as only chroma], [Ratified], [The site's single non-neutral token]),
+    ([Pure monochrome], [Ratified], [Colour only inside repo icons]),
     ([Dedicated cover], [Conditional], [Long-form only]),
   ),
   columns: (1.2fr, 0.8fr, 2fr),

@@ -10,7 +10,6 @@
 #let muted = rgb("#767676")
 #let secondary = rgb("#4A4A4A")
 #let ink = rgb("#111111")
-#let slate = rgb("#1F2A25")
 
 #let body-font = ("Atkinson Hyperlegible Next", "Helvetica Neue", "Arial")
 #let heading-font = body-font
@@ -48,7 +47,7 @@
 #let conclusion(title: "Conclusion", body) = summary(title: title, body)
 #let callout(body) = aside(edge: ink)[#set text(weight: 500); #body]
 #let note(body) = aside(ink: secondary, body)
-#let warning(body) = aside(edge: slate, title: "Attention", body)
+#let warning(body) = aside(edge: ink, title: "Attention", body)
 #let accent-note(body) = block(
   width: 100%, inset: (x: 14pt, y: 12pt), stroke: (top: 1pt + ink, bottom: 1pt + ink),
 )[#set text(size: 11.5pt, weight: 700, tracking: -0.01em, fill: ink); #body]
