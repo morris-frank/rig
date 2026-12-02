@@ -69,7 +69,7 @@ timers
 |---|---|
 | `enter` | run now |
 | `^p` | pause / resume |
-| `^t` | change the timing, in plain words |
+| `^s` | change the timing, in plain words |
 | `^e` | edit the command or prompt in `$EDITOR` |
 | `^n` | new job |
 | `^x` | delete (the plist goes to the Trash) |
