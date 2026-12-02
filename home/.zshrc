@@ -31,6 +31,7 @@ export GITLEAKS_CONFIG="$HOME/.config/gitleaks/gitleaks.toml"
 # timers (brew): new jobs live in this repo and are symlinked into ~/Library/LaunchAgents.
 export TIMERS_AGENTS_DIR="$HOME/code/morris-frank/config/home/Library/LaunchAgents"
 export TIMERS_LABEL_PREFIX="com.morris-frank."
+export VISUAL="zed --wait" EDITOR="zed --wait"
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
 
 # Version managers and shims; keep before anything that needs Python/Node.
