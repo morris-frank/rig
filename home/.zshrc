@@ -114,6 +114,7 @@ fi
 alias g='git '
 alias gc='git-auto-commit'
 alias gcb='git-auto-commit -b'
+alias gcpr='git-auto-commit -pr'
 alias gp='git push'
 
 # origin as an https URL (for OSC 8 links); empty when there is no origin.

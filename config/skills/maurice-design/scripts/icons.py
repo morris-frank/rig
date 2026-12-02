@@ -405,6 +405,22 @@ def draw_terrikus():
     return out
 
 
+def draw_chrome_annotate():
+    out = [solid(rrect(64, 92, 330, 290, 22), PAPER),
+           solid("M86,92 H372 Q394,92 394,114 V150 H64 V114 Q64,92 86,92 Z", BLUE)]
+    out += [solid(circle(96 + i * 30, 121, 9), PAPER) for i in range(3)]
+    out += [rule(96, 196 + i * 40, x2, 10) for i, x2 in enumerate((250, 300, 220, 280))]
+    out.append(f'<rect x="88" y="222" width="236" height="52" rx="8" fill="{SALMON}" fill-opacity="0.35" '
+               f'stroke="{SALMON}" stroke-width="10" stroke-dasharray="22 12"/>')
+    out.append(solid(circle(324, 222, 26), SALMON))
+    out.append(ink("M318,212 V234", 8))
+    note = "M300,300 H440 Q452,300 452,312 V412 L414,450 H312 Q300,450 300,438 Z"
+    out.append(solid(note, SAGE))
+    out.append(solid("M452,412 L414,412 L414,450 Z", PAPER))
+    out += [rule(320, 336 + i * 30, x2, 8) for i, x2 in enumerate((428, 410, 380))]
+    return out
+
+
 ICONS = {
     "git-auto-commit": draw_git_auto_commit, "git-prune": draw_git_prune, "timers": draw_timers,
     "tg": draw_tg, "nblm": draw_nblm, "typst-studio": draw_typst_studio, "notion-sync": draw_notion_sync,
@@ -414,6 +430,7 @@ ICONS = {
     "ask-maurice": draw_ask_maurice, "launchpad-status-grid": draw_launchpad_status_grid,
     "maurice-tools": draw_maurice_tools, "trial-results-tracker": draw_trial_results_tracker,
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
+    "chrome-annotate": draw_chrome_annotate,
 }
 
 
