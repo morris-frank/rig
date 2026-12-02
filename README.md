@@ -1,4 +1,4 @@
-<img src="icons/icon.png" align="left" width="160" hspace="16" alt="timers logo: a Thwomp, waiting to drop">
+<img src="icons/icon.png" align="left" width="128" hspace="16" alt="timers icon">
 
 <h3>timers</h3>
 
