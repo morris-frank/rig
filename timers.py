@@ -131,9 +131,9 @@ def find(job_id):
 
 
 def claude_prompt_index(args):
-    """Index of the prompt in a `claude -p PROMPT ...` argv, else None."""
+    """Index of the prompt in a `claude -p ... -- PROMPT` (or older `claude -p PROMPT ...`) argv."""
     if args and Path(args[0]).name == "claude" and "-p" in args:
-        i = args.index("-p") + 1
+        i = args.index("--" if "--" in args else "-p") + 1
         return i if i < len(args) else None
     return None
 
@@ -413,11 +413,12 @@ def new_job():
         args = [
             shutil.which("claude") or str(HOME / ".local/bin/claude"),
             "-p",
-            body,
             "--permission-mode",
             "acceptEdits",
             "--allowedTools",
             "Read Glob Grep Write Edit Skill",
+            "--",  # a prompt starting with "-" would otherwise parse as an option
+            body,
         ]
     else:
         args = ["/bin/zsh", "-c", body]

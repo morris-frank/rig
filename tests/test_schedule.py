@@ -15,6 +15,7 @@ class Schedule(unittest.TestCase):
 
     def test_claude_prompt_index(self):
         self.assertEqual(claude_prompt_index(["/x/claude", "-p", "hi", "--y"]), 2)
+        self.assertEqual(claude_prompt_index(["/x/claude", "-p", "--y", "z", "--", "- hi"]), 5)
         self.assertIsNone(claude_prompt_index(["/bin/zsh", "-c", "echo"]))
 
 
