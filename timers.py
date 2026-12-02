@@ -255,9 +255,10 @@ def ask_timing(current):
 def ask(prompt, default=""):
     """One line from the terminal (fzf's execute() keeps it); Enter takes the default."""
     try:
-        with open("/dev/tty", "r+") as tty:
-            tty.write(f"{prompt}{f' [{default}]' if default else ''}: ")
-            tty.flush()
+        # Separate handles: "r+" needs a seekable file and a tty isn't one.
+        with open("/dev/tty", "w") as out, open("/dev/tty") as tty:
+            out.write(f"{prompt}{f' [{default}]' if default else ''}: ")
+            out.flush()
             line = tty.readline()
     except OSError:
         return None
