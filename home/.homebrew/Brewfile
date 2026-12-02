@@ -112,6 +112,8 @@ tap "morris-frank/git-auto-commit", "https://github.com/morris-frank/git-auto-co
 brew "morris-frank/git-auto-commit/git-auto-commit", args: ["HEAD"] # llm-written Conventional Commits
 tap "morris-frank/timers", "https://github.com/morris-frank/timers", trusted: true
 brew "morris-frank/timers/timers", args: ["HEAD"] # launchd + crontab jobs in one fzf list
+tap "morris-frank/vault-organizer", "https://github.com/morris-frank/vault-organizer", trusted: true
+brew "morris-frank/vault-organizer/vault-organizer", args: ["HEAD"] # Bitwarden cleanup from a reviewed catalog
 
 uv "claude-swap"
 brew "llm" # LLM CLI; also a dependency of git-auto-commit and timers. Plugin: `llm install llm-openrouter`
