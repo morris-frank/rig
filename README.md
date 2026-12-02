@@ -67,15 +67,16 @@ timers
 
 | Key | Action |
 |---|---|
-| `^r` | run now |
+| `enter` | run now |
 | `^p` | pause / resume |
 | `^t` | change the timing, in plain words |
 | `^e` | edit the command or prompt in `$EDITOR` |
 | `^n` | new job |
 | `^x` | delete (the plist goes to the Trash) |
 | `^o` | open the log in a pager |
-| `^y` | copy a debug prompt to the clipboard |
-| `^l` | refresh |
+| `^c` | copy a debug prompt to the clipboard |
+| `^r` | refresh |
+| `esc` | quit |
 
 ## Configuration
 

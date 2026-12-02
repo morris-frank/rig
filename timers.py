@@ -6,9 +6,9 @@
 """timers: view, edit, pause, run and delete your own scheduled jobs (launchd agents + crontab).
 
   timers          the TUI (fzf): type to filter, preview on the right
-                  ^r run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
-                  ^n new job · ^x delete · ^l refresh
-                  ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
+                  enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
+                  ^n new job · ^x delete · ^r refresh · esc quit
+                  ^o open log in a pager · ^c copy a debug prompt (job + log tail) to the clipboard
 
 Only bespoke jobs are listed: LaunchAgents with a schedule (StartCalendarInterval,
 StartInterval, WatchPaths) minus vendor prefixes, plus crontab lines. Timings are typed
@@ -542,9 +542,7 @@ def preview(job_id):
 
 
 def tui():
-    head = (
-        "^r run · ^p pause/resume · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^y copy prompt · ^l refresh"
-    )
+    head = "enter run · ^p pause · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^c copy prompt · ^r refresh"
     reload = f"reload({ME} --rows)+refresh-preview"
     fzf = [
         "fzf",
@@ -565,7 +563,7 @@ def tui():
         "--bind",
         f"start:{reload}",
         "--bind",
-        f"ctrl-r:execute-silent({ME} --run {{1}})+{reload}",
+        f"enter:execute-silent({ME} --run {{1}})+{reload}",
         "--bind",
         f"ctrl-p:execute-silent({ME} --pause {{1}})+{reload}",
         "--bind",
@@ -579,9 +577,9 @@ def tui():
         "--bind",
         f"ctrl-o:execute({ME} --log {{1}})",
         "--bind",
-        f"ctrl-y:execute-silent({ME} --copy {{1}})+bell",
+        f"ctrl-c:execute-silent({ME} --copy {{1}})+bell",
         "--bind",
-        f"ctrl-l:{reload}",
+        f"ctrl-r:{reload}",
     ]
     subprocess.run(fzf, stdin=subprocess.DEVNULL)
 
