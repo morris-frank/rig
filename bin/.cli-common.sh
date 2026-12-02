@@ -177,7 +177,7 @@ cli_terminal_background() {
 
 # Resolve each CLI_COLOR_<ROLE> from its CLI_LIGHT_/CLI_DARK_ pair in
 # .cli-theme.env, unless already set. Exporting the background spares child
-# CLIs (ui.py) a second terminal query.
+# Python CLIs a second terminal query.
 CLI_TERMINAL_BACKGROUND=$(cli_terminal_background)
 export CLI_TERMINAL_BACKGROUND
 cli_theme_appearance=DARK

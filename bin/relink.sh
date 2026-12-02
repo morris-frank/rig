@@ -13,7 +13,7 @@
 #   target     $HOME/<path relative to home/>, except .local/bin/* which lands
 #              in ~/bin with the final extension dropped (maurice.sh -> ~/bin/maurice).
 #   .local/bin only executable files are linked, so non-exec helpers there
-#              (.cli-common.sh, ui.py, ...) stay reachable via the repo only.
+#              (.cli-common.sh, ...) stay reachable via the repo only.
 set -euo pipefail
 
 # Follow the symlink chain: this script is itself one of the links it manages.

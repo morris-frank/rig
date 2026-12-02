@@ -114,7 +114,7 @@ tap "morris-frank/timers", "https://github.com/morris-frank/timers", trusted: tr
 brew "morris-frank/timers/timers", args: ["HEAD"] # launchd + crontab jobs in one fzf list
 
 uv "claude-swap"
-uv "llm", with: ["llm-openrouter"] # LLM command-line interface
+brew "llm" # LLM CLI; also a dependency of git-auto-commit and timers. Plugin: `llm install llm-openrouter`
 uv "tavily-cli" # Tavily search CLI
 
 # ------------------------------------------------------------------------------

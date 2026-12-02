@@ -75,7 +75,7 @@ Hooks:
 
 ### CLI scripts
 
-Most shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). Python CLIs import `home/.local/bin/ui.py` as `import ui`. `.cli-theme.env` sets the color palette.
+Most shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). `.cli-theme.env` sets the color palette.
 
 `relink`, `plugin-build` and `encode` source nothing. For `relink` and `plugin-build` that is deliberate: they work on a machine where the dotfiles are not linked yet — which is the one moment `relink` exists for. `encode` is a single ffmpeg call with no UI to share.
 
