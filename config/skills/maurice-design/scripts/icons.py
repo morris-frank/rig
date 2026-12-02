@@ -301,13 +301,6 @@ def draw_qlgis():
     return out
 
 
-def draw_raycast_api_keys():
-    key = (solid("M210,232 H436 V306 H404 V280 H384 V324 H352 V280 H210 Z", PAPER)
-           + solid(circle(150, 256, 86), SALMON)
-           + solid(circle(124, 256, 28), TILE))
-    return [f'<g transform="rotate(-38 270 270) translate(8 14)">{key}</g>']
-
-
 def draw_agent_plugin_template():
     piece = ("M130,150 H200 C200,110 210,88 240,88 C270,88 280,110 280,150 H350 V220 C390,220 412,230 412,260 "
              "C412,290 390,300 350,300 V370 H280 C280,330 270,318 240,318 C210,318 200,330 200,370 H130 Z")
@@ -435,7 +428,7 @@ ICONS = {
     "tg": draw_tg, "nblm": draw_nblm, "typst-studio": draw_typst_studio, "notion-sync": draw_notion_sync,
     "aiusage": draw_aiusage, "notion-slides": draw_notion_slides, "chrome-time-clock": draw_chrome_time_clock,
     "wordmark": draw_wordmark, "dash-prometheus": draw_dash_prometheus, "pyVRT": draw_pyvrt, "QLGIS": draw_qlgis,
-    "raycast-api-keys": draw_raycast_api_keys, "agent-plugin-template": draw_agent_plugin_template,
+    "agent-plugin-template": draw_agent_plugin_template,
     "ask-maurice": draw_ask_maurice, "launchpad-status-grid": draw_launchpad_status_grid,
     "maurice-tools": draw_maurice_tools, "trial-results-tracker": draw_trial_results_tracker,
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
