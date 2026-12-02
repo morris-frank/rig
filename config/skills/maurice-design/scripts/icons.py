@@ -421,6 +421,15 @@ def draw_chrome_annotate():
     return out
 
 
+def draw_drift():
+    out = [solid("M56,440 L56,330 C130,280 190,300 256,340 C320,380 390,360 456,300 L456,440 Z", SAGE),
+           solid("M56,440 L56,390 C140,350 230,390 300,400 C370,410 420,380 456,370 L456,440 Z", BLUE)]
+    for i, (y, c) in enumerate(((150, PAPER), (205, SALMON), (260, PAPER))):
+        out.append(band(f"M86,{y} C146,{y - 50} 206,{y + 50} 266,{y} S386,{y - 50} 426,{y}", c, 18 if i != 1 else 22))
+    out.append(node(426, 205, 22, accent=True))
+    return out
+
+
 ICONS = {
     "git-auto-commit": draw_git_auto_commit, "git-prune": draw_git_prune, "timers": draw_timers,
     "tg": draw_tg, "nblm": draw_nblm, "typst-studio": draw_typst_studio, "notion-sync": draw_notion_sync,
@@ -430,7 +439,7 @@ ICONS = {
     "ask-maurice": draw_ask_maurice, "launchpad-status-grid": draw_launchpad_status_grid,
     "maurice-tools": draw_maurice_tools, "trial-results-tracker": draw_trial_results_tracker,
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
-    "chrome-annotate": draw_chrome_annotate,
+    "chrome-annotate": draw_chrome_annotate, "drift": draw_drift,
 }
 
 
