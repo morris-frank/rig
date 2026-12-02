@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>/Users/mfr</string>
+		<key>PATH</key>
+		<string>/Users/mfr/code/morris-frank/config/home/.local/libexec/no-open:/Users/mfr/.local/bin:/Users/mfr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.morris-frank.daily-hubspot-summary</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/mfr/.local/bin/mise</string>
+		<string>exec</string>
+		<string>--</string>
+		<string>/Users/mfr/.local/bin/claude</string>
+		<string>-p</string>
+		<string>--permission-mode</string>
+		<string>acceptEdits</string>
+		<string>--allowedTools</string>
+		<string>Read Glob Grep Write Edit Skill Bash(cappy:*) Bash(tg:*) Bash(rm -f $TMPDIR/cappy-speech-narrate-*.mp3)</string>
+		<string>--</string>
+		<string>- Make sure the local cappy copy of the hubspot conversations is up to date in /Users/mfr/vault/conversations. If the sync fails, say so at the top of the diary section and in the audio, and continue with what is already there.
+- Collect all sourceKind hubspot items for the current day, via filtering the frontmatter or using the/an available index
+- Filter out messages of pure noise, spam, IT-informational notifications (Sharepoint is full, Somebody in Claude is blocked, Newsletters, ....)
+- 1. use /soilytix-general-writing to summarize and attach to todays note in /Users/mfr/vault/private/diary
+- 2. Then write a short spoken overview of that section, 150 to 250 words, as plain sentences for the ear (no markdown, wikilinks, bullet marks or file paths), have cappy narrate it, and send the narration as a Telegram voice message without keeping a local copy. Run these four Bash commands in order, each only after the previous one has finished:
+  1. rm -f $TMPDIR/cappy-speech-narrate-*.mp3
+  2. cappy speech narrate &lt;&lt;'EOF'
+     &lt;overview&gt;
+     EOF
+  3. tg --voice $TMPDIR/cappy-speech-narrate-*.mp3
+  4. rm -f $TMPDIR/cappy-speech-narrate-*.mp3
+cappy leaves the narration as that mp3 (playback is switched off for this job), and step 3 sends it. Run step 4 even if step 3 fails.
+Only if step 3 did not print "OK sent", write `/Users/mfr/vault/inbox/&lt;today&gt; HubSpot summary audio not sent.md` with frontmatter `type: note`, `title`, `description`, `tags: [daily-summary]`, `date: &lt;today&gt;`, and a body with the tg error and the overview text. Otherwise write nothing to the inbox.
+Report whether the voice message was sent.</string>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>StandardErrorPath</key>
+	<string>/Users/mfr/Library/Logs/daily-hubspot-summary.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/mfr/Library/Logs/daily-hubspot-summary.log</string>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>19</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	<key>WorkingDirectory</key>
+	<string>/Users/mfr</string>
+</dict>
+</plist>

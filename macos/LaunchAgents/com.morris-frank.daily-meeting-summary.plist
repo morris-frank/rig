@@ -7,7 +7,7 @@
 		<key>HOME</key>
 		<string>/Users/mfr</string>
 		<key>PATH</key>
-		<string>/Users/mfr/.local/bin:/Users/mfr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<string>/Users/mfr/code/morris-frank/config/home/.local/libexec/no-open:/Users/mfr/.local/bin:/Users/mfr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
 	<key>Label</key>
 	<string>com.morris-frank.daily-meeting-summary</string>
@@ -15,6 +15,9 @@
 	<string>Background</string>
 	<key>ProgramArguments</key>
 	<array>
+		<string>/Users/mfr/.local/bin/mise</string>
+		<string>exec</string>
+		<string>--</string>
 		<string>/Users/mfr/.local/bin/claude</string>
 		<string>-p</string>
 		<string># Meetings day summary
@@ -31,35 +34,31 @@ layout is **not** the output here; this note is cross-meeting.
 ## Inputs
 
 - `DATE` = today (`YYYY-MM-DD`).
-- **Guard:** if `~/.local/share/mario/meetings/index.jsonl` does not exist,
-  meeting capture is not set up on this machine. Stop and reply with one line:
-  run `cappy setup` (see the `cappy` skill). Write nothing.
 - `VAULT`: resolve as the `obsidian-note` skill does (`$SOILYTIX_VAULT`, else
   `$MARIO_VAULT_DIR`, else the parent of the current `team/` or `private/`
   checkout). If none resolves, stop and say so.
-- **Which meetings:** `~/.local/share/mario/meetings/index.jsonl`, one JSON row
-  per line. It is append-only: keep the last row per `meetingHash`, then the
-  rows whose `date == DATE`. Use `label`, `title`, `occurredAt`,
-  `participants`, `sources`, `status`, `duplicateCandidates`, `summary`.
-- **Content:** the rendered note `VAULT/meetings/&lt;label&gt;.md` (transcript plus
-  mario's summary). Labels with `:` or other characters may be sanitised in the
-  filename, so fall back to globbing `VAULT/meetings/DATE *`. If no note exists,
-  `~/.local/share/mario/meetings/store/&lt;hash&gt;.meeting.json` holds the same
-  meeting; say so under Flags if you had to use it.
+- **Guard:** if `VAULT/meetings/` does not exist, meeting capture is not set up
+  on this machine. Stop and reply with one line: run `cappy setup` (see the
+  `cappy` skill). Write nothing.
+- **Which meetings:** the notes `VAULT/meetings/DATE *.md` (mario renders one
+  per meeting, named `DATE &lt;title&gt;.md`). Confirm `date: DATE` in each note's
+  frontmatter. Use its frontmatter `title`, `occurredAt`, `participants`,
+  `sources`, `marioMeeting`.
+- **Content:** the note body (mario's `## Summary` plus the transcript).
 - Read the transcripts, not only mario's one-line `summary`. Long transcripts:
   read in parts, skim small talk.
 
 ## Filter before summarising
 
 - **Duplicates:** the same meeting recorded twice (same title and overlapping
-  time, or listed in `duplicateCandidates`) counts once; state "N meetings in M
+  `occurredAt`, or the same `marioMeeting`) counts once; state "N meetings in M
   files" when they differ.
 - **Not Soilytix work:** private or personal recordings (relationships, family,
   housing, personal contracts, anything with no Soilytix participant or topic)
   are left out entirely. Do not name, title, link or describe them; at most one
   line under Flags: "K personal recordings were left out."
-- `status` other than `ready` (transcript not held yet): list the meeting under
-  Flags as not yet summarisable, no content.
+- A note with no transcript yet (no `## Summary` and no transcript body): list
+  the meeting under Flags as not yet summarisable, no content.
 - No Soilytix meetings for DATE: write nothing; reply with one line saying so.
 
 ## Output
@@ -115,13 +114,28 @@ Section content, in this order (sub-headings are `###`):
   stays out, even from work meetings. Customer-restricted specifics: name the
   workstream, not the numbers, unless the customer is the meeting's subject.
 - No em dashes in prose; no "leverage, ensure, robust, seamless, crucial".
-- Write nothing besides that one section. Do not edit meeting notes, other
-  diary sections, or mario's data. Finish with one line: the note path and
-  the meeting count.</string>
+- Write nothing besides that one section and the audio below. Do not edit meeting notes, other
+  diary sections, or mario's data.
+
+## Audio
+
+After writing the section (or the inbox note), write a short spoken overview of that section, 150 to 250 words, as plain sentences for the ear (no markdown, wikilinks, bullet marks or file paths), have cappy narrate it, and send the narration as a Telegram voice message without keeping a local copy. Run these four Bash commands in order, each only after the previous one has finished:
+  1. rm -f $TMPDIR/cappy-speech-narrate-*.mp3
+  2. cappy speech narrate &lt;&lt;'EOF'
+     &lt;overview&gt;
+     EOF
+  3. tg --voice $TMPDIR/cappy-speech-narrate-*.mp3
+  4. rm -f $TMPDIR/cappy-speech-narrate-*.mp3
+cappy leaves the narration as that mp3 (playback is switched off for this job), and step 3 sends it. Run step 4 even if step 3 fails.
+Only if step 3 did not print "OK sent", write `/Users/mfr/vault/inbox/&lt;today&gt; Meetings summary audio not sent.md` with frontmatter `type: note`, `title`, `description`, `tags: [daily-summary]`, `date: &lt;today&gt;`, and a body with the tg error and the overview text. Otherwise write nothing to the inbox.
+Report whether the voice message was sent.
+If you wrote nothing, send no audio.
+
+Finish with one line: the note path, the meeting count, and whether the audio was sent.</string>
 		<string>--permission-mode</string>
 		<string>acceptEdits</string>
 		<string>--allowedTools</string>
-		<string>Read Glob Grep Write Edit Skill</string>
+		<string>Read Glob Grep Write Edit Skill Bash(cappy:*) Bash(tg:*) Bash(rm -f $TMPDIR/cappy-speech-narrate-*.mp3)</string>
 	</array>
 	<key>RunAtLoad</key>
 	<false/>

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Shadows open(1) for headless jobs so `cappy speech narrate` writes its mp3 without playing it.
+exit 0
