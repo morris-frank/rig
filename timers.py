@@ -6,7 +6,7 @@
 """timers: view, edit, pause, run and delete your own scheduled jobs (launchd agents + crontab).
 
   timers          the TUI (fzf): type to filter, preview on the right
-                  enter run now · ^p pause/resume · ^s edit timing · ^e edit command/prompt
+                  enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
                   ^n new job · ^x delete · ^r refresh · esc or ^c quit
                   ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
 
@@ -543,7 +543,7 @@ def preview(job_id):
 
 
 def tui():
-    head = "enter run · ^p pause · ^s timing · ^e command · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
+    head = "enter run · ^p pause · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
     reload = f"reload({ME} --rows)+refresh-preview"
     fzf = [
         "fzf",
@@ -568,7 +568,7 @@ def tui():
         "--bind",
         f"ctrl-p:execute-silent({ME} --pause {{1}})+{reload}",
         "--bind",
-        f"ctrl-s:execute({ME} --timing {{1}})+{reload}",
+        f"ctrl-t:execute({ME} --timing {{1}})+{reload}",
         "--bind",
         f"ctrl-e:execute({ME} --edit {{1}})+{reload}",
         "--bind",
