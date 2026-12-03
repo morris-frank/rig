@@ -1,6 +1,7 @@
 #:schema https://mise.en.dev/schema/mise.json
 [tools]
 cloud-sql-proxy = "latest"
+"github:whyvl/wireproxy" = "latest"
 python = "3.13"
 uv = "latest"
 

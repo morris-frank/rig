@@ -323,3 +323,5 @@ brew "zsh-autosuggestions"
 # Fish shell like syntax highlighting for zsh
 brew "zsh-syntax-highlighting"
 # Post a message, file or audio to Telegram from the shell
+# Tools for the WireGuard secure network tunnel
+brew "wireguard-tools"
