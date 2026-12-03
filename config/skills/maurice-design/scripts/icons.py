@@ -423,6 +423,16 @@ def draw_drift():
     return out
 
 
+def draw_outlook_markdown():
+    # a mail turning into a text page: envelope, down arrow, ruled sheet
+    out = page(236, 214, 216, 236, SAGE, rules=4)
+    out += [solid(rrect(60, 70, 300, 200, 20), PAPER),
+            solid("M60,90 L210,190 L360,90", BLUE, 'fill-opacity="0.9"')]
+    out.append(band("M120,262 C120,350 150,380 196,380", SALMON, 22))
+    out.append(arrowhead((200, 380), 0, SALMON, 44))
+    return out
+
+
 ICONS = {
     "git-auto-commit": draw_git_auto_commit, "git-prune": draw_git_prune, "timers": draw_timers,
     "tg": draw_tg, "nblm": draw_nblm, "typst-studio": draw_typst_studio, "notion-sync": draw_notion_sync,
@@ -433,6 +443,7 @@ ICONS = {
     "maurice-tools": draw_maurice_tools, "trial-results-tracker": draw_trial_results_tracker,
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
     "chrome-annotate": draw_chrome_annotate, "drift": draw_drift,
+    "outlook-markdown": draw_outlook_markdown,
 }
 
 
