@@ -13,6 +13,8 @@ This repo is single-maintainer with no PR review process for routine work. Unles
 - **Typical changes** (new scripts, docs, config, small fixes) — commit and push directly to `main`.
 - **Larger or riskier changes to files or code** (broad refactors, changes spanning multiple systems, anything that would benefit from review before landing) — open a PR instead of pushing straight to `main`, and open it automatically rather than asking first.
 
+Commit and push as part of every change, without being asked, and rather too often than too little: a change sitting in a file of the local `main` checkout should also be on GitHub before the turn ends. That includes edits made through the `$HOME` symlinks (e.g. `~/AGENTS.md`, a plist changed by `timers`) and leftovers you find uncommitted.
+
 This is standing authorization for commit/push/PR-open on ordinary work; it does not cover destructive operations (force-push, history rewrites, branch/worktree deletion beyond what `git-prune` already does automatically for closed PRs) — those still need explicit confirmation each time.
 
 ## Core commands
