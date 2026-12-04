@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>/Users/mfr</string>
+		<key>PATH</key>
+		<string>/Users/mfr/code/morris-frank/config/home/.local/libexec/no-open:/Users/mfr/.local/bin:/Users/mfr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.morris-frank.eow-highlights</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/mfr/.local/bin/mise</string>
+		<string>exec</string>
+		<string>--</string>
+		<string>/Users/mfr/.local/bin/claude</string>
+		<string>-p</string>
+		<string># Weekly EoW highlights for the founders' call (Fridays 15:00)
+
+Runs locally from launchd in /Users/mfr/vault/private (Maurice's private vault, repo morris-frank/vault). Read its AGENTS.md first. No one is watching: never ask a question; pick a sensible default and carry on.
+
+## 1. Write the note
+
+`git pull --ff-only` first. Write one new note, `soilytix/YYYY-MM-DD EoW Highlights.md` (today, Europe/Amsterdam), from `templates/eow-highlights.md`: keep its frontmatter keys and headings, replace the placeholders and HTML comments. Use the most recent `soilytix/*EoW Highlights.md` as the model for tone, depth and structure. If today's note already exists, change nothing and go to step 3 with that note. Create or edit no other file in the repository.
+
+Cover the seven days up to now, for Maurice (GitHub morris-frank) and the Soilytix engineering team:
+- GitHub: PRs merged across the Soilytix org in the window (`gh api -X GET search/issues -f q='org:Soilytix is:pr is:merged merged:&gt;=&lt;7 days ago&gt;' -f per_page=100 -f page=N`), counted by repository and author, grouped by area; notable open PRs in review or draft; releases cut (`gh release list` per active repo; platform versions ship as release PRs).
+- Linear (connector): issues completed in the window, by person, flagging batch close-outs (many issues closed within minutes) as close-outs, not work done; projects updated in the window.
+- Local mario agent runs: `cappy search --source sessions` if it answers quickly; otherwise name it under Sources as not read. Never estimate.
+
+Write for founders, not engineers: outcomes before mechanisms, one screen. Separate shipped (merged, released) from in progress; never inflate maturity or claim customer impact a source does not show; link every claim to its PR or issue. A source that could not be read is named under Sources, never silently dropped.
+
+## 2. Commit and push
+
+Commit the note and push to main (no PRs on this repo; never force-push). If the pre-commit prose lint blocks the commit, fix the prose and retry; never bypass hooks.
+
+## 3. Send it with the soilytix-general:send skill, asking for audio plus text
+
+Load the soilytix-general:send skill and follow its ladder, Slack and Telegram rules. I explicitly ask for both an audio item and a text item, delivered as a pair through the same channel:
+
+1. **Audio overview**: one to two minutes spoken (headlines, then what is in flight, then the founders' points), made with `cappy speech narrate` as the skill says, with `Focus: EoW highlights &lt;date&gt;`. Playback is switched off for this job; the mp3 lands in the temp directory you ran it from (or `$TMPDIR/cappy-speech-narrate-*.mp3`).
+2. **Meeting prep list** (text): the "For the founders" points as checkbox bullets (decision or ask, owner if a source names one, PR or issue link), then one line per headline, then the note on GitHub: https://github.com/morris-frank/vault/blob/main/soilytix/&lt;url-encoded file name&gt;.
+
+Slack: upload the mp3 to my DM, then the prep list as a message in the same DM. Telegram: `tg --audio`, then `tg --markdown` with the list. If no audio rung works, send the prep list alone on the first text rung that works, saying the audio failed and why. Never post anywhere but my own DM or Telegram.
+
+A Slack DM to myself does not alert me: after a Slack delivery, also send one short Telegram text, `tg "EoW highlights &lt;date&gt; in your Slack DM: &lt;top founders' point&gt;"` (best effort). If every rung fails, write `/Users/mfr/vault/inbox/&lt;date&gt; EoW highlights not sent.md` (frontmatter `type: note`, `title`, `description`, `tags: [eow]`, `date`) with the errors and the prep list. Delete the temp mp3 when done.
+
+Finish with the prep list as text and one line naming the rung that delivered and each rung that failed, with its reason. Never claim a delivery that did not happen.</string>
+		<string>--permission-mode</string>
+		<string>acceptEdits</string>
+		<string>--allowedTools</string>
+		<string>Read Glob Grep Write Edit Skill WebFetch mcp__claude_ai_Linear mcp__plugin_operations_slack Bash(gh:*) Bash(git:*) Bash(cappy:*) Bash(tg:*) Bash(/opt/homebrew/opt/tg/bin/tg:*) Bash(brew --prefix:*) Bash(mktemp:*) Bash(cd:*) Bash(curl:*) Bash(wc:*) Bash(ls:*) Bash(date:*) Bash(printf:*) Bash(echo:*) Bash(python3:*) Bash(rm -f:*) Bash(rm -rf /var/folders/*) Bash(rm -rf /private/var/folders/*)</string>
+	</array>
+	<key>RunAtLoad</key>
+	<false/>
+	<key>StandardErrorPath</key>
+	<string>/Users/mfr/Library/Logs/eow-highlights.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/mfr/Library/Logs/eow-highlights.log</string>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>13</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+		<key>Weekday</key>
+		<integer>5</integer>
+	</dict>
+	<key>WorkingDirectory</key>
+	<string>/Users/mfr/vault/private</string>
+</dict>
+</plist>
