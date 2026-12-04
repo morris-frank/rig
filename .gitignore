@@ -86,3 +86,6 @@ dmypy.json
 .swp
 # Claude Code syncs downloaded skills into the linked skills dir
 home/.config/skills/synced/
+
+# Claude Code skill trash
+home/.config/skills/.trash/

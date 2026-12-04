@@ -234,7 +234,8 @@
       "source": {
         "source": "directory",
         "path": "/Users/mfr/code/morris-frank/config"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "outputStyle": "Concise",
