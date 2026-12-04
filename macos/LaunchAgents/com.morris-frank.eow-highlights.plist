@@ -43,18 +43,18 @@ Commit the note and push to main (no PRs on this repo; never force-push). If the
 
 Load the soilytix-general:send skill and follow its ladder, Slack and Telegram rules. I explicitly ask for both an audio item and a text item, delivered as a pair through the same channel:
 
-1. **Audio overview**: one to two minutes spoken (headlines, then what is in flight, then the founders' points), with the first line `Focus: EoW highlights &lt;date&gt;`. Make it with exactly these steps (they replace the skill's temp-directory recipe, which is not permitted here): `rm -f $TMPDIR/cappy-speech-narrate-*.mp3`; write the script with the Write tool to `/Users/mfr/Library/Caches/eow-highlights/overview.txt`; `cappy speech narrate /Users/mfr/Library/Caches/eow-highlights/overview.txt`. Playback is switched off for this job; the mp3 is `$TMPDIR/cappy-speech-narrate-*.mp3`.
+1. **Audio overview**: one to two minutes spoken (headlines, then what is in flight, then the founders' points), with the first line `Focus: EoW highlights &lt;date&gt;`. Make it with exactly these steps (they replace the skill's temp-directory recipe, which is not permitted here): `rm -f /Users/mfr/Library/Caches/eow-highlights/*.mp3`; write the script with the Write tool to `/Users/mfr/Library/Caches/eow-highlights/overview.txt`; `cappy speech narrate /Users/mfr/Library/Caches/eow-highlights/overview.txt`. Playback is switched off for this job; the mp3 is `/Users/mfr/Library/Caches/eow-highlights/*.mp3`.
 2. **Meeting prep list** (text): the "For the founders" points as checkbox bullets (decision or ask, owner if a source names one, PR or issue link), then one line per headline, then the note on GitHub: https://github.com/morris-frank/vault/blob/main/soilytix/&lt;url-encoded file name&gt;.
 
 Slack is the channel I want (tools `mcp__claude_ai_Slack__*`): upload the mp3 to my DM, then the prep list as a message in the same DM. Telegram: `tg --audio`, then `tg --markdown` with the list. If no audio rung works, send the prep list alone on the first text rung that works, saying the audio failed and why. Never post anywhere but my own DM or Telegram.
 
-A Slack DM to myself does not alert me: after a Slack delivery, also send one short Telegram text, `tg "EoW highlights &lt;date&gt; in your Slack DM: &lt;top founders' point&gt;"` (best effort). If every rung fails, write `/Users/mfr/vault/inbox/&lt;date&gt; EoW highlights not sent.md` (frontmatter `type: note`, `title`, `description`, `tags: [eow]`, `date`) with the errors and the prep list. When done, run `rm -f $TMPDIR/cappy-speech-narrate-*.mp3` even if sending failed.
+A Slack DM to myself does not alert me: after a Slack delivery, also send one short Telegram text, `tg "EoW highlights &lt;date&gt; in your Slack DM: &lt;top founders' point&gt;"` (best effort). If every rung fails, write `/Users/mfr/vault/inbox/&lt;date&gt; EoW highlights not sent.md` (frontmatter `type: note`, `title`, `description`, `tags: [eow]`, `date`) with the errors and the prep list. When done, run `rm -f /Users/mfr/Library/Caches/eow-highlights/*.mp3` even if sending failed.
 
 Finish with the prep list as text and one line naming the rung that delivered and each rung that failed, with its reason. Never claim a delivery that did not happen.</string>
 		<string>--permission-mode</string>
 		<string>acceptEdits</string>
 		<string>--allowedTools</string>
-		<string>Read Glob Grep Write Edit Skill WebFetch mcp__claude_ai_Linear mcp__claude_ai_Slack mcp__plugin_operations_slack Bash(gh:*) Bash(git:*) Bash(cappy:*) Bash(tg:*) Bash(/opt/homebrew/opt/tg/bin/tg:*) Bash(brew --prefix:*) Bash(curl:*) Bash(wc:*) Bash(ls:*) Bash(date:*) Bash(python3:*) Bash(rm -f $TMPDIR/cappy-speech-narrate-*.mp3)</string>
+		<string>Read Glob Grep Write Edit Skill WebFetch mcp__claude_ai_Linear mcp__claude_ai_Slack mcp__plugin_operations_slack Bash(gh:*) Bash(git:*) Bash(cappy:*) Bash(tg:*) Bash(/opt/homebrew/opt/tg/bin/tg:*) Bash(brew --prefix:*) Bash(curl:*) Bash(wc:*) Bash(ls:*) Bash(date:*) Bash(python3:*) Bash(rm -f /Users/mfr/Library/Caches/eow-highlights/*.mp3)</string>
 		<string>--add-dir</string>
 		<string>/Users/mfr/Library/Caches/eow-highlights</string>
 	</array>
