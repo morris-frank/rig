@@ -56,7 +56,6 @@ brew "pkgconf" # Build dependency metadata
 brew "pngquant" # PNG image optimizing utility
 brew "pnpm" # Fast Node.js package manager
 brew "portaudio" # Cross-platform library for audio I/O
-brew "postgresql@15", restart_service: :changed # PostgreSQL database server
 brew "powershell" # Command-line shell and scripting language
 brew "r" # Statistical computing environment
 brew "ripgrep" # Fast recursive text search
@@ -103,7 +102,6 @@ npm "@pnp/cli-microsoft365"
 
 # My own tools: each repo is its own tap, installed from HEAD (brew upgrade --fetch-HEAD).
 tap "morris-frank/tg", "https://github.com/morris-frank/tg", trusted: true
-brew "morris-frank/tg/tg", args: ["HEAD"] # Telegram from the shell
 tap "morris-frank/nblm", "https://github.com/morris-frank/nblm", trusted: true
 brew "morris-frank/nblm/nblm", args: ["HEAD"] # NotebookLM notebooks + audio overviews
 tap "morris-frank/git-prune", "https://github.com/morris-frank/git-prune", trusted: true
@@ -325,3 +323,7 @@ brew "zsh-syntax-highlighting"
 # Post a message, file or audio to Telegram from the shell
 # Tools for the WireGuard secure network tunnel
 brew "wireguard-tools"
+# Send push notifications to your phone or desktop via PUT/POST
+brew "ntfy"
+# Post a message, file or audio to Telegram from the shell
+brew "morris-frank/tg/tg"
