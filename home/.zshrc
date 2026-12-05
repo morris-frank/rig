@@ -197,8 +197,16 @@ gmerge() {
 # -----------------------------------------------------------------------------
 # Cloud
 # -----------------------------------------------------------------------------
-alias gal='gcloud auth login --account=maurice@soilytix.com'
-alias gaal='gcloud auth application-default login --account=maurice@soilytix.com'
+# Over SSH (or on a Linux box with no display) a browser can't open where you
+# are, so fall back to the copy-the-URL / paste-the-code-back flow.
+_gauth_browser_flag() {
+  if [[ -n $SSH_CONNECTION || -n $SSH_TTY ]] ||
+     [[ $OSTYPE != darwin* && -z $DISPLAY && -z $WAYLAND_DISPLAY ]]; then
+    print -- --no-launch-browser
+  fi
+}
+gal()  { gcloud auth login --account=maurice@soilytix.com $(_gauth_browser_flag) "$@" }
+gaal() { gcloud auth application-default login --account=maurice@soilytix.com $(_gauth_browser_flag) "$@" }
 
 # Taildrop files to the Pixel: tdrop file1 file2 ... (no args: pick one)
 tdrop() {
