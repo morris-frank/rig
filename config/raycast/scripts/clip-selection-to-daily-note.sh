@@ -12,10 +12,16 @@
 
 set -euo pipefail
 
-DAILY_DIR="$HOME/vault/private/diary"
-TODAY="$(date +%F)"
+VAULT="$HOME/vault"
+OBSIDIAN="/usr/local/bin/obsidian" # Raycast runs scripts with a bare PATH
+DAILY_TEMPLATE="team/templates/daily-note.md"
 NOW="$(date +%H:%M)"
-NOTE="$DAILY_DIR/$TODAY.md"
+
+# Today's note, as Obsidian's daily-notes settings name it; the literal path is
+# only the fallback for when Obsidian (which the CLI talks to) is not running.
+REL="$("$OBSIDIAN" daily:path 2>/dev/null | tr -d '\r' | tail -1 || true)"
+[[ $REL == *.md ]] || REL="private/diary/$(date +%F).md"
+NOTE="$VAULT/$REL"
 
 osascript_text() {
   /usr/bin/osascript "$@" 2>/dev/null || true
@@ -107,7 +113,15 @@ if [[ -z "${TEXT//[$'\t\r\n ']/}" || "$TEXT" == "$SENTINEL" ]]; then
   exit 0
 fi
 
-mkdir -p "$DAILY_DIR"
+# A missing note is created through Templater, so it gets the daily template and
+# its carry-forward instead of starting bare. The clip itself is appended by the
+# shell, not `obsidian append`: the CLI turns every "\n" in content into a
+# newline and has no escape for a literal one, so it would alter clipped code.
+if [[ ! -s $NOTE ]]; then
+  "$OBSIDIAN" templater:create-from-template template="$DAILY_TEMPLATE" file="$REL" >/dev/null 2>&1 || true
+  for _ in {1..50}; do [[ -s $NOTE ]] && break; sleep 0.1; done
+fi
+mkdir -p "$(dirname "$NOTE")"
 touch "$NOTE"
 
 {
