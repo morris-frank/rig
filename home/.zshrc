@@ -370,7 +370,7 @@ clip() {
 pick() {
   local sel
   if (( $# )); then sel=$("$@" | _fzfp) || return 1
-  else sel=$({ print -r -- .; fd | _newest } | _fzfp) || return 1  # . first: `, ⏎` copies the folder
+  else sel=$({ print -r -- .; fd --hidden --exclude .git | _newest } | _fzfp) || return 1  # . first: `, ⏎` copies the folder
   fi
   print -rn -- "${sel:A}" | pbcopy
 }
