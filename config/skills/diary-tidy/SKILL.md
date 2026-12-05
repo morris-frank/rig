@@ -5,14 +5,14 @@ description: Create, repair and tidy my daily diary note in the vault (private/d
 
 # Diary tidy
 
-Target: `$VAULT/private/diary/<date>.md` (vault is `~/vault`; date defaults to today). Template: `private/templates/daily-note.md`.
+Target: `$VAULT/private/diary/<date>.md` (vault is `~/vault`; date defaults to today). Template: `team/templates/daily-note.md`.
 
 The note is edited live in Obsidian. **Read it immediately before every write** and keep any change the user made since your last read. Back up the original to the session scratchpad first.
 
 ## 1. Create or repair
 
 - **Missing note:** create it through Templater so the carry-forward runs, then edit:
-  `obsidian templater:create-from-template template=private/templates/daily-note.md file=private/diary/<date>.md`
+  `obsidian templater:create-from-template template=team/templates/daily-note.md file=private/diary/<date>.md`
   If Obsidian isn't running, apply the template's carry-forward logic yourself (copy the newest earlier note with content below its frontmatter; drop `- [x]` items with their indented children and the sections the template's `dropped` list names).
 - **Broken note:** no `carried_from`, leftover `<% … %>` template code, a duplicated frontmatter block, or only a few lines an agent (`/park`, rollup) wrote before Obsidian opened the day. Rebuild it as above and merge back whatever was already in it. Set `carried_from: "[[<source date>]]"`.
 
