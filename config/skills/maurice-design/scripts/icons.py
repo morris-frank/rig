@@ -433,6 +433,17 @@ def draw_outlook_markdown():
     return out
 
 
+def draw_obsidian_plugins():
+    # An Obsidian-style crystal with a plug: small plugins for the vault.
+    out = [solid("M206,70 L340,150 L360,322 L250,442 L132,352 L118,190 Z", BLUE),
+           solid("M206,70 L250,260 L118,190 Z", PAPER),
+           solid("M250,260 L360,322 L250,442 Z", SAGE),
+           ink("M206,70 L250,260 L132,352", 6), ink("M250,260 L340,150", 6)]
+    out += [band("M342,330 H438", SALMON, 18), band("M342,384 H438", SALMON, 18),
+            solid(rrect(296, 300, 66, 114, 16), SALMON)]
+    return [f'<g transform="translate(-22 0)">{"".join(out)}</g>']
+
+
 ICONS = {
     "git-auto-commit": draw_git_auto_commit, "git-prune": draw_git_prune, "timers": draw_timers,
     "tg": draw_tg, "nblm": draw_nblm, "typst-studio": draw_typst_studio, "notion-sync": draw_notion_sync,
@@ -443,7 +454,7 @@ ICONS = {
     "maurice-tools": draw_maurice_tools, "trial-results-tracker": draw_trial_results_tracker,
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
     "chrome-annotate": draw_chrome_annotate, "drift": draw_drift,
-    "outlook-markdown": draw_outlook_markdown,
+    "outlook-markdown": draw_outlook_markdown, "obsidian-plugins": draw_obsidian_plugins,
 }
 
 
