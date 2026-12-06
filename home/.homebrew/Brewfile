@@ -329,3 +329,15 @@ brew "ntfy"
 brew "morris-frank/tg/tg"
 # Command-line interface for Clerk
 brew "clerk/stable/clerk"
+# Cross platform SQL editor and database management app
+cask "beekeeper-studio"
+# Brush script display typeface by Octavio Pardo
+cask "font-protest-revolution"
+# Display script inspired by ink spatters from a ruling pen
+cask "font-splash"
+# Informal script typeface by Sudtipos
+cask "font-condiment"
+# Brush script typeface for Devanagari and Latin
+cask "font-kalam"
+# Unicode versions of the Computer Modern typefaces used in TeX
+cask "font-computer-modern"
