@@ -22,7 +22,9 @@ time. The **invariants** below hold everywhere; the **target** decides the build
    [`board/light.png`](references/board/light.png),
    [`board/dark.png`](references/board/dark.png). Read their identity, not their
    dashboard card grid.
-4. **Build** following exactly one target file (table below).
+4. **Build** following exactly one target file (table below), in the stack the
+   analysis already lives in: pure Typst document → Typst; Jupyter → Altair;
+   Python → matplotlib or Altair; R → ggplot2 via Quarto; web → `targets/web.md`.
 5. **Render it and look at it** at delivery size, then run
    [`checklist.md`](references/checklist.md) and the target's *Definition of done*.
    When you hand over, say which palette you used and flag every gap you hit.

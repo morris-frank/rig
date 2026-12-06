@@ -2,14 +2,31 @@
 
 Concrete defaults: which library, which colour source, which export path, whose house style to copy. Cite the canon for the principle, this file for the pick.
 
-- **The target file wins inside a Soilytix repo.** These are generic picks; where a `targets/` file sets the stack (hand-written SVG in the hub, CeTZ in Typst), follow the target; and a Soilytix figure takes its colours from `palette.md` (register B, not `cmcrameri`).
+- **The target file wins inside a Soilytix repo.** These are generic picks; where a `targets/` file sets the stack (hand-written SVG in the hub), follow the target; and a Soilytix figure takes its colours from `palette.md` (register B, not `cmcrameri`).
 - **Tool facts rot.** Versions below were true at the July 2026 review. Check the installed version or maintained docs before asserting or hard-coding one. The verdicts are stable; the versions are not.
+
+## Stack by authoring context
+
+The chart is built where the analysis already lives; no figure is ported to another
+stack just to be drawn.
+
+| The work is… | Build the chart in |
+|---|---|
+| a pure Typst document, no analysis behind it | Typst itself (CeTZ / `cetz-plot`, or `lilaq`) |
+| a Jupyter notebook | Altair |
+| a Python script or package | matplotlib or Altair |
+| R | ggplot2, rendered through Quarto |
+| a web page or app | see `targets/web.md` |
+
+A chart from a notebook, script or R project that lands in a Typst document is
+exported as vector (PDF or outlined SVG) and embedded; see *Typst* below.
 
 ## Default stack
 
 - **Python — the primary path for report figures.** matplotlib + a shared `.mplstyle`; `plotnine` or `seaborn.objects` for grammar-of-graphics work; **Great Tables** for tabular exhibits; `cmcrameri`/`palettable` for colour. Export to **PDF with `pdf.fonttype=42`** (embedded TrueType) or **SVG with `svg.fonttype='path'`** (outlines), then embed in Typst.
 - **Web / TypeScript — anything web-delivered, interactive, or bespoke-editorial.** **Observable Plot** as the default; **Vega-Lite + `vl-convert`** where a declarative, CI-rendered spec is preferable; **D3 + the FT `g-` helpers** for bespoke pieces. Render static output headlessly (jsdom, `vl-convert`); reach for Playwright/Puppeteer only when you genuinely need full CSS layout.
-- **Shared across both.** One design-token file → `.mplstyle` + Vega theme + CSS/OKLCH variables; the *same* font families installed for both stacks; provenance sidecars; image-diff regression tests.
+- **R.** ggplot2 with a shared theme, rendered through Quarto; export PDF via `cairo_pdf` or SVG via `svglite`, fonts embedded or outlined, then embed in Typst.
+- **Shared across all.** One design-token file → `.mplstyle` + Vega theme + CSS/OKLCH variables; the *same* font families installed for both stacks; provenance sidecars; image-diff regression tests.
 
 The benchmark that confirms the shared-token setup works: **a bar chart produced in matplotlib and the same chart in Observable Plot should be visually indistinguishable inside the same Typst PDF.**
 
@@ -86,7 +103,7 @@ The benchmark that confirms the shared-token setup works: **a bar chart produced
 
 - `image()` takes SVG natively; **PDF embedding arrived in Typst 0.14.0** (embedded directly on PDF export, rasterised for PNG, converted for SVG/HTML). Before 0.14 this needed the `muchpdf` package. PDF-as-image is **unsupported under strict PDF/A-3 or PDF/UA-1** — use SVG there.
 - **Prefer matplotlib PDF** (`pdf.fonttype=42`, fonts embedded) or **SVG with `svg.fonttype='path'`**. Avoid SVG with live text unless Typst has the identical font installed — glyph substitution is the single most common cause of "why does my embedded chart look wrong".
-- **Native Typst plotting**: `lilaq` is the most feature-complete scientific option (matplotlib-like API, colormesh/contour/quiver/boxplots/error bars/twin axes; pre-1.0), `cetz-plot` is lower-level on CeTZ; `plotst`/`simple-plot`/`plotsy-3d` are narrower. **Recommendation**: author data-carrying charts in matplotlib/Altair and embed them, so the same figures are reusable outside Typst and provenance and tests live in Python; use lilaq/CeTZ for diagrams, schematics, and simple inline annotated plots where Typst-native typography and zero round-trip matter. Reassess lilaq for primary charting at 1.0.
+- **Native Typst plotting**: `lilaq` is the most feature-complete scientific option (matplotlib-like API, colormesh/contour/quiver/boxplots/error bars/twin axes; pre-1.0), `cetz-plot` is lower-level on CeTZ; `plotst`/`simple-plot`/`plotsy-3d` are narrower. **Recommendation**: follow *Stack by authoring context*. A pure Typst document draws its charts natively; a chart whose data comes out of Python or R is built there and embedded, so provenance and tests stay with the analysis. Reassess `lilaq` for heavier native charting at 1.0.
 
 ## Export, reproducibility, provenance
 
