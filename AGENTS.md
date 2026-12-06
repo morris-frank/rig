@@ -26,26 +26,12 @@ relink                    # create / repair every symlink in $HOME, print a shor
 # Regenerate iTerm2 dynamic profiles from the plist's colour presets
 iterm-profiles             # idempotent; quit iTerm2 before editing the plist
 
-# Build and install the Claude plugin
-plugin-build              # build dist/morris-frank.plugin for Claude CoWork
-plugin-build claude       # register marketplace + install via claude CLI
-
 # My scheduled jobs (launchd + crontab): fzf list, run/pause/edit/delete, timings in plain words via llm
 timers
 
 # Daily git workflow
 git-auto-commit           # stage, generate a Conventional Commit message via `llm`, commit, branch, push, open a PR
 git-prune                 # triage local branches/worktrees against GitHub, then prune
-
-# Run a skill on text (skill body = system prompt; stdout + sidecars)
-skill                                      # multiline input, pick skill
-skill phrasing                             # multiline input
-skill phrasing -f myfile.md                # file input
-skill -f myfile.md phrasing writing        # multi-skill chain on a file
-skill list                                 # list skills (TTY: name + description)
-cat notes.md | skill phrasing              # pipe-friendly
-cat notes.md | skill phrasing writing      # positional skills = in-process chain
-cat notes.md | skill phrasing | skill writing   # pipe chain (separate sidecars each)
 
 # Send a Telegram message (see "Own tools" below)
 echo "deploy finished" | tg                    # stdin — the main path
@@ -79,7 +65,7 @@ Hooks:
 
 Most shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). `.cli-theme.env` sets the color palette.
 
-`relink`, `plugin-build` and `encode` source nothing. For `relink` and `plugin-build` that is deliberate: they work on a machine where the dotfiles are not linked yet — which is the one moment `relink` exists for. `encode` is a single ffmpeg call with no UI to share.
+`relink` and `encode` source nothing. For `relink` that is deliberate: it works on a machine where the dotfiles are not linked yet — which is the one moment `relink` exists for. `encode` is a single ffmpeg call with no UI to share.
 
 `.cli-common.sh` also resolves credentials: `load_secret VAR` prints a value from the environment, falling back to `~/.config/shell/secrets.zsh`, and `require_secret VAR "hint"` dies with a setup hint when it is unset. `.zshrc` sources that file for interactive shells only, so without these a script has no credentials under cron, launchd, or a Claude Code hook. The file is sourced in a subshell, so only the requested value escapes rather than every export in it; `CLI_SECRETS_FILE` overrides the path for tests.
 
@@ -141,19 +127,11 @@ There was a second hook, `prune-worktrees.sh`, on `SessionEnd` in both configs (
 
 ### Claude plugin
 
-`plugin/skills` and `plugin/agents` are symlinks to `home/.config/skills` and `home/.config/agents`. The `.system/` directory inside skills is local-only and excluded from the published bundle. `plugin-build` uses `rsync -L` to dereference symlinks into a self-contained zip as `dist/morris-frank.plugin`.
+`plugin/skills` and `plugin/agents` are symlinks to `home/.config/skills` and `home/.config/agents`. The `.system/` directory inside skills is local-only and excluded from the published bundle.
 
 ### Skills
 
-Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file; `plugin-build` will pick it up automatically.
-
-### skill
-
-`skill` (`home/.local/bin/skill.sh`) runs one or more **skills** on text through claude or the `llm` CLI. Positional skill names form an in-process chain; piping between `skill` invocations chains across processes. Input comes from stdin, `-f` / `--file` (append; bare `-f` opens a file picker), or a multiline paste field when neither is present. Missing skill names open a fuzzy skill picker.
-
-Output: **stdout** carries the final result only; **every stage** writes a sidecar. With a known `-f` path, sidecars accumulate on the stem (`myfile.md` → `myfile.phrasing.md` → `myfile.phrasing.writing.md`). Without a file, the first sidecar is `YYYY-mm-dd HH_mm <skill>.md` in cwd, then suffixes accumulate.
-
-The skill's `SKILL.md` body is the **system prompt**; the user prompt is a fixed default instruction plus any `-a`/`--add` text. Backends: **`claude`** (default, `MAURICE_LLM_BACKEND`) or **`or`** / **`llm`** (OpenRouter via the `llm` CLI). Skills are discovered as `<root>/<name>/SKILL.md` under `~/.config/skills` and the soilytix claude-plugin general/engineering dirs (`MAURICE_SKILL_DIRS` overrides). Frontmatter keys `model:`, `style:`, `suffix:`, `backend:` are honored.
+Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file.
 
 ### Own tools: tg, nblm, git-prune, git-auto-commit, timers, vault-organizer
 

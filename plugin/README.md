@@ -1,7 +1,7 @@
 # morris-frank plugin
 
 A Claude plugin bundling the skills and agents from this config repo so they can
-be installed together in Claude CoWork (and Claude Code).
+be installed together in Claude Code.
 
 ## What's inside
 
@@ -15,25 +15,8 @@ from the published bundle.
 
 ## Install
 
-### CoWork (file install)
-
-```bash
-plugin-build
-```
-
-Builds `dist/morris-frank.plugin` (a self-contained bundle with all symlinks
-dereferenced into real files) and reveals it in Finder. Open that file in
-Claude CoWork and accept the plugin.
-
-### Claude Code (marketplace install)
-
-```bash
-plugin-build claude
-```
-
-Registers the repo root as a plugin marketplace
-(`.claude-plugin/marketplace.json`) and installs the plugin via the `claude`
-CLI. Equivalent to running by hand:
+Claude Code, with the repo root as a plugin marketplace
+(`.claude-plugin/marketplace.json`):
 
 ```
 claude plugin marketplace add <repo-root>
@@ -43,5 +26,4 @@ claude plugin install morris-frank@morris-frank-config
 ## Editing
 
 Edit skills and agents in `home/.config/skills/` and `home/.config/agents/` as
-usual — the plugin picks up changes through the symlinks. Re-run
-`plugin-build` to produce a fresh `.plugin` for CoWork.
+usual — the plugin picks up changes through the symlinks.

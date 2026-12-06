@@ -1,0 +1,217 @@
+#!/usr/bin/env bash
+# ctxstash - git-stash-like park/restore of pi and opencode session state.
+set -euo pipefail
+
+STASH_DIR=${CTXSTASH_DIR:-/tmp/ctxstash}
+ARCHIVE=$STASH_DIR/stash.tar.gz
+META=$STASH_DIR/stash.meta
+TARGETS=(
+  .pi/agent/sessions
+  .local/share/opencode/opencode.db
+  .local/share/opencode/opencode.db-wal
+  .local/share/opencode/opencode.db-shm
+  .local/share/opencode/shell
+  .local/share/opencode/snapshot
+)
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'ctxstash: %s\n' "$*" >&2; exit 1; }
+
+ask() {
+  # ask "prompt" -> exit 0 on yes, 1 otherwise; reads the terminal, not stdin
+  local reply
+  if [ -t 0 ]; then
+    read -r -p "$1 " reply || return 1
+  elif [ -r /dev/tty ]; then
+    read -r -p "$1 " reply < /dev/tty || return 1
+  else
+    return 1
+  fi
+  case $reply in y | Y | yes | YES) return 0 ;; *) return 1 ;; esac
+}
+
+size_of() {
+  local p=$1
+  [ -e "$p" ] || {
+    printf '--'
+    return
+  }
+  du -sh "$p" 2> /dev/null | cut -f1
+}
+
+present() {
+  local t
+  for t in "${TARGETS[@]}"; do [ -e "$HOME/$t" ] && printf '%s\n' "$t"; done
+  return 0
+}
+
+live_summary() {
+  local t
+  for t in "${TARGETS[@]}"; do
+    [ -e "$HOME/$t" ] && printf '    %-45s %s\n' "$t" "$(size_of "$HOME/$t")"
+  done
+  return 0
+}
+
+warn_if_running() {
+  if pgrep -x opencode > /dev/null 2>&1; then
+    say "note: opencode is running; quit it so the database isn't rewritten after this."
+  fi
+  if pgrep -f 'agent/bin/pi|pi-coding-agent' > /dev/null 2>&1; then
+    say "note: pi is running; its current session file may be recreated after this."
+  fi
+}
+
+do_stash() {
+  local force=${1:-0} tmp t entries=()
+  while IFS= read -r t; do entries+=("$t"); done < <(present)
+  if [ ${#entries[@]} -eq 0 ]; then
+    say "nothing to stash: no pi or opencode state found under $HOME"
+    [ -e "$ARCHIVE" ] && say "an existing stash waits at $ARCHIVE; use 'ctxstash pop'."
+    return 1
+  fi
+  if [ -e "$ARCHIVE" ] && [ "$force" -eq 0 ]; then
+    say "a stash already exists: $ARCHIVE"
+    say "pop it, drop it, or use 'stash --force' to overwrite it."
+    return 1
+  fi
+
+  warn_if_running
+  say "stashing:"
+  live_summary
+  if [ "$force" -eq 0 ] && ! ask "Archive and remove the state above? [y/N]"; then
+    say "aborted."
+    return 1
+  fi
+
+  mkdir -p "$STASH_DIR"
+  tmp=$STASH_DIR/.stash.$$.tar.gz
+  trap 'rm -f "$tmp"' EXIT
+  tar -czf "$tmp" -C "$HOME" "${entries[@]}"
+  tar -tzf "$tmp" > /dev/null
+  mv -f "$tmp" "$ARCHIVE"
+  trap - EXIT
+
+  for t in "${entries[@]}"; do rm -rf "${HOME:?}/$t"; done
+
+  {
+    printf 'stashed: %s\n' "$(date '+%Y-%m-%d %H:%M:%S')"
+    printf 'archive: %s (%s)\n' "$ARCHIVE" "$(size_of "$ARCHIVE")"
+    printf 'entries:\n'
+    for t in "${entries[@]}"; do printf '  %s\n' "$t"; done
+  } > "$META"
+
+  say "stashed to $ARCHIVE ($(size_of "$ARCHIVE")). live state removed."
+}
+
+do_pop() {
+  local force=${1:-0} conflicts=()
+  [ -e "$ARCHIVE" ] || die "no stash to pop ($ARCHIVE)"
+  while IFS= read -r t; do conflicts+=("$t"); done < <(present)
+
+  if [ ${#conflicts[@]} -gt 0 ]; then
+    say "current state exists and will be overwritten:"
+    live_summary
+    if [ "$force" -eq 0 ] && ! ask "Replace it with the stash? [y/N]"; then
+      say "aborted; stash left in place."
+      return 1
+    fi
+  fi
+
+  warn_if_running
+  for t in "${conflicts[@]}"; do rm -rf "${HOME:?}/$t"; done
+  tar -xzf "$ARCHIVE" -C "$HOME"
+  rm -f "$ARCHIVE" "$META"
+  say "restored $(basename "$ARCHIVE") into $HOME; stash cleared."
+}
+
+do_drop() {
+  [ -e "$ARCHIVE" ] || die "no stash to drop ($ARCHIVE)"
+  if [ "${1:-0}" -eq 0 ] && ! ask "Delete $ARCHIVE without restoring? [y/N]"; then
+    say "aborted."
+    return 1
+  fi
+  rm -f "$ARCHIVE" "$META"
+  say "stash dropped."
+}
+
+do_status() {
+  if [ -e "$ARCHIVE" ]; then
+    say "stash: $ARCHIVE ($(size_of "$ARCHIVE"))"
+    [ -e "$META" ] && sed 's/^/  /' "$META"
+  else
+    say "no stash in $STASH_DIR"
+  fi
+  say "live state:"
+  if [ -z "$(present)" ]; then say "  (none)"; else live_summary; fi
+}
+
+menu() {
+  local choice
+  [ -t 0 ] || [ -r /dev/tty ] || die "no terminal; use 'ctxstash stash|pop|drop|status'"
+  if [ ! -e "$ARCHIVE" ]; then
+    do_status
+    say ""
+    say "  [s] stash   park the state above and clear it"
+    say "  [q] quit"
+    read -r -p "choice [s/q] " choice < /dev/tty || return 1
+    case $choice in s | S) do_stash 0 ;; *) say "nothing done." ;; esac
+    return
+  fi
+
+  do_status
+  say ""
+  say "  [p] pop     restore the stash and forget it"
+  say "  [s] stash   overwrite the stash with the current state"
+  say "  [d] drop    delete the stash without restoring"
+  say "  [q] quit"
+  read -r -p "choice [p/s/d/q] " choice < /dev/tty || return 1
+  case $choice in
+    p | P) do_pop 0 ;;
+    s | S) do_stash 1 ;;
+    d | D) do_drop 0 ;;
+    *) say "nothing done." ;;
+  esac
+}
+
+usage() {
+  cat << EOF
+usage: ctxstash [command] [-f|--force]
+
+Without a command, ctxstash shows what it would park (or what is stashed)
+and asks. Stash location: $STASH_DIR (override with CTXSTASH_DIR).
+
+commands:
+  stash     archive pi + opencode sessions to $ARCHIVE, delete the live state
+  pop       restore the stash, then delete the archive (only one stash exists)
+  drop      delete the stash without restoring
+  status    show the stash and the live state
+
+flags:
+  -f, --force   skip the confirmation prompt
+  -h, --help    this text
+
+state covered:
+$(printf '  ~/%s\n' "${TARGETS[@]}")
+EOF
+}
+
+cmd=menu
+force=0
+for arg in "$@"; do
+  case $arg in
+    -f | --force) force=1 ;;
+    -h | --help | help) cmd=help ;;
+    stash | save | pop | apply | drop | clear | status | list | menu) cmd=$arg ;;
+    *) die "unknown argument '$arg' (try --help)" ;;
+  esac
+done
+
+case $cmd in
+  help) usage ;;
+  stash | save) do_stash "$force" ;;
+  pop | apply) do_pop "$force" ;;
+  drop | clear) do_drop "$force" ;;
+  status | list) do_status ;;
+  menu) menu ;;
+esac
