@@ -1,7 +1,7 @@
 
 # Canon: Craft (The Art of Insight)
 
-> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`../../README.md`](../../README.md). For the falsifiable claims about which encodings are read accurately, see the **perception** canon; for auditing a specific chart's honesty, see the **truth** canon.
+> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`index.md`](index.md). For the falsifiable claims about which encodings are read accurately, see the **perception** canon; for auditing a specific chart's honesty, see the **truth** canon.
 
 Source: Alberto Cairo, *The Art of Insight: How Great Visualization Designers Think* (Wiley, 2023). Structured as a series of conversations with 22+ visualization designers across journalism, art, science, and business, organized into four parts by professional archetype. Where *How Charts Lie* is a taxonomy of failure modes, *The Art of Insight* is a study of professional identity and ethos — how practitioners think about *why* they make the choices they make, especially where reasonable practitioners disagree.
 
@@ -52,7 +52,7 @@ When asked "what's the right way to design this" or "are there universal dataviz
 
 ## Reference Files
 
-- [`references/discourses-and-archetypes.md`](references/discourses-and-archetypes.md): fuller detail on each discourse's exemplar and each archetype's named designers and projects from the book
+- [`craft/discourses-and-archetypes.md`](craft/discourses-and-archetypes.md): fuller detail on each discourse's exemplar and each archetype's named designers and projects from the book
 
 ## Further Reading
 

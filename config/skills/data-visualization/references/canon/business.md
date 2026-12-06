@@ -1,7 +1,7 @@
 
 # Canon: Business (Data at Work)
 
-> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`../../README.md`](../../README.md). For the underlying perceptual-accuracy science this canon applies, see the **perception** canon; for auditing a business chart for deception, see the **truth** canon (Camões's own "Lying and Deceiving with Charts" material closely parallels Cairo's taxonomy — cross-reference both).
+> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`index.md`](index.md). For the underlying perceptual-accuracy science this canon applies, see the **perception** canon; for auditing a business chart for deception, see the **truth** canon (Camões's own "Lying and Deceiving with Charts" material closely parallels Cairo's taxonomy — cross-reference both).
 
 Source: Jorge Camões, *Data at Work: Best Practices for Creating Effective Charts and Information Graphics in Microsoft Excel* (New Riders, 2016). Not a book about Excel mechanics — a full perceptual and organizational theory of chart design, aimed specifically at the "obscure, everyday users of office tools" building reports and dashboards inside organizations, as distinct from graphic designers building for mass media audiences.
 
@@ -58,8 +58,8 @@ Camões devotes a full section of Chapter 14 to the same deception mechanisms th
 
 ## Reference Files
 
-- [`references/perception-foundations.md`](references/perception-foundations.md): the proto-chart, retinal variables, eye physiology, saccades, pre-attentive processing/salience, and Gestalt laws in full, with Camões's own worked examples
-- [`references/chart-selection-and-color.md`](references/chart-selection-and-color.md): the full task-based classification with chart families, and color's functional tasks (categorize, group, emphasize, sequence, diverge, alert)
+- [`business/perception-foundations.md`](business/perception-foundations.md): the proto-chart, retinal variables, eye physiology, saccades, pre-attentive processing/salience, and Gestalt laws in full, with Camões's own worked examples
+- [`business/chart-selection-and-color.md`](business/chart-selection-and-color.md): the full task-based classification with chart families, and color's functional tasks (categorize, group, emphasize, sequence, diverge, alert)
 
 ## Further Reading
 

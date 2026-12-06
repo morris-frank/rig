@@ -1,6 +1,6 @@
 # Reference: The Taxonomy of Chart Lies (Cairo)
 
-> Part of the **truth** canon: [`../brief.md`](../brief.md).
+> Part of the **truth** canon: [`../truth.md`](../truth.md).
 
 ## Chapter 1 — How Charts Work (the grammar you need before auditing)
 

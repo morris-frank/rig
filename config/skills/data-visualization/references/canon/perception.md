@@ -1,7 +1,7 @@
 
 # Canon: Perception (Graphical Perception)
 
-> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`../../README.md`](../../README.md). For whether a chart built on these encodings is honestly presented, see the **truth** canon; for fitting an encoding choice to a business audience, see the **business** canon.
+> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`index.md`](index.md). For whether a chart built on these encodings is honestly presented, see the **truth** canon; for fitting an encoding choice to a business audience, see the **business** canon.
 
 Source: William S. Cleveland & Robert McGill, "Graphical Perception: Theory, Experimentation, and Application to the Development of Graphical Methods," *Journal of the American Statistical Association*, Vol. 79, No. 387 (Sept. 1984), pp. 531–554. The single most-cited empirical paper in the field — it gave data visualization its first testable, falsifiable theory of *why* one chart form beats another, rather than a designer's taste.
 
@@ -44,7 +44,7 @@ Two results from theoretical psychophysics explain *why* the ranking holds:
 
 ## Applying the Hierarchy: Chart Redesigns
 
-The paper doesn't stop at theory — it uses the hierarchy to indict several of the most common chart forms of the era and propose replacements. Position judgments aren't always available (some data structures force a length, area, or shading comparison), but wherever position **can** be substituted, it should be. See [`references/applications.md`](references/applications.md) for the full chart-by-chart treatment:
+The paper doesn't stop at theory — it uses the hierarchy to indict several of the most common chart forms of the era and propose replacements. Position judgments aren't always available (some data structures force a length, area, or shading comparison), but wherever position **can** be substituted, it should be. See [`perception/applications.md`](perception/applications.md) for the full chart-by-chart treatment:
 
 | Common chart | Elementary task it forces | Cleveland & McGill's replacement |
 |---|---|---|
@@ -76,7 +76,7 @@ When asked to evaluate or defend an encoding choice, work through:
 
 ## Reference Files
 
-- [`references/applications.md`](references/applications.md): the full chart-by-chart redesign logic — dot charts, grouped dot charts, framed-rectangle charts, curve-difference charts — with the reasoning Cleveland & McGill give for each
+- [`perception/applications.md`](perception/applications.md): the full chart-by-chart redesign logic — dot charts, grouped dot charts, framed-rectangle charts, curve-difference charts — with the reasoning Cleveland & McGill give for each
 
 ## Further Reading
 

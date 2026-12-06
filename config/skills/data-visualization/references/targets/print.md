@@ -43,6 +43,9 @@ Neither template ships a chart function. That is a real gap: there is no
 `#soilytix-chart()`. So you have exactly two honest routes.
 
 **Route A — draw it natively with CeTZ (preferred for charts and diagrams).**
+*Unresolved:* `tooling.md` instead prefers matplotlib/Altair for data-carrying
+charts, embedded as PDF/SVG, so the figure is reusable outside Typst. Say which
+route you took and why.
 The type comes from the document's own fonts, the vectors stay vectors, the
 figure recompiles with the document, and colours can be bound to the template's
 own colour constants rather than re-typed. Import `@preview/cetz` (plus

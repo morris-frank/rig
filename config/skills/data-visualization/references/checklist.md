@@ -1,6 +1,6 @@
 # Checklist
 
-Run this before calling any Soilytix chart finished. It is short on purpose;
+Run this, then your target file's *Definition of done*, before calling any chart finished. It is short on purpose;
 a long checklist gets skimmed. Answer each one out loud with the evidence, not with
 "yes".
 
@@ -23,7 +23,8 @@ a long checklist gets skimmed. Answer each one out loud with the evidence, not w
 - [ ] Confounders that change the reading — depth, season, protocol, land use —
       are stated.
 - [ ] The axis starts where the encoding requires (zero for length encodings), and
-      any truncation is flagged rather than quiet.
+      any truncation is flagged rather than quiet. Log scales are labelled; no dual
+      axes; sizes scale by area.
 - [ ] A benchmark or percentile **names its reference set, the matching criteria,
       and its *n***.
 - [ ] The provenance block is present: measure, units, *n*, source/protocol, date,
@@ -39,10 +40,10 @@ a long checklist gets skimmed. Answer each one out loud with the evidence, not w
       treatment is flagged rather than filled.
 - [ ] Status hues are not being used as a categorical series.
 - [ ] Every number is **IBM Plex Mono, tabular**; every word is Inter.
-- [ ] The chart form is one from `chart-vocabulary.md`, or the departure is named
+- [ ] The chart form is one from `chart-forms.md`, or the departure is named
       as a decision for a person.
 - [ ] Stroke weights, radii, spacing and motion come from the token scale.
-- [ ] You **looked at the Graphs board export** for your theme and the figure sits
+- [ ] You **looked at the Graphs board export** (`board/`) for your theme and the figure sits
       next to it without looking foreign.
 - [ ] Editorial figure: transparent, unboxed, no shadow. Dashboard tile: a real
       design-system card, not a hand-rolled one.

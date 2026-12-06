@@ -66,5 +66,4 @@ cached or indexed even if deleted later. So:
 - Title, subtitle, provenance and *n* are inside the image.
 - Measured and modelled values are visibly distinct.
 - Opaque background, legible at final size, no JPEG.
-- Colour roles per `palette.md`, readable in greyscale.
 - You looked at the rendered file, and the user approved any outward send.

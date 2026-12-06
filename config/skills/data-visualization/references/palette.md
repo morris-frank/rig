@@ -4,7 +4,7 @@ Every value here was read out of the design system: the token file
 `src/design-system/tokens/tokens.css` (vendored from `packages/tokens` in
 `Soilytix/van-weveren-demo`, itself extracted from the Figma library
 `2026-09-02 [SOIL] Design System`), and the pixels of the `Graphs` board exports
-in this folder. Nothing below is invented.
+in `board/`. Nothing below is invented.
 
 Use the **token name** in code. The hex is here so you can verify a render, not so
 you can paste it.
@@ -55,7 +55,7 @@ warning: a red-ish series must never read as *negative*.
 
 The one sanctioned red→amber→green ramp is the **benchmark gauge** arc
 (0–40 % / 40–70 % / 70–100 %), where the hues genuinely encode a threshold
-judgement. See `chart-vocabulary.md`.
+judgement. See `chart-forms.md`.
 
 ## Data registers
 
@@ -163,6 +163,9 @@ upstream in `packages/tokens`, not local.
 - **Bronze `#B8843F`** for a physical-artefact container (used in the handbook BGC
   figures). `--color-primary-gold` is close but is spoken for as the comparison
   series.
+- **Customer-facing dark mode.** Undecided whether it ever ships; today customer
+  surfaces are light only. The `Graphs` dark board is a layout reference, not a
+  colour source.
 - **A readable Lime text colour as a token.** `#384C10` (Functional/Dark Green) is
   the value to use, but the token set does not name it as a text role, which is
   why Lime keeps being reached for and keeps failing.

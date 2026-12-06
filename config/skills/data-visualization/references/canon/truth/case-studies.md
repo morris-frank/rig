@@ -1,6 +1,6 @@
 # Reference: Documented Case Studies (Cairo, How Charts Lie)
 
-> Part of the **truth** canon: [`../brief.md`](../brief.md). Cite these by name — they are the book's own worked examples, not hypotheticals.
+> Part of the **truth** canon: [`../truth.md`](../truth.md). Cite these by name — they are the book's own worked examples, not hypotheticals.
 
 ## The 2016 U.S. election maps
 

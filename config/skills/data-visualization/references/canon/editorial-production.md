@@ -26,5 +26,5 @@ Use this canon to move from a defensible design decision to a reproducible, publ
 - Attribute relationship choice to the **FT Visual Vocabulary**; attribute FT palette or component behavior to the relevant maintained FT/Origami repository, not an old screenshot or copied hex value.
 - Attribute data-ink and integrity claims to **Tufte**, but present minimalism as a strong default rather than settled science; the supporting research and counterevidence live in the implementation reference.
 - Treat tool versions, renderer behavior, and package capabilities as volatile. Check maintained documentation or the installed version before making a current claim or hard-coding a version.
-- Read [`references/implementation.md`](references/implementation.md) for FT doctrine, stack trade-offs, export specifics, colour, uncertainty, and the full practical checklist.
-- Read the skill-root [`recommendations.md`](../../recommendations.md) for the concrete picks this canon's tables summarise: per-library verdicts, FT type and palette detail, comparable house styles, Typst plotting state, and the reading list.
+- Read [`editorial-production/implementation.md`](editorial-production/implementation.md) for FT doctrine, stack trade-offs, export specifics, colour, uncertainty, and the full practical checklist.
+- Read the skill-root [`tooling.md`](../tooling.md) for the concrete picks this canon's tables summarise: per-library verdicts, FT type and palette detail, comparable house styles, Typst plotting state, and the reading list.

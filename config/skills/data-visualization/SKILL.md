@@ -1,13 +1,90 @@
 ---
 name: data-visualization
-description: Choose, build, and audit conventional data charts for analysis, editorial, publication, print, or image export. Use for chart form, visual encoding, plotting libraries, evidence and provenance, and reproducible export.
+description: Choose, build and audit conventional data charts (bar, line, scatter, distribution, gauge, stat tile) for Soilytix and editorial work, on the web, in a Typst report or slide, as a scientific figure, or as a standalone image. Use for chart form, visual encoding, colour by role, plotting libraries, honest uncertainty and provenance, "is this chart misleading", and reproducible SVG/PDF/PNG export. Not for animated explorables (use soilytix-illustration) or personal, non-Soilytix visuals (use maurice-design).
 ---
 
 # Data visualization
 
-1. State the reader's question and whether the output is a measurement, a derived quantity, or a model. Choose an encoding that makes the comparison accurate.
-2. Open the [canon router](references/canon/README.md) to choose the smallest relevant evidence base. For a concrete library, chart type, palette, font, or export pick, also open [recommendations](references/canon/recommendations.md).
-3. For a Soilytix chart, apply the [plotting contract](references/plotting-contract.md), [palette](references/palette.md), and [chart vocabulary](references/chart-vocabulary.md). The contract points to the medium-specific implementation and review references.
-4. Render at delivery size and check units, the reference population, uncertainty, source, and accessible equivalents.
+One visual language, many targets. The same soil figure ends up on a hub page, in a
+Typst report, on a slide and in a paper, and has to read as the same company each
+time. The **invariants** below hold everywhere; the **target** decides the build.
 
-For a visual story whose subject moves or responds to the reader, use the Soilytix illustration skill.
+## Workflow
+
+1. **Frame.** Write the reader's question and the title as one sentence stating the
+   finding. Name the rung each value sits on (measurement, derived, interpretation,
+   recommendation) and the target. If the target is unclear, ask: it changes the
+   build, not the look.
+2. **Choose the form** from [`chart-forms.md`](references/chart-forms.md), the closed
+   Soilytix set. A form outside it is a decision for a person: say so.
+3. **Assign colour and type by role** from [`palette.md`](references/palette.md).
+   Look at the `Graphs` board for your theme first:
+   [`board/light.png`](references/board/light.png),
+   [`board/dark.png`](references/board/dark.png). Read their identity, not their
+   dashboard card grid.
+4. **Build** following exactly one target file (table below).
+5. **Render it and look at it** at delivery size, then run
+   [`checklist.md`](references/checklist.md) and the target's *Definition of done*.
+   When you hand over, say which palette you used and flag every gap you hit.
+
+## Where to look
+
+| Need | Read |
+|---|---|
+| Web figure, interactive or read-only (hub, app, artifact page, dashboard card) | [`targets/web.md`](references/targets/web.md) |
+| Typst report, memo or slide deck (PDF) | [`targets/print.md`](references/targets/print.md) |
+| gLM handbook or another published scientific diagram | [`targets/scientific-figure.md`](references/targets/scientific-figure.md) |
+| An image for Slack, email or someone else's doc | [`targets/image.md`](references/targets/image.md) |
+| A defensible design decision (which form, which encoding, is it misleading), or a dataviz question with no figure to build | [`canon/index.md`](references/canon/index.md), which routes to one of five cited canons |
+| A concrete pick: library, colourmap, font, export flags, house style | [`tooling.md`](references/tooling.md) |
+
+Precedence: the invariants, then the target file, then `tooling.md`'s generic
+picks. The canon supplies the reasoning and the citation, never the brand.
+
+## Invariants
+
+A figure that breaks one is off-brand however good it looks.
+
+1. **One claim.** The title states the finding, not the chart type ("Plot 06
+   gained 0.12 SOC over the field average", not "SOC over time"); the subtitle
+   states measure, units and scope. If the title cannot be one sentence, split
+   or cut the figure.
+2. **Colour is a role.** Lime is the subject, Gold the comparison, the neutral
+   ramp context, ink the structure and the fitted line; status hues mean status
+   only, and Info blue is never data. Full table and data registers in
+   `palette.md`. Colour is never the only encoding.
+3. **No token, no value.** Every colour, size, radius and duration is a design
+   token by name. A missing treatment is flagged and added to the gaps in
+   `palette.md`, never filled with a local hex.
+4. **The truth ladder is visible.** Measurement → derived evidence →
+   interpretation → recommendation never share a treatment: measurements solid,
+   derived and modelled values banded, dashed or labelled, recommendations as
+   text. Uncertainty is shown, not hidden.
+5. **Provenance travels with it.** Measure and units, *n*, source or protocol,
+   and the assumptions that would change the reading, visibly. A benchmark names
+   its reference set, its matching criteria and its *n*.
+6. **The domain constrains the claim.** Microbiome data is compositional and
+   noisy: label abundances *relative*, use a log-ratio (CLR/ILR, named in the
+   caption) before correlating or ordinating, draw association rather than
+   cause. Depth, season and protocol are confounders, stated in the subtitle.
+   Thin evidence looks thin; at small *n*, show every sample.
+7. **Numbers are mono, words are Inter.** IBM Plex Mono with tabular numerals
+   for every value a reader might compare or copy.
+8. **Deterministic.** Seeded randomness, no timestamps, no network at render
+   time; the same input gives the same bytes.
+9. **The figure is the object.** Transparent and unboxed in prose; a card only
+   where the container means something (a dashboard tile). No ornamental frames,
+   shadows or repeated legends.
+10. **Reachable without hover, motion or colour vision.** The static,
+    reduced-motion, keyboard and greyscale readings all carry the claim; numbers
+    are also available as a table or text.
+
+## Illustration assets
+
+The Soilytix assets live in the team vault at `$SOILYTIX_VAULT/team/assets/`:
+`soilytix/` (ours, free to use), `biorender/` (check case by case),
+`strangespecimens/` (decorative, internal) and `stock-photos/`; licences and
+filing rules in `assets/index.md`. Use them in place by path; never copy them
+into another repo or export folder, since the licences travel with the files
+(the hub's `mise run harvest:assets` is the one exception). If the vault is
+missing, say so in one line and carry on.

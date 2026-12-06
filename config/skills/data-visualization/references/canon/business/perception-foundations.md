@@ -1,6 +1,6 @@
 # Reference: Perception Foundations in Business Context (Camões, Data at Work)
 
-> Part of the **business** canon: [`../brief.md`](../brief.md). Cross-reference the **perception** canon for the formal experimental basis of several claims here (Weber's Law, Stevens' Power Law) — Camões and Cleveland & McGill arrive at the same psychophysics from different directions.
+> Part of the **business** canon: [`../business.md`](../business.md). Cross-reference the **perception** canon for the formal experimental basis of several claims here (Weber's Law, Stevens' Power Law) — Camões and Cleveland & McGill arrive at the same psychophysics from different directions.
 
 ## The Proto-Chart and Retinal Variables (Chapter 1)
 

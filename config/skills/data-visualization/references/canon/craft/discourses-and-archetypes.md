@@ -1,6 +1,6 @@
 # Reference: Discourses and Archetypes in Depth (Cairo, The Art of Insight)
 
-> Part of the **craft** canon: [`../brief.md`](../brief.md). Named designers and projects below are drawn directly from the book's own chapters and figure captions — cite them by name rather than paraphrasing as generic "designers interviewed."
+> Part of the **craft** canon: [`../craft.md`](../craft.md). Named designers and projects below are drawn directly from the book's own chapters and figure captions — cite them by name rather than paraphrasing as generic "designers interviewed."
 
 ## The Discourses, in more depth
 

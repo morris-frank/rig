@@ -114,12 +114,10 @@ A read-only figure on a hub page, an artifact page, or in app UI.
 
 ## Definition of done, web
 
-- The figure makes one claim and the title states it.
-- Colours are token references; no hex appears in the component.
+- No hex appears in the component.
 - One canonical state model; no figure re-approximates another.
 - SVG-first, no authored raster, no `sm:`/`md:`/`lg:`.
 - Reduced-motion, no-JS, keyboard and monochrome readings are all honest.
-- The provenance block is present and correct.
 - Rendered and **actually looked at** at desktop and mobile width, in the themes
   the surface supports — in the hub, through `mise run serve`, which serves the
   bytes that publish.

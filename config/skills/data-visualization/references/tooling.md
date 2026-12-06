@@ -1,11 +1,9 @@
-# Standing Recommendations
+# Tooling and house picks
 
-The house picks. The canons supply the *principles and the citations*; this file supplies the *concrete defaults* — which chart, which library, which colour source, which export path, whose house style to copy. It is **canon-independent**: read it for any request that names a tool, a library, a chart type, a palette, a font, or an export target, whatever canon the routing table sends you to.
+Concrete defaults: which library, which colour source, which export path, whose house style to copy. Cite the canon for the principle, this file for the pick.
 
-Two standing rules apply throughout:
-
-- **Cite the canon for the principle, this file for the pick.** "Prefer a dot chart over a pie" is Cleveland & McGill (`perception`); "build it in Observable Plot" is this file.
-- **Tool facts rot.** Version numbers and package capabilities below were true at the July 2026 review. Treat anything with a version number as volatile — check the installed version or maintained docs before asserting it or hard-coding against it. The *verdicts* (canvas-first libraries are wrong for print) are stable; the *versions* are not.
+- **The target file wins inside a Soilytix repo.** These are generic picks; where a `targets/` file sets the stack (hand-written SVG in the hub, CeTZ in Typst), follow the target; and a Soilytix figure takes its colours from `palette.md` (register B, not `cmcrameri`).
+- **Tool facts rot.** Versions below were true at the July 2026 review. Check the installed version or maintained docs before asserting or hard-coding one. The verdicts are stable; the versions are not.
 
 ## Default stack
 
@@ -44,7 +42,7 @@ The benchmark that confirms the shared-token setup works: **a bar chart produced
 | **Bokeh, holoviews/hvplot** | ◑ Exploration | Web/interactive first, export weaker. Skip for print artefacts |
 | **PyGWalker** | ❌ For publication | Tableau-like exploratory UI — analysis, not artefacts |
 
-**Colour tooling:** `palettable` (ColorBrewer and others), `colorcet` (Kovesi perceptually-uniform maps), **`cmcrameri`** (Crameri's scientific colour maps — the pick for soil/agri scientific figures), `colorspace` (HCL); `coloraide`/`culori`/`chroma.js`/`colorjs.io` for OKLCH generation.
+**Colour tooling:** `palettable` (ColorBrewer and others), `colorcet` (Kovesi perceptually-uniform maps), **`cmcrameri`** (Crameri's scientific colour maps — the pick for continuous soil/agri scientific figures; keep one map across a report series), `colorspace` (HCL); `coloraide`/`culori`/`chroma.js`/`colorjs.io` for OKLCH generation.
 
 ## Chart-form defaults
 
@@ -56,7 +54,7 @@ The benchmark that confirms the shared-token setup works: **a bar chart produced
 - **No dual axes.** The apparent relationship is an artefact of arbitrary scaling and invites spurious-correlation readings.
 - **Direct labelling over legends.** A legend forces a colour-matching round-trip; direct labels avoid it and help CVD, screen-reader, and low-vision readers.
 - **Uncertainty is first-class.** Show distributions, not bare means; prefer gradient plots, violins, or CI bands over bar-plus-error-bar (Correll & Gleicher). Distinguish inferential uncertainty (SE of the mean) from outcome uncertainty — conflating them misleads about effect size. `ggdist` operationalises much of this.
-- **Annotation: three or four, maximum.** Point at the argument. The chart should make one clear claim. Editorial charts are *explanatory* (author knows the finding and guides the reader), not *exploratory* — the headline is the finding.
+- **Annotation: three or four, maximum** (a Soilytix figure takes one; see `chart-forms.md`). Point at the argument. The chart should make one clear claim. Editorial charts are *explanatory* (author knows the finding and guides the reader), not *exploratory* — the headline is the finding.
 - **Small multiples** over an overloaded single chart when comparison across groups is the task.
 
 ## Colour picks
@@ -97,23 +95,6 @@ The benchmark that confirms the shared-token setup works: **a bar chart produced
 - **Determinism**: pin versions, avoid timestamps, set matplotlib's `svg.hashsalt`, rely on Plot's deterministic headless class names. Add **image regression tests** (`pytest-mpl`, pixelmatch) for stable high-value figures.
 - **Provenance sidecar** per figure: source, query or acquisition method, date, caption, and a hash of the input data — alongside the figure code in version control. Cheap now, expensive to retrofit.
 - **Accessibility**: alt text for every figure, a data-table fallback where practical, CVD and greyscale checks, contrast verified.
-
-## Soil and agri data specifically
-
-- **Compositional data** — proportions or relative abundances summing to a constant (microbiome relative abundance, texture fractions) induce **spurious negative correlations** between components. Apply a log-ratio treatment (CLR/ILR) before correlating or ordinating, and say in the caption which one.
-- **Show measurement noise honestly** — plot the distribution across replicates and sites, not means alone; for a trial figure the spread *is* the finding as often as the difference is.
-- Use `cmcrameri` for continuous scientific figures; keep the same map across a report series so readers learn it once.
-
-## Per-chart checklist
-
-1. **Selection** — identify the relationship (FT Visual Vocabulary); pick the simplest chart that shows it.
-2. **Encoding** — most important quantity on the most accurate channel; bars/dots/lines by default; size by area.
-3. **Scale honesty** — bars from zero; signal truncation; label logs; no dual axes.
-4. **Colour** — palette type matches data type; perceptually uniform for continuous; CVD- and greyscale-safe; from the tokens.
-5. **Type** — title = finding; subtitle = measure + units; direct labels; tabular figures; light gridlines; source line.
-6. **Uncertainty** — distributions over means; gradient/violin/CI over bare error bars; inferential vs outcome distinguished; log-ratio caveat where compositional.
-7. **Annotation** — three or four, pointing at the argument; one clear claim.
-8. **Provenance** — source on the chart; data, code, and caption metadata in version control; alt text written.
 
 ## Reading list
 

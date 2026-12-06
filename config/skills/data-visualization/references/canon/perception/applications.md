@@ -1,6 +1,6 @@
 # Reference: Chart-by-Chart Applications (Cleveland & McGill)
 
-> Part of the **perception** canon: [`../brief.md`](../brief.md).
+> Part of the **perception** canon: [`../perception.md`](../perception.md).
 
 Section 5 of the 1984 paper ("Applying the Theory to Analyze and Redesign Several Much-Used Graph Forms") walks through specific, then-ubiquitous chart types and shows what elementary task each one forces — then proposes a replacement built from a higher-ranked task. This is the paper's proof-of-concept for its own theory: redesign, then re-test.
 

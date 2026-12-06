@@ -1,7 +1,7 @@
-# The chart vocabulary
+# Chart forms
 
 The forms the Soilytix system has actually settled, read off the Figma `Graphs`
-board (both exports are in this folder — look at them). It is a **narrow,
+board (both exports are in `board/` — look at them). It is a **narrow,
 deliberate set**. Narrowness is the point: a reader who has seen five Soilytix
 figures should recognise the sixth.
 

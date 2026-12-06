@@ -92,6 +92,5 @@ figure, not those.
 - Measured / derived / interpretation / recommendation are visibly distinct, and a
   conceptual figure is marked **schematic** in its caption metadata rather than
   implying measured data.
-- Colours are tokens by name; every gap is flagged, none is filled with a hex.
 - Every sourced asset's provenance is recorded in the manifest row.
 - Built through `tools/inline-assets.py` and the rendered SVG was looked at.

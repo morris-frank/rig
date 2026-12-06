@@ -1,6 +1,6 @@
 # Reference: Chart Selection and Color as a Functional Tool (Camões, Data at Work)
 
-> Part of the **business** canon: [`../brief.md`](../brief.md).
+> Part of the **business** canon: [`../business.md`](../business.md).
 
 ## Task-Based Chart Classification, in Full
 

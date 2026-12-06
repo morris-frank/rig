@@ -1,7 +1,7 @@
 
 # Canon: Truth (How Charts Lie)
 
-> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`../../README.md`](../../README.md). For *why* a given encoding is hard to read accurately (independent of intent to deceive), see the **perception** canon; for the professional ethos behind a designer's choices, see the **craft** canon.
+> Part of the dataviz canon in the **data-visualization** skill. Router and shared rules: [`index.md`](index.md). For *why* a given encoding is hard to read accurately (independent of intent to deceive), see the **perception** canon; for the professional ethos behind a designer's choices, see the **craft** canon.
 
 Source: Alberto Cairo, *How Charts Lie: Getting Smarter about Visual Information* (W. W. Norton, 2019). A practicing chart designer's field guide to reading — and building — honest charts, structured as a taxonomy of the mechanisms by which charts mislead, each grounded in a real, documented case.
 
@@ -38,7 +38,7 @@ Cairo's taxonomy (Chapters 2–6), plus a sixth informal category — charts tha
 - Before calling a chart a lie, ask: *"Are the patterns or trends on this chart, on their own, sufficient to support the claims the author makes?"*
 - A general rule of media literacy: *distrust any publication that doesn't clearly identify or link to its sources.*
 
-See [`references/taxonomy.md`](references/taxonomy.md) for the mechanism-level breakdown of each category, and [`references/case-studies.md`](references/case-studies.md) for the documented cases (2016 election maps, the Nightingale rose diagram, the ACA jobs chart) worth citing by name.
+See [`truth/taxonomy.md`](truth/taxonomy.md) for the mechanism-level breakdown of each category, and [`truth/case-studies.md`](truth/case-studies.md) for the documented cases (2016 election maps, the Nightingale rose diagram, the ACA jobs chart) worth citing by name.
 
 ## The Truthfulness Audit
 
@@ -56,8 +56,8 @@ A chart that passes all five is not automatically *good* — see the **perceptio
 
 ## Reference Files
 
-- [`references/taxonomy.md`](references/taxonomy.md): full mechanism breakdown for each of the five lie categories, with the specific tricks named in each chapter (truncated axes, log-vs-arithmetic scale choices, map projections, denominators, confidence intervals, the cone of uncertainty, Simpson's paradox, the ecological fallacy)
-- [`references/case-studies.md`](references/case-studies.md): the book's own documented cases, citeable by name — the 2016 U.S. election maps, the Planned Parenthood congressional-hearing chart, Florence Nightingale's Crimean War rose diagram, the ACA/jobs chart
+- [`truth/taxonomy.md`](truth/taxonomy.md): full mechanism breakdown for each of the five lie categories, with the specific tricks named in each chapter (truncated axes, log-vs-arithmetic scale choices, map projections, denominators, confidence intervals, the cone of uncertainty, Simpson's paradox, the ecological fallacy)
+- [`truth/case-studies.md`](truth/case-studies.md): the book's own documented cases, citeable by name — the 2016 U.S. election maps, the Planned Parenthood congressional-hearing chart, Florence Nightingale's Crimean War rose diagram, the ACA/jobs chart
 
 ## Further Reading
 
