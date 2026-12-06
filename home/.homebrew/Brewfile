@@ -327,3 +327,5 @@ brew "wireguard-tools"
 brew "ntfy"
 # Post a message, file or audio to Telegram from the shell
 brew "morris-frank/tg/tg"
+# Command-line interface for Clerk
+brew "clerk/stable/clerk"
