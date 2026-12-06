@@ -5,7 +5,7 @@
 # ///
 """timers: view, edit, pause, run and delete your own scheduled jobs (launchd agents + crontab).
 
-  timers          the TUI (fzf): type to filter, preview on the right
+  timers          the TUI (fzf): type to filter, preview below
                   enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
                   ^n new job · ^x delete · ^r refresh · esc or ^c quit
                   ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
@@ -27,6 +27,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 HOME = Path.home()
@@ -45,7 +46,9 @@ MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oc
 
 
 def sh(*args, **kw):
-    return subprocess.run(args, capture_output=True, text=True, stdin=subprocess.DEVNULL, **kw)
+    if "input" not in kw:
+        kw["stdin"] = subprocess.DEVNULL
+    return subprocess.run(args, capture_output=True, text=True, **kw)
 
 
 # ── jobs ────────────────────────────────────────────────────────────────────
@@ -131,11 +134,14 @@ def find(job_id):
 
 
 def claude_prompt_index(args):
-    """Index of the prompt in a `claude -p ... -- PROMPT` (or older `claude -p PROMPT ...`) argv."""
-    if args and Path(args[0]).name == "claude" and "-p" in args:
-        i = args.index("--" if "--" in args else "-p") + 1
-        return i if i < len(args) else None
-    return None
+    """Index of the prompt in a `claude -p ... -- PROMPT` (or older `claude -p PROMPT ...`) argv,
+    also behind a wrapper such as `mise exec --`."""
+    c = next((k for k, a in enumerate(args) if Path(a).name == "claude"), None)
+    if c is None or "-p" not in args[c:]:
+        return None
+    rest = args[c:]
+    i = c + rest.index("--" if "--" in rest else "-p") + 1
+    return i if i < len(args) else None
 
 
 def kind_and_command(j):
@@ -462,7 +468,9 @@ def rows():
             mark = f"{RED}✗{OFF}"
         else:
             mark = f"{GRN}●{OFF}"
-        print(f"{j['id']}\t{mark} {names[j['id']]:<32} {DIM}{human_schedule(j)}{OFF}")
+        t = last_run(j)
+        when = ago(time.time() - t) if t else ""
+        print(f"{j['id']}\t{mark} {names[j['id']]:<32} {DIM}{when:<10} {human_schedule(j)}{OFF}")
 
 
 def tail(path, n=10):
@@ -478,6 +486,25 @@ def log_paths(j):
     else:
         found = [j["plist"].get("StandardOutPath"), j["plist"].get("StandardErrorPath")]
     return [os.path.expanduser(p) for p in dict.fromkeys(filter(None, found)) if p != "/dev/null"]
+
+
+def last_run(j):
+    """Newest log write, the closest launchd and cron come to a last-run time."""
+    return max((Path(p).stat().st_mtime for p in log_paths(j) if Path(p).exists()), default=None)
+
+
+def ago(secs):
+    for unit, n in (("d", 86400), ("h", 3600), ("min", 60)):
+        if secs >= n:
+            return f"{int(secs // n)}{unit} ago"
+    return "just now"
+
+
+def highlight(text, lang):
+    if not shutil.which("bat"):
+        return text
+    r = sh("bat", "--color=always", "--style=plain", "--paging=never", "-l", lang, input=text)
+    return r.stdout if r.returncode == 0 else text
 
 
 def open_log(j):
@@ -526,6 +553,9 @@ def preview(job_id):
         state += f"  {RED}last exit {j['status']}{OFF}"
     print(f"{j['label']}\n{DIM}{j.get('path') or 'crontab'}{OFF}\n")
     print(f"state     {state}\nwhen      {human_schedule(j)}\nkind      {kind}")
+    t = last_run(j)
+    if t:
+        print(f"last run  {time.strftime('%Y-%m-%d %H:%M', time.localtime(t))}  {DIM}({ago(time.time() - t)}){OFF}")
     if j["src"] == "launchd":
         d = j["plist"]
         raw = {k: d[k] for k in ("StartInterval", "StartCalendarInterval", "WatchPaths") if k in d}
@@ -536,11 +566,12 @@ def preview(job_id):
         i = claude_prompt_index(args)
         if i is not None and args[i + 1 :]:
             print(f"flags     {shlex.join(args[i + 1 :])}")
-    print(f"\n{YEL}── {'prompt' if kind == 'claude prompt' else 'command'} ──{OFF}\n{cmd}")
+    md = kind == "claude prompt"
+    print(f"\n{YEL}── {'prompt' if md else 'command'} ──{OFF}\n{highlight(cmd, 'md' if md else 'sh')}")
     for p in log_paths(j):
-        t = tail(p)
-        if t:
-            print(f"\n{YEL}── {p} ──{OFF}\n{DIM}{t}{OFF}")
+        t = tail(p, 40)
+        if t:  # a claude job's log is its responses, so render it as markdown
+            print(f"\n{YEL}── {p} ──{OFF}\n{highlight(t, 'md') if md else DIM + t + OFF}")
 
 
 def tui():
@@ -561,7 +592,7 @@ def tui():
         "--preview",
         f"{ME} --preview {{1}}",
         "--preview-window",
-        "right,60%,wrap",
+        "down,65%,wrap",
         "--bind",
         f"start:{reload}",
         "--bind",

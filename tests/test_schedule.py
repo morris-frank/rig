@@ -1,6 +1,6 @@
 import unittest
 
-from timers import claude_prompt_index, fmt_cal, human_schedule
+from timers import ago, claude_prompt_index, fmt_cal, human_schedule
 
 
 class Schedule(unittest.TestCase):
@@ -17,6 +17,12 @@ class Schedule(unittest.TestCase):
         self.assertEqual(claude_prompt_index(["/x/claude", "-p", "hi", "--y"]), 2)
         self.assertEqual(claude_prompt_index(["/x/claude", "-p", "--y", "z", "--", "- hi"]), 5)
         self.assertIsNone(claude_prompt_index(["/bin/zsh", "-c", "echo"]))
+        self.assertEqual(claude_prompt_index(["mise", "exec", "--", "/x/claude", "-p", "hi"]), 5)
+
+    def test_ago(self):
+        self.assertEqual(ago(30), "just now")
+        self.assertEqual(ago(5 * 60 + 9), "5min ago")
+        self.assertEqual(ago(3 * 86400), "3d ago")
 
 
 if __name__ == "__main__":
