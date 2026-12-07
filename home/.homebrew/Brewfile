@@ -341,3 +341,5 @@ cask "font-condiment"
 cask "font-kalam"
 # Unicode versions of the Computer Modern typefaces used in TeX
 cask "font-computer-modern"
+# Command-line management for Google Workspace
+brew "gam"
