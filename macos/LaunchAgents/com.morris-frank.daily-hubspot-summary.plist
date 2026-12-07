@@ -28,7 +28,7 @@
 		<string>- Make sure the local cappy copy of the hubspot conversations is up to date in /Users/mfr/vault/conversations. If the sync fails, say so at the top of the diary section and in the audio, and continue with what is already there.
 - Collect all sourceKind hubspot items for the current day, via filtering the frontmatter or using the/an available index
 - Filter out messages of pure noise, spam, IT-informational notifications (Sharepoint is full, Somebody in Claude is blocked, Newsletters, ....)
-- 1. use /soilytix-general-writing to summarize and attach to todays note in /Users/mfr/vault/private/diary
+- 1. use /soilytix-general-writing to summarize and attach to todays note in /Users/mfr/vault/private/diary as one section headed exactly `## HubSpot day summary (auto)` (replace that section if it already exists; the daily template drops it so it stays on its day)
 - 2. Then write a short spoken overview of that section, 150 to 250 words, as plain sentences for the ear (no markdown, wikilinks, bullet marks or file paths), have cappy narrate it, and send the narration as a Telegram audio file without keeping a local copy. Run these four Bash commands in order, each only after the previous one has finished:
   1. rm -f $TMPDIR/cappy-speech-narrate-*.mp3
   2. cappy speech narrate &lt;&lt;'EOF'
