@@ -5,7 +5,7 @@
 # ///
 """timers: view, edit, pause, run and delete your own scheduled jobs (launchd agents + crontab).
 
-  timers          the TUI (fzf): type to filter, preview below
+  timers          the TUI (fzf): type to filter, preview above
                   enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
                   ^n new job · ^x delete · ^r refresh · esc or ^c quit
                   ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
@@ -567,11 +567,11 @@ def preview(job_id):
         if i is not None and args[i + 1 :]:
             print(f"flags     {shlex.join(args[i + 1 :])}")
     md = kind == "claude prompt"
-    print(f"\n{YEL}── {'prompt' if md else 'command'} ──{OFF}\n{highlight(cmd, 'md' if md else 'sh')}")
     for p in log_paths(j):
         t = tail(p, 40)
         if t:  # a claude job's log is its responses, so render it as markdown
             print(f"\n{YEL}── {p} ──{OFF}\n{highlight(t, 'md') if md else DIM + t + OFF}")
+    print(f"\n{YEL}── {'prompt' if md else 'command'} ──{OFF}\n{highlight(cmd, 'md' if md else 'sh')}")
 
 
 def tui():
@@ -592,7 +592,7 @@ def tui():
         "--preview",
         f"{ME} --preview {{1}}",
         "--preview-window",
-        "down,65%,wrap",
+        "up,65%,wrap",
         "--bind",
         f"start:{reload}",
         "--bind",
