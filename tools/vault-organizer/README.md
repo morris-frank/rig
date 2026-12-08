@@ -8,9 +8,6 @@
   <strong>Organize your Bitwarden or Vaultwarden items from a catalog you can review before sharing.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/vault-organizer/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/vault-organizer/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
   <img src="https://img.shields.io/badge/python-3.13-1AB172?style=flat-square&amp;labelColor=16211B" alt="Python 3.13">
   <img src="https://img.shields.io/badge/surface-CLI-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="CLI">
@@ -32,8 +29,8 @@ edit. It writes approved changes to the existing item through `bw`.
 ## Install
 
 ```sh
-brew tap morris-frank/vault-organizer https://github.com/morris-frank/vault-organizer
-brew install --HEAD morris-frank/vault-organizer/vault-organizer
+brew tap morris-frank/rig https://github.com/morris-frank/rig
+brew install --HEAD morris-frank/rig/vault-organizer
 ```
 
 The formula pulls in `uv` and the [Bitwarden CLI](https://bitwarden.com/help/cli/) (`bw`).

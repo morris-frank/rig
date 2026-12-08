@@ -1,9 +1,9 @@
-# This repo is its own tap: brew tap morris-frank/nblm https://github.com/morris-frank/nblm
+# Tap: brew tap morris-frank/rig https://github.com/morris-frank/rig
 # HEAD-only on purpose: no release tarballs to cut, `brew upgrade --fetch-HEAD` pulls main.
 class Nblm < Formula
   desc "NotebookLM notebooks from every account in one TUI; sources in, audio overview out"
-  homepage "https://github.com/morris-frank/nblm"
-  head "https://github.com/morris-frank/nblm.git", branch: "main"
+  homepage "https://github.com/morris-frank/rig/tree/main/tools/nblm"
+  head "https://github.com/morris-frank/rig.git", branch: "main"
   license "MIT"
 
   # The script is PEP 723: uv resolves its Python and dependencies on first run.
@@ -11,7 +11,7 @@ class Nblm < Formula
   depends_on "uv"
 
   def install
-    bin.install "nblm.py" => "nblm"
+    bin.install "tools/nblm/nblm.py" => "nblm"
   end
 
   test do

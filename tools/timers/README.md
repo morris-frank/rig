@@ -8,9 +8,6 @@
   <strong>Your own launchd agents and crontab lines in one fzf list: run, pause, retime in plain words, edit, add or delete them.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/timers/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/timers/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
   <a href="timers.py">
     <img src="https://img.shields.io/badge/python-3.13-1AB172?style=flat-square&amp;labelColor=16211B" alt="Python 3.13">
@@ -44,16 +41,16 @@ One PEP 723 script, run by `uv`, standard library only.
 ## Install
 
 ```sh
-brew tap morris-frank/timers https://github.com/morris-frank/timers
-brew install --HEAD morris-frank/timers/timers
+brew tap morris-frank/rig https://github.com/morris-frank/rig
+brew install --HEAD morris-frank/rig/timers
 llm keys set openai          # or any llm plugin and key
 ```
 
 Or in a Brewfile:
 
 ```ruby
-tap "morris-frank/timers", "https://github.com/morris-frank/timers"
-brew "morris-frank/timers/timers", args: ["HEAD"]
+tap "morris-frank/rig", "https://github.com/morris-frank/rig"
+brew "morris-frank/rig/timers", args: ["HEAD"]
 ```
 
 Upgrade with `brew upgrade --fetch-HEAD timers`. `llm` needs a working default model

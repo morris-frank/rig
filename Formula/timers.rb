@@ -1,9 +1,9 @@
-# This repo is its own tap: brew tap morris-frank/timers https://github.com/morris-frank/timers
+# Tap: brew tap morris-frank/rig https://github.com/morris-frank/rig
 # HEAD-only on purpose: no release tarballs to cut, `brew upgrade --fetch-HEAD` pulls main.
 class Timers < Formula
   desc "Your launchd agents and crontab in one fzf list; timings typed in plain words"
-  homepage "https://github.com/morris-frank/timers"
-  head "https://github.com/morris-frank/timers.git", branch: "main"
+  homepage "https://github.com/morris-frank/rig/tree/main/tools/timers"
+  head "https://github.com/morris-frank/rig.git", branch: "main"
   license "MIT"
 
   # The script is PEP 723 with no dependencies: uv resolves its Python on first run.
@@ -13,7 +13,7 @@ class Timers < Formula
   depends_on "uv"
 
   def install
-    bin.install "timers.py" => "timers"
+    bin.install "tools/timers/timers.py" => "timers"
   end
 
   test do

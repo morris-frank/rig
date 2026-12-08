@@ -15,7 +15,7 @@
   <Description DefaultValue="Copy the open mail to the clipboard as Markdown: headers, body and attachment names."/>
   <IconUrl DefaultValue="__BASE__/icons/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="__BASE__/icons/icon-128.png"/>
-  <SupportUrl DefaultValue="https://github.com/morris-frank/outlook-markdown"/>
+  <SupportUrl DefaultValue="https://github.com/morris-frank/rig/tree/main/tools/outlook-markdown"/>
   <AppDomains>
     <AppDomain>__BASE__</AppDomain>
   </AppDomains>

@@ -8,9 +8,6 @@
   <strong>Every NotebookLM notebook from every signed-in account in one terminal list, and a new notebook with its audio overview from a folder, files or Zotero links.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/nblm/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/nblm/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
   <a href="nblm.py">
     <img src="https://img.shields.io/badge/python-3.13-1AB172?style=flat-square&amp;labelColor=16211B" alt="Python 3.13">
@@ -49,16 +46,16 @@ It never deletes or edits a remote notebook, except one it just created whose au
 ## Install
 
 ```sh
-brew tap morris-frank/nblm https://github.com/morris-frank/nblm
-brew install --HEAD morris-frank/nblm/nblm
+brew tap morris-frank/rig https://github.com/morris-frank/rig
+brew install --HEAD morris-frank/rig/nblm
 nblm --setup
 ```
 
 Or in a Brewfile:
 
 ```ruby
-tap "morris-frank/nblm", "https://github.com/morris-frank/nblm"
-brew "morris-frank/nblm/nblm", args: ["HEAD"]
+tap "morris-frank/rig", "https://github.com/morris-frank/rig"
+brew "morris-frank/rig/nblm", args: ["HEAD"]
 ```
 
 Upgrade with `brew upgrade --fetch-HEAD nblm`. Needs macOS with Google Chrome for consumer

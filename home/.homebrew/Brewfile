@@ -101,17 +101,12 @@ npm "cf"
 npm "@pnp/cli-microsoft365"
 
 # My own tools: each repo is its own tap, installed from HEAD (brew upgrade --fetch-HEAD).
-tap "morris-frank/tg", "https://github.com/morris-frank/tg", trusted: true
-tap "morris-frank/nblm", "https://github.com/morris-frank/nblm", trusted: true
-brew "morris-frank/nblm/nblm", args: ["HEAD"] # NotebookLM notebooks + audio overviews
-tap "morris-frank/git-prune", "https://github.com/morris-frank/git-prune", trusted: true
-brew "morris-frank/git-prune/git-prune", args: ["HEAD"] # prune branches/worktrees against their PRs
-tap "morris-frank/git-auto-commit", "https://github.com/morris-frank/git-auto-commit", trusted: true
-brew "morris-frank/git-auto-commit/git-auto-commit", args: ["HEAD"] # llm-written Conventional Commits
-tap "morris-frank/timers", "https://github.com/morris-frank/timers", trusted: true
-brew "morris-frank/timers/timers", args: ["HEAD"] # launchd + crontab jobs in one fzf list
-tap "morris-frank/vault-organizer", "https://github.com/morris-frank/vault-organizer", trusted: true
-brew "morris-frank/vault-organizer/vault-organizer", args: ["HEAD"] # Bitwarden cleanup from a reviewed catalog
+tap "morris-frank/rig", "https://github.com/morris-frank/rig", trusted: true
+brew "morris-frank/rig/nblm", args: ["HEAD"] # NotebookLM notebooks + audio overviews
+brew "morris-frank/rig/git-prune", args: ["HEAD"] # prune branches/worktrees against their PRs
+brew "morris-frank/rig/git-auto-commit", args: ["HEAD"] # llm-written Conventional Commits
+brew "morris-frank/rig/timers", args: ["HEAD"] # launchd + crontab jobs in one fzf list
+brew "morris-frank/rig/vault-organizer", args: ["HEAD"] # Bitwarden cleanup from a reviewed catalog
 
 uv "claude-swap"
 brew "llm" # LLM CLI; also a dependency of git-auto-commit and timers. Plugin: `llm install llm-openrouter`
@@ -326,7 +321,7 @@ brew "wireguard-tools"
 # Send push notifications to your phone or desktop via PUT/POST
 brew "ntfy"
 # Post a message, file or audio to Telegram from the shell
-brew "morris-frank/tg/tg"
+brew "morris-frank/rig/tg"
 # Command-line interface for Clerk
 brew "clerk/stable/clerk"
 # Cross platform SQL editor and database management app

@@ -8,9 +8,6 @@
   <strong>Posts a message, a file or audio to your own Telegram chat, from a terminal, a cron job or an agent.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/tg/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/tg/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
   <img src="https://img.shields.io/badge/needs-bash%20%C2%B7%20curl%20%C2%B7%20jq-1AB172?style=flat-square&amp;labelColor=16211B" alt="Needs bash, curl and jq">
 </p>
@@ -43,16 +40,16 @@ It never reads messages, only `getUpdates` once during `--setup` to find your ch
 ## Install
 
 ```sh
-brew tap morris-frank/tg https://github.com/morris-frank/tg
-brew install --HEAD morris-frank/tg/tg
+brew tap morris-frank/rig https://github.com/morris-frank/rig
+brew install --HEAD morris-frank/rig/tg
 tg --setup
 ```
 
 Or in a Brewfile:
 
 ```ruby
-tap "morris-frank/tg", "https://github.com/morris-frank/tg"
-brew "morris-frank/tg/tg", args: ["HEAD"]
+tap "morris-frank/rig", "https://github.com/morris-frank/rig"
+brew "morris-frank/rig/tg", args: ["HEAD"]
 ```
 
 Upgrade with `brew upgrade --fetch-HEAD tg`. `ffmpeg` is needed only to split long

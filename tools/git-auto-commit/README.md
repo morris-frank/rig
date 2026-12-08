@@ -8,9 +8,6 @@
   <strong>Runs your hooks, has an LLM write a Conventional Commit message from the diff, and commits and pushes once you say so.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/git-auto-commit/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/git-auto-commit/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
   <img src="https://img.shields.io/badge/needs-bash%20%C2%B7%20git%20%C2%B7%20llm-1AB172?style=flat-square&amp;labelColor=16211B" alt="Needs bash, git and llm">
 </p>
@@ -42,16 +39,16 @@ One bash script around [`llm`](https://llm.datasette.io/).
 ## Install
 
 ```sh
-brew tap morris-frank/git-auto-commit https://github.com/morris-frank/git-auto-commit
-brew install --HEAD morris-frank/git-auto-commit/git-auto-commit
+brew tap morris-frank/rig https://github.com/morris-frank/rig
+brew install --HEAD morris-frank/rig/git-auto-commit
 llm keys set openai          # or any llm plugin and key
 ```
 
 Or in a Brewfile:
 
 ```ruby
-tap "morris-frank/git-auto-commit", "https://github.com/morris-frank/git-auto-commit"
-brew "morris-frank/git-auto-commit/git-auto-commit", args: ["HEAD"]
+tap "morris-frank/rig", "https://github.com/morris-frank/rig"
+brew "morris-frank/rig/git-auto-commit", args: ["HEAD"]
 ```
 
 Upgrade with `brew upgrade --fetch-HEAD git-auto-commit`. `llm` needs a working default model

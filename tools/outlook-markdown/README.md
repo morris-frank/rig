@@ -8,9 +8,6 @@
   <strong>Outlook add-in that copies the open mail to the clipboard as Markdown: headers, body and attachment names.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/outlook-markdown/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/outlook-markdown/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <a href="https://outlook-markdown.maurice-frank.workers.dev">
     <img src="https://img.shields.io/badge/install-manifest%20file-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs from a manifest file">
   </a>
@@ -87,8 +84,8 @@ See `.env.example`. Publishing uses the `cf` CLI's own sign-in.
 Needs mise. Everything else comes from `mise.toml`.
 
 ```sh
-git clone https://github.com/morris-frank/outlook-markdown
-cd outlook-markdown
+git clone https://github.com/morris-frank/rig
+cd rig/tools/outlook-markdown
 mise install          # tools, frozen pnpm install, git hooks
 mise run build        # dist/
 mise run publish      # build and upload to Cloudflare

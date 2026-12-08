@@ -8,9 +8,6 @@
   <strong>Cross-checks every local branch and worktree against its GitHub pull request, then prunes the merged and closed ones and asks about the rest.</strong>
   <br>
   <br>
-  <a href="https://github.com/morris-frank/git-prune/actions/workflows/ci.yml">
-    <img src="https://img.shields.io/github/actions/workflow/status/morris-frank/git-prune/ci.yml?style=flat-square&amp;label=CI&amp;labelColor=16211B&amp;color=1AB172" alt="CI">
-  </a>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
   <img src="https://img.shields.io/badge/needs-bash%20%C2%B7%20git%20%C2%B7%20gh%20%C2%B7%20jq-1AB172?style=flat-square&amp;labelColor=16211B" alt="Needs bash, git, gh and jq">
 </p>
@@ -44,15 +41,15 @@ Without `gh` it still runs, treating every branch as a best guess. It targets ma
 ## Install
 
 ```sh
-brew tap morris-frank/git-prune https://github.com/morris-frank/git-prune
-brew install --HEAD morris-frank/git-prune/git-prune
+brew tap morris-frank/rig https://github.com/morris-frank/rig
+brew install --HEAD morris-frank/rig/git-prune
 ```
 
 Or in a Brewfile:
 
 ```ruby
-tap "morris-frank/git-prune", "https://github.com/morris-frank/git-prune"
-brew "morris-frank/git-prune/git-prune", args: ["HEAD"]
+tap "morris-frank/rig", "https://github.com/morris-frank/rig"
+brew "morris-frank/rig/git-prune", args: ["HEAD"]
 ```
 
 Upgrade with `brew upgrade --fetch-HEAD git-prune`. Run `gh auth login` once.
