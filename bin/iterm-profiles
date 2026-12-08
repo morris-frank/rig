@@ -36,9 +36,9 @@ import sys
 import uuid
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent.parent
-PLIST = REPO / ".config/iterm2/com.googlecode.iterm2.plist"
-OUTDIR = REPO / "Library/Application Support/iTerm2/DynamicProfiles"
+REPO = Path(__file__).resolve().parent.parent
+PLIST = REPO / "config/iterm2/com.googlecode.iterm2.plist"
+OUTDIR = REPO / "macos/Application Support/iTerm2/DynamicProfiles"
 
 # suffix -> parent profile. The unsuffixed name stays on Hotkey Window: that
 # is where these profiles have always lived and what open tabs refer to.
