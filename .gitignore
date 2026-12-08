@@ -87,5 +87,8 @@ dmypy.json
 # Claude Code syncs downloaded skills into the linked skills dir
 home/.config/skills/synced/
 
+# Local secrets, read by load_secret / otel-headers.sh — never tracked
+home/.config/shell/secrets.zsh
+
 # Claude Code skill trash
 home/.config/skills/.trash/

@@ -1,7 +1,15 @@
 {
   "cleanupPeriodDays": 100000,
   "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
+    "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1",
+    "OTEL_SERVICE_NAME": "claude-code",
+    "OTEL_METRICS_EXPORTER": "otlp",
+    "OTEL_LOGS_EXPORTER": "otlp",
+    "OTEL_TRACES_EXPORTER": "otlp",
+    "OTEL_EXPORTER_OTLP_ENDPOINT": "https://otlp-gateway-prod-eu-west-4.grafana.net/otlp",
+    "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf"
   },
   "permissions": {
     "allow": [
@@ -265,5 +273,6 @@
   "crossSessionInbound": "accept",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "otelHeadersHelper": "~/.claude/hooks/otel-headers.sh"
 }
