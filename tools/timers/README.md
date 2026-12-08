@@ -34,8 +34,7 @@ One PEP 723 script, run by `uv`, standard library only.
 - **Timings in plain words**: "weekdays at 8am" is rewritten by `llm` into launchd and cron form,
   read back, and applied only when you confirm.
 - **Pause is real**: a launchd job is booted out and disabled, a cron line commented out.
-- **Debugging help**: open the log in a pager, or copy a prompt with the job, its command and the
-  log tail to the clipboard for an agent.
+- **Edit beside the log**: `^g` opens the command or prompt in zed and the log in a second window.
 - **New jobs** are a `claude -p` prompt or a shell command, written as a LaunchAgent and loaded.
 
 ## Install
@@ -65,15 +64,11 @@ timers
 | Key | Action |
 |---|---|
 | `enter` | run now |
+| `^g`, `alt-g` | edit the command or prompt in zed; saving and closing the tab applies it. The log opens in a second window, for reading |
+| `^n` | new job |
 | `^p` | pause / resume |
 | `^t` | change the timing, in plain words |
-| `^e` | edit the command or prompt in `$EDITOR` |
-| `^g` | edit it in a GUI editor (`zed --wait`); saving and closing the tab applies it |
-| `^n` | new job |
 | `^x` | delete (the plist goes to the Trash) |
-| `^o` | open the log in a pager |
-| `^y` | copy a debug prompt to the clipboard |
-| `^r` | refresh |
 | `esc`, `^c` | quit |
 
 ## Configuration
@@ -82,7 +77,7 @@ timers
 |---|---|---|
 | `TIMERS_AGENTS_DIR` | `~/Library/LaunchAgents` | where new jobs' plists are written; anywhere else (a dotfiles repo) is symlinked into `~/Library/LaunchAgents` |
 | `TIMERS_LABEL_PREFIX` | `local.` | the label of a new job, before its slug |
-| `TIMERS_GUI_EDITOR` | `zed --wait` | the `^g` editor; it must block until the file is closed |
+| `VISUAL`, `EDITOR` | `vi` | the editor when zed is not installed (no log window then) |
 
 ## Development
 

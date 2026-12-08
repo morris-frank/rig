@@ -6,18 +6,15 @@
 """timers: view, edit, pause, run and delete your own scheduled jobs (launchd agents + crontab).
 
   timers          the TUI (fzf): type to filter, preview above
-                  enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
-                  ^g edit command/prompt in a GUI editor (zed); saving and closing applies it
-                  ^n new job · ^x delete · ^r refresh · esc or ^c quit
-                  ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
+                  enter run now · ^g edit command/prompt (zed; save and close applies it, log opens beside it)
+                  ^n new job · ^p pause/resume · ^t edit timing · ^x delete · esc or ^c quit
 
 Only bespoke jobs are listed: LaunchAgents with a schedule (StartCalendarInterval,
 StartInterval, WatchPaths) minus vendor prefixes, plus crontab lines. Timings are typed
 in plain words and rewritten by `llm`; list names are predicted by `llm` and cached.
 New jobs are written to ~/Library/LaunchAgents, or to $TIMERS_AGENTS_DIR (say, a dotfiles
 repo) and symlinked in; $TIMERS_LABEL_PREFIX prefixes their labels (default `local.`).
-$TIMERS_GUI_EDITOR is the ^g editor and must block until the file is closed
-(default `zed --wait`).
+Edits open in zed when it is installed, else in $VISUAL / $EDITOR.
 """
 
 import hashlib
@@ -286,22 +283,15 @@ def choose(header, *options):
     return options[int(a) - 1] if a and a.isdigit() and 1 <= int(a) <= len(options) else None
 
 
-def terminal_editor():
-    return os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
-
-
-def gui_editor():
-    """A GUI editor that blocks until the file's tab is closed, so the edit can be read back."""
-    if os.environ.get("TIMERS_GUI_EDITOR"):
-        return os.environ["TIMERS_GUI_EDITOR"]
-    return "zed --wait" if shutil.which("zed") else terminal_editor()
-
-
-def edit_text(text, suffix=".txt", editor=None):
+def edit_text(text, suffix=".txt"):
+    """Edit text in a temp file; zed's --wait returns once the tab is closed, so the save can be read back."""
     with tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False) as f:
         f.write(text)
-    editor = editor or terminal_editor()
-    subprocess.run(shlex.split(editor) + [f.name])
+    if shutil.which("zed"):
+        editor = ["zed", "--new", "--wait"]
+    else:
+        editor = shlex.split(os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi")
+    subprocess.run(editor + [f.name])
     new = Path(f.name).read_text()
     os.unlink(f.name)
     return new
@@ -392,9 +382,12 @@ def edit_timing(j):
     save_plist(j)
 
 
-def edit_command(j, editor=None):
+def edit_command(j):
     kind, cmd = kind_and_command(j)
-    new = edit_text(cmd + ("\n" if kind == "command" else ""), ".md" if kind == "claude prompt" else ".sh", editor)
+    logs = [p for p in log_paths(j) if Path(p).exists()]
+    if logs and shutil.which("zed"):  # for reading only, in its own window, not waited on
+        subprocess.Popen(["zed", "--new", *logs], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    new = edit_text(cmd + ("\n" if kind == "command" else ""), ".md" if kind == "claude prompt" else ".sh")
     if new.strip() == cmd.strip():
         return
     if j["src"] == "cron":
@@ -521,44 +514,6 @@ def highlight(text, lang):
     return r.stdout if r.returncode == 0 else text
 
 
-def open_log(j):
-    paths = [p for p in log_paths(j) if Path(p).exists()]
-    if not paths:
-        ask(f"No log file for {j['label']}  (enter to go back)")
-        return
-    if shutil.which("bat"):
-        subprocess.run(["bat", "--paging=always", "--pager", "less -R +G", *paths])
-    else:
-        subprocess.run(["less", "-R", "+G", *paths])
-
-
-def copy_prompt(j):
-    kind, cmd = kind_and_command(j)
-    exit_ = j["status"] if j["status"] not in (None, "0") else "0 / unknown"
-    cwd = j["plist"].get("WorkingDirectory", "~") if j["src"] == "launchd" else "~"
-    logs = (
-        "\n\n".join(f"### {p}\n```\n{tail(p, 150) or '(empty or missing)'}\n```" for p in log_paths(j))
-        or "(no log configured)"
-    )
-    text = f"""This scheduled job on my Mac is failing or misbehaving. Find the cause from the log and propose a fix.
-
-- job: {j["label"]} ({j["src"]}, {j.get("path") or "crontab"})
-- schedule: {human_schedule(j)}
-- state: {"paused" if j["paused"] else "active"}, last exit status {exit_}
-- working directory: {cwd}
-- kind: {kind}
-
-## {"Prompt" if kind == "claude prompt" else "Command"}
-```
-{cmd}
-```
-
-## Log (last 150 lines; logs are appended, so earlier runs may show too)
-{logs}
-"""
-    subprocess.run(["pbcopy"], input=re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", text), text=True)
-
-
 def preview(job_id):
     j = find(job_id)
     kind, cmd = kind_and_command(j)
@@ -589,10 +544,7 @@ def preview(job_id):
 
 
 def tui():
-    head = (
-        "enter run · ^p pause · ^t timing · ^e command · ^g command in zed"
-        " · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
-    )
+    head = "enter run · ^g edit · ^n new · ^p pause · ^t timing · ^x delete"
     reload = f"reload({ME} --rows)+refresh-preview"
     fzf = [
         "fzf",
@@ -618,20 +570,12 @@ def tui():
         f"ctrl-p:execute-silent({ME} --pause {{1}})+{reload}",
         "--bind",
         f"ctrl-t:execute({ME} --timing {{1}})+{reload}",
-        "--bind",
-        f"ctrl-e:execute({ME} --edit {{1}})+{reload}",
         "--bind",  # ^g, as in Claude Code's "open in editor"; replaces fzf's spare abort key
-        f"ctrl-g:execute({ME} --edit-gui {{1}})+{reload}",
+        f"ctrl-g,alt-g:execute({ME} --edit {{1}})+{reload}",
         "--bind",
         f"ctrl-n:execute({ME} --new)+{reload}",
         "--bind",
         f"ctrl-x:execute({ME} --delete {{1}})+{reload}",
-        "--bind",
-        f"ctrl-o:execute({ME} --log {{1}})",
-        "--bind",
-        f"ctrl-y:execute-silent({ME} --copy {{1}})+bell",
-        "--bind",
-        f"ctrl-r:{reload}",
     ]
     subprocess.run(fzf, stdin=subprocess.DEVNULL)
 
@@ -641,10 +585,7 @@ ACTIONS = {
     "--pause": toggle_pause,
     "--timing": edit_timing,
     "--edit": edit_command,
-    "--edit-gui": lambda j: edit_command(j, gui_editor()),
     "--delete": delete,
-    "--log": open_log,
-    "--copy": copy_prompt,
 }
 
 if __name__ == "__main__":
