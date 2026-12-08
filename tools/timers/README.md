@@ -68,7 +68,7 @@ timers
 | `^p` | pause / resume |
 | `^t` | change the timing, in plain words |
 | `^e` | edit the command or prompt in `$EDITOR` |
-| `^enter` (`alt-enter`) | edit it in a GUI editor (`zed --wait`); saving and closing the tab applies it |
+| `^g` | edit it in a GUI editor (`zed --wait`); saving and closing the tab applies it |
 | `^n` | new job |
 | `^x` | delete (the plist goes to the Trash) |
 | `^o` | open the log in a pager |
@@ -82,11 +82,7 @@ timers
 |---|---|---|
 | `TIMERS_AGENTS_DIR` | `~/Library/LaunchAgents` | where new jobs' plists are written; anywhere else (a dotfiles repo) is symlinked into `~/Library/LaunchAgents` |
 | `TIMERS_LABEL_PREFIX` | `local.` | the label of a new job, before its slug |
-| `TIMERS_GUI_EDITOR` | `zed --wait` | the `^enter` editor; it must block until the file is closed |
-
-`^enter` reaches fzf only if the terminal sends it as something other than a bare CR. fzf reads
-`ESC CR` as `alt-enter`, which is what the binding listens on; in iTerm2, map ctrl-return to
-"Send Hex Code" `0x1b 0x0d`.
+| `TIMERS_GUI_EDITOR` | `zed --wait` | the `^g` editor; it must block until the file is closed |
 
 ## Development
 

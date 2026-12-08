@@ -119,14 +119,6 @@ PLIST_GLOBALS = {
     "splitPaneDividerWidth": 1,
 }
 
-# Entries merged into GlobalKeyMap (key: "<char>-<modifier flags>"), leaving
-# every other binding alone. iTerm2 sends a bare CR for ctrl-return, so no TUI
-# can tell it from enter; it sends ESC CR instead -- what alt-enter sends, and
-# what fzf (timers' "edit in zed") and most line editors already read.
-GLOBAL_KEYS = {
-    "0xd-0x40000": {"Action": 11, "Text": "0x1b 0x0d"},  # ctrl-return -> send hex
-}
-
 # --- status bar ------------------------------------------------------------
 #
 # Generated here rather than copied out of a profile in the plist. It used to
@@ -394,9 +386,6 @@ def patch_plist(plist: dict, plain: dict) -> None:
         if b.get("Name") in PLAIN_PARENTS and not b.get("Is Dynamic Profile")
     ]
     pending = sorted(k for k, v in PLIST_GLOBALS.items() if plist.get(k) != v)
-    keymap = plist.get("GlobalKeyMap", {})
-    if any(keymap.get(k) != v for k, v in GLOBAL_KEYS.items()):
-        pending.append("GlobalKeyMap")
     pending += sorted(b["Name"] for b in parents if any(b.get(k) != v for k, v in plain.items()))
     if not pending:
         return
@@ -408,7 +397,6 @@ def patch_plist(plist: dict, plain: dict) -> None:
         print(f"iTerm2 is running -- {', '.join(pending)} not written; quit iTerm2 and re-run")
         return
     plist.update(PLIST_GLOBALS)
-    plist["GlobalKeyMap"] = {**keymap, **GLOBAL_KEYS}
     for bookmark in parents:
         bookmark.update(plain)
     PLIST.write_bytes(plistlib.dumps(plist))

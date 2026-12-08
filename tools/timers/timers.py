@@ -7,7 +7,7 @@
 
   timers          the TUI (fzf): type to filter, preview above
                   enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
-                  ^enter edit command/prompt in a GUI editor (zed); saving and closing applies it
+                  ^g edit command/prompt in a GUI editor (zed); saving and closing applies it
                   ^n new job · ^x delete · ^r refresh · esc or ^c quit
                   ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
 
@@ -16,7 +16,7 @@ StartInterval, WatchPaths) minus vendor prefixes, plus crontab lines. Timings ar
 in plain words and rewritten by `llm`; list names are predicted by `llm` and cached.
 New jobs are written to ~/Library/LaunchAgents, or to $TIMERS_AGENTS_DIR (say, a dotfiles
 repo) and symlinked in; $TIMERS_LABEL_PREFIX prefixes their labels (default `local.`).
-$TIMERS_GUI_EDITOR is the ^enter editor and must block until the file is closed
+$TIMERS_GUI_EDITOR is the ^g editor and must block until the file is closed
 (default `zed --wait`).
 """
 
@@ -590,7 +590,7 @@ def preview(job_id):
 
 def tui():
     head = (
-        "enter run · ^p pause · ^t timing · ^e command · ^enter command in zed"
+        "enter run · ^p pause · ^t timing · ^e command · ^g command in zed"
         " · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
     )
     reload = f"reload({ME} --rows)+refresh-preview"
@@ -620,9 +620,8 @@ def tui():
         f"ctrl-t:execute({ME} --timing {{1}})+{reload}",
         "--bind",
         f"ctrl-e:execute({ME} --edit {{1}})+{reload}",
-        # iTerm2 sends ctrl-return as ESC CR (see the rig's iterm-profiles), which fzf reads as alt-enter.
-        "--bind",
-        f"alt-enter:execute({ME} --edit-gui {{1}})+{reload}",
+        "--bind",  # ^g, as in Claude Code's "open in editor"; replaces fzf's spare abort key
+        f"ctrl-g:execute({ME} --edit-gui {{1}})+{reload}",
         "--bind",
         f"ctrl-n:execute({ME} --new)+{reload}",
         "--bind",
