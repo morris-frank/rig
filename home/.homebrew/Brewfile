@@ -343,3 +343,5 @@ cask "font-kalam"
 cask "font-computer-modern"
 # Command-line management for Google Workspace
 brew "gam"
+# Organize software neatly under a single directory tree (e.g. /usr/local)
+brew "stow"

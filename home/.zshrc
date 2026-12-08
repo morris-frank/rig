@@ -222,6 +222,7 @@ alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
 alias clpl='cd $HOME/code/soilytix/platform; noglob _cl'
 alias clr='claude -r '
+alias clcr='cd $HOME/code; claude -r '
 alias clt='tmux new -A -s claude claude'
 
 _clp() { claude -p "$*"; }
