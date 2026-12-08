@@ -1,0 +1,32 @@
+default_stages: [pre-commit]
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--allow-multiple-documents] # pnpm 12 writes pnpm-lock.yaml as two YAML documents
+      - id: check-merge-conflict
+      - id: check-added-large-files
+  # Local hooks call the mise-managed binaries, so versions live only in mise.toml.
+  - repo: local
+    hooks:
+      - id: biome
+        name: biome
+        entry: biome check --write --no-errors-on-unmatched --files-ignore-unknown=true
+        language: system
+        types_or: [javascript, json, css, html]
+      - id: gitleaks
+        name: gitleaks
+        entry: gitleaks git --staged --redact --verbose
+        language: system
+        pass_filenames: false
+      # Push runs only the tests; commit hooks already did the static checks.
+      - id: test
+        name: test
+        entry: pnpm test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

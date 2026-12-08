@@ -1,0 +1,62 @@
+/* Monochrome, after maurice-frank.com. */
+:root {
+  --ink: #181818;
+  --muted: #767676;
+  --rule: #e4e4e4;
+  font-family: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  color: var(--ink);
+  background: #fff;
+}
+body {
+  margin: 0;
+  padding: 12px;
+}
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100vh;
+  box-sizing: border-box;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+button {
+  font: inherit;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+}
+button:hover {
+  background: #333;
+}
+#status {
+  color: var(--muted);
+  font-size: 13px;
+}
+textarea {
+  flex: 1;
+  font:
+    12px / 1.5 ui-monospace,
+    Menlo,
+    monospace;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 8px;
+  resize: none;
+}
+main {
+  max-width: 640px;
+  margin: 48px auto;
+  line-height: 1.55;
+}
+code {
+  background: #f3f3f3;
+  padding: 1px 4px;
+  border-radius: 4px;
+}

@@ -1,0 +1,16 @@
+{
+  "name": "outlook-markdown",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "TZ=UTC node --test"
+  },
+  "dependencies": {
+    "turndown": "^7.2.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

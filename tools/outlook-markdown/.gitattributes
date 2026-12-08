@@ -1,0 +1,5 @@
+# Normalize to LF regardless of OS, kills diff noise.
+* text=auto eol=lf
+# Lockfiles are generated; treat as such (cleaner diffs and reviews).
+mise.lock linguist-generated=true
+pnpm-lock.yaml linguist-generated=true

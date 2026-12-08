@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Copy as Markdown</title>
+    <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="taskpane.js"></script>
+  </head>
+  <body class="pane">
+    <div class="bar">
+      <button id="copy" type="button">Copy</button>
+      <span id="status" role="status">Loading…</span>
+    </div>
+    <textarea id="markdown" readonly spellcheck="false" aria-label="Markdown"></textarea>
+  </body>
+</html>

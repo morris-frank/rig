@@ -1,0 +1,32 @@
+# mise is the single source of truth for the toolchain; exact versions in mise.lock.
+min_version = "2026.10.17"
+
+[settings]
+lockfile = true
+
+[tools]
+node = "26"
+pnpm = "12"
+biome = "2"        # format + lint for JS, JSON and CSS in one binary
+gitleaks = "8"
+prek = "latest"    # pre-1.0
+
+[env]
+# Optional overrides, documented in .env.example.
+_.file = [".env", ".env.local"]
+
+[hooks]
+# `mise install` is the cold start: tools, then frozen deps, then the git hooks.
+postinstall = ["pnpm install --frozen-lockfile", "prek install", "prek install -t pre-push"]
+
+[tasks.build]
+description = "Bundle the task pane and render manifest.xml into dist/"
+run = "pnpm build"
+
+[tasks.check]
+description = "Everything CI runs: hooks, tests, build, secret scan"
+run = ["prek run --all-files", "pnpm test", "pnpm build", "gitleaks dir . --redact --verbose"]
+
+[tasks.publish]
+description = "Build, then upload dist/ to Cloudflare as Workers static assets"
+run = ["pnpm build", "cf deploy dist"]
