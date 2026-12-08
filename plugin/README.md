@@ -20,7 +20,7 @@ Claude Code, with the repo root as a plugin marketplace
 
 ```
 claude plugin marketplace add <repo-root>
-claude plugin install morris-frank@morris-frank-config
+claude plugin install morris-frank@rig
 ```
 
 ## Editing

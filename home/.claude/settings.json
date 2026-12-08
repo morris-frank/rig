@@ -227,10 +227,10 @@
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
-    "morris-frank@morris-frank-config": true
+    "morris-frank@rig": true
   },
   "extraKnownMarketplaces": {
-    "morris-frank-config": {
+    "rig": {
       "source": {
         "source": "directory",
         "path": "/Users/mfr/code/morris-frank/rig"
