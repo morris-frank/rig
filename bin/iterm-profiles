@@ -377,7 +377,14 @@ def patch_plist(plist: dict, plain: dict) -> None:
     iTerm2 loses the edit: this only writes when iTerm2 is not running and
     otherwise says what is still pending.
     """
-    parents = [b for b in plist.get("New Bookmarks", []) if b.get("Name") in PLAIN_PARENTS]
+    # iTerm2 also keeps copies of the dynamic profiles in this list, and a copy
+    # can carry its parent's name (the Soilytix child was saved as a second
+    # "Hotkey Window") -- only the real, static parents are patched.
+    parents = [
+        b
+        for b in plist.get("New Bookmarks", [])
+        if b.get("Name") in PLAIN_PARENTS and not b.get("Is Dynamic Profile")
+    ]
     pending = sorted(k for k, v in PLIST_GLOBALS.items() if plist.get(k) != v)
     pending += sorted(b["Name"] for b in parents if any(b.get(k) != v for k, v in plain.items()))
     if not pending:
