@@ -342,3 +342,5 @@ cask "font-computer-modern"
 brew "gam"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
+# CLI for managing Grafana Cloud resources
+brew "gcx"
