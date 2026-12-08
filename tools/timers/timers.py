@@ -7,6 +7,7 @@
 
   timers          the TUI (fzf): type to filter, preview above
                   enter run now · ^p pause/resume · ^t edit timing · ^e edit command/prompt
+                  ^enter edit command/prompt in a GUI editor (zed); saving and closing applies it
                   ^n new job · ^x delete · ^r refresh · esc or ^c quit
                   ^o open log in a pager · ^y copy a debug prompt (job + log tail) to the clipboard
 
@@ -15,6 +16,8 @@ StartInterval, WatchPaths) minus vendor prefixes, plus crontab lines. Timings ar
 in plain words and rewritten by `llm`; list names are predicted by `llm` and cached.
 New jobs are written to ~/Library/LaunchAgents, or to $TIMERS_AGENTS_DIR (say, a dotfiles
 repo) and symlinked in; $TIMERS_LABEL_PREFIX prefixes their labels (default `local.`).
+$TIMERS_GUI_EDITOR is the ^enter editor and must block until the file is closed
+(default `zed --wait`).
 """
 
 import hashlib
@@ -283,10 +286,21 @@ def choose(header, *options):
     return options[int(a) - 1] if a and a.isdigit() and 1 <= int(a) <= len(options) else None
 
 
-def edit_text(text, suffix=".txt"):
+def terminal_editor():
+    return os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
+
+
+def gui_editor():
+    """A GUI editor that blocks until the file's tab is closed, so the edit can be read back."""
+    if os.environ.get("TIMERS_GUI_EDITOR"):
+        return os.environ["TIMERS_GUI_EDITOR"]
+    return "zed --wait" if shutil.which("zed") else terminal_editor()
+
+
+def edit_text(text, suffix=".txt", editor=None):
     with tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False) as f:
         f.write(text)
-    editor = os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi"
+    editor = editor or terminal_editor()
     subprocess.run(shlex.split(editor) + [f.name])
     new = Path(f.name).read_text()
     os.unlink(f.name)
@@ -378,9 +392,9 @@ def edit_timing(j):
     save_plist(j)
 
 
-def edit_command(j):
+def edit_command(j, editor=None):
     kind, cmd = kind_and_command(j)
-    new = edit_text(cmd + ("\n" if kind == "command" else ""), ".md" if kind == "claude prompt" else ".sh")
+    new = edit_text(cmd + ("\n" if kind == "command" else ""), ".md" if kind == "claude prompt" else ".sh", editor)
     if new.strip() == cmd.strip():
         return
     if j["src"] == "cron":
@@ -575,7 +589,10 @@ def preview(job_id):
 
 
 def tui():
-    head = "enter run · ^p pause · ^t timing · ^e command · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
+    head = (
+        "enter run · ^p pause · ^t timing · ^e command · ^enter command in zed"
+        " · ^n new · ^x delete · ^o log · ^y copy prompt · ^r refresh"
+    )
     reload = f"reload({ME} --rows)+refresh-preview"
     fzf = [
         "fzf",
@@ -603,6 +620,9 @@ def tui():
         f"ctrl-t:execute({ME} --timing {{1}})+{reload}",
         "--bind",
         f"ctrl-e:execute({ME} --edit {{1}})+{reload}",
+        # iTerm2 sends ctrl-return as ESC CR (see the rig's iterm-profiles), which fzf reads as alt-enter.
+        "--bind",
+        f"alt-enter:execute({ME} --edit-gui {{1}})+{reload}",
         "--bind",
         f"ctrl-n:execute({ME} --new)+{reload}",
         "--bind",
@@ -622,6 +642,7 @@ ACTIONS = {
     "--pause": toggle_pause,
     "--timing": edit_timing,
     "--edit": edit_command,
+    "--edit-gui": lambda j: edit_command(j, gui_editor()),
     "--delete": delete,
     "--log": open_log,
     "--copy": copy_prompt,
