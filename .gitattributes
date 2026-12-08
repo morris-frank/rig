@@ -1,1 +1,2 @@
 *.pdf binary
+home/.claude/settings.json filter=strip-automode
