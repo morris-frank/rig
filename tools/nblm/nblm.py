@@ -563,8 +563,10 @@ def web_upload(s: Session, nb: str, f: Path) -> str:
     return sid
 
 
-def web_create(s: Session, files: list[Path], title: str, focus: str | None, lang: str) -> str:
+def web_create(s: Session, files: list[Path], title: str, focus: str | None, lang: str, made=None) -> str:
     nb = s.rpc("CCqFvf", ["", None, None, CTX])[2]
+    if made:  # record it now: a dropped connection below must not make the caller create it again
+        made(nb)
     s.rpc("s0tc2d", [nb, [[None, None, None, [None, title]]], CTX])
     print(f"[{s.email}] notebook {nb} ({title})", file=sys.stderr)
     ids = []
@@ -1048,11 +1050,18 @@ def queue(lib: str, accounts: list[str], focus: str | None, lang: str) -> None:
                             file=sys.stderr,
                         )
                 elif tag == "nblm":
-                    nb = state.get(key)
+                    nb = state.get(key)  # set but still `nblm`: a create that failed after making it
+
+                    def made(n, key=key):
+                        state[key] = n
+                        state_f.write_text(json.dumps(state, indent=1))
+
                     while not nb and accounts:
                         try:
-                            nb = create(accounts[0], [zotero_url(lib, key)], None, focus, lang)[1]
-                        except AudioLimit:
+                            nb = create(accounts[0], [zotero_url(lib, key)], None, focus, lang, made)[1]
+                        except AudioLimit:  # web_create deleted the notebook
+                            state.pop(key, None)
+                            state_f.write_text(json.dumps(state, indent=1))
                             print(f"queue: {accounts.pop(0)} at its daily Audio Overview limit", file=sys.stderr)
                     if not nb:
                         print(f"queue: {key} {title}: every account at its limit; next run", file=sys.stderr)
@@ -1204,9 +1213,10 @@ def web_account(email: str | None) -> Session:
     raise RuntimeError(f"no Chrome profile is signed in to notebook.google.com{f' as {email}' if email else ''}")
 
 
-def create(account: str | None, paths: list[str], title: str | None, focus: str | None, lang: str):
+def create(account: str | None, paths: list[str], title: str | None, focus: str | None, lang: str, made=None):
     """New notebook from `paths` -> (account label, notebook id, url). `account` is a Chrome account's
-    email (consumer NotebookLM), else an [[enterprise]] email; None = the first Chrome account."""
+    email (consumer NotebookLM), else an [[enterprise]] email; None = the first Chrome account.
+    `made(nb)` is called as soon as the notebook exists, before its sources and audio."""
     ent = next((x for x in load()[1] if account and x.email == account), None)
     try:  # an email signed in to Chrome creates on the web even when it is also an [[enterprise]] one
         s = web_account(account)
@@ -1239,7 +1249,7 @@ def create(account: str | None, paths: list[str], title: str | None, focus: str 
         )
     if s:
         try:
-            nb = web_create(s, files, title, focus, lang)
+            nb = web_create(s, files, title, focus, lang, made)
         except (IndexError, TypeError, ValueError) as e:  # an RPC payload changed shape
             raise RuntimeError(f"{s.last}: unexpected response ({type(e).__name__}: {e})") from None
         ledger = OUT / "created.json"  # sync files only these in Zotero
@@ -1252,6 +1262,8 @@ def create(account: str | None, paths: list[str], title: str | None, focus: str 
         return listed(row(nb, title, s.email, "web", len(files), [], f"{WEB}/notebook/{nb}?authuser={s.email}"))
     a = ent
     nb = api(a, "POST", a.base, {"title": title})["notebookId"]
+    if made:
+        made(nb)
     print(f"[{a.label}] notebook {nb} ({title})", file=sys.stderr)
     if a.share:
         share(a, nb)
