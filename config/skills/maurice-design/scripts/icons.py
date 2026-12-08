@@ -1,4 +1,5 @@
-"""Papyrus repo icons: a topic pictogram painted on a dark rounded tile, as SVG + 512 px PNG.
+"""Papyrus repo icons: a topic pictogram painted on a transparent canvas, as SVG + 512 px PNG.
+The tile behind it is drawn by whatever shows the icon, so it can follow a light or dark theme.
 
 Usage:  python3 icons.py [-o OUTDIR] [name ...]
         Builds <name>.svg and <name>.png for each named icon (all when none given) into OUTDIR
@@ -12,7 +13,6 @@ import argparse, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 # ---------------------------------------------------------------- palette
-TILE = "#181818"                     # monochrome tile, 512 canvas, rx 112
 INK, IW = "#3a2f28", 5               # dark-brown ink outline and its width
 PAPER, SAGE, BLUE, SALMON = "#e9ddc0", "#a5ae86", "#9cadb5", "#d99a80"
 RULE_INK = "#5a4a3e"                 # text rules drawn on paper
@@ -153,9 +153,9 @@ def draw_git_prune():
     P = (318, 262)
     for T, H in (((276, 132), (392, 384)), ((372, 140), (262, 388))):
         out.append(solid(blade(P, T, 20), BLUE))
-        out.append(band(f"M{pt(P)} L{pt(H)}", SALMON, 16))
-        out.append(f'<circle cx="{H[0]}" cy="{H[1]}" r="36" fill="{SALMON}" stroke="{INK}" stroke-width="{IW}"/>'
-                   f'<circle cx="{H[0]}" cy="{H[1]}" r="17" fill="{TILE}" stroke="{INK}" stroke-width="{IW}"/>')
+        k = 26 / math.dist(P, H)   # handle ends inside the ring's body, clear of the hole
+        out.append(band(f"M{pt(P)} L{pt((H[0] + (P[0] - H[0]) * k, H[1] + (P[1] - H[1]) * k))}", SALMON, 16))
+        out.append(solid(circle(*H, 36) + " " + circle(*H, 17), SALMON, 'fill-rule="evenodd"'))   # ring
     out.append(f'<circle cx="{P[0]}" cy="{P[1]}" r="11" fill="{PAPER}" stroke="{INK}" stroke-width="4"/>')
     return out
 
@@ -183,9 +183,9 @@ def draw_typst_studio():
     out = [solid("M96,86 H300 L348,134 V420 Q348,430 338,430 H106 Q96,430 96,420 Z", PAPER),
            solid("M300,86 V134 H348 Z", SAGE)]
     out += [rule(132, y, x2, 10) for y, x2 in ((150, 260), (196, 300), (240, 230), (284, 270))]
-    nib = (solid("M0,-128 C34,-86 58,-40 58,0 L42,66 H-42 L-58,0 C-58,-40 -34,-86 0,-128 Z", BLUE)
-           + ink("M0,-122 V-34", 8)
-           + solid(circle(0, -26, 11), TILE)
+    nib = (solid("M0,-128 C34,-86 58,-40 58,0 L42,66 H-42 L-58,0 C-58,-40 -34,-86 0,-128 Z " + circle(0, -26, 11),
+                 BLUE, 'fill-rule="evenodd"')   # breather hole cut through
+           + ink("M0,-122 V-37", 8)
            + solid(rrect(-48, 66, 96, 56, 14), SALMON))
     out.append(f'<g transform="translate(352 286) rotate(-135)">{nib}</g>')
     return out
@@ -208,6 +208,10 @@ def draw_notion_sync():
     out.append(arrowhead((116, 348), 260, BLUE, 32))
     return out
 
+
+
+def draw_vault_organizer():
+    return page(104, 92, 212, 244, PAPER, head=BLUE) + page(200, 166, 212, 244, PAPER, head=SAGE)
 
 def draw_aiusage():
     out = []
@@ -454,7 +458,7 @@ ICONS = {
     "maurice-tools": draw_maurice_tools, "trial-results-tracker": draw_trial_results_tracker,
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
     "chrome-annotate": draw_chrome_annotate, "drift": draw_drift,
-    "outlook-markdown": draw_outlook_markdown, "obsidian-plugins": draw_obsidian_plugins,
+    "outlook-markdown": draw_outlook_markdown, "vault-organizer": draw_vault_organizer, "obsidian-plugins": draw_obsidian_plugins,
 }
 
 
@@ -462,7 +466,6 @@ def svg(draw):
     body = "\n  ".join(draw())
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
   <defs>{FILTER}</defs>
-  <rect width="512" height="512" rx="112" fill="{TILE}"/>
   <g filter="url(#paint)">
   {body}
   </g>

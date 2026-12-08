@@ -90,8 +90,9 @@ with the generator.
   no text or letters.
 - Papyrus style: muted cream, sage, dusty-blue and salmon fills, dark-brown ink
   outlines, painted edges and paper grain, a soft shadow.
-- On a monochrome rounded tile `#181818` (the site's dark page colour). This is
-  the one place colour beyond the monochrome system appears.
+- On a transparent canvas: the monochrome rounded tile behind it (`#181818` in
+  dark mode) is drawn by the page showing the icon, so it follows the theme.
+  This is the one place colour beyond the monochrome system appears.
 - One or two big shapes; it must read at 32px.
 
 Export and verify:
