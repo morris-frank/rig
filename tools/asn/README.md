@@ -22,7 +22,7 @@
 
 ## What it does
 
-One bash script with two commands. Named after the bank it was written for; it works with any
+One bash script with three commands. Named after the bank it was written for; it works with any
 account [Lunch Flow](https://www.lunchflow.app/docs/api/personal-api-overview) connects.
 
 **`asn sync`** fetches every account into `~/.local/share/asn` (directory 700, files 600):
@@ -47,6 +47,15 @@ Only untagged counterparties are sent, so later runs cost little. `tagged.json` 
 transaction with its account, counterparty and tag. The scrub lowers exposure; it does not make
 the data anonymous, since a rare merchant in a small town still says something.
 
+**`asn report`** turns `tagged.json` into a budget note per month (`2026-11`) or quarter
+(`2026-Q4`): spend per tag against your budget and the average of the 12 months before, income,
+top counterparties and the latest balances. A period still running shows the day count and a
+linear projection to its end. Monthly budgets per tag go in `budget.json` (`{"groceries": 500}`);
+a tag without one is compared to its 12-month average. Transfers between your own accounts are
+left out. With `-o DIR` and no period it writes this and last month and quarter as
+`2026-12 Budget.md` and `2026 Q4 Budget.md`, so a closed period is rewritten once more after
+late postings land.
+
 ## Install
 
 ```sh
@@ -62,6 +71,8 @@ brew install --HEAD morris-frank/rig/asn
 asn sync                 # fetch
 asn tag -n               # print exactly what would be sent, send nothing
 asn tag                  # tag what is new, print counts per tag
+asn report 2026-Q3       # one quarter to stdout
+asn report -o ~/notes    # this and last month and quarter as notes
 jq -r '.[] | select(.tag == "eating-out") | [.date, .amount, .counterparty] | @tsv' \
   ~/.local/share/asn/tagged.json
 ```

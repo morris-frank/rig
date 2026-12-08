@@ -18,6 +18,9 @@ usage() {
   cat <<EOF
 Usage: asn sync        fetch accounts, balances and transactions
        asn tag [-n]    tag counterparties with an LLM (-n: print what would be sent, send nothing)
+       asn report [-o DIR] [YYYY-MM | YYYY-Qn ...]
+                       spend and income by tag against budget and the 12-month average;
+                       default: this month and quarter (with -o also the previous ones)
 
 Everything lives in $DATA (mode 700):
   accounts.json               account list, replaced each sync
@@ -28,6 +31,7 @@ Everything lives in $DATA (mode 700):
   people.json                 local only: counterparty key -> PERSON_n token
   tags.json                   counterparty key -> tag; edit freely, only missing keys are sent
   tagged.json                 every transaction with account, counterparty and tag
+  budget.json                 yours: tag -> monthly budget in EUR, e.g. {"groceries": 500}
 
 Tags: $TAGS
 The API key is read from LUNCHFLOW_API_KEY or $KEY_FILE. The model is llm's default
@@ -232,9 +236,138 @@ Reply with JSON lines only, one per input, as {\"id\": \"...\", \"tag\": \"...\"
   jq -r '[.[] | .tag // "untagged"] | group_by(.) | map("\(length)\t\(.[0])") | .[]' "$DATA/tagged.json" | sort -rn
 }
 
+# Reads tagged.json; prints one period's report as an Obsidian note. Spend is the negated sum
+# per tag, so refunds inside a tag lower it. Transfers between own accounts are left out.
+# shellcheck disable=SC2016 # a jq program: its $vars are jq's
+REPORT='
+def two: tostring | if length == 1 then "0" + . else . end;
+def mi: (.[0:4] | tonumber) * 12 + (.[5:7] | tonumber) - 1;
+def ym: "\(. / 12 | floor)-\(. % 12 + 1 | two)";
+def epoch: strptime("%Y-%m-%d") | mktime;
+def mdays: ((. + 1 | ym) + "-01" | epoch) - (ym + "-01" | epoch) | . / 86400 | round;
+def eur: (if . < 0 then "-" else "" end)
+  + (fabs | round | tostring | explode | reverse | [range(0; length; 3) as $i | .[$i:$i + 3] | reverse]
+     | reverse | map(implode) | join(","));
+def opt(f): if . == null then "" else f end;
+def spent: map(-.amount) | add // 0;
+def row: "| " + join(" | ") + " |";
+
+($budget[0] // {}) as $budget | ["income-client", "income-other", "refund"] as $in
+| ($p | if test("Q") then ((.[0:4] | tonumber) * 12 + ((.[6:7] | tonumber) - 1) * 3) as $s | [$s, $s + 1, $s + 2]
+  else [mi] end) as $ms
+| ($ms | length) as $nm
+| ($ms[0] | ym + "-01") as $start | ($ms[-1] + 1 | ym + "-01") as $end
+| ($ms | map(mdays) | add) as $days
+| if $today < $start then error("\($p) has not started") else . end
+| (if $today >= $end then null else (($today | epoch) - ($start | epoch)) / 86400 + 1 | round end) as $elapsed
+| map(.tag //= "untagged" | .m = (.date | mi)) as $rows
+| [$rows[] | select(.tag != "transfer-own")] as $all
+| ($all | map(.m) | min) as $first
+| [$all[] | select(.m >= $ms[0] and .m <= $ms[-1])] as $tx
+| [range($ms[0] - 12; $ms[0]) | select(. >= $first)] as $win
+| [$all[] | select(.m >= $ms[0] - 12 and .m < $ms[0] and .m >= $first)] as $base
+| ((($tx + $base) | map(.tag)) + ($budget | keys) | unique) as $tags
+| [($tags - $in)[] as $t | [$tx[] | select(.tag == $t)] as $r | ($r | spent) as $s
+   | {tag: $t, months: [$ms[] as $m | [$r[] | select(.m == $m)] | spent], spent: $s,
+      budget: ($budget[$t] | if . == null then null else . * $nm end),
+      avg: (if ($win | length) > 0 then ([$base[] | select(.tag == $t)] | spent) / ($win | length) * $nm else null end),
+      proj: (if $elapsed then $s * $days / $elapsed else null end)}
+   | select(.spent != 0 or .budget != null or ((.avg // 0) | fabs) >= 1)] | sort_by(-.spent) as $out
+| [$in[] as $t | [$tx[] | select(.tag == $t)] as $r
+   | {tag: $t, got: (-($r | spent)),
+      avg: (if ($win | length) > 0 then -([$base[] | select(.tag == $t)] | spent) / ($win | length) * $nm else null end)}
+   | select(.got != 0 or (.avg // 0) != 0)] as $inrows
+| ($inrows | map(.got) | add // 0) as $gin | ($out | map(.spent) | add // 0) as $gout
+| (if $nm == 1 then $p else "\($p[0:4]) \($p[5:7])" end) as $label
+| def vs: ((.proj // .spent) / (.budget // .avg)) as $r
+    | if (.budget // .avg // 0) <= 0 then "" else "\($r * 100 | round)%" + (if $r > 1.1 then " ▲" else "" end) end;
+  def outrow: [.tag] + (if $nm > 1 then .months | map(eur) else [] end)
+    + [(.spent | eur), (.proj | opt(eur)), (.budget | opt(eur)), (.avg | opt(eur)), vs] | row;
+([$tx[] | select(.amount < 0 and .tag != "untagged")] | group_by(.counterparty)
+ | map({name: .[0].counterparty, tag: .[0].tag, spent: spent, n: length}) | sort_by(-.spent) | .[:10]) as $top
+| [$acc[0][] | .id as $id | .name as $name
+   | [$bal[] | select(.account == $id and .at[0:10] < $end)] | max_by(.at) | select(. != null) | {name: $name, amount, at: .at[0:10]}] as $balances
+| [ "---", "type: report", "title: \"Budget \($label)\"",
+    "description: \"Spending and income by tag against budget and the trailing 12-month average, from asn.\"",
+    "resource: asn", "date: \($ms[0] | ym)", "generated: \($today)", "---", "",
+    (if $elapsed then "> [!info] Running: day \($elapsed) of \($days). *Projected* extrapolates the spend so far linearly to the end of the period, so a rent or annual bill early in the period overstates it.\n" else empty end),
+    "**In** \($gin | eur) · **Out** \($gout | eur) · **Net** \($gin - $gout | eur)"
+      + (if $gin > 0 then " · saved \(($gin - $gout) / $gin * 100 | round)% of income" else "" end)
+      + (if $elapsed then " · projected out \($gout * $days / $elapsed | eur)" else "" end), "",
+    "## Out", "",
+    (["Tag"] + (if $nm > 1 then $ms | map(ym) else [] end) + ["Spent", "Projected", "Budget", "12-mo avg", "vs plan"] | row),
+    (["---"] + [range($nm > 1 | if . then $nm else 0 end)] + [1, 2, 3, 4, 5] | map("---") | row),
+    ($out[] | outrow),
+    ({tag: "**Total**", months: [range($nm) as $i | $out | map(.months[$i]) | add // 0], spent: $gout,
+      proj: (if $elapsed then $gout * $days / $elapsed else null end),
+      budget: ($out | map(.budget | select(. != null)) | if length > 0 then add else null end),
+      avg: ($out | map(.avg // 0) | add)} | outrow), "",
+    "*vs plan* is projected (or final) spend over the budget, or over the 12-month average where `budget.json` has no entry; ▲ above 110%.", "",
+    "## In", "", (["Tag", "Received", "12-mo avg"] | row), (["---", "---", "---"] | row),
+    ($inrows[] | [.tag, (.got | eur), (.avg | opt(eur))] | row), "",
+    "## Top counterparties", "", (["Counterparty", "Tag", "Spent", "Payments"] | row), (["---", "---", "---", "---"] | row),
+    ($top[] | [(.name // "unknown"), .tag, (.spent | eur), (.n | tostring)] | row), "",
+    (if ($balances | length) > 0 then "## Balances\n\n" + (["Account", "Balance", "As of"] | row) + "\n" + (["---", "---", "---"] | row)
+      + "\n" + ($balances | map([.name, (.amount | eur), .at] | row) | join("\n")) + "\n" else empty end),
+    "12-mo avg is the mean per month over the \($win | length) months before the period, scaled to its length."
+      + " Left out: \([$rows[] | select(.tag == "transfer-own" and .m >= $ms[0] and .m <= $ms[-1])] | length) transfers between own accounts."
+      + ([$tx[] | select(.tag == "untagged")] | length | if . > 0 then " \(.) transactions are untagged; run `asn tag`." else "" end)
+      + ([$tx[] | select(.isPending)] | length | if . > 0 then " \(.) are still pending." else "" end)
+  ] | join("\n")
+'
+
+# Prints the report for each period, or with -o writes it to DIR as an Obsidian note.
+# Without periods: the current month and quarter, and with -o also the previous ones,
+# so a closed period is rewritten once more after late postings land.
+cmd_report() {
+  local dir="" p y m q file
+  local -a periods=()
+  while (($#)); do
+    case $1 in
+    -o)
+      dir=${2:?-o needs a directory}
+      shift 2
+      ;;
+    *)
+      [[ $1 =~ ^[0-9]{4}-(0[1-9]|1[0-2]|Q[1-4])$ ]] || die "period must be YYYY-MM or YYYY-Qn: $1"
+      periods+=("$1")
+      shift
+      ;;
+    esac
+  done
+  [[ -s $DATA/tagged.json ]] || die "no tagged.json yet; run asn tag"
+  [[ -s $DATA/budget.json ]] || echo '{}' >"$DATA/budget.json"
+  if ((${#periods[@]} == 0)); then
+    y=$(date +%Y) m=$((10#$(date +%m)))
+    q=$(((m - 1) / 3 + 1))
+    periods=("$y-$(printf %02d "$m")" "$y-Q$q")
+    if [[ -n $dir ]]; then
+      ((m == 1)) && periods+=("$((y - 1))-12") || periods+=("$y-$(printf %02d $((m - 1)))")
+      ((q == 1)) && periods+=("$((y - 1))-Q4") || periods+=("$y-Q$((q - 1))")
+    fi
+  fi
+  [[ -n $dir ]] && mkdir -p "$dir"
+  for p in "${periods[@]}"; do
+    if [[ -z $dir ]]; then
+      jq -r --arg p "$p" --arg today "$(date +%Y-%m-%d)" --slurpfile budget "$DATA/budget.json" \
+        --slurpfile acc "$DATA/accounts.json" --slurpfile bal "$DATA/balances.jsonl" "$REPORT" "$DATA/tagged.json"
+      echo
+      continue
+    fi
+    [[ $p == *Q* ]] && file="$dir/${p%-*} ${p#*-} Budget.md" || file="$dir/$p Budget.md"
+    jq -r --arg p "$p" --arg today "$(date +%Y-%m-%d)" --slurpfile budget "$DATA/budget.json" \
+      --slurpfile acc "$DATA/accounts.json" --slurpfile bal "$DATA/balances.jsonl" "$REPORT" "$DATA/tagged.json" >"$file.tmp" &&
+      mv "$file.tmp" "$file" && echo "$file"
+  done
+}
+
 case "${1:-}" in
 sync) cmd_sync ;;
 tag) cmd_tag "${2:-}" ;;
+report)
+  shift
+  cmd_report "$@"
+  ;;
 -h | --help | "") usage ;;
 *) die "unknown command: $1 (try asn --help)" ;;
 esac
