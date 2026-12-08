@@ -1,0 +1,10 @@
+# Only tool config: nblm is one PEP 723 script (deps in its header, run by `uv run --script`),
+# so there is no package, no lock and nothing to build.
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S"]
+# It is a CLI that shells out (gcloud, fzf, rclone) and calls URLs it builds itself.
+ignore = ["S603", "S607", "S310"]
