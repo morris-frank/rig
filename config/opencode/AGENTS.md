@@ -1,1 +1,1 @@
-../../AGENTS.md
+../../home/AGENTS.md

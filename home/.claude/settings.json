@@ -233,7 +233,7 @@
     "morris-frank-config": {
       "source": {
         "source": "directory",
-        "path": "/Users/mfr/code/morris-frank/config"
+        "path": "/Users/mfr/code/morris-frank/rig"
       },
       "autoUpdate": true
     }

@@ -330,12 +330,12 @@ closes with a decision, named next steps, or open questions with owners.
 
 - Master: `~/code/morris-frank/maurice-frank.com/tokens.css`, `style.css`,
   `index.html`
-- Typst documents and screen routing: `home/.config/skills/maurice-design`
+- Typst documents and screen routing: `config/skills/maurice-design`
 - Repo icons: `scripts/icons.py` in that skill
-- Terminal (slate / slate-ink): `home/.config/starship/morris-frank.toml`, the
-  gum variables in `home/.config/mise/config.toml` and
+- Terminal (slate / slate-ink): `config/starship/morris-frank.toml`, the
+  gum variables in `config/mise/config.toml` and
   `home/code/morris-frank/mise.toml`, `INK_SLATE` in
-  `home/.local/bin/iterm-profiles.py`, and the `morris-frank` branch of
+  `bin/iterm-profiles`, and the `morris-frank` branch of
   `home/.claude/statusline-command.sh`
 
 ## Changelog

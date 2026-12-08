@@ -10,4 +10,5 @@ repos:
         entry: shellcheck
         language: system
         args: [--external-sources, --severity=error]
-        files: ^home/\.local/bin/.*\.sh$
+        files: ^bin/
+        types: [shell]

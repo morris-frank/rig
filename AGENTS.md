@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repo is
 
-Personal dotfiles and tooling for Maurice Frank. `home/` mirrors `$HOME` — every file in it is symlinked into the real home directory by `relink`. The repo also contains a Claude Code plugin that bundles the skills and agents from `home/.config/skills/` and `home/.config/agents/`.
+Personal dotfiles and tooling for Maurice Frank. `relink` stows `config/` into `~/.config`, `bin/` into `~/.local/bin`, `macos/` into `~/Library` and `home/` into `$HOME`. The repo also contains a Claude Code plugin that bundles the skills and agents from `config/skills/` and `config/agents/`.
 
 ## Git workflow authorization
 
@@ -21,7 +21,7 @@ This is standing authorization for commit/push/PR-open on ordinary work; it does
 
 ```bash
 # Manage dotfiles — one script, no options, no subcommands
-relink                    # create / repair every symlink in $HOME, print a short report
+relink                    # create / repair every symlink in $HOME
 
 # Regenerate iTerm2 dynamic profiles from the plist's colour presets
 iterm-profiles             # idempotent; quit iTerm2 before editing the plist
@@ -51,21 +51,21 @@ pre-commit run betterleaks          # secrets scanner only
 
 Hooks:
 - **betterleaks** — secrets scanner on every commit
-- **shellcheck** — error-level only, runs on `home/.local/bin/*.sh`
+- **shellcheck** — error-level only, runs on `bin/*.sh`
 
 ## Architecture
 
 ### Dotfile management
 
-`home/` is the single source of truth. `relink` walks every file under `home/` and creates an absolute symlink from `$HOME/<rel-path>` → `<repo>/home/<rel-path>`. Files ignored by git are not linked.
+Each of `config/`, `bin/`, `macos/`, `home/` is a GNU Stow package; `relink` runs `stow -R` on all four. Stow links a whole directory when the target does not exist yet, otherwise file by file.
 
-**Naming rule for `home/.local/bin/`**: files link into `~/bin` with extensions stripped (e.g. `relink.sh` → `~/bin/relink`). Non-executable files in that directory are skipped.
+**Naming rule for `bin/`**: executables carry no extension; the file name is the command.
 
 ### CLI scripts
 
-Most shell scripts in `home/.local/bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). `.cli-theme.env` sets the color palette.
+Most shell scripts in `bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). `.cli-theme.env` sets the color palette.
 
-`relink` and `encode` source nothing. For `relink` that is deliberate: it works on a machine where the dotfiles are not linked yet — which is the one moment `relink` exists for. `encode` is a single ffmpeg call with no UI to share.
+`relink` and `encode` source nothing. `relink` only needs `stow`. `encode` is a single ffmpeg call with no UI to share.
 
 `.cli-common.sh` also resolves credentials: `load_secret VAR` prints a value from the environment, falling back to `~/.config/shell/secrets.zsh`, and `require_secret VAR "hint"` dies with a setup hint when it is unset. `.zshrc` sources that file for interactive shells only, so without these a script has no credentials under cron, launchd, or a Claude Code hook. The file is sourced in a subshell, so only the requested value escapes rather than every export in it; `CLI_SECRETS_FILE` overrides the path for tests.
 
@@ -85,13 +85,13 @@ Worktrees on a detached HEAD (no local branch — e.g. Codex/agent worktrees lef
 
 ### iTerm2 theming
 
-`home/.config/iterm2` is iTerm2's custom prefs folder (`LoadPrefsFromCustomFolder`), so `com.googlecode.iterm2.plist` is the live prefs file -- **edit it only while iTerm2 is quit**, or the app rewrites it from memory on exit and the edit is lost.
+`config/iterm2` is iTerm2's custom prefs folder (`LoadPrefsFromCustomFolder`), so `com.googlecode.iterm2.plist` is the live prefs file -- **edit it only while iTerm2 is quit**, or the app rewrites it from memory on exit and the edit is lost.
 
 Session identity -- which scope, which agent -- is expressed as a **profile**, never as a colour preset. Colour presets are flat: one set of colours, blind to macOS appearance. Only profiles carry `(Light)`/`(Dark)` key pairs and reload themselves when the system flips. A preset also arrives as a *session override*, which outranks the profile, so the old `SetColors=preset=` calls clobbered the profile's dark variant a beat after each appearance change and pinned every session to light. Nothing in the setup reads `AppleInterfaceStyle` any more; light/dark is iTerm2's decision alone.
 
 `SetProfile` applies *every* profile key, not just colours, and the base profiles disagree on font, rows, transparency and status bar -- so a switch must stay inside one lineage. Each identity is therefore emitted once per lineage as a child overriding only colours: `Soilytix`/`Claude`/`Codex` parent `Hotkey Window`, and `… (Window)` parent `Default`. Emitters read `$ITERM_PROFILE` -- set once at session creation, so it always names the lineage -- to pick the right sibling. `tmux` is a third lineage and is deliberately skipped: OSC from inside tmux would need passthrough wrapping, which none of this does.
 
-`iterm-profiles` (`home/.local/bin/iterm-profiles.py`) generates the dynamic profiles from the plist's Custom Color Presets, pairing `Soilytix`+`Soilytix Dark`, `Claude Light`+`Claude Dark`, `Codex Light`+`Codex`. Presets stay the editable source of truth (tweak them in iTerm2's UI, then re-run); non-colour keys already in a generated file -- fonts, `Initial Text` -- are round-tripped, and GUIDs are preserved for existing profiles, so re-running is safe and idempotent. Two things it does *not* round-trip: the `CHROME` invariants and the status bar layout, both written into every profile on every run (see below).
+`iterm-profiles` (`bin/iterm-profiles`) generates the dynamic profiles from the plist's Custom Color Presets, pairing `Soilytix`+`Soilytix Dark`, `Claude Light`+`Claude Dark`, `Codex Light`+`Codex`. Presets stay the editable source of truth (tweak them in iTerm2's UI, then re-run); non-colour keys already in a generated file -- fonts, `Initial Text` -- are round-tripped, and GUIDs are preserved for existing profiles, so re-running is safe and idempotent. Two things it does *not* round-trip: the `CHROME` invariants and the status bar layout, both written into every profile on every run (see below).
 
 A tab is a stack of split panes, and everything iTerm2 draws in the strip by default reports the *focused* pane -- which is to say, which pane you clicked last, not what the tab holds. That is the wrong question, so those signals are off: the tab icon (`Icon` 0 in `CHROME`) and the session-status subtitle with its dot (`ShowSessionStatusInTabSubtitle`, an OSC 21337 status an agent writes per session, whose text also duplicates the progress bar). Only iTerm2's inline progress bar is kept, because it is the one thing iTerm2 already aggregates over every pane.
 
@@ -117,7 +117,7 @@ The chrome above the terminal is one surface: the Minimal tab style (`TabStyleWi
 
 Three emitters drive it; the two that switch profile do so *before* anything else, since the profile switch drops session overrides:
 
-- `home/.config/shell/iterm-location.zsh` -- a `chpwd` hook: profile by location (soilytix scope -> `Soilytix`, else the lineage base) plus `ccScope`/`ccRepo` and the one location var of the three.
+- `config/shell/iterm-location.zsh` -- a `chpwd` hook: profile by location (soilytix scope -> `Soilytix`, else the lineage base) plus `ccScope`/`ccRepo` and the one location var of the three.
 - `home/.claude/hooks/iterm-agent-state.sh` -- Claude/Codex session hooks: profile by agent, tab colour on `attn` only, `ccXxx` user vars for the status bar, and the badge -- the agent's own Nerd Font mark (Claude `U+EC82`, OpenAI `U+EC81`), not the repo, which the status bar already carries. Wired from `home/.claude/settings.json` and `home/.codex/hooks.json`, both tracked here and symlinked back.
 - `home/.claude/statusline-command.sh` -- Claude Code's own `statusLine` command. It mirrors the starship prompt into Claude's footer, and mirrors *which* one: mise puts a different config on each tree, so the badge and palette follow the same rule -- `~/code/soilytix` -> `[ S ]` on Lime, `~/code/morris-frank` -> `[ MF ]` on Terracotta, anywhere else -> `atlas.toml`, which carries no badge at all. It used to hardcode the Soilytix badge and Lime everywhere, which claimed Soilytix inside a personal repo. Where a toml's ink is tuned for a light surface (`lime_ink`, `terracotta`), the footer takes the darkened both-appearance member of that family instead -- the footer renders on the terminal's own background and cannot know which appearance is up. On the way it pushes the live numbers (context, cost, rate-limit window, model, session name) into the same user vars, since they exist nowhere but its payload.
 
@@ -127,14 +127,14 @@ There was a second hook, `prune-worktrees.sh`, on `SessionEnd` in both configs (
 
 ### Claude plugin
 
-`plugin/skills` and `plugin/agents` are symlinks to `home/.config/skills` and `home/.config/agents`. The `.system/` directory inside skills is local-only and excluded from the published bundle.
+`plugin/skills` and `plugin/agents` are symlinks to `config/skills` and `config/agents`. The `.system/` directory inside skills is local-only and excluded from the published bundle.
 
 ### Skills
 
-Each skill lives in `home/.config/skills/<name>/SKILL.md`. To add a skill, create that directory and file.
+Each skill lives in `config/skills/<name>/SKILL.md`. To add a skill, create that directory and file.
 
 ### Own tools: tg, nblm, git-prune, git-auto-commit, timers, vault-organizer
 
-All six live in their own public repos, `morris-frank/<name>` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae into `/opt/homebrew/bin` — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD tg nblm git-prune git-auto-commit timers vault-organizer`. `timers` writes new jobs to `~/Library/LaunchAgents` unless `TIMERS_AGENTS_DIR` says otherwise; `.zshrc` points it (and `TIMERS_LABEL_PREFIX`, `com.morris-frank.`) at `home/Library/LaunchAgents` here, so new jobs land in this repo and are symlinked in. `git-auto-commit` uses `llm`'s default model (`openrouter/@preset/latency` here) unless `GIT_AUTO_COMMIT_MODEL` is set; brew installs its own `llm` as a dependency, but the uv one with the openrouter plugin in `~/.local/bin` comes first on `PATH`. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -s`.
+All six live in their own public repos, `morris-frank/<name>` (clones in `~/code/morris-frank/`), and install from the Brewfile as HEAD formulae into `/opt/homebrew/bin` — each repo is its own tap. Edit there, push, then `brew upgrade --fetch-HEAD tg nblm git-prune git-auto-commit timers vault-organizer`. `timers` writes new jobs to `~/Library/LaunchAgents` unless `TIMERS_AGENTS_DIR` says otherwise; `.zshrc` points it (and `TIMERS_LABEL_PREFIX`, `com.morris-frank.`) at `macos/LaunchAgents` here, so new jobs land in this repo and are symlinked in. `git-auto-commit` uses `llm`'s default model (`openrouter/@preset/latency` here) unless `GIT_AUTO_COMMIT_MODEL` is set; brew installs its own `llm` as a dependency, but the uv one with the openrouter plugin in `~/.local/bin` comes first on `PATH`. The `com.soilytix.nblm` launchd job runs `/opt/homebrew/bin/nblm -s`.
 
 ## Imported Claude Cowork project instructions

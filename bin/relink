@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# relink: (re)create every symlink from $HOME into this repo with GNU Stow.
+set -euo pipefail
+rig=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
+ignore='\.DS_Store|__pycache__|\.ruff_cache|\.gitkeep'
+mkdir -p ~/.config ~/.local/bin ~/Library
+stow -d "$rig" --ignore="$ignore" -t ~/.config -R config
+stow -d "$rig" --ignore="$ignore" -t ~/.local/bin -R bin
+stow -d "$rig" --ignore="$ignore" -t ~/Library -R macos
+stow -d "$rig" --ignore="$ignore" -t ~ -R home

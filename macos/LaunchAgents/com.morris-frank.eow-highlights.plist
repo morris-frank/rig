@@ -7,7 +7,7 @@
 		<key>HOME</key>
 		<string>/Users/mfr</string>
 		<key>PATH</key>
-		<string>/Users/mfr/code/morris-frank/config/home/.local/libexec/no-open:/Users/mfr/.local/bin:/Users/mfr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+		<string>/Users/mfr/code/morris-frank/rig/home/.local/libexec/no-open:/Users/mfr/.local/bin:/Users/mfr/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
 	</dict>
 	<key>Label</key>
 	<string>com.morris-frank.eow-highlights</string>
