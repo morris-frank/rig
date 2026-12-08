@@ -1,0 +1,396 @@
+#!/usr/bin/env python3
+"""rig: one fzf menu over everything this repo puts on the command line.
+
+    rig                 browse; enter puts the command on the prompt (via the zsh wrapper)
+    rig --list          every entry as TSV: kind, name, caption, source
+    rig --json          the same as one JSON object
+
+Nothing is listed by hand. Entries are discovered on every run:
+
+    tool   tools/<name>, installed by a Formula/*.rb: caption is the formula's desc
+    bin    bin/<name> executables: caption is the header comment or docstring
+    zsh    functions and aliases in home/.zshrc and config/shell/*.zsh that have
+           a comment directly above them (or wrap a commented _helper)
+
+So to put something in the menu, give it a one-line comment. To keep it out, don't.
+
+Keys: enter prompt · alt-enter run now · ctrl-e edit source · ctrl-y copy name.
+Without the zsh wrapper, enter prints the command on stdout; RIG_OUT=<file>
+writes it there instead (the wrapper uses that so a run-now keeps the terminal).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+ME = Path(__file__).resolve()
+ROOT = ME.parent.parent
+KINDS = ("tool", "bin", "zsh")
+DIM, BOLD, RESET = "\033[2m", "\033[1m", "\033[0m"
+NAME_WIDTH = 16
+
+
+@dataclass
+class Entry:
+    kind: str
+    name: str
+    caption: str
+    source: str  # repo-relative path
+    line: int = 1
+    installed: bool = True
+
+    @property
+    def id(self) -> str:
+        return f"{self.kind}:{self.name}"
+
+
+# ── discovery ────────────────────────────────────────────────────────────────
+
+_PREFIX = re.compile(r"^[\w.,-]+\s*(?:—|--|-|:)\s+")
+
+
+def _clean_caption(text: str, name: str) -> str:
+    text = text.strip().strip('"').strip()
+    if text.lower().startswith(name.lower()):
+        text = _PREFIX.sub("", text, count=1)
+    return text.rstrip(".").strip()
+
+
+def _script_caption(path: Path) -> str:
+    try:
+        lines = path.read_text(errors="replace").splitlines()[:40]
+    except OSError:
+        return ""
+    in_meta = False
+    for raw in lines[1:]:
+        line = raw.strip()
+        if line == "# /// script":
+            in_meta = True
+            continue
+        if in_meta:
+            in_meta = line != "# ///"
+            continue
+        if not line:
+            continue
+        if line.startswith(('"""', "'''")):
+            return _clean_caption(line[3:].split('"""')[0], path.name)
+        if line.startswith("#") and not line.startswith("#!"):
+            return _clean_caption(line.lstrip("#"), path.name)
+        if line.startswith(("from __future__", "import ")):
+            continue
+        break
+    return ""
+
+
+def bins() -> list[Entry]:
+    out = []
+    for path in sorted((ROOT / "bin").iterdir()):
+        if path.name.startswith(".") or path == ME or not path.is_file():
+            continue
+        if not os.access(path, os.X_OK):
+            continue
+        out.append(
+            Entry(
+                "bin",
+                path.name,
+                _script_caption(path),
+                str(path.relative_to(ROOT)),
+                installed=shutil.which(path.name) is not None,
+            )
+        )
+    return out
+
+
+def tools() -> list[Entry]:
+    out = []
+    for formula in sorted((ROOT / "Formula").glob("*.rb")):
+        text = formula.read_text(errors="replace")
+        desc = re.search(r'^\s*desc\s+"([^"]*)"', text, re.M)
+        install = re.search(r'bin\.install\s+"([^"]+)"(?:\s*=>\s*"([^"]+)")?', text)
+        name = formula.stem
+        source = str(formula.relative_to(ROOT))
+        if install:
+            name = install.group(2) or Path(install.group(1)).name
+            if (ROOT / install.group(1)).exists():
+                source = install.group(1)
+        out.append(
+            Entry(
+                "tool",
+                name,
+                _clean_caption(desc.group(1) if desc else "", name),
+                source,
+                installed=shutil.which(name) is not None,
+            )
+        )
+    return out
+
+
+_FUNC = re.compile(r"^([A-Za-z_][\w,.-]*)\s*\(\)\s*[{(]")
+_ALIAS = re.compile(r"""^alias\s+([^=\s]+)=(['"])(.*?)\2""")
+_RULE = re.compile(r"^#\s*[-─=]{3,}")
+
+
+def _shell_file(path: Path) -> list[Entry]:
+    rel = str(path.relative_to(ROOT))
+    out: list[Entry] = []
+    helpers: dict[str, tuple[str, int]] = {}  # _name -> (caption, line)
+    block: list[str] = []
+    block_start = 0
+    for n, raw in enumerate(path.read_text(errors="replace").splitlines(), 1):
+        if raw.startswith("#") and not raw.startswith("#!"):
+            if _RULE.match(raw):
+                block = []  # a section header is not a caption
+            else:
+                if not block:
+                    block_start = n
+                block.append(raw.lstrip("#").strip())
+            continue
+        caption = _clean_caption(block[0], "") if block else ""
+        start = block_start if block else n
+        block = []
+        func, alias = _FUNC.match(raw), _ALIAS.match(raw)
+        if func:
+            name = func.group(1)
+            if name.startswith("_"):
+                if caption:
+                    helpers[name] = (caption, start)
+            elif caption:
+                out.append(Entry("zsh", name, caption, rel, start))
+        elif alias:
+            name, body = alias.group(1), alias.group(3)
+            if not caption:
+                target = re.sub(r"^(noglob|command)\s+", "", body).split()
+                if target and target[0] in helpers:
+                    caption, start = helpers[target[0]]
+            if caption and not name.startswith("_"):
+                out.append(Entry("zsh", name, caption, rel, start))
+    return out
+
+
+def shell() -> list[Entry]:
+    files = [ROOT / "home/.zshrc", *sorted((ROOT / "config/shell").glob("*.zsh"))]
+    return [e for f in files if f.is_file() for e in _shell_file(f)]
+
+
+def entries() -> list[Entry]:
+    found = tools() + bins() + shell()
+    seen: set[str] = set()
+    unique = []
+    for e in found:  # a tool also shipped in bin/ is listed once, as the tool
+        if e.name not in seen and e.name != ME.name:
+            seen.add(e.name)
+            unique.append(e)
+    return sorted(unique, key=lambda e: (KINDS.index(e.kind), e.name.lower()))
+
+
+def find(entry_id: str) -> Entry:
+    for e in entries():
+        if e.id == entry_id:
+            return e
+    die(f"no entry {entry_id}", 2)
+    raise AssertionError
+
+
+# ── output ───────────────────────────────────────────────────────────────────
+
+
+def die(msg: str, code: int = 1) -> None:
+    print(f"ERR {msg}", file=sys.stderr)
+    sys.exit(code)
+
+
+def rows() -> None:
+    for e in entries():
+        name = e.name if len(e.name) <= NAME_WIDTH else e.name[: NAME_WIDTH - 1] + "…"
+        note = e.caption or "—"
+        if not e.installed:
+            note += "  · not on PATH"
+        print(f"{e.id}\t{DIM}{e.kind:<4}{RESET}  {name:<{NAME_WIDTH}}  {DIM}{note}{RESET}")
+
+
+def _bat(path: Path, lang: str | None = None, start: int = 1, end: int | None = None) -> None:
+    cmd = ["bat", "--color=always", "--style=plain", "--paging=never"]
+    if lang:
+        cmd += ["-l", lang]
+    cmd += ["--line-range", f"{start}:{end or ''}", str(path)]
+    if shutil.which("bat"):
+        sys.stdout.flush()
+        subprocess.run(cmd, check=False)
+    else:
+        lines = path.read_text(errors="replace").splitlines()
+        print("\n".join(lines[start - 1 : end]))
+
+
+def _shell_end(path: Path, start: int) -> int:
+    """Last line of the definition that starts at or after `start`."""
+    lines = path.read_text(errors="replace").splitlines()
+    n = start
+    while n <= len(lines) and lines[n - 1].startswith("#"):
+        n += 1
+    head = lines[n - 1] if n <= len(lines) else ""
+    if _ALIAS.match(head) or re.search(r"[})]\s*;?\s*$", head):
+        return n  # an alias or a one-line function
+    for m in range(n + 1, min(len(lines), n + 120) + 1):
+        if lines[m - 1] in ("}", ")"):
+            return m
+    return n
+
+
+def preview(entry_id: str) -> None:
+    e = find(entry_id)
+    path = ROOT / e.source
+    print(f"{BOLD}{e.name}{RESET}")
+    print(f"{DIM}{e.source}{':' + str(e.line) if e.kind == 'zsh' else ''}{RESET}")
+    print()
+    if e.caption:
+        print(e.caption)
+        print()
+    where = shutil.which(e.name) if e.kind != "zsh" else "zsh function or alias"
+    print(f"{DIM}kind   {RESET}{e.kind}")
+    print(f"{DIM}runs   {RESET}{where or 'not on PATH'}")
+    print()
+    if e.kind == "zsh":
+        print(f"{DIM}── definition ──{RESET}")
+        _bat(path, "zsh", e.line, _shell_end(path, e.line))
+        return
+    if e.kind == "tool" and e.installed:
+        # Every formula's test asserts --help, so it is safe to run; a bin/ script may not parse flags.
+        print(f"{DIM}── {e.name} --help ──{RESET}", flush=True)
+        try:
+            subprocess.run([e.name, "--help"], stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+                           timeout=5, check=False)
+        except subprocess.TimeoutExpired:
+            print(f"{DIM}--help did not return in 5 s{RESET}")
+        return
+    print(f"{DIM}── source ──{RESET}")
+    _bat(path, None, 1, 60)
+
+
+def edit(entry_id: str) -> None:
+    e = find(entry_id)
+    path = str(ROOT / e.source)
+    editor = shlex.split(os.environ.get("VISUAL") or os.environ.get("EDITOR") or "vi")
+    if Path(editor[0]).name in ("zed", "code", "cursor", "subl"):
+        args = [*editor, f"{path}:{e.line}"]
+    else:
+        args = [*editor, f"+{e.line}", path]
+    with open("/dev/tty") as tty_in, open("/dev/tty", "w") as tty_out:
+        subprocess.run(args, stdin=tty_in, stdout=tty_out, check=False)
+
+
+def copy(entry_id: str) -> None:
+    name = find(entry_id).name
+    for cmd in (["pbcopy"], ["wl-copy"], ["xclip", "-selection", "clipboard"]):
+        if shutil.which(cmd[0]):
+            subprocess.run(cmd, input=name.encode(), check=False)
+            return
+    sys.stderr.write(f"\033]52;c;{__import__('base64').b64encode(name.encode()).decode()}\a")
+
+
+def run_now(e: Entry) -> None:
+    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+    if e.kind == "zsh":
+        os.execvp("zsh", ["zsh", "-ic", e.name])
+    if not shutil.which(e.name):
+        die(f"{e.name} is not on PATH; run relink or brew install it")
+    os.execvp(e.name, [e.name])
+
+
+def menu() -> None:
+    if not shutil.which("fzf"):
+        die("fzf is required: brew install fzf", 4)
+    if not sys.stdin.isatty() and not os.path.exists("/dev/tty"):
+        die("not a tty; use --list or --json", 2)
+    me = shlex.quote(str(ME))
+    header = "enter prompt · alt-enter run · ^e edit · ^y copy"
+    result = subprocess.run(
+        [
+            "fzf",
+            "--ansi",
+            "--delimiter=\t",
+            "--with-nth=2..",
+            "--height=~80%",
+            "--layout=reverse",
+            "--prompt=rig › ",
+            f"--header={header}",
+            "--preview-window=right,45%,border-left,wrap,<110(down,45%,border-top,wrap)",
+            f"--preview={me} --preview {{1}}",
+            f"--bind=start:reload({me} --rows)",
+            f"--bind=ctrl-e:execute({me} --edit {{1}})+reload({me} --rows)+refresh-preview",
+            f"--bind=ctrl-y:execute-silent({me} --copy {{1}})",
+            "--expect=alt-enter",
+        ],
+        input="",
+        stdout=subprocess.PIPE,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 130:
+        sys.exit(130)
+    lines = result.stdout.splitlines()
+    if len(lines) < 2 or not lines[1]:
+        sys.exit(1 if result.returncode else 0)
+    e = find(lines[1].split("\t", 1)[0])
+    if lines[0] == "alt-enter":
+        run_now(e)
+    out = os.environ.get("RIG_OUT")
+    if out:
+        Path(out).write_text(e.name)
+    else:
+        print(e.name)
+    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(
+        prog="rig",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        usage="rig [--list | --json]",
+    )
+    p.add_argument("--list", action="store_true", help="print every entry as TSV")
+    p.add_argument("-j", "--json", action="store_true", help="print every entry as JSON")
+    for flag in ("--preview", "--edit", "--copy"):
+        p.add_argument(flag, metavar="ID", help=argparse.SUPPRESS)
+    p.add_argument("--rows", action="store_true", help=argparse.SUPPRESS)
+    a = p.parse_args()
+    if a.rows:
+        rows()
+    elif a.preview:
+        preview(a.preview)
+    elif a.edit:
+        edit(a.edit)
+    elif a.copy:
+        copy(a.copy)
+    elif a.list:
+        for e in entries():
+            print(f"{e.kind}\t{e.name}\t{e.caption}\t{e.source}")
+    elif a.json:
+        data = [asdict(e) for e in entries()]
+        print(
+            json.dumps(
+                {"schema_version": 1, "operation": "list", "status": "ok",
+                 "summary": f"{len(data)} entries", "data": data},
+                indent=2,
+            )
+        )
+    else:
+        menu()
+
+
+if __name__ == "__main__":
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit(130)

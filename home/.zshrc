@@ -375,6 +375,16 @@ clip() {
   pbcopy < "$sel"
 }
 
+# rig: fzf menu of every command this repo ships; the pick lands on the prompt, ready for args.
+rig() {
+  (( $# )) && { command rig "$@"; return; }
+  local out pick
+  out=$(mktemp) || return
+  RIG_OUT=$out command rig
+  pick=$(<"$out"); rm -f "$out"
+  [[ -n $pick ]] && print -z -- "$pick "
+}
+
 # Pick a file or folder (or a line of a command's output) and copy its absolute path.
 # e.g. pick   pick git ls-files
 pick() {

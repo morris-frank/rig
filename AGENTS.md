@@ -23,6 +23,9 @@ This is standing authorization for commit/push/PR-open on ordinary work; it does
 # Manage dotfiles — one script, no options, no subcommands
 relink                    # create / repair every symlink in $HOME
 
+# Every command this repo ships, in one fzf menu: enter puts it on the prompt, alt-enter runs it
+rig                       # rig --list / --json for the same registry without the menu
+
 # Regenerate iTerm2 dynamic profiles from the plist's colour presets
 iterm-profiles             # idempotent; quit iTerm2 before editing the plist
 
@@ -62,6 +65,8 @@ Each of `config/`, `bin/`, `macos/`, `home/` is a GNU Stow package; `relink` run
 **Naming rule for `bin/`**: executables carry no extension; the file name is the command.
 
 ### CLI scripts
+
+`rig` (`bin/rig`, plus a `rig` wrapper in `.zshrc` that puts the pick on the prompt with `print -z`) is the registry of all of it, and holds no list of its own: every run it discovers `tools/*` from `Formula/*.rb` (caption: the formula's `desc`), `bin/` executables (caption: the header comment or docstring), and the functions and aliases in `home/.zshrc` and `config/shell/*.zsh` that have a comment directly above them, or wrap a commented `_helper`. A new script with a one-line header comment shows up on its own; a shell function shows up once it is commented, and an uncommented alias stays out. Previews never execute a `bin/` script (some, like `relink`, ignore `--help` and would just run); only formula tools are asked for `--help`, which their formula tests already guarantee.
 
 Most shell scripts in `bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). `.cli-theme.env` sets the color palette.
 
