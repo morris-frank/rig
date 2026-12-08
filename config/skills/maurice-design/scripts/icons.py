@@ -448,6 +448,14 @@ def draw_obsidian_plugins():
     return [f'<g transform="translate(-22 0)">{"".join(out)}</g>']
 
 
+def draw_asn():
+    # a bank statement with a price tag hung over its rows
+    return page(92, 64, 264, 384, PAPER, rules=6, head=SAGE) + [
+            solid("M232,262 L392,262 L444,316 L392,370 L232,370 Z", SALMON),
+            solid(circle(398, 316, 14), PAPER),
+            rule(262, 302, 352), rule(262, 334, 326)]
+
+
 ICONS = {
     "git-auto-commit": draw_git_auto_commit, "git-prune": draw_git_prune, "timers": draw_timers,
     "tg": draw_tg, "nblm": draw_nblm, "typst-studio": draw_typst_studio, "notion-sync": draw_notion_sync,
@@ -459,6 +467,7 @@ ICONS = {
     "dna": draw_dna, "saraikeestra.com": draw_saraikeestra_com, "terrikus": draw_terrikus,
     "chrome-annotate": draw_chrome_annotate, "drift": draw_drift,
     "outlook-markdown": draw_outlook_markdown, "vault-organizer": draw_vault_organizer, "obsidian-plugins": draw_obsidian_plugins,
+    "asn": draw_asn,
 }
 
 

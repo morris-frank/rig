@@ -322,6 +322,8 @@ brew "wireguard-tools"
 brew "ntfy"
 # Post a message, file or audio to Telegram from the shell
 brew "morris-frank/rig/tg"
+# Mirror bank transactions from Lunch Flow locally and tag them with an LLM
+brew "morris-frank/rig/asn"
 # Command-line interface for Clerk
 brew "clerk/stable/clerk"
 # Cross platform SQL editor and database management app

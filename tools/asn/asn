@@ -1,0 +1,240 @@
+#!/usr/bin/env bash
+# asn: mirror bank accounts from Lunch Flow to local JSON, and tag them with an LLM
+# that never sees an account number, a reference or a private person's name.
+set -euo pipefail
+
+API="${ASN_API_BASE:-https://www.lunchflow.app/api/v1}"
+KEY_FILE="${ASN_KEY_FILE:-$HOME/.config/lunchflow-api.key}"
+DATA="${ASN_DATA:-${XDG_DATA_HOME:-$HOME/.local/share}/asn}"
+# Re-fetch this many days on every sync: pending rows settle and late postings land.
+OVERLAP_DAYS="${ASN_OVERLAP_DAYS:-30}"
+MODEL="${ASN_MODEL:-}"
+BATCH="${ASN_BATCH:-60}"
+TAGS="income-client income-other refund transfer-own transfer-people groceries eating-out shopping"
+TAGS+=" housing utilities telecom insurance health transport travel subscriptions entertainment"
+TAGS+=" education donations taxes fees cash other"
+
+usage() {
+  cat <<EOF
+Usage: asn sync        fetch accounts, balances and transactions
+       asn tag [-n]    tag counterparties with an LLM (-n: print what would be sent, send nothing)
+
+Everything lives in $DATA (mode 700):
+  accounts.json               account list, replaced each sync
+  balances.jsonl              one balance snapshot per account per sync, appended
+  transactions/<account>.json every transaction seen, merged by id
+  overrides.json              yours: {"self": [keys], "person": [keys], "business": [keys],
+                              "accounts": {"<id>": "label"}}
+  people.json                 local only: counterparty key -> PERSON_n token
+  tags.json                   counterparty key -> tag; edit freely, only missing keys are sent
+  tagged.json                 every transaction with account, counterparty and tag
+
+Tags: $TAGS
+The API key is read from LUNCHFLOW_API_KEY or $KEY_FILE. The model is llm's default
+unless ASN_MODEL is set.
+EOF
+}
+
+die() {
+  echo "asn: $*" >&2
+  exit 1
+}
+
+command -v jq >/dev/null || die "needs jq"
+umask 077 # bank data: readable by this user only
+mkdir -p "$DATA/transactions"
+
+# The key reaches curl through a config on stdin, never argv.
+# On failure prints the API's own message to stderr and returns 1.
+get() {
+  local out
+  if ! out=$(printf 'header = "x-api-key: %s"\n' "$key" |
+    curl -sS -L --fail-with-body -K - "$API$1" 2>&1); then
+    echo "asn: GET $1: $(jq -r '.message // .error' <<<"$out" 2>/dev/null || echo "$out")" >&2
+    return 1
+  fi
+  printf '%s' "$out"
+}
+
+cmd_sync() {
+  key="${LUNCHFLOW_API_KEY:-}"
+  if [[ -z $key ]]; then
+    [[ -r $KEY_FILE ]] || die "no LUNCHFLOW_API_KEY and $KEY_FILE is not readable"
+    key=$(tr -d '[:space:]' <"$KEY_FILE")
+  fi
+  local now accounts status=0 id name file before balance query from fresh
+  now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+  accounts=$(get /accounts) || exit 1
+  jq '.accounts' <<<"$accounts" >"$DATA/accounts.json.tmp" && mv "$DATA/accounts.json.tmp" "$DATA/accounts.json"
+
+  for id in $(jq -r '.accounts[] | select(.status == "ACTIVE") | .id' <<<"$accounts"); do
+    name=$(jq -r --argjson id "$id" '.accounts[] | select(.id == $id) | .name' <<<"$accounts")
+    file="$DATA/transactions/$id.json"
+
+    # One account's bank being down must not stop the others; the next run catches up.
+    if balance=$(get "/accounts/$id/balance"); then
+      jq -c --arg at "$now" --argjson id "$id" '{at: $at, account: $id} + .balance' <<<"$balance" >>"$DATA/balances.jsonl"
+    else
+      status=1
+    fi
+
+    query="include_pending=true"
+    if [[ -s $file ]]; then
+      from=$(date -u -v-"${OVERLAP_DAYS}"d +%Y-%m-%d 2>/dev/null || date -u -d "-$OVERLAP_DAYS days" +%Y-%m-%d)
+      query+="&from=$from"
+    fi
+    if ! fresh=$(get "/accounts/$id/transactions?$query"); then
+      status=1
+      continue
+    fi
+    [[ -s $file ]] || echo '[]' >"$file"
+
+    # Drop stored pending rows (they reappear as posted, possibly with a new id),
+    # then let fetched rows replace stored ones with the same id.
+    before=$(jq length "$file")
+    jq --argjson fresh "$fresh" '
+      [.[] | select(.isPending | not)] + $fresh.transactions
+      | reduce .[] as $t ({}; .[$t.id] = $t) | [.[]] | sort_by(.date, .id)
+    ' "$file" >"$file.tmp" && mv "$file.tmp" "$file"
+    echo "$name ($id): $(jq length "$file") transactions (+$(($(jq length "$file") - before)))"
+  done
+  return "$status"
+}
+
+# Reads every transaction; prints {people, items, tx}. items is one scrubbed row per
+# counterparty (key and name stay local), tx maps each transaction to its counterparty.
+# shellcheck disable=SC2016 # a jq program: its $vars are jq's
+SCRUB='
+def strip: sub("^\\s+"; "") | sub("\\s+$"; "");
+def clean_name:
+  sub("^\\*\\*CORRECTIE BOEKING\\*\\*\\s*"; "")
+  | sub("^(BCK|PayPal|SumUp|Zettle|SQ|CCV|Mollie|Mollie Payments)[_ ]?\\*\\s*"; ""; "i")
+  | sub("\\s+via\\s.*$"; ""; "i") | gsub("[0-9]+"; "") | gsub("\\s+"; " ") | strip;
+def key: ascii_downcase | gsub("[^a-z]+"; " ") | strip;
+def business_word: test("\\b(b\\.?v|n\\.?v|gmbh|ltd|llc|plc|inc|ag|s\\.?a|sarl|s\\.c\\.a|uab|bank|stichting|vereniging|universiteit|gemeente|belastingdienst|verzekering\\w*|zorg\\w*|groep|kosten|holding|services?|company|i\\.g)\\b"; "i");
+def personlike: (split(" ") | length) as $n
+  | test("\\se/o\\s") or $n >= 2 and $n <= 4 and test("^[A-Za-z.\\x27 -]+$") and (split(" ") | all(length <= 14));
+def band: if . < 10 then "<10" elif . < 50 then "10-50" elif . < 200 then "50-200"
+  elif . < 1000 then "200-1k" elif . < 5000 then "1k-5k" else ">5k" end;
+def scrub: gsub("\\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\\b"; "<IBAN>")
+  | gsub("\\bRF[0-9]{2}[A-Z0-9]{4,}\\b"; "<REF>")
+  | gsub("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+"; "<EMAIL>")
+  | gsub("\\b([A-Z]\\.){2,}"; "<NAME> ")
+  | gsub("\\b(?=[A-Za-z0-9]*[0-9])(?=[A-Za-z0-9]*[A-Za-z])[A-Za-z0-9]{6,}\\b"; "<ID>")
+  | gsub("[0-9][0-9 .,:/-]{4,}[0-9]|\\b[0-9]{5,}\\b"; "<NUM>")
+  | gsub("\\s+"; " ") | strip | .[0:100];
+
+($ov[0] // {}) as $ov | ($people[0] // {}) as $people
+| [.[] | . as $t
+  | (.merchant // .description // "") as $m
+  | ($m | test(">")) as $card
+  | ($m | if $card then split(">")[0] else . end | clean_name) as $name
+  | ($name | key | if . == "" then "unknown" else . end) as $k
+  | {t: $t, card: $card, name: $name, key: $k,
+     mcc: ((($t.description // "") | capture("MCC:(?<m>[0-9]{4})").m) // null),
+     city: (if $card then (($m | capture(">\\s*(?<c>[A-Za-z\\x27 -]*[A-Za-z])").c) // null) else null end),
+     kind: (if any($ov.self[]?; . == $k) then "self"
+       elif any($ov.person[]?; . == $k) then "person"
+       elif any($ov.business[]?; . == $k) then "business"
+       elif $card or ($name | business_word) then "business"
+       elif ($name | personlike) then "person" else "business" end)}]
+| . as $rows
+# Every name token of every private person is masked wherever it appears.
+| ([$rows[] | select(.kind == "person") | .name | ascii_downcase | gsub("[^a-z ]"; " ") | split(" ")[]
+    | select(length >= 3 and (IN("van", "der", "den", "ter", "het", "von") | not))] | unique
+  # Short tokens only as whole words; long ones also inside run-together text like JDoe.
+  | (map(select(length < 6)) | join("|")) as $short | (map(select(length >= 6)) | join("|")) as $long
+  | [if $short != "" then "\\b(\($short))\\b" else empty end, if $long != "" then $long else empty end]
+  | if length == 0 then "^$" else join("|") end) as $names
+| ([$rows[] | select(.kind == "person") | .key] | unique - ($people | keys)) as $new
+| ($people + ($new | to_entries | map({key: .value,
+    value: "PERSON_\(($people | length) + .key + 1 | tostring | "000"[length:] + .)"}) | from_entries)) as $people
+| {people: $people,
+   tx: [$rows[] | {id: .t.id, key, name, kind}],
+   # Your own accounts never go out: they are tagged transfer-own locally.
+   items: ($rows | map(select(.kind != "self")) | group_by(.key) | map(.[0] as $f | {
+     key: $f.key, name: $f.name,
+     counterparty: (if $f.kind == "person" then $people[$f.key] else $f.name | gsub($names; "<NAME>"; "i") end),
+     type: (if $f.kind == "person" then "private person" elif $f.card then "card payment" else "business" end),
+     mcc: $f.mcc, city: $f.city,
+     direction: (map(if .t.amount < 0 then "out" else "in" end) | unique | if length == 2 then "both" else .[0] end),
+     amount: (map(.t.amount | if . < 0 then -. else . end) | sort | .[length / 2 | floor] | band),
+     count: length,
+     months: (map(.t.date[0:7]) | unique | length),
+     account: (map(.t.accountId | tostring | $ov.accounts[.] // "account") | unique | join(", ")),
+     text: (if $f.card then "" else
+       map(.t.description // "" | scrub | gsub($names; "<NAME>"; "i"))
+       | map(select(. != "")) | group_by(.) | (max_by(length) // [""])[0] end)
+   } | with_entries(select(.value != null and .value != ""))))}
+'
+
+cmd_tag() {
+  local dry=0
+  [[ ${1:-} == -n ]] && dry=1
+  ls "$DATA"/transactions/*.json >/dev/null 2>&1 || die "no transactions yet; run asn sync"
+  [[ -s $DATA/tags.json ]] || echo '{}' >"$DATA/tags.json"
+  [[ -s $DATA/people.json ]] || echo '{}' >"$DATA/people.json"
+  [[ -s $DATA/overrides.json ]] || echo '{"self": [], "person": [], "business": [], "accounts": {}}' >"$DATA/overrides.json"
+
+  local scrubbed
+  work=$(mktemp -d)
+  trap 'rm -rf "$work"' EXIT
+  scrubbed="$work/scrubbed.json"
+  jq -s 'add' "$DATA"/transactions/*.json |
+    jq --slurpfile ov "$DATA/overrides.json" --slurpfile people "$DATA/people.json" "$SCRUB" >"$scrubbed"
+  jq '.people' "$scrubbed" >"$DATA/people.json"
+
+  # Only counterparties without a tag go out, each under a throwaway id.
+  jq -c --slurpfile tags "$DATA/tags.json" \
+    '[.items[] | select($tags[0][.key] == null)] | to_entries[] | .value + {id: "c\(.key + 1)"}' \
+    "$scrubbed" >"$work/todo.jsonl"
+  local n
+  n=$(wc -l <"$work/todo.jsonl" | tr -d ' ')
+
+  if ((dry)); then
+    jq -c 'del(.key, .name)' "$work/todo.jsonl"
+    echo "asn: $n counterparties would be sent" >&2
+    return
+  fi
+
+  local system batch reply
+  system="You tag bank counterparties. Each input line is one counterparty, as JSON: who it is
+(private people are pseudonymised as PERSON_n), whether money goes in or out, the typical amount
+band in EUR, how many payments over how many months, the merchant category code for card
+payments, and a scrubbed payment reference. Pick exactly one tag from: $TAGS.
+Reply with JSON lines only, one per input, as {\"id\": \"...\", \"tag\": \"...\"}."
+  [[ $n -gt 0 ]] && echo "asn: tagging $n counterparties${MODEL:+ with $MODEL}" >&2
+  split -l "$BATCH" "$work/todo.jsonl" "$work/batch."
+  for batch in "$work"/batch.*; do
+    [[ -s $batch ]] || continue
+    if ! reply=$(jq -c 'del(.key, .name)' "$batch" | llm -n ${MODEL:+-m "$MODEL"} -s "$system"); then
+      echo "asn: llm failed on a batch; its counterparties stay untagged" >&2
+      continue
+    fi
+    # Keep only well-formed answers with a known tag; anything else is retried next run.
+    grep -o '{[^{}]*}' <<<"$reply" |
+      jq -c --arg tags "$TAGS" 'select((.tag | type) == "string" and (.tag as $t | $tags | split("\\s+"; null) | index($t)))' 2>/dev/null |
+      jq -s --slurpfile todo "$batch" --slurpfile tags "$DATA/tags.json" '
+        (reduce $todo[] as $t ({}; .[$t.id] = $t.key)) as $ids
+        | $tags[0] + (map(select($ids[.id])) | map({key: $ids[.id], value: .tag}) | from_entries)
+      ' >"$work/tags.json" && mv "$work/tags.json" "$DATA/tags.json"
+  done
+
+  jq -s 'add' "$DATA"/transactions/*.json |
+    jq --slurpfile s "$scrubbed" --slurpfile tags "$DATA/tags.json" --slurpfile acc "$DATA/accounts.json" '
+      (reduce $s[0].tx[] as $x ({}; .[$x.id] = $x)) as $tx
+      | (reduce $acc[0][] as $a ({}; .[$a.id | tostring] = $a.name)) as $names
+      | map(. + {account: $names[.accountId | tostring], counterparty: $tx[.id].name,
+                 tag: (if $tx[.id].kind == "self" then "transfer-own" else $tags[0][$tx[.id].key] end)})
+      | sort_by(.date, .id)
+    ' >"$DATA/tagged.json"
+  jq -r '[.[] | .tag // "untagged"] | group_by(.) | map("\(length)\t\(.[0])") | .[]' "$DATA/tagged.json" | sort -rn
+}
+
+case "${1:-}" in
+sync) cmd_sync ;;
+tag) cmd_tag "${2:-}" ;;
+-h | --help | "") usage ;;
+*) die "unknown command: $1 (try asn --help)" ;;
+esac
