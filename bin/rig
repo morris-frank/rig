@@ -14,13 +14,14 @@ Nothing is listed by hand. Entries are discovered on every run:
 
 So to put something in the menu, give it a one-line comment. To keep it out, don't.
 
-Keys: enter prompt · alt-enter run now · ctrl-e edit source · ctrl-y copy name.
+Keys: enter run · alt-enter put on prompt · ctrl-e edit source · ctrl-y copy name.
 
-alt-enter runs the pick and comes back to the menu when it exits, query and
+enter runs the pick and comes back to the menu when it exits, query and
 cursor where they were; esc leaves. An entry that should not come back (it hands
 the terminal over for good, like an agent session) carries a `# rig: once`
 comment line: in a bin/ script's header, a Formula, or the comment block above a
-zsh function. Then alt-enter runs it in rig's place, as before.
+zsh function. Then enter runs it in rig's place. alt-enter puts the pick on the
+prompt instead, for adding arguments, and leaves.
 
 Without the zsh wrapper, enter prints the command on stdout; RIG_OUT=<file>
 writes it there instead (the wrapper uses that so a run-now keeps the terminal).
@@ -55,7 +56,7 @@ class Entry:
     source: str  # repo-relative path
     line: int = 1
     installed: bool = True
-    once: bool = False  # `# rig: once`: alt-enter hands over instead of coming back
+    once: bool = False  # `# rig: once`: enter hands over instead of coming back
 
     @property
     def id(self) -> str:
@@ -273,7 +274,7 @@ def preview(entry_id: str) -> None:
     where = shutil.which(e.name) if e.kind != "zsh" else "zsh function or alias"
     print(f"{DIM}kind   {RESET}{e.kind}")
     print(f"{DIM}runs   {RESET}{where or 'not on PATH'}")
-    print(f"{DIM}alt-⏎  {RESET}{'runs it and leaves rig' if e.once else 'runs it, then back here'}")
+    print(f"{DIM}enter  {RESET}{'runs it and leaves rig' if e.once else 'runs it, then back here'}")
     print()
     if e.kind == "zsh":
         print(f"{DIM}── definition ──{RESET}")
@@ -352,7 +353,7 @@ def menu() -> None:
     query, pos = "", 0
     while True:
         e, key, query = pick(query, pos)
-        if key != "alt-enter":
+        if key == "alt-enter":
             break
         if e.once:
             run_now(e)
@@ -370,7 +371,7 @@ def menu() -> None:
 def pick(query: str, pos: int) -> tuple[Entry, str, str]:
     """One round of the menu: the entry picked, the key that picked it, the query typed."""
     me = shlex.quote(str(ME))
-    header = "enter prompt · alt-enter run & return · esc leave · ^e edit · ^y copy"
+    header = "enter run · alt-enter to prompt · esc leave · ^e edit · ^y copy"
     # With an empty query the list is in entries() order, so the last pick's index is its row.
     start = f"--bind=load:pos({pos})+unbind(load)" if pos else "--bind=load:unbind(load)"
     result = subprocess.run(

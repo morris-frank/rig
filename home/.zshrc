@@ -381,7 +381,7 @@ clip() {
   pbcopy < "$sel"
 }
 
-# rig: fzf menu of every command this repo ships; the pick lands on the prompt, ready for args.
+# rig: fzf menu of every command this repo ships; enter runs a pick and comes back, alt-enter puts it on the prompt.
 rig() {
   (( $# )) && { command rig "$@"; return; }
   local out pick
