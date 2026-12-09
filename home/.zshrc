@@ -232,10 +232,12 @@ _clp() { claude -p "$*"; }
 alias clp='noglob _clp'
 
 # Search past sessions by topic.
+# rig: once
 _cls() { claude "Find my past agent sessions matching this description: \"$*\". List the best matches, most recent first, with date, title, repo and how to resume each."; }
 alias cls='noglob _cls'
 
 # Clean slate: fresh config (no memory/plugins/MCP), file tools confined to cwd, sandbox on.
+# rig: once
 clx() { CLAUDE_CONFIG_DIR="$(mktemp -d)" claude --restricted --strict-mcp-config --settings '{"sandbox":{"enabled":true}}' "$@"; }
 
 # Renew missing or revoked cswap logins.
@@ -299,6 +301,7 @@ EOF
 )
 
 # Worktree-first, ends in a PR.
+# rig: once
 clpr() {
   local repo; repo=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
   claude --permission-mode auto "$* — Do not work on main/master or the root checkout. Create a git worktree on a new branch OUTSIDE this repo, as a sibling folder: 'git worktree add ../${repo}-<branch> -b <branch>' (never inside the repo directory). Do the work there, commit, then open a PR with 'gh pr create --fill'."
@@ -336,6 +339,7 @@ EOF
 alias lc='lastout | pbcopy'
 
 # Fix whatever the last command's output shows: clo [extra instructions]
+# rig: once
 _clo() {
   local ctx; ctx=$(lastout) || return
   claude "Fix the issue or bug visible in this terminal output. Find the root cause in the code and fix it.

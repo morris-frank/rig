@@ -3,6 +3,7 @@
 # requires-python = ">=3.10"
 # dependencies = []
 # ///
+# rig: once
 """minihand — a Freehand-style agent harness in one file: one loop, one bash tool, a context the model edits, a meter.
 
     minihand "fix the failing test"           # runs in the current directory, with your permissions, no sandbox

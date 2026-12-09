@@ -25,6 +25,7 @@ relink                    # create / repair every symlink in $HOME
 
 # Every command this repo ships, in one fzf menu: enter puts it on the prompt, alt-enter runs it
 rig                       # rig --list / --json for the same registry without the menu
+                          # alt-enter runs a pick and returns to the menu; `# rig: once` opts an entry out
 
 # Regenerate iTerm2 dynamic profiles from the plist's colour presets
 iterm-profiles             # idempotent; quit iTerm2 before editing the plist
@@ -66,7 +67,7 @@ Each of `config/`, `bin/`, `macos/`, `home/` is a GNU Stow package; `relink` run
 
 ### CLI scripts
 
-`rig` (`bin/rig`, plus a `rig` wrapper in `.zshrc` that puts the pick on the prompt with `print -z`) is the registry of all of it, and holds no list of its own: every run it discovers `tools/*` from `Formula/*.rb` (caption: the formula's `desc`), `bin/` executables (caption: the header comment or docstring), and the functions and aliases in `home/.zshrc` and `config/shell/*.zsh` that have a comment directly above them, or wrap a commented `_helper`. A new script with a one-line header comment shows up on its own; a shell function shows up once it is commented, and an uncommented alias stays out. Previews never execute a `bin/` script (some, like `relink`, ignore `--help` and would just run); only formula tools are asked for `--help`, which their formula tests already guarantee.
+`rig` (`bin/rig`, plus a `rig` wrapper in `.zshrc` that puts the pick on the prompt with `print -z`) is the registry of all of it, and holds no list of its own: every run it discovers `tools/*` from `Formula/*.rb` (caption: the formula's `desc`), `bin/` executables (caption: the header comment or docstring), and the functions and aliases in `home/.zshrc` and `config/shell/*.zsh` that have a comment directly above them, or wrap a commented `_helper`. A new script with a one-line header comment shows up on its own; a shell function shows up once it is commented, and an uncommented alias stays out. In the menu, enter puts the pick on the prompt and leaves; alt-enter runs it and comes back to the menu when it exits, query and cursor kept, so rig stays open until esc. An entry that should not come back -- it hands the terminal over for good, like a Claude session or `minihand` -- carries a `# rig: once` comment line (in a `bin/` header, a formula, or the comment block above a zsh function or its `_helper`), and alt-enter then execs it in rig's place. Previews never execute a `bin/` script (some, like `relink`, ignore `--help` and would just run); only formula tools are asked for `--help`, which their formula tests already guarantee.
 
 Most shell scripts in `bin/` source `.cli-common.sh` for shared UI (themed output via `gum`, `ok`/`warn`/`die`/`skip` helpers, progress logging). `.cli-theme.env` sets the color palette.
 

@@ -15,6 +15,13 @@ Nothing is listed by hand. Entries are discovered on every run:
 So to put something in the menu, give it a one-line comment. To keep it out, don't.
 
 Keys: enter prompt · alt-enter run now · ctrl-e edit source · ctrl-y copy name.
+
+alt-enter runs the pick and comes back to the menu when it exits, query and
+cursor where they were; esc leaves. An entry that should not come back (it hands
+the terminal over for good, like an agent session) carries a `# rig: once`
+comment line: in a bin/ script's header, a Formula, or the comment block above a
+zsh function. Then alt-enter runs it in rig's place, as before.
+
 Without the zsh wrapper, enter prints the command on stdout; RIG_OUT=<file>
 writes it there instead (the wrapper uses that so a run-now keeps the terminal).
 """
@@ -48,6 +55,7 @@ class Entry:
     source: str  # repo-relative path
     line: int = 1
     installed: bool = True
+    once: bool = False  # `# rig: once`: alt-enter hands over instead of coming back
 
     @property
     def id(self) -> str:
@@ -56,6 +64,7 @@ class Entry:
 
 # ── discovery ────────────────────────────────────────────────────────────────
 
+_ONCE = re.compile(r"^\s*#\s*rig:\s*once\s*$", re.M)
 _PREFIX = re.compile(r"^[\w.,-]+\s*(?:—|--|-|:)\s+")
 
 
@@ -80,7 +89,7 @@ def _script_caption(path: Path) -> str:
         if in_meta:
             in_meta = line != "# ///"
             continue
-        if not line:
+        if not line or _ONCE.match(line):
             continue
         if line.startswith(('"""', "'''")):
             return _clean_caption(line[3:].split('"""')[0], path.name)
@@ -106,6 +115,7 @@ def bins() -> list[Entry]:
                 _script_caption(path),
                 str(path.relative_to(ROOT)),
                 installed=shutil.which(path.name) is not None,
+                once=bool(_ONCE.search(path.read_text(errors="replace"))),
             )
         )
     return out
@@ -130,6 +140,7 @@ def tools() -> list[Entry]:
                 _clean_caption(desc.group(1) if desc else "", name),
                 source,
                 installed=shutil.which(name) is not None,
+                once=bool(_ONCE.search(text)),
             )
         )
     return out
@@ -143,13 +154,16 @@ _RULE = re.compile(r"^#\s*[-─=]{3,}")
 def _shell_file(path: Path) -> list[Entry]:
     rel = str(path.relative_to(ROOT))
     out: list[Entry] = []
-    helpers: dict[str, tuple[str, int]] = {}  # _name -> (caption, line)
+    helpers: dict[str, tuple[str, int, bool]] = {}  # _name -> (caption, line, once)
     block: list[str] = []
     block_start = 0
+    once = False
     for n, raw in enumerate(path.read_text(errors="replace").splitlines(), 1):
         if raw.startswith("#") and not raw.startswith("#!"):
             if _RULE.match(raw):
-                block = []  # a section header is not a caption
+                block, once = [], False  # a section header is not a caption
+            elif _ONCE.match(raw):
+                once = True
             else:
                 if not block:
                     block_start = n
@@ -157,23 +171,24 @@ def _shell_file(path: Path) -> list[Entry]:
             continue
         caption = _clean_caption(block[0], "") if block else ""
         start = block_start if block else n
-        block = []
+        marked, block, once = once, [], False
         func, alias = _FUNC.match(raw), _ALIAS.match(raw)
         if func:
             name = func.group(1)
             if name.startswith("_"):
                 if caption:
-                    helpers[name] = (caption, start)
+                    helpers[name] = (caption, start, marked)
             elif caption:
-                out.append(Entry("zsh", name, caption, rel, start))
+                out.append(Entry("zsh", name, caption, rel, start, once=marked))
         elif alias:
             name, body = alias.group(1), alias.group(3)
             if not caption:
                 target = re.sub(r"^(noglob|command)\s+", "", body).split()
                 if target and target[0] in helpers:
-                    caption, start = helpers[target[0]]
+                    caption, start, helper_once = helpers[target[0]]
+                    marked = marked or helper_once
             if caption and not name.startswith("_"):
-                out.append(Entry("zsh", name, caption, rel, start))
+                out.append(Entry("zsh", name, caption, rel, start, once=marked))
     return out
 
 
@@ -258,6 +273,7 @@ def preview(entry_id: str) -> None:
     where = shutil.which(e.name) if e.kind != "zsh" else "zsh function or alias"
     print(f"{DIM}kind   {RESET}{e.kind}")
     print(f"{DIM}runs   {RESET}{where or 'not on PATH'}")
+    print(f"{DIM}alt-⏎  {RESET}{'runs it and leaves rig' if e.once else 'runs it, then back here'}")
     print()
     if e.kind == "zsh":
         print(f"{DIM}── definition ──{RESET}")
@@ -297,13 +313,35 @@ def copy(entry_id: str) -> None:
     sys.stderr.write(f"\033]52;c;{__import__('base64').b64encode(name.encode()).decode()}\a")
 
 
-def run_now(e: Entry) -> None:
-    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+def _argv(e: Entry) -> list[str]:
     if e.kind == "zsh":
-        os.execvp("zsh", ["zsh", "-ic", e.name])
+        return ["zsh", "-ic", e.name]
     if not shutil.which(e.name):
         die(f"{e.name} is not on PATH; run relink or brew install it")
-    os.execvp(e.name, [e.name])
+    return [e.name]
+
+
+def run_now(e: Entry) -> None:
+    """Hand the terminal over for good: rig is replaced by the command."""
+    argv = _argv(e)
+    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+    os.execvp(argv[0], argv)
+
+
+def run_and_return(e: Entry) -> None:
+    """Run the command as a child and come back once it exits, whatever it returns."""
+    if e.kind != "zsh" and not shutil.which(e.name):
+        print(f"{DIM}{e.name} is not on PATH; run relink or brew install it{RESET}", file=sys.stderr)
+        return
+    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+    # ^C belongs to the child: rig only waits. A handler, unlike SIG_IGN, is reset by exec.
+    previous = signal.signal(signal.SIGINT, lambda *_: None)
+    try:
+        code = subprocess.run(_argv(e), check=False).returncode
+    finally:
+        signal.signal(signal.SIGINT, previous)
+    status = "ok" if code == 0 else f"exit {code}"
+    print(f"{DIM}← {e.name} · {status}{RESET}", file=sys.stderr)
 
 
 def menu() -> None:
@@ -311,8 +349,30 @@ def menu() -> None:
         die("fzf is required: brew install fzf", 4)
     if not sys.stdin.isatty() and not os.path.exists("/dev/tty"):
         die("not a tty; use --list or --json", 2)
+    query, pos = "", 0
+    while True:
+        e, key, query = pick(query, pos)
+        if key != "alt-enter":
+            break
+        if e.once:
+            run_now(e)
+        run_and_return(e)
+        ids = [x.id for x in entries()]
+        pos = ids.index(e.id) + 1 if not query and e.id in ids else 0
+    out = os.environ.get("RIG_OUT")
+    if out:
+        Path(out).write_text(e.name)
+    else:
+        print(e.name)
+    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+
+
+def pick(query: str, pos: int) -> tuple[Entry, str, str]:
+    """One round of the menu: the entry picked, the key that picked it, the query typed."""
     me = shlex.quote(str(ME))
-    header = "enter prompt · alt-enter run · ^e edit · ^y copy"
+    header = "enter prompt · alt-enter run & return · esc leave · ^e edit · ^y copy"
+    # With an empty query the list is in entries() order, so the last pick's index is its row.
+    start = f"--bind=load:pos({pos})+unbind(load)" if pos else "--bind=load:unbind(load)"
     result = subprocess.run(
         [
             "fzf",
@@ -328,6 +388,9 @@ def menu() -> None:
             f"--bind=start:reload({me} --rows)",
             f"--bind=ctrl-e:execute({me} --edit {{1}})+reload({me} --rows)+refresh-preview",
             f"--bind=ctrl-y:execute-silent({me} --copy {{1}})",
+            start,
+            f"--query={query}",
+            "--print-query",
             "--expect=alt-enter",
         ],
         input="",
@@ -338,17 +401,9 @@ def menu() -> None:
     if result.returncode == 130:
         sys.exit(130)
     lines = result.stdout.splitlines()
-    if len(lines) < 2 or not lines[1]:
+    if len(lines) < 3 or not lines[2]:
         sys.exit(1 if result.returncode else 0)
-    e = find(lines[1].split("\t", 1)[0])
-    if lines[0] == "alt-enter":
-        run_now(e)
-    out = os.environ.get("RIG_OUT")
-    if out:
-        Path(out).write_text(e.name)
-    else:
-        print(e.name)
-    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+    return find(lines[2].split("\t", 1)[0]), lines[1], lines[0]
 
 
 def main() -> None:
