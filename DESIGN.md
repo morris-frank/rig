@@ -283,7 +283,7 @@ bordered cards and controls, 9px icon tiles, 10px hover rows and media cards,
   hover tightens the offset to 2px and thickens the line to 0.7px. List titles
   are unadorned until hover. Colour never signals a link.
 - **Navigation** is muted text that turns primary on a subtle-field hover; the
-  active item is primary, 600 weight, with a 2px primary-ink left bar.
+  active item is primary, 600 weight; no edge bar.
 - **Pills** (badges, counts) are 0.68rem secondary text on the subtle field
   with a hairline border, 3px radius; hover takes the border to primary ink.
 - **Icon tiles** are 40px squares, 9px radius, beside an item title (600,
@@ -325,6 +325,16 @@ closes with a decision, named next steps, or open questions with owners.
 - Use Rock Salt for body, UI or technical content.
 - Fork tokens in one artifact; change the site, then this contract and its
   implementations.
+- Mark state or emphasis with a one-sided border (left/top bar, a single
+  coloured or >1px edge): state is the subtle fill, a full hairline ring or
+  weight. A single side is only ever a 1px neutral hairline divider.
+- Put an eyebrow (small mono uppercase tracked kicker) above a heading, nest
+  cards in cards, grid identical bordered cards, or poke a tab out of a card's
+  edge. Uppercase labels label fields and columns, never headings.
+- Add pulsing dots, fake live telemetry, emoji in controls or headings, or
+  mixed icon sets.
+- Write performative copy ("seamless", "unlock", "effortless", "elevate") or
+  talk about the build, model or prompt in visible copy. Say the plain claim.
 
 ## Implementations
 

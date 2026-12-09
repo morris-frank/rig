@@ -132,6 +132,14 @@ steps. Do not manufacture certainty or decorate weak content into importance.
 
 - Do not use this for Soilytix-branded material; use `soilytix-document`.
 - Do not use colour outside repo icons, or slate anywhere but the terminal.
+- Do not ship UI slop: no eyebrow kicker above a heading, no one-sided accent or
+  state border (state is fill, full hairline ring or weight; a single side is
+  only a 1px neutral divider), no cards in cards or tabs poking out of a card,
+  no pulsing dots or fake telemetry, no gradients, no emoji in controls or
+  headings, no performative copy ("seamless", "unlock", "effortless") and no
+  build or prompt talk in visible copy. The `ui-slop` checker in
+  Soilytix/.github enforces it; an exception carries
+  `ui-slop-ok: <rule> — <reason>`.
 - Do not fork colors or typography inside one document. Change the package and
   `DESIGN.md` together when the system changes.
 - Do not claim completion without compiling and visually checking the PDF.
