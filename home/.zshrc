@@ -222,6 +222,8 @@ _cl() { if (( $# )); then claude "$*"; else claude; fi; }
 alias cl='noglob _cl'
 alias clc='cd $HOME/code; noglob _cl'
 alias clpl='cd $HOME/code/soilytix/platform; noglob _cl'
+_clwb() { claude "/soilytix-general:workbench-pair${*:+ $*}"; }
+alias clwb='cd $HOME/code; noglob _clwb'
 alias clr='claude -r '
 alias clcr='cd $HOME/code; claude -r '
 alias clt='tmux new -A -s claude claude'
