@@ -80,6 +80,9 @@ A figure that breaks one is off-brand however good it looks.
 10. **Reachable without hover, motion or colour vision.** The static,
     reduced-motion, keyboard and greyscale readings all carry the claim; numbers
     are also available as a table or text.
+11. **No UI slop** (`~/AGENTS.md`, "UI slop"): no eyebrow kickers above
+    titles, purple or violet gradients, one-sided accent bars, emoji or
+    performative copy. Categorical palettes are data, not a gradient smell.
 
 ## Illustration assets
 
