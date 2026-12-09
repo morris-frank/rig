@@ -268,7 +268,7 @@ function drawingPage(ctx, paper) {
   const css = `
 .pd{display:grid;grid-template-columns:${mainW}mm ${sideW}mm;grid-template-rows:auto minmax(0,1fr) auto auto;column-gap:${gap}mm}
 .pd-hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;padding-bottom:5mm;border-bottom:.15mm solid #151517}
-.pd-hd h1{margin:1.6mm 0 0;font-size:17pt;font-weight:500;letter-spacing:-.015em;line-height:1.1}
+.pd-hd h1{margin:0;font-size:17pt;font-weight:500;letter-spacing:-.015em;line-height:1.1}
 .pd-no{text-align:right;white-space:nowrap}
 .pd-no b{display:block;font:500 17pt/1.1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.01em;color:#151517;text-transform:none;margin-top:1.6mm}
 .pd-main{padding-top:7mm}
@@ -289,7 +289,7 @@ function drawingPage(ctx, paper) {
 .pd .ps-ft{grid-column:1/-1;margin-top:6mm}
 `;
   const html = `<main class="ps pd">
-<div class="pd-hd"><div><div class="ps-mono">${esc(spec.kicker ?? "Explained drawing")}</div><h1>${esc(spec.title ?? spec.name)}</h1></div>${spec.number ? `<div class="pd-no ps-mono">Drawing<b>${esc(spec.number)}</b></div>` : ""}</div>
+<div class="pd-hd"><div><h1>${esc(spec.title ?? spec.name)}</h1></div>${spec.number ? `<div class="pd-no ps-mono">Drawing<b>${esc(spec.number)}</b></div>` : ""}</div>
 <div class="pd-main"><div class="ps-fit" style="--ps-aspect:${round((crop[2] / crop[3]) * 1000) / 1000}">${figure(ctx, main, { crop, widthMm: Math.min(mainW, 170 * (crop[2] / crop[3])), pins: pinsOf(ctx, view) })}</div></div>
 <div class="pd-side">${list ? `<section><div class="ps-mono">Parts</div><ol>${list}</ol></section>` : ""}${rows ? `<section><div class="ps-mono">Specification</div><dl>${rows}</dl></section>` : ""}${inset}</div>
 ${steps.length ? `<div class="pd-seq">${seq}</div>` : ""}
