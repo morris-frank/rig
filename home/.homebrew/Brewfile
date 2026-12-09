@@ -6,24 +6,15 @@
 brew "atuin" # Improved shell history and sync
 brew "bash" # Bourne-Again SHell, a UNIX command interpreter
 brew "bat" # cat replacement with syntax highlighting
-brew "betterleaks" # Secrets scanner built for configurability and speed
 brew "bitwarden-cli" # Bitwarden password manager CLI
 brew "bun" # Incredibly fast JavaScript runtime, bundler, test runner, and package manager
 brew "cairo" # Vector graphics library with cross-device output support
-brew "chafa" # Versatile and fast Unicode/ASCII/ANSI graphics renderer
-brew "chezmoi" # Manage dotfiles across multiple machines, securely
 brew "cmake" # Cross-platform build system
-brew "cmark" # Strongly specified, highly compatible implementation of Markdown
-brew "cocoapods" # Dependency manager for iOS projects
-brew "crane" # Tool for interacting with remote images and registries
 brew "duf" # Modern df replacement
 brew "dust" # Modern du replacement
-brew "entr" # Run commands when files change
 brew "exiftool" # Read and write image metadata
 brew "eza" # Modern ls replacement
 brew "fd" # Fast, user-friendly find replacement
-brew "figlet" # Banner-like program prints strings as ASCII art
-brew "flyctl" # Command-line tools for fly.io services
 brew "fswatch"# Monitor a directory for changes and run a shell command
 brew "fx" # Terminal JSON viewer
 brew "fzf" # Fuzzy finder for files, commands, and text
@@ -40,18 +31,15 @@ brew "gum" # Tool for glamorous shell scripts
 brew "hashicorp/tap/terraform" # Terraform
 brew "htop" # Interactive process viewer
 brew "jq" # JSON processor
-brew "just" # Handy way to save and run project-specific commands
 brew "libpq" # Postgres C API library
 brew "librsvg" # Library to render SVG files using Cairo
 brew "libtiff" # TIFF library and utilities
-brew "minisign" # Sign files and verify signatures
 brew "mise" # Polyglot runtime manager (asdf rust clone)
 brew "mosh" # Remote terminal application
 brew "node" # JavaScript runtime
 brew "openblas" # Optimized BLAS library
 brew "pandoc" # Swiss-army knife of markup format conversion
 brew "pango" # Framework for layout and rendering of i18n text
-brew "pieces-cli" # Pieces knowledge management CLI
 brew "pkgconf" # Build dependency metadata
 brew "pngquant" # PNG image optimizing utility
 brew "pnpm" # Fast Node.js package manager
@@ -62,23 +50,17 @@ brew "ripgrep" # Fast recursive text search
 brew "rust" # Rust programming language
 brew "shellcheck" # Static analysis and lint tool, for (ba)sh scripts
 brew "shfmt" # Autoformat shell script source code
-brew "sshpass" # Non-interactive SSH password authentication
 brew "starship" # Cross-shell prompt for astronauts
-brew "switchaudio-osx" # Change macOS audio source from the command-line
 brew "tag" # Manage macOS Finder tags
-brew "terramaid" # Utility for generating Mermaid diagrams from Terraform configurations
 brew "tmux" # Terminal multiplexer
 brew "trash", link: true # Move files to Trash from the CLI
 brew "typos-cli" # Source code spell checker
 brew "ugrep" # Ultra fast grep with query UI, fuzzy search, archive search, and more
 brew "uv" # Python package and environment manager
-brew "visidata" # Terminal spreadsheet and data explorer
 brew "webp" # Image format providing lossless and lossy compression for web images
 brew "wget" # Download files over HTTP(S)
-brew "xcodegen" # Generate Xcode projects from YAML
 brew "yq" # YAML, JSON and structured-data processor
 brew "yt-dlp" # Feature-rich command-line audio/video downloader
-brew "zopfli" # New zlib (gzip, deflate) compatible compressor
 brew "zoxide" # Smarter cd command
 brew "zsh" # Z shell
 
@@ -89,7 +71,6 @@ cask "dbeaver-community" # Universal database tool and SQL client
 cask "gcloud-cli" # Set of tools to manage resources and applications hosted on Google Cloud
 cask "iterm2" # Terminal emulator
 cask "markdown-preview" # Markdown previewer with bundled Quick Look extension
-cask "powershell@preview" # PowerShell preview release
 
 npm "@hubspot/cli" # HubSpot platform CLI
 npm "docx" # DOCX document generation tools
@@ -118,7 +99,6 @@ uv "tavily-cli" # Tavily search CLI
 
 tap "infisical/get-cli", trusted: true
 
-brew "doctl" # DigitalOcean CLI
 brew "infisical/get-cli/infisical" # Infisical secrets management CLI
 brew "rclone" # Sync files to cloud storage
 
@@ -132,21 +112,14 @@ cask "vercel" # Command-line interface for Vercel
 # Media, Data & Scientific
 # ------------------------------------------------------------------------------
 
-brew "blockhash" # Perceptual image hashing
 brew "ffmpeg" # Audio and video processing toolkit
-brew "fluid-synth" # SoundFont synthesizer
-brew "id3v2" # Audio tag editor
 brew "imagemagick" # Image manipulation toolkit
 brew "librsvg" # SVG rendering tools
 brew "poppler" # PDF processing utilities
-brew "samtools" # Genomics BAM/CRAM toolkit
-brew "shapelib" # GIS shapefile utilities
-brew "ttfautohint" # TrueType font autohinter
 brew "typst" # Modern typesetting system
 
 cask "blender" # 3D modelling and rendering
 cask "gimp" # Image editor
-cask "google-earth-pro" # Geographic visualisation tool
 cask "iina" # Media player
 
 # ------------------------------------------------------------------------------
@@ -289,8 +262,6 @@ vscode "yoavbls.pretty-ts-errors" # Improved TypeScript errors
 vscode "yzhang.markdown-all-in-one" # Markdown productivity
 # Embeddable SQL OLAP Database Management System
 brew "duckdb"
-# Deep clean and optimize your Mac
-brew "mole"
 # Agent multiplexer that lives in your terminal
 brew "herdr"
 # OpenCode V2 - the AI coding agent for the terminal
@@ -299,16 +270,12 @@ brew "anomalyco/tap/opencode-v2"
 brew "cloudflared"
 # Interpreter for PostScript and PDF
 brew "ghostscript"
-# Command-line outline and bitmap font editor/converter
-brew "fontforge"
 # Smarter file explorer and cd replacement that learns from your actions and ranks files with a model trained on your machine
 brew "kshitijl/tap/psychic"
 # Binary releases of VS Code without MS branding/telemetry/licensing
 cask "vscodium"
 # Multiplayer code editor
 cask "zed"
-# Select default apps for documents and URL schemes on macOS
-brew "duti"
 # Open source desktop password manager with encrypted vault and autofilling
 cask "bitwarden"
 # Fish-like fast/unobtrusive autosuggestions for zsh
@@ -340,7 +307,7 @@ cask "font-kalam"
 cask "font-computer-modern"
 # Command-line management for Google Workspace
 brew "gam"
-# Organize software neatly under a single directory tree (e.g. /usr/local)
-brew "stow"
 # CLI for managing Grafana Cloud resources
 brew "gcx"
+# Quickly rewrite git repository history
+brew "git-filter-repo"
