@@ -133,7 +133,7 @@
   {
     "context": "Editor",
     "bindings": {
-      "cmd-shift-,": "editor::CopyPath"
+      "cmd-shift-,": "workspace::CopyPath"
     }
   },
   {
