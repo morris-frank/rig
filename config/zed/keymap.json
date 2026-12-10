@@ -139,7 +139,7 @@
   {
     "context": "ProjectPanel",
     "bindings": {
-      "cmd-shift-,": "project_panel::CopyPath"
+      "cmd-shift-,": "workspace::CopyPath"
     }
   },
   {
