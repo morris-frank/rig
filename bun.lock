@@ -27,6 +27,12 @@
         "tui-kit": "workspace:*",
       },
     },
+    "tools/nblm": {
+      "name": "nblm",
+      "dependencies": {
+        "tui-kit": "workspace:*",
+      },
+    },
     "tools/rig": {
       "name": "rig",
       "dependencies": {
@@ -92,6 +98,8 @@
     "git-changes": ["git-changes@workspace:tools/git-changes"],
 
     "git-prune": ["git-prune@workspace:tools/git-prune"],
+
+    "nblm": ["nblm@workspace:tools/nblm"],
 
     "rig": ["rig@workspace:tools/rig"],
 
