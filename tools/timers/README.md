@@ -5,12 +5,12 @@
 <p>
   <sub>EVERY SCHEDULED JOB, ONE LIST</sub>
   <br>
-  <strong>Your own launchd agents and crontab lines in one fzf list: run, pause, retime in plain words, edit, add or delete them.</strong>
+  <strong>Your own launchd agents and crontab lines in one list: run, pause, retime in plain words, edit, add or delete them.</strong>
   <br>
   <br>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
-  <a href="timers.py">
-    <img src="https://img.shields.io/badge/python-3.13-1AB172?style=flat-square&amp;labelColor=16211B" alt="Python 3.13">
+  <a href="src/main.ts">
+    <img src="https://img.shields.io/badge/bun-TypeScript-1AB172?style=flat-square&amp;labelColor=16211B" alt="TypeScript on Bun">
   </a>
   <img src="https://img.shields.io/badge/runs%20on-macOS-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Runs on macOS">
 </p>
@@ -25,7 +25,8 @@
 
 ## What it does
 
-One PEP 723 script, run by `uv`, standard library only.
+TypeScript on Bun, built on the repo's shared [`tui-kit`](../tui-kit) (OpenTUI), so it looks and
+behaves like the other tools here.
 
 - **Only your jobs.** LaunchAgents in `~/Library/LaunchAgents` with a schedule
   (`StartCalendarInterval`, `StartInterval`, `WatchPaths`), minus vendor prefixes, plus crontab
@@ -34,7 +35,7 @@ One PEP 723 script, run by `uv`, standard library only.
 - **Timings in plain words**: "weekdays at 8am" is rewritten by `llm` into launchd and cron form,
   read back, and applied only when you confirm.
 - **Pause is real**: a launchd job is booted out and disabled, a cron line commented out.
-- **Edit beside the log**: `^g` opens the command or prompt in zed and the log in a second window.
+- **Edit beside the log**: `^e` opens the command or prompt in zed and the log in a second window.
 - **New jobs** are a `claude -p` prompt or a shell command, written as a LaunchAgent and loaded.
 
 ## Install
@@ -58,18 +59,30 @@ Upgrade with `brew upgrade --fetch-HEAD timers`. `llm` needs a working default m
 ## Usage
 
 ```sh
-timers
+timers                  # the list, with the job card beside it
+timers --rows           # every job as TSV: id, then the list line
+timers --preview ID     # one job's card
+timers --run ID         # run now          timers --pause ID    pause / resume
+timers --timing ID      # retime           timers --edit ID     edit the command or prompt
+timers --delete ID      # delete (asks; -y skips the question, and is needed without a terminal)
+timers --new            # add a job
 ```
+
+IDs are the first column of `--rows` (`launchd:<label>`, `cron:<line index>`). The list starts with
+the filter focused: type to filter, `esc` for keys mode, where the plain letters work.
 
 | Key | Action |
 |---|---|
 | `enter` | run now |
-| `^g`, `alt-g` | edit the command or prompt in zed; saving and closing the tab applies it. The log opens in a second window, for reading |
-| `^n` | new job |
-| `^p` | pause / resume |
-| `^t` | change the timing, in plain words |
-| `^x` | delete (the plist goes to the Trash) |
-| `esc`, `^c` | quit |
+| `^e`, `e` | edit the command or prompt in zed; saving and closing the tab applies it. The log opens in a second window, for reading (`^g`, `alt-g` still work) |
+| `^t`, `t` | change the timing, in plain words |
+| `^p`, `space` | pause / resume (`space` only in keys mode; in the filter it types a space) |
+| `^n`, `n` | new job |
+| `^x`, `d` | delete, after a y/N question (the plist goes to the Trash) |
+| `^r`, `r` | refresh |
+| `esc` | clear the filter, then keys mode; never quits |
+| `?` | every key (keys mode) |
+| `q`, `^c` | quit (`q` in keys mode) |
 
 ## Configuration
 
@@ -81,6 +94,8 @@ timers
 
 ## Development
 
-Needs mise; `mise install` brings uv, ruff, prek and gitleaks and installs the hooks; push runs `tests/`.
+Needs mise; `mise install` brings bun, prek and gitleaks, installs the workspace and the hooks;
+push runs `bun test`. Tests live in `test/` and never touch the real `~/Library/LaunchAgents`, the
+crontab or launchctl.
 `mise run check` is the definition of done and what CI runs. [`AGENTS.md`](AGENTS.md) is the
 working agreement.
