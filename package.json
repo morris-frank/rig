@@ -4,7 +4,8 @@
   "workspaces": [
     "tools/tui-kit",
     "tools/rig",
-    "tools/git-changes"
+    "tools/git-changes",
+    "tools/git-prune"
   ],
   "devDependencies": {
     "@types/bun": "^1.3.0",

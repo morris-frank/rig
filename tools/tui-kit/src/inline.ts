@@ -18,7 +18,14 @@ async function footer<R>(
   build: (r: Awaited<ReturnType<typeof createCliRenderer>>) => Draw,
   onKey: (k: KeyEvent, redraw: (lines: TextChunk[][]) => void) => { done: R } | undefined,
 ): Promise<R> {
-  const r = await createCliRenderer({ screenMode: "split-footer", footerHeight: height, exitOnCtrlC: false, useMouse: false });
+  // Drawn on stderr: stdout is the result and may be a pipe while the user still answers prompts.
+  const r = await createCliRenderer({
+    stdout: process.stderr as unknown as NodeJS.WriteStream,
+    screenMode: "split-footer",
+    footerHeight: height,
+    exitOnCtrlC: false,
+    useMouse: false,
+  });
   const box = new BoxRenderable(r, { flexDirection: "column", paddingLeft: 0 });
   const draw = build(r);
   const texts = draw.lines.map((l) => new TextRenderable(r, { height: 1, content: new StyledText(l) }));
@@ -46,8 +53,9 @@ async function footer<R>(
 }
 
 const q = (question: string) => [chunk("? ", { fg: C.accent, attributes: BOLD }), chunk(question, { attributes: BOLD })];
+// The split-footer renderer leaves one empty row behind on teardown; the answer line takes it.
 const answered = (question: string, answer: string) =>
-  process.stderr.write(`${paint.accent("?")} ${paint.bold(question)} ${paint.faint("›")} ${answer}\n`);
+  process.stderr.write(`\x1b[1A\r\x1b[2K${paint.accent("?")} ${paint.bold(question)} ${paint.faint("›")} ${answer}\n`);
 
 /**
  * One-key yes/no. `destructive` (the default) is [y/N]: only y confirms. Otherwise [Y/n]: enter

@@ -15,6 +15,12 @@
         "tui-kit": "workspace:*",
       },
     },
+    "tools/git-prune": {
+      "name": "git-prune",
+      "dependencies": {
+        "tui-kit": "workspace:*",
+      },
+    },
     "tools/rig": {
       "name": "rig",
       "dependencies": {
@@ -64,6 +70,8 @@
     "get-east-asian-width": ["get-east-asian-width@1.7.0", "", {}, "sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q=="],
 
     "git-changes": ["git-changes@workspace:tools/git-changes"],
+
+    "git-prune": ["git-prune@workspace:tools/git-prune"],
 
     "rig": ["rig@workspace:tools/rig"],
 
