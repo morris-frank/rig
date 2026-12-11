@@ -1,0 +1,6 @@
+{
+  "name": "timers",
+  "private": true,
+  "type": "module",
+  "dependencies": { "tui-kit": "workspace:*" }
+}

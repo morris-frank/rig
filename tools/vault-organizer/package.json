@@ -1,0 +1,6 @@
+{
+  "name": "vault-organizer",
+  "private": true,
+  "type": "module",
+  "dependencies": { "tui-kit": "workspace:*" }
+}

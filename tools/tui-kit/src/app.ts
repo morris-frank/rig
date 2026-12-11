@@ -135,9 +135,9 @@ export class PickerApp<T> {
 
     this.footer = new Footer(r, "");
     root.add(this.footer.text);
-    this.paintLegend();
     r.keyInput.on("keypress", (k: KeyEvent) => this.key(k));
     this.input?.focus();
+    this.paintLegend(); // after focus, so a filter-first tool starts with the filter legend
   }
 
   /** Take the screen, run until an action calls finish(), restore the terminal; resolves to finish's value. */
@@ -243,7 +243,7 @@ export class PickerApp<T> {
     const keys = this.spec.actions
       .filter((a) => a.legend !== false)
       .map((a) => {
-        const k = this.filtering ? a.keys.find((s) => s.length > 1) : a.keys.find((s) => s.length === 1) ?? a.keys[0];
+        const k = this.filtering ? a.keys.find((s) => !typed(s)) : a.keys.find(typed) ?? a.keys[0];
         return k ? `${keyLabel(k)} ${a.label}` : "";
       })
       .filter(Boolean);
@@ -343,7 +343,9 @@ export class PickerApp<T> {
         onKey(k, () => {});
         return true;
       }
-      return onKey(k, close) || true; // a modal swallows everything else
+      // A modal swallows everything else -- except that a modal with a text field passes the keys
+      // it did not handle on to the field, which only receives what is not preventDefault'ed.
+      return onKey(k, close) || !input;
     };
     return { box, texts, close };
   }
@@ -352,7 +354,8 @@ export class PickerApp<T> {
   confirm(question: string, opts: { destructive?: boolean } = {}): Promise<boolean> {
     const destructive = opts.destructive ?? true;
     return new Promise((res) => {
-      this.openModal("confirm", [[chunk(question, { attributes: BOLD })], [chunk(destructive ? "y yes · any other key no" : "enter or y yes · n or esc no", { fg: C.muted })]], (k, close) => {
+      const width = Math.max(20, Math.min(this.r.width - 8, 72));
+      this.openModal("confirm", [...wrap(question, width).map((l) => [chunk(l, { attributes: BOLD })]), [chunk(destructive ? "y yes · any other key no" : "enter or y yes · n or esc no", { fg: C.muted })]], (k, close) => {
         if (k.name === "escape") return res(false), true;
         const yes = k.name === "y" || (!destructive && isEnter(k));
         close();
@@ -427,12 +430,12 @@ export class PickerApp<T> {
     if (k.ctrl && k.name === "c") return this.quit();
     if (this.busy) return;
     if (this.modal) {
-      this.modal(k);
-      return k.preventDefault();
+      if (this.modal(k)) k.preventDefault();
+      return;
     }
     const filtering = this.filtering;
     for (const a of this.spec.actions) {
-      const hit = a.keys.some((s) => matchKey(k, s) && (!filtering || s.length > 1 || s === "enter"));
+      const hit = a.keys.some((s) => matchKey(k, s) && (!filtering || !typed(s)));
       if (!hit) continue;
       const item = this.current;
       if (a.needsItem !== false && item === undefined) return;
@@ -455,6 +458,28 @@ export class PickerApp<T> {
     else return;
     k.preventDefault();
   }
+}
+
+/** A key that types a character while the filter has focus, so it acts only in keys mode. */
+const typed = (spec: string) => spec.length === 1 || spec === "space";
+
+/** Greedy word wrap (long words are cut), for modal text that must not be truncated. */
+export function wrap(text: string, width: number): string[] {
+  const out: string[] = [];
+  for (const para of text.split("\n")) {
+    let line = "";
+    for (let word of para.split(/\s+/).filter(Boolean)) {
+      while (word.length > width) {
+        if (line) out.push(line), (line = "");
+        out.push(word.slice(0, width));
+        word = word.slice(width);
+      }
+      if (line && line.length + 1 + word.length > width) out.push(line), (line = "");
+      line = line ? `${line} ${word}` : word;
+    }
+    out.push(line);
+  }
+  return out;
 }
 
 export const firstLine = (err: unknown) => (err instanceof Error ? err.message : String(err)).split("\n")[0]!;

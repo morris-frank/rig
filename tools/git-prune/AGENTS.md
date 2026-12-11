@@ -1,14 +1,19 @@
 # Working agreement
 
-1. **One file is the tool.** `git-prune.sh` stays a single standalone bash script with no sourced
-   helpers; the formula installs it as `git-prune`.
-2. **bash 3.2.** It must run on macOS's stock bash: no associative arrays, no `mapfile`.
-3. **Never lose work silently.** Only merged/closed PRs, gone upstreams and clean, already-merged
-   detached worktrees go without asking; locked worktrees always ask.
+1. **Linear, on the kit.** `src/main.ts` (flow) and `src/lib.ts` (pure helpers) are TypeScript on
+   Bun, built on `tools/tui-kit`: output through `say.*`/`paint`, questions through `ask.*`, flags
+   through `cli()`. No full screen; stdout stays empty.
+2. **Never lose work silently.** Only merged/closed PRs, gone upstreams and clean, already-merged
+   detached worktrees go without asking; locked worktrees always ask; worktrees in use (a mario
+   fence, a process's cwd) are never removed; without a tty nothing that would be asked about is
+   touched; `-n` changes nothing.
+3. **Output lines are an interface.** The wording of every line is what the bash version printed;
+   change it on purpose, not in passing.
 4. **The formula is HEAD-only.** Don't add release tarballs or a version bump workflow unless asked.
 
-Done means `mise run check` is green (shfmt, shellcheck, gitleaks) and `./git-prune.sh -n` runs
-in a repo. Commit straight to `main` with Conventional Commits.
+Done means `mise run check` is green (typecheck, `bun test`, hooks, gitleaks). Tests run the tool
+on throwaway repos only, with a fake `gh` first on PATH; never run it for real against a repo you
+care about while developing. Commit straight to `main` with Conventional Commits.
 
 ## Shipping
 
