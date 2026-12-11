@@ -7,7 +7,8 @@
     "tools/git-changes",
     "tools/git-prune",
     "tools/vault-organizer",
-    "tools/timers"
+    "tools/timers",
+    "tools/git-auto-commit"
   ],
   "devDependencies": {
     "@types/bun": "^1.3.0",

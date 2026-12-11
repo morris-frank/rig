@@ -115,7 +115,7 @@ class Name < Formula
     cd(libexec) { system Formula["bun"].opt_bin/"bun", "install", "--production" }
     (bin/"name").write <<~SH
       #!/bin/bash
-      exec "#{Formula["bun"].opt_bin}/bun" "#{libexec}/tools/name/src/main.ts" "$@"
+      exec "#{Formula["bun"].opt_bin}/bun" --no-env-file "#{libexec}/tools/name/src/main.ts" "$@"
     SH
   end
 

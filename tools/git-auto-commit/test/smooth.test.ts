@@ -20,7 +20,11 @@ describe("smoothedCommitEpoch matches the bash version", () => {
     for (const [tz, now, head, k, want] of rows) {
       process.env.TZ = tz;
       const got = smoothedCommitEpoch(+now, head === "none" ? null : +head, (n) => +k % n);
-      if ((got === null ? "-" : String(got)) !== want) mismatches.push(`${tz} ${now} ${head} ${k}: bash ${want}, ts ${got}`);
+      if ((got === null ? "-" : String(got)) === want) continue;
+      // Deliberate divergence: bash stamped a few fall-back-night commits before their parent;
+      // the port takes the next calendar day instead, so it must land after the parent.
+      if (want !== "-" && +want <= +head && got !== null && got > +head) continue;
+      mismatches.push(`${tz} ${now} ${head} ${k}: bash ${want}, ts ${got}`);
     }
     expect(mismatches).toEqual([]);
   });
@@ -49,6 +53,15 @@ describe("smoothedCommitEpoch guarantees", () => {
       expect(out).toBeGreaterThan(head);
       const h = new Date(out * 1000).getHours();
       expect(h >= 7 && h < 22).toBe(true);
+    }
+  });
+
+  test("stays after the parent across a 25-hour fall-back night", () => {
+    process.env.TZ = "America/New_York";
+    for (let mi = 35; mi <= 59; mi++) {
+      const head = at(2026, 11, 1, 22, mi);
+      const out = smoothedCommitEpoch(at(2026, 11, 2, 3), head, () => 0)!;
+      expect(out).toBeGreaterThan(head);
     }
   });
 

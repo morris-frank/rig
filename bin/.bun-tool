@@ -11,4 +11,6 @@ if [[ ! -d $root/node_modules/@opentui/core || $root/bun.lock -nt $root/node_mod
   bun install --cwd "$root" --frozen-lockfile >/dev/null 2>&1 || bun install --cwd "$root" >&2
   touch "$root/node_modules"
 fi
-exec bun "$root/tools/$name/src/main.ts" "$@"
+# --no-env-file: Bun would otherwise load ./.env from wherever the tool is run and hand it to every
+# child process -- a project's secrets leaking into everything rig launches.
+exec bun --no-env-file "$root/tools/$name/src/main.ts" "$@"

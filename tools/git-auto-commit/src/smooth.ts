@@ -29,8 +29,10 @@ const ymd = (epoch: number): [number, number, number] => {
 export function snapOutOfNight(e: number, rand: Rand): number {
   const h = local(e).getHours();
   if (h >= 22) {
-    const dayEpoch = at(...ymd(e), 0);
-    return at(...ymd(dayEpoch + 86400), 7) + rand(5401);
+    // The next calendar day, not midnight + 86400 s: after a 25-hour fall-back night that lands on
+    // the same date, and the bash version snapped back to that morning -- before the parent.
+    const [y, m, d] = ymd(e);
+    return at(y, m, d + 1, 7) + rand(5401);
   }
   if (h < 7) return at(...ymd(e), 7) + rand(5401);
   return e;

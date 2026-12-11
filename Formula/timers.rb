@@ -18,7 +18,7 @@ class Timers < Formula
     cd(libexec) { system Formula["bun"].opt_bin/"bun", "install", "--production" }
     (bin/"timers").write <<~SH
       #!/bin/bash
-      exec "#{Formula["bun"].opt_bin}/bun" "#{libexec}/tools/timers/src/main.ts" "$@"
+      exec "#{Formula["bun"].opt_bin}/bun" --no-env-file "#{libexec}/tools/timers/src/main.ts" "$@"
     SH
   end
 
