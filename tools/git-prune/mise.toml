@@ -1,12 +1,12 @@
 # mise is the single source of truth for the toolchain; exact versions in mise.lock.
+# The Bun workspace lives at the repo root: run `bun install` there once.
 min_version = "2026.10.17"
 
 [settings]
 lockfile = true
 
 [tools]
-shellcheck = "0.11"
-shfmt = "3"
+bun = "1"
 prek = "latest"     # pre-1.0
 gitleaks = "8"
 
@@ -15,4 +15,4 @@ postinstall = ["prek install"]
 
 [tasks.check]
 description = "Everything CI runs"
-run = ["prek run --all-files", "gitleaks dir . --redact --verbose"]
+run = ["bunx tsc --noEmit -p .", "bun test", "prek run --all-files", "gitleaks dir . --redact --verbose"]
