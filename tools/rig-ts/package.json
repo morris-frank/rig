@@ -2,18 +2,5 @@
   "name": "rig-ts",
   "private": true,
   "type": "module",
-  "bin": {
-    "rig-ts": "src/main.ts"
-  },
-  "scripts": {
-    "start": "bun src/main.ts",
-    "check": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@opentui/core": "^0.9.17"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "typescript": "^7.0.2"
-  }
+  "dependencies": { "tui-kit": "workspace:*" }
 }

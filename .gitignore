@@ -92,3 +92,6 @@ config/shell/secrets.zsh
 
 # Claude Code skill trash
 config/skills/.trash/
+
+# Bun workspace (tools/tui-kit and the TUIs on it)
+node_modules/

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Shared launcher for the Bun + OpenTUI tools in tools/<name> (the repo-root Bun workspace).
+# Usage from a bin/ wrapper: exec "$(dirname "$(readlink -f "$0")")/.bun-tool" <name> "$@"
+set -euo pipefail
+root="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+name=$1
+shift
+command -v bun >/dev/null || { echo "ERR bun is required: brew install oven-sh/bun/bun" >&2; exit 4; }
+# first run, or a lockfile newer than the install: (re)install the workspace quietly
+if [[ ! -d $root/node_modules/@opentui/core || $root/bun.lock -nt $root/node_modules ]]; then
+  bun install --cwd "$root" --frozen-lockfile >/dev/null 2>&1 || bun install --cwd "$root" >&2
+  touch "$root/node_modules"
+fi
+exec bun "$root/tools/$name/src/main.ts" "$@"

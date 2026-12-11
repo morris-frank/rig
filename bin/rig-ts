@@ -1,7 +1,3 @@
 #!/usr/bin/env bash
 # The rig menu drawn with OpenTUI instead of fzf (tools/rig-ts; needs bun)
-set -euo pipefail
-src="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/../tools/rig-ts" && pwd)"
-command -v bun >/dev/null || { echo "ERR bun is required: brew install oven-sh/bun/bun" >&2; exit 4; }
-[[ -d $src/node_modules/@opentui/core ]] || bun install --cwd "$src" --frozen-lockfile >&2
-exec bun "$src/src/main.ts" "$@"
+exec "$(dirname "$(readlink -f "$0")")/.bun-tool" rig-ts "$@"

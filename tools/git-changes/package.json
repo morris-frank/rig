@@ -1,0 +1,6 @@
+{
+  "name": "git-changes",
+  "private": true,
+  "type": "module",
+  "dependencies": { "tui-kit": "workspace:*" }
+}

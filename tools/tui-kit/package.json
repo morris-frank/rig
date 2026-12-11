@@ -1,0 +1,7 @@
+{
+  "name": "tui-kit",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "dependencies": { "@opentui/core": "0.9.17" }
+}
