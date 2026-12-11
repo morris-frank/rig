@@ -9,7 +9,7 @@
   <br>
   <br>
   <img src="https://img.shields.io/badge/install-brew%20HEAD-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="Installs with brew from HEAD">
-  <img src="https://img.shields.io/badge/python-3.13-1AB172?style=flat-square&amp;labelColor=16211B" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/bun-OpenTUI-1AB172?style=flat-square&amp;labelColor=16211B" alt="Bun + OpenTUI">
   <img src="https://img.shields.io/badge/surface-CLI-8EDE3D?style=flat-square&amp;labelColor=16211B" alt="CLI">
 </p>
 
@@ -33,7 +33,7 @@ brew tap morris-frank/rig https://github.com/morris-frank/rig
 brew install --HEAD morris-frank/rig/vault-organizer
 ```
 
-The formula pulls in `uv` and the [Bitwarden CLI](https://bitwarden.com/help/cli/) (`bw`).
+The formula pulls in `bun` and the [Bitwarden CLI](https://bitwarden.com/help/cli/) (`bw`).
 Upgrade with `brew upgrade --fetch-HEAD vault-organizer`.
 
 ## Usage
@@ -74,10 +74,17 @@ URLs use Exact match. Username edits only change the value stored in the vault.
 
 For the individual steps, run `vault-organizer --help`.
 
+Every question is drawn under the comparison it is about, so the tables stay in
+view. Arrows or `j`/`k` move and `1`-`9` pick; enter picks. Changes that are
+approved one at a time (usernames, URLs, moving a duplicate copy to Trash) are
+approved with `y` only; any other key skips. In the duplicate keep list, space
+toggles a copy between keep and trash and esc keeps every copy. `^c` quits from
+anywhere, and the guide locks the Bitwarden profile on the way out.
+
 Apply checks item revisions before writing. If a batch stops partway through,
 read the count of acknowledged edits, check the vault, and make a fresh
 catalog for the remaining items.
 
 ## Development
 
-Run `mise run check`. Use fabricated entries for testing. See [AGENTS.md](AGENTS.md).
+Run `mise run check` (typecheck, `bun test`, gitleaks). Use fabricated entries for testing, and a stub `bw` first on `PATH` for anything that would write. See [AGENTS.md](AGENTS.md).
