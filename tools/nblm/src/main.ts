@@ -133,13 +133,39 @@ async function play(n: Notebook, app: PickerApp<Notebook>) {
   app.flash(`playing ${opts[at]![1]}`);
 }
 
-/**
- * ^n: the same prompt as `nblm --new`, outside the screen (the kit's in-screen prompt does not take
- * typed text yet; see the report), then back with the list reloaded.
- */
+/** What a `--new` answer names: the paths and links, or why they are not usable. */
+function newPaths(line: string): { paths: string[] } | { error: string } {
+  let paths: string[];
+  try {
+    paths = shlexSplit(line.trim()).map((p) => (parseZoteroRef(p) ? p : expand(p)));
+  } catch (e) {
+    return { error: (e as Error).message };
+  }
+  const bad = paths.filter((p) => !parseZoteroRef(p) && !existsSync(p));
+  return bad.length ? { error: `not a Zotero link or an existing path: ${bad.join(", ")}` } : { paths };
+}
+
+/** The `--new` arguments for a title answer: nothing when it is empty. */
+const titleArgs = (title: string | null) => (title?.trim() ? ["-t", title.trim()] : []);
+
+/** ^n: ask for sources and a title in the screen, then create in the background and reload. */
 async function newNotebook(app: PickerApp<Notebook>) {
-  await app.outside([process.execPath, Bun.main, "--new"]);
-  await app.reload();
+  let line = "";
+  let paths: string[] = [];
+  for (;;) {
+    const got = await app.prompt("Zotero link, file or folder (several: space-separated)", line);
+    if (!got?.trim()) return;
+    line = got;
+    const r = newPaths(got);
+    if ("paths" in r) {
+      paths = r.paths;
+      break;
+    }
+    app.flash(r.error, "error");
+  }
+  const title = await app.prompt("title (empty = from the source)");
+  if (title === null) return;
+  bg(app, "creating", "created", [...paths, ...titleArgs(title)], () => app.reload());
 }
 
 const actions: Action<Notebook>[] = [
@@ -211,7 +237,6 @@ async function tui() {
     previewSize: "50%",
     actions,
     empty: "○ nothing here · ^r syncs",
-    ready: (a) => a.focusFilter(), // repaints the legend for filter mode, which the kit starts in
     help: `Sync, publish, revoice and create run in the background and keep going if you quit;\ntheir output goes to ${LOG}.`,
   });
 }
@@ -245,22 +270,14 @@ async function newCli() {
   say.line("\nNew notebook: paste a Zotero link, a file or a folder (several: space-separated; empty cancels).");
   for (;;) {
     const line = await ask.input("paths");
-    if (line === null) return;
-    let paths: string[];
-    try {
-      paths = shlexSplit(line.trim()).map((p) => (parseZoteroRef(p) ? p : expand(p)));
-    } catch (e) {
-      say.line(`  ${(e as Error).message}`);
-      continue;
-    }
-    if (!paths.length) return;
-    const bad = paths.filter((p) => !parseZoteroRef(p) && !existsSync(p));
-    if (bad.length) {
-      say.line(`  not a Zotero link or an existing path: ${bad.join(", ")}`);
+    if (!line?.trim()) return;
+    const r = newPaths(line);
+    if ("error" in r) {
+      say.line(`  ${r.error}`);
       continue;
     }
     const title = (await ask.input("Title (empty = from the source)")) ?? "";
-    void background(...paths, ...(title.trim() ? ["-t", title.trim()] : []));
+    void background(...r.paths, ...titleArgs(title));
     say.line(`creating in the background; progress in ${LOG}`);
     return;
   }
