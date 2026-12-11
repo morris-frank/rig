@@ -6,15 +6,22 @@ class VaultOrganizer < Formula
   head "https://github.com/morris-frank/rig.git", branch: "main"
   license "MIT"
 
-  # The script is PEP 723: uv resolves its Python on first run. bw does the vault edits.
-  depends_on "bitwarden-cli"
-  depends_on "uv"
+  depends_on "bitwarden-cli" # bw reads the vault and writes the approved edits
+  depends_on "bun"
 
   def install
-    bin.install "tools/vault-organizer/vault_organizer.py" => "vault-organizer"
+    (libexec/"tools").install "tools/tui-kit", "tools/vault-organizer"
+    (libexec/"package.json").write <<~JSON
+      { "name": "rig-vault-organizer", "private": true, "workspaces": ["tools/tui-kit", "tools/vault-organizer"] }
+    JSON
+    cd(libexec) { system Formula["bun"].opt_bin/"bun", "install", "--production" }
+    (bin/"vault-organizer").write <<~SH
+      #!/bin/bash
+      exec "#{Formula["bun"].opt_bin}/bun" "#{libexec}/tools/vault-organizer/src/main.ts" "$@"
+    SH
   end
 
   test do
-    assert_match "usage", shell_output("#{bin}/vault-organizer --help")
+    assert_match "Usage", shell_output("#{bin}/vault-organizer --help")
   end
 end
