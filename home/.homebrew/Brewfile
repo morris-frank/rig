@@ -86,7 +86,7 @@ tap "morris-frank/rig", "https://github.com/morris-frank/rig", trusted: true
 brew "morris-frank/rig/nblm", args: ["HEAD"] # NotebookLM notebooks + audio overviews
 brew "morris-frank/rig/git-prune", args: ["HEAD"] # prune branches/worktrees against their PRs
 brew "morris-frank/rig/git-auto-commit", args: ["HEAD"] # llm-written Conventional Commits
-brew "morris-frank/rig/timers", args: ["HEAD"] # launchd + crontab jobs in one fzf list
+brew "morris-frank/rig/timers", args: ["HEAD"] # launchd + crontab jobs in one list
 brew "morris-frank/rig/vault-organizer", args: ["HEAD"] # Bitwarden cleanup from a reviewed catalog
 
 uv "claude-swap"
