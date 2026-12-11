@@ -9,7 +9,6 @@ import { closeSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, s
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { ask, copy, inherit, say } from "tui-kit";
-import { checklist } from "./checklist";
 import { OrganizerError, bare, dumps, isObj, loads, render, same, truthy } from "./pyjson";
 import { accent, table, type Cell } from "./text";
 import { host, isPrintable, isValidUrl } from "./url";
@@ -53,7 +52,7 @@ export const io = {
   input: async (q: string, initial = "") => (await ask.input(q, initial)) ?? "",
   /** the duplicate keep list: indexes to trash, or null for keep all */
   keep: (q: string, options: string[]) =>
-    checklist(q, options, { on: "keep", off: "trash", all: "Trash all copies", empty: "select Trash all copies to keep none" }),
+    ask.checklist(q, options, { on: "keep", off: "trash", all: "Trash all copies", empty: "select Trash all copies to keep none" }),
   print: (line = "") => void process.stdout.write(line + "\n"),
   note: (msg: string) => say.faint(msg),
 };

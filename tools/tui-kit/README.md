@@ -83,9 +83,12 @@ and may give plain letters to sorts and modes; a tool you type into (rig) starts
 ## Linear tools: `ask`
 
 Tools that run top to bottom and ask a question or two (git-prune, git-auto-commit, `--setup`
-flows) don't take the screen. `ask.confirm`, `ask.choose`, `ask.input` draw under the scrollback
-with the same look and keys, and leave one answered line behind (`? question › answer`). Each
-needs a terminal; check `interactive()` first and fall back to the flag or safe default.
+flows) don't take the screen. `ask.confirm`, `ask.choose`, `ask.checklist` (multi-select, every
+row starts on) and `ask.input` draw on stderr under the scrollback, so what you decide on stays
+in view and a piped stdout stays clean; they share the look and keys and leave one answered line
+behind (`? question › answer`). A menu taller than the terminal scrolls. Each needs a terminal;
+check `interactive()` first and fall back to the flag or safe default. ^c in a prompt exits 130
+without running `finally` blocks, so cleanup that must happen goes in `process.on("exit")`.
 
 ## Look
 

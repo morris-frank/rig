@@ -3,7 +3,7 @@
  * vault-organizer: organize Bitwarden or Vaultwarden items from a catalog you review before sharing.
  *
  * A linear tool on purpose: the comparison tables are printed into the scrollback and every
- * question (ask.*, and the local checklist) is drawn under them, so what you decide on stays on
+ * question (ask.*) is drawn under them, so what you decide on stays on
  * screen and the run leaves a transcript of each answer. See README.md and AGENTS.md.
  */
 import { existsSync } from "node:fs";

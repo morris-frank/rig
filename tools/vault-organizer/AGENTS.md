@@ -11,7 +11,7 @@ the privacy and edit boundaries; never point a test or a manual run at a real va
 `bw` first on `PATH` instead.
 
 It is a linear tool on purpose, not a full-screen one: the comparison tables are printed into the
-scrollback and every question (`ask.*`, plus the local `checklist` for duplicate copies) is drawn
+scrollback and every question (`ask.*`, `ask.checklist` for duplicate copies) is drawn
 under them, so what you decide on stays visible and each answer stays in the transcript.
 
 Printed output is byte-identical to the Python version it replaced: `pyjson.ts` reproduces
