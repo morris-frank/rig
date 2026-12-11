@@ -1,0 +1,6 @@
+{
+  "name": "nblm",
+  "private": true,
+  "type": "module",
+  "dependencies": { "tui-kit": "workspace:*" }
+}
