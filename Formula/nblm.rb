@@ -6,15 +6,22 @@ class Nblm < Formula
   head "https://github.com/morris-frank/rig.git", branch: "main"
   license "MIT"
 
-  # The script is PEP 723: uv resolves its Python and dependencies on first run.
-  depends_on "fzf"
-  depends_on "uv"
+  depends_on "bun"
+  depends_on :macos # Chrome's cookies come from the macOS Keychain; afinfo and afconvert are macOS tools
 
   def install
-    bin.install "tools/nblm/nblm.py" => "nblm"
+    (libexec/"tools").install "tools/tui-kit", "tools/nblm"
+    (libexec/"package.json").write <<~JSON
+      { "name": "rig-nblm", "private": true, "workspaces": ["tools/tui-kit", "tools/nblm"] }
+    JSON
+    cd(libexec) { system Formula["bun"].opt_bin/"bun", "install", "--production" }
+    (bin/"nblm").write <<~SH
+      #!/bin/bash
+      exec "#{Formula["bun"].opt_bin}/bun" "#{libexec}/tools/nblm/src/main.ts" "$@"
+    SH
   end
 
   test do
-    assert_match "usage", shell_output("#{bin}/nblm --help")
+    assert_match "Usage", shell_output("#{bin}/nblm --help")
   end
 end
