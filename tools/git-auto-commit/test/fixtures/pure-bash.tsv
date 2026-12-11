@@ -1,0 +1,150 @@
+choice	S	S	one commit — staged
+build	S	all	S
+build	S	two	S
+build	S	three	S
+choice	U	U	one commit — unstaged
+build	U	all	U
+build	U	two	U
+build	U	three	U
+choice	N	N	one commit — new
+build	N	all	N
+build	N	two	N
+build	N	three	N
+choice	SU	SU	one commit — staged+unstaged
+choice	SU	S|U	2 commits — staged · unstaged
+build	SU	all	SU
+build	SU	two	SU
+build	SU	three	S|U
+choice	SN	SN	one commit — staged+new
+choice	SN	S|N	2 commits — staged · new
+build	SN	all	SN
+build	SN	two	S|N
+build	SN	three	S|N
+choice	UN	UN	one commit — unstaged+new
+choice	UN	U|N	2 commits — unstaged · new
+build	UN	all	UN
+build	UN	two	U|N
+build	UN	three	U|N
+choice	SUN	SUN	one commit — staged+unstaged+new
+choice	SUN	SU|N	2 commits — staged+unstaged · new
+choice	SUN	S|U|N	3 commits — staged · unstaged · new
+build	SUN	all	SUN
+build	SUN	two	SU|N
+build	SUN	three	S|U|N
+filter	S|U|N	S	S
+filter	S|U|N	U	U
+filter	S|U|N	N	N
+filter	S|U|N	SU	S|U
+filter	S|U|N	SN	S|N
+filter	S|U|N	UN	U|N
+filter	S|U|N	SUN	S|U|N
+filter	SU|N	S	SU
+filter	SU|N	U	SU
+filter	SU|N	N	N
+filter	SU|N	SU	SU
+filter	SU|N	SN	SU|N
+filter	SU|N	UN	SU|N
+filter	SU|N	SUN	SU|N
+filter	U|N	S	
+filter	U|N	U	U
+filter	U|N	N	N
+filter	U|N	SU	U
+filter	U|N	SN	N
+filter	U|N	UN	U|N
+filter	U|N	SUN	U|N
+filter	N	S	
+filter	N	U	
+filter	N	N	N
+filter	N	SU	
+filter	N	SN	N
+filter	N	UN	N
+filter	N	SUN	N
+filter	SUN	S	SUN
+filter	SUN	U	SUN
+filter	SUN	N	SUN
+filter	SUN	SU	SUN
+filter	SUN	SN	SUN
+filter	SUN	UN	SUN
+filter	SUN	SUN	SUN
+filter		S	
+filter		U	
+filter		N	
+filter		SU	
+filter		SN	
+filter		UN	
+filter		SUN	
+filter	|	S	
+filter	|	U	
+filter	|	N	
+filter	|	SU	
+filter	|	SN	
+filter	|	UN	
+filter	|	SUN	
+filter	S||N	S	S
+filter	S||N	U	
+filter	S||N	N	N
+filter	S||N	SU	S
+filter	S||N	SN	S|N
+filter	S||N	UN	N
+filter	S||N	SUN	S|N
+filter	|N	S	
+filter	|N	U	
+filter	|N	N	N
+filter	|N	SU	
+filter	|N	SN	N
+filter	|N	UN	N
+filter	|N	SUN	N
+filter	U|	S	
+filter	U|	U	U
+filter	U|	N	
+filter	U|	SU	U
+filter	U|	SN	
+filter	U|	UN	U
+filter	U|	SUN	U
+filter	X|N	S	
+filter	X|N	U	
+filter	X|N	N	N
+filter	X|N	SU	
+filter	X|N	SN	N
+filter	X|N	UN	N
+filter	X|N	SUN	N
+filter	Q	S	
+filter	Q	U	
+filter	Q	N	
+filter	Q	SU	
+filter	Q	SN	
+filter	Q	UN	
+filter	Q	SUN	
+filter	S|U|N|	S	S
+filter	S|U|N|	U	U
+filter	S|U|N|	N	N
+filter	S|U|N|	SU	S|U
+filter	S|U|N|	SN	S|N
+filter	S|U|N|	UN	U|N
+filter	S|U|N|	SUN	S|U|N
+slug	feat(scope): do a thing	feat/scope-do-a-thing
+slug	fix: Handle UPPER Case	fix/handle-upper-case
+slug	feat(tui-kit)!: break the API	feat/tui-kit-break-the-api
+slug	chore(deps): bump @opentui/core from 0.9.16 to 0.9.17	chore/deps-bump-opentui-core-from-0-9-16-to-0-9-17
+slug	docs(): empty scope	docs/empty-scope
+slug	refactor(a/b): move x/y into z	refactor/a-b-move-x-y-into-z
+slug	not conventional at all	not-conventional-at-all
+slug	Feat(X): capitalised type	feat-x-capitalised-type
+slug	feat(x):no space	feat/x-no-space
+slug	feat(x):    many spaces	feat/x-many-spaces
+slug	  leading space: here	leading-space-here
+slug	feat(very-long-scope-name): this subject is long enough that the slug has to be cut at exactly sixty characters	feat/very-long-scope-name-this-subject-is-long-enough-that-the-sl
+slug	feat(x): ends in a separator that falls on char sixty ------------------------------ tail	feat/x-ends-in-a-separator-that-falls-on-char-sixty-tail
+slug	feat(x): ünïcödé wörds — and dashes	feat/x-n-c-d-w-rds-and-dashes
+slug	fix(ci): two\nline message	fix/ci-two
+slug	!!!	
+slug	feat(x): !!!	feat/x
+slug	feat: 	
+slug	123: numbers	123-numbers
+slug	feat(x)(y): double scope	feat-x-y-double-scope
+slug	a(b)c: weird	a-b-c-weird
+slug	fix(scope) missing colon	fix-scope-missing-colon
+plural	0	0 files
+plural	1	1 file
+plural	2	2 files
+plural	11	11 files

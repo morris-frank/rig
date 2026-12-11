@@ -10,24 +10,20 @@ repos:
   # Local hooks call the mise-managed binaries, so versions live only in mise.toml.
   - repo: local
     hooks:
-      - id: ruff-format
-        name: ruff format
-        entry: ruff format --check
+      - id: typecheck
+        name: typecheck
+        entry: bunx tsc --noEmit -p .
         language: system
-        types: [python]
-      - id: ruff
-        name: ruff
-        entry: ruff check --fix
-        language: system
-        types: [python]
+        types_or: [ts]
+        pass_filenames: false
       - id: gitleaks
         name: gitleaks
         entry: gitleaks git --staged --redact --verbose
         language: system
         pass_filenames: false
-      - id: unittest
-        name: unittest
-        entry: env PYTHONPATH=. uv run --no-project --python 3.13 python -m unittest discover tests
+      - id: test
+        name: bun test
+        entry: bun test
         language: system
         pass_filenames: false
         always_run: true

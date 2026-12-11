@@ -4,22 +4,26 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        exclude: ^test/fixtures/ # recorded output; trailing blanks are data
       - id: end-of-file-fixer
+        exclude: ^test/fixtures/
       - id: check-yaml
       - id: check-merge-conflict
   # Local hooks call the mise-managed binaries, so versions live only in mise.toml.
   - repo: local
     hooks:
-      - id: shfmt
-        name: shfmt
-        entry: shfmt -i 2 -d
+      - id: typecheck
+        name: tsc --noEmit
+        entry: bunx tsc --noEmit -p .
         language: system
-        files: ^git-auto-commit\.sh$
-      - id: shellcheck
-        name: shellcheck
-        entry: shellcheck
+        files: \.ts$
+        pass_filenames: false
+      - id: bun-test
+        name: bun test
+        entry: bun test .
         language: system
-        files: ^git-auto-commit\.sh$
+        files: \.(ts|tsv|txt)$
+        pass_filenames: false
       - id: gitleaks
         name: gitleaks
         entry: gitleaks git --staged --redact --verbose

@@ -9,14 +9,38 @@
         "typescript": "^5.9.0",
       },
     },
+    "tools/git-auto-commit": {
+      "name": "git-auto-commit",
+      "dependencies": {
+        "tui-kit": "workspace:*",
+      },
+    },
     "tools/git-changes": {
       "name": "git-changes",
       "dependencies": {
         "tui-kit": "workspace:*",
       },
     },
-    "tools/rig-ts": {
-      "name": "rig-ts",
+    "tools/git-prune": {
+      "name": "git-prune",
+      "dependencies": {
+        "tui-kit": "workspace:*",
+      },
+    },
+    "tools/nblm": {
+      "name": "nblm",
+      "dependencies": {
+        "tui-kit": "workspace:*",
+      },
+    },
+    "tools/rig": {
+      "name": "rig",
+      "dependencies": {
+        "tui-kit": "workspace:*",
+      },
+    },
+    "tools/timers": {
+      "name": "timers",
       "dependencies": {
         "tui-kit": "workspace:*",
       },
@@ -25,6 +49,12 @@
       "name": "tui-kit",
       "dependencies": {
         "@opentui/core": "0.9.17",
+      },
+    },
+    "tools/vault-organizer": {
+      "name": "vault-organizer",
+      "dependencies": {
+        "tui-kit": "workspace:*",
       },
     },
   },
@@ -63,19 +93,29 @@
 
     "get-east-asian-width": ["get-east-asian-width@1.7.0", "", {}, "sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q=="],
 
+    "git-auto-commit": ["git-auto-commit@workspace:tools/git-auto-commit"],
+
     "git-changes": ["git-changes@workspace:tools/git-changes"],
 
-    "rig-ts": ["rig-ts@workspace:tools/rig-ts"],
+    "git-prune": ["git-prune@workspace:tools/git-prune"],
+
+    "nblm": ["nblm@workspace:tools/nblm"],
+
+    "rig": ["rig@workspace:tools/rig"],
 
     "string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
     "strip-ansi": ["strip-ansi@7.2.0", "", { "dependencies": { "ansi-regex": "^6.2.2" } }, "sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w=="],
+
+    "timers": ["timers@workspace:tools/timers"],
 
     "tui-kit": ["tui-kit@workspace:tools/tui-kit"],
 
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 
     "undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
+
+    "vault-organizer": ["vault-organizer@workspace:tools/vault-organizer"],
 
     "web-tree-sitter": ["web-tree-sitter@0.25.10", "", { "peerDependencies": { "@types/emscripten": "^1.40.0" }, "optionalPeers": ["@types/emscripten"] }, "sha512-Y09sF44/13XvgVKgO2cNDw5rGk6s26MgoZPXLESvMXeefBf7i6/73eFurre0IsTW6E14Y0ArIzhUMmjoc7xyzA=="],
   }

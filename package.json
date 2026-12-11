@@ -1,12 +1,22 @@
 {
   "name": "rig",
   "private": true,
-  "workspaces": ["tools/tui-kit", "tools/rig-ts", "tools/git-changes"],
+  "workspaces": [
+    "tools/tui-kit",
+    "tools/rig",
+    "tools/git-changes",
+    "tools/git-prune",
+    "tools/vault-organizer",
+    "tools/timers",
+    "tools/git-auto-commit",
+    "tools/nblm"
+  ],
   "devDependencies": {
     "@types/bun": "^1.3.0",
     "typescript": "^5.9.0"
   },
   "scripts": {
-    "check": "tsc --noEmit -p tools/tui-kit && tsc --noEmit -p tools/rig-ts && tsc --noEmit -p tools/git-changes"
+    "check": "for p in tools/*/tsconfig.json; do tsc --noEmit -p \"$(dirname \"$p\")\" || exit 1; done",
+    "test": "bun test tools"
   }
 }
