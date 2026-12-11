@@ -9,7 +9,6 @@ import {
   BOLD,
   C,
   EXIT,
-  InputRenderable,
   PickerApp,
   ask,
   chunk,
@@ -23,7 +22,6 @@ import {
   say,
   spin,
   type Action,
-  type KeyEvent,
   type TextChunk,
 } from "tui-kit";
 import { MARK_GLYPH, ROLES, card, markOf, rowLine, whenText } from "./card";
@@ -181,24 +179,10 @@ const NAME_W = 32;
 const WHEN_W = 10;
 const markColour = { paused: C.warning, failed: C.negative, ok: C.positive };
 
-/**
- * Kit workaround: PickerApp's modal handler calls preventDefault on every key, and global
- * listeners run before renderable ones, so the text field of app.prompt() never sees a key. While
- * a prompt's field has focus, hand it each key first (the kit's preventDefault then stops the
- * field's own handler, so nothing is typed twice). Escape and enter stay with the modal.
- */
-function feedPrompt(app: PickerApp<Job>, k: KeyEvent) {
-  const f = app.r.currentFocusedRenderable;
-  if (!(f instanceof InputRenderable) || f === app.input) return;
-  if (k.name === "escape" || k.name === "return" || k.name === "enter" || (k.ctrl && k.name === "c")) return;
-  f.handleKeyPress(k);
-}
-
 async function screen() {
   let names = new Map<string, string>();
   const asked = new Set<string>(); // cache keys already sent to llm this session
   let app!: PickerApp<Job>;
-  let lastKey: KeyEvent | undefined; // which key fired an action, for the one key that means two things
 
   /** Name the jobs the cache does not know yet, in the background, then repaint. */
   const nameMissing = (unnamed: Job[]) => {
@@ -231,11 +215,9 @@ async function screen() {
     { keys: ["ctrl+e", "e", "ctrl+g", "alt+g"], label: "edit", run: after(editCommand) },
     { keys: ["ctrl+t", "t"], label: "timing", run: after(editTiming) },
     {
-      // space types a space while the filter is focused, so it pauses only in keys mode
-      keys: ["ctrl+p", "space"],
+      keys: ["ctrl+p", "space"], // space only in keys mode; in the filter it types a space
       label: "pause",
-      needsItem: false,
-      run: (j, a) => (a.filtering && lastKey?.name === "space" ? a.input!.insertText(" ") : j ? pause(j, a) : undefined),
+      run: (j, a) => pause(j, a),
     },
     { keys: ["ctrl+n", "n"], label: "new", needsItem: false, run: after((ui) => newJob(ui)) },
     {
@@ -295,11 +277,6 @@ async function screen() {
       "Delete moves the plist to the Trash. Edit opens zed (close the tab to apply).",
     ready: (a) => {
       app = a;
-      a.r.keyInput.prependListener("keypress", (k: KeyEvent) => {
-        lastKey = k;
-        feedPrompt(a, k);
-      });
-      a.focusFilter(); // repaints the legend for filter mode
     },
   });
 }
