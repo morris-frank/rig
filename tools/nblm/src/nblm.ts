@@ -653,7 +653,7 @@ export function background(...args: string[]): Promise<number> {
   mkdirSync(HOME, { recursive: true });
   const fd = openSync(LOG, "a");
   writeFileSync(fd, `\n--- ${strftime("%Y-%m-%d %H:%M:%S", new Date())} nblm ${args.map(shq).join(" ")}\n`);
-  const child = spawn(process.execPath, [Bun.main, ...args], { stdio: ["ignore", fd, fd], detached: true });
+  const child = spawn(process.execPath, ["--no-env-file", Bun.main, ...args], { stdio: ["ignore", fd, fd], detached: true });
   closeSync(fd);
   child.unref();
   return new Promise((res) => {
