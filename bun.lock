@@ -15,8 +15,8 @@
         "tui-kit": "workspace:*",
       },
     },
-    "tools/rig-ts": {
-      "name": "rig-ts",
+    "tools/rig": {
+      "name": "rig",
       "dependencies": {
         "tui-kit": "workspace:*",
       },
@@ -65,7 +65,7 @@
 
     "git-changes": ["git-changes@workspace:tools/git-changes"],
 
-    "rig-ts": ["rig-ts@workspace:tools/rig-ts"],
+    "rig": ["rig@workspace:tools/rig"],
 
     "string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 

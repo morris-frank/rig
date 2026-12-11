@@ -1,30 +1,23 @@
 #!/usr/bin/env bun
 /**
- * git-changes: browse a local repo's commits or GitHub PRs by changed line counts (OpenTUI).
- * Port of the curses version: same flags, same keys, same plain table when piped.
+ * git-changes: browse a local repo's commits or GitHub PRs by changed line counts.
  */
-import { parseArgs } from "node:util";
 import { basename, resolve } from "node:path";
 import {
   BOLD,
-  BoxRenderable,
   C,
-  Footer,
-  ListView,
-  ScrollBoxRenderable,
-  TextRenderable,
-  ansiToStyled,
+  EXIT,
+  PickerApp,
   capture,
   chunk,
-  createCliRenderer,
+  cli,
+  die,
   fit,
-  isEnter,
-  outside,
   pad,
-  styled,
-  teardown,
-  type CliRenderer,
-  type KeyEvent,
+  run,
+  spin,
+  type Action,
+  type TextChunk,
 } from "tui-kit";
 
 const HELP = `git-changes: browse a local repo's commits or GitHub PRs by changed line counts
@@ -42,15 +35,16 @@ Usage: git-changes [repo] [--mode commits|prs] [--sort additions|deletions|chang
 
 Commits default to HEAD; merge commits are compared to their first parent; binary files
 contribute no line counts. PRs include every state and are fully paginated (needs an
-authenticated gh). No files are written.
+authenticated gh), which is slow on a big repo: the screen stays usable while they load.
+No files are written.
 
 Keys
-  ↑ ↓ pgup pgdn home end   move (j/k, g/G also work)     wheel, click   scroll, select
-  c / p                    commits / PRs                  enter          show it in full (git show, gh pr view)
-  a / d / t                sort by additions, deletions, total            r   reverse
-  o                        open on GitHub                 q, esc         quit
+  enter        show it in full (git show, gh pr view)    o     open on GitHub
+  c / p        commits / PRs                             a d t sort by additions, deletions, total
+  r            reverse the order                         /     filter by id, author or title
+  esc          close · clear filter · leave filter       ?     all keys
+  q / ^c       quit
 `;
-const LEGEND = "enter show · o open · c/p mode · a/d/t sort · r reverse · q quit";
 
 type Mode = "commits" | "prs";
 type Metric = "additions" | "deletions" | "changes";
@@ -102,11 +96,8 @@ async function prs(repo: string): Promise<Entry[]> {
 
 /** Biggest first; `reverse` flips to smallest first. Ties by date, then id, the same way. */
 function ordered(entries: Entry[], m: Metric, reverse: boolean): Entry[] {
-  const key = (e: Entry): [number, string, string] => [metricOf(e, m), e.date, e.id];
-  const cmp = (a: Entry, b: Entry) => {
-    const [x, y] = [key(a), key(b)];
-    return x[0] - y[0] || x[1].localeCompare(y[1]) || x[2].localeCompare(y[2]);
-  };
+  const cmp = (a: Entry, b: Entry) =>
+    metricOf(a, m) - metricOf(b, m) || a.date.localeCompare(b.date) || a.id.localeCompare(b.id);
   return [...entries].sort((a, b) => (reverse ? cmp(a, b) : cmp(b, a)));
 }
 
@@ -121,239 +112,120 @@ const rowText = (e: Entry) =>
 // ── screen ───────────────────────────────────────────────────────────────────
 
 const NUM = 9;
+const FIXED = 12 + 1 + 10 + 3 * (1 + NUM) + 2;
 
-function paintRow(e: Entry, on: boolean, w: number) {
-  const fixed = 12 + 1 + 10 + 3 * (1 + NUM) + 2;
+function row(e: Entry, on: boolean, w: number): TextChunk[] {
   return [
     chunk(e.id.slice(0, 12).padEnd(12), { fg: C.muted }),
     chunk(" " + e.date, { fg: C.muted }),
     chunk(" " + pad(n(e.additions), NUM, true), { fg: C.positive }),
     chunk(" " + pad(n(e.deletions), NUM, true), { fg: C.negative }),
     chunk(" " + pad(n(changes(e)), NUM, true), { attributes: BOLD }),
-    chunk("  " + fit(clean(e.title), w - fixed), { attributes: on ? BOLD : 0 }),
+    chunk("  " + fit(clean(e.title), w - FIXED), { attributes: on ? BOLD : 0 }),
   ];
 }
 
-type Args = { repo: string; mode: Mode; metric: Metric; all: boolean };
+function columns(): TextChunk[] {
+  const h = (s: string, w: number, right = false) => chunk((right ? s.padStart(w) : s.padEnd(w)) + " ", { fg: C.muted, attributes: BOLD });
+  return [h("ID", 12), h("DATE", 10), h("ADDED", NUM, true), h("DELETED", NUM, true), h("TOTAL", NUM, true), chunk(" TITLE", { fg: C.muted, attributes: BOLD })];
+}
 
-class App {
-  cache = new Map<Mode, Entry[] | Promise<Entry[]>>();
-  mode: Mode;
-  metric: Metric;
-  reverse = false;
-  busy = false;
-  detailSeq = 0;
-  detailTimer: Timer | undefined;
+type State = { repo: string; mode: Mode; metric: Metric; reverse: boolean; all: boolean };
 
-  title: TextRenderable;
-  list: ListView<Entry>;
-  detail: TextRenderable;
-  detailBox: ScrollBoxRenderable;
-  footer: Footer;
-
-  constructor(readonly r: CliRenderer, readonly a: Args, readonly quit: () => void) {
-    this.mode = a.mode;
-    this.metric = a.metric;
-    const root = new BoxRenderable(r, { flexDirection: "column", width: "100%", height: "100%" });
-    r.root.add(root);
-
-    this.title = new TextRenderable(r, { height: 1, paddingLeft: 1 });
-    root.add(this.title);
-    const fixed = (s: string, w: number, right = false) => chunk((right ? s.padStart(w) : s.padEnd(w)) + " ", { fg: C.muted, attributes: BOLD });
-    root.add(new TextRenderable(r, {
-      height: 1,
-      paddingLeft: 3,
-      content: styled(fixed("ID", 12), fixed("DATE", 10), fixed("ADDED", NUM, true), fixed("DELETED", NUM, true),
-        fixed("TOTAL", NUM, true), chunk(" TITLE", { fg: C.muted, attributes: BOLD })),
-    }));
-
-    this.list = new ListView(r, paintRow);
-    this.list.onChange = () => this.scheduleDetail();
-    root.add(this.list.box);
-
-    this.detailBox = new ScrollBoxRenderable(r, { height: "40%", border: ["top"], borderColor: C.muted, paddingLeft: 1 });
-    this.detail = new TextRenderable(r, { content: "", wrapMode: "none", width: "100%" });
-    this.detailBox.add(this.detail);
-    root.add(this.detailBox);
-
-    this.footer = new Footer(r, LEGEND);
-    root.add(this.footer.text);
-    r.keyInput.on("keypress", (k: KeyEvent) => this.key(k));
-  }
-
-  paintTitle(note = "") {
-    const scope = (this.wanted ?? this.mode) === "prs" ? "all states" : this.a.all ? "all refs" : "HEAD";
-    const order = `${this.metric} ${this.reverse ? "ascending" : "descending"}`;
-    this.title.content = styled(
-      chunk(basename(this.a.repo), { fg: C.accent, attributes: BOLD }),
-      chunk(`  ${this.wanted ?? this.mode} (${scope})  ·  ${order}`, { fg: C.muted }),
-      chunk(note ? `  ·  ${note}` : `  ·  ${this.list.items.length ? this.list.cursor + 1 : 0}/${this.list.items.length}`, { fg: C.muted }),
-    );
-  }
-
-  load(mode: Mode): Promise<Entry[]> {
-    let got = this.cache.get(mode);
-    if (!got) {
-      got = mode === "commits" ? commits(this.a.repo, this.a.all) : prs(this.a.repo);
-      this.cache.set(mode, got);
-      got.then((rows) => this.cache.set(mode, rows), () => this.cache.delete(mode));
+function app(s: State) {
+  const cache = new Map<Mode, Promise<Entry[]>>();
+  const load = (mode: Mode) => {
+    let p = cache.get(mode);
+    if (!p) {
+      p = mode === "commits" ? commits(s.repo, s.all) : prs(s.repo);
+      cache.set(mode, p);
+      p.catch(() => cache.delete(mode)); // a failed load is retried next time
     }
-    return Promise.resolve(got);
-  }
+    return p;
+  };
+  const resort = async (a: PickerApp<Entry>) => a.setItems(ordered(await load(s.mode), s.metric, s.reverse), undefined);
+  const switchTo = (mode: Mode) => (_e: Entry, a: PickerApp<Entry>) => {
+    if (mode === s.mode) return;
+    s.mode = mode;
+    return a.reload(undefined, { clear: true, label: `loading ${mode}` });
+  };
+  const sortBy = (m: Metric) => (_e: Entry, a: PickerApp<Entry>) => {
+    s.metric = m;
+    return resort(a);
+  };
+  const ghArg = (e: Entry) => e.id.slice(1);
 
-  wanted: Mode | undefined;
+  const actions: Action<Entry>[] = [
+    {
+      keys: ["enter"],
+      label: "show",
+      run: (e, a) => a.outside(s.mode === "commits" ? ["git", "show", e.id] : ["gh", "pr", "view", ghArg(e)], undefined, s.repo),
+    },
+    {
+      keys: ["ctrl+o", "o"],
+      label: "open",
+      run: (e, a) =>
+        a.task("opening", capture(s.mode === "commits" ? ["gh", "browse", e.id] : ["gh", "pr", "view", ghArg(e), "--web"], { cwd: s.repo }), `opened ${e.id.slice(0, 12)}`),
+    },
+    { keys: ["c"], label: "commits", legend: false, needsItem: false, run: switchTo("commits") },
+    { keys: ["p"], label: "PRs", legend: false, needsItem: false, run: switchTo("prs") },
+    { keys: ["a"], label: "sort by additions", legend: false, needsItem: false, run: sortBy("additions") },
+    { keys: ["d"], label: "sort by deletions", legend: false, needsItem: false, run: sortBy("deletions") },
+    { keys: ["t"], label: "sort by total", legend: false, needsItem: false, run: sortBy("changes") },
+    { keys: ["r"], label: "reverse", legend: false, needsItem: false, run: (_e, a) => ((s.reverse = !s.reverse), resort(a)) },
+  ];
 
-  /** Switch to `mode`, loading it behind the screen; a later switch wins over a slower earlier one. */
-  async show(mode: Mode): Promise<void> {
-    this.wanted = mode;
-    if (!Array.isArray(this.cache.get(mode))) {
-      this.list.empty = `loading ${mode}…`;
-      this.list.set([]);
-      this.paintTitle(`loading ${mode}…`);
-    }
-    try {
-      const rows = await this.load(mode);
-      if (this.wanted !== mode) return;
-      this.mode = mode;
-      this.list.empty = "○ nothing";
-      this.list.set(ordered(rows, this.metric, this.reverse));
-    } catch (err) {
-      if (this.wanted !== mode) return;
-      this.footer.flash(`${mode} failed · ${(err as Error).message.split("\n")[0]}`, "error", 8000);
-      if (this.mode !== mode) return this.show(this.mode);
-      this.list.empty = `○ ${mode} failed`;
-      this.list.set([]);
-    }
-    this.paintTitle();
-  }
-
-  resort() {
-    const rows = this.cache.get(this.mode);
-    if (Array.isArray(rows) && this.wanted === this.mode) this.list.set(ordered(rows, this.metric, this.reverse));
-    this.paintTitle();
-  }
-
-  scheduleDetail() {
-    this.paintTitle();
-    clearTimeout(this.detailTimer);
-    this.detailTimer = setTimeout(() => this.loadDetail(), 80);
-  }
-
-  async loadDetail() {
-    const e = this.list.current;
-    const seq = ++this.detailSeq;
-    if (!e) return void (this.detail.content = "");
-    const cols = String(Math.max(40, this.detailBox.width - 2));
-    try {
-      const out = this.mode === "commits"
-        ? await capture(["git", "show", "--stat", "--color=always", `--stat-width=${cols}`,
-            "--format=%C(bold)%s%C(reset)%n%C(dim)%h · %an · %as%C(reset)%n", e.id], { cwd: this.a.repo })
-        : await capture(["gh", "pr", "view", e.id.slice(1)], { cwd: this.a.repo, env: { GH_FORCE_TTY: cols, GH_PAGER: "cat" } });
-      if (seq !== this.detailSeq) return;
-      this.detail.content = ansiToStyled(out);
-      this.detailBox.scrollTop = 0;
-    } catch (err) {
-      if (seq === this.detailSeq) this.detail.content = styled(chunk((err as Error).message, { fg: C.warning }));
-    }
-  }
-
-  async around(task: () => Promise<unknown>) {
-    this.busy = true;
-    try {
-      await task();
-    } finally {
-      this.busy = false;
-    }
-  }
-
-  key(k: KeyEvent) {
-    if (this.busy) return;
-    const e = this.list.current;
-    if (this.list.key(k, true)) {
-      // moved
-    } else if (k.name === "q" || k.name === "escape") this.quit();
-    else if (k.name === "c" || k.name === "p") void this.show(k.name === "c" ? "commits" : "prs");
-    else if (k.name === "a" || k.name === "d" || k.name === "t") {
-      this.metric = ({ a: "additions", d: "deletions", t: "changes" } as const)[k.name];
-      this.resort();
-    } else if (k.name === "r") {
-      this.reverse = !this.reverse;
-      this.resort();
-    } else if (isEnter(k) && e) {
-      const argv = this.mode === "commits" ? ["git", "show", e.id] : ["gh", "pr", "view", e.id.slice(1)];
-      void this.around(() => outside(this.r, argv, undefined, this.a.repo));
-    } else if (k.name === "o" && e) {
-      const argv = this.mode === "commits" ? ["gh", "browse", e.id] : ["gh", "pr", "view", e.id.slice(1), "--web"];
-      capture(argv, { cwd: this.a.repo }).then(
-        () => this.footer.flash(`opened ${e.id.slice(0, 12)}`),
-        (err) => this.footer.flash(`open failed · ${(err as Error).message.split("\n")[0]}`, "error"),
-      );
-    } else return;
-    k.preventDefault();
-  }
+  return PickerApp.run<Entry>({
+    name: basename(s.repo),
+    load: async () => ordered(await load(s.mode), s.metric, s.reverse),
+    id: (e) => e.id,
+    row,
+    columns,
+    filterText: (e) => ({ text: `${e.id} ${e.author} ${e.title}`, primary: e.title }),
+    rank: false, // filtering hides rows; the sort stays the one you chose
+    status: () => {
+      const scope = s.mode === "prs" ? "all states" : s.all ? "all refs" : "HEAD";
+      return [chunk(`${s.mode} (${scope}) · ${s.metric} ${s.reverse ? "ascending" : "descending"}`, { fg: C.muted })];
+    },
+    preview: async (e, width) =>
+      s.mode === "commits"
+        ? capture(["git", "show", "--stat", "--color=always", `--stat-width=${width}`,
+            "--format=%C(bold)%s%C(reset)%n%C(dim)%h · %an · %as%C(reset)%n", e.id], { cwd: s.repo })
+        : capture(["gh", "pr", "view", ghArg(e)], { cwd: s.repo, env: { GH_FORCE_TTY: String(width), GH_PAGER: "cat" } }),
+    previewSide: "bottom",
+    previewSize: "40%",
+    actions,
+    help: "c p a d t r work in keys mode, which is where this tool starts: it is a table to read,\nnot a list to type into. / filters by id, author or title.",
+    // a table to read, not a list to type into: start in keys mode
+    ready: (a) => a.leaveFilter(),
+  });
 }
 
 // ── main ─────────────────────────────────────────────────────────────────────
 
-function die(msg: string, code = 1, usage = false): never {
-  process.stderr.write(`ERR ${msg}\n${usage ? "\n" + HELP : ""}`);
-  process.exit(code);
-}
-
-async function main() {
-  let p;
-  try {
-    p = parseArgs({
-      allowPositionals: true,
-      options: {
-        mode: { type: "string", default: "commits" },
-        sort: { type: "string", default: "changes" },
-        all: { type: "boolean", default: false },
-        print: { type: "boolean", default: false },
-        help: { type: "boolean", short: "h" },
-      },
-    });
-  } catch (err) {
-    die((err as Error).message, 2, true);
-  }
-  const v = p.values;
-  if (v.help) return void process.stdout.write(HELP);
-  if (v.mode !== "commits" && v.mode !== "prs") die(`--mode must be commits or prs, not ${v.mode}`, 2);
-  if (!["additions", "deletions", "changes"].includes(v.sort!)) die(`--sort must be additions, deletions or changes, not ${v.sort}`, 2);
-  if (p.positionals.length > 1) die("one repo at most", 2, true);
+run(async () => {
+  const { values: v, positionals } = cli(HELP, {
+    mode: { type: "string", default: "commits" },
+    sort: { type: "string", default: "changes" },
+    all: { type: "boolean", default: false },
+    print: { type: "boolean", default: false },
+  }, { positionals: true });
+  if (v.mode !== "commits" && v.mode !== "prs") die(`--mode must be commits or prs, not ${v.mode}`, EXIT.usage);
+  if (!["additions", "deletions", "changes"].includes(v.sort!)) die(`--sort must be additions, deletions or changes, not ${v.sort}`, EXIT.usage);
+  if (positionals.length > 1) die("one repo at most", EXIT.usage);
 
   let repo: string;
   try {
-    repo = (await git(resolve(p.positionals[0] ?? "."), "rev-parse", "--show-toplevel")).trim();
+    repo = (await git(resolve(positionals[0] ?? "."), "rev-parse", "--show-toplevel")).trim();
   } catch (err) {
     die((err as Error).message);
   }
-  const a: Args = { repo, mode: v.mode as Mode, metric: v.sort as Metric, all: !!v.all };
+  const s: State = { repo, mode: v.mode as Mode, metric: v.sort as Metric, reverse: false, all: !!v.all };
 
   if (v.print || !process.stdin.isTTY || !process.stdout.isTTY) {
-    process.stderr.write(`Loading ${a.mode}…\n`);
-    try {
-      const rows = a.mode === "commits" ? await commits(repo, a.all) : await prs(repo);
-      process.stdout.write([HEADER, ...ordered(rows, a.metric, false).map(rowText)].join("\n") + "\n");
-    } catch (err) {
-      die((err as Error).message);
-    }
+    const rows = await spin(`loading ${s.mode}…`, s.mode === "commits" ? commits(repo, s.all) : prs(repo));
+    process.stdout.write([HEADER, ...ordered(rows, s.metric, false).map(rowText)].join("\n") + "\n");
     return;
   }
-
-  // first frame now; the log loads behind it
-  const r = await createCliRenderer({ exitOnCtrlC: false, useMouse: true, screenMode: "alternate-screen" });
-  let quit!: () => void;
-  const done = new Promise<void>((res) => (quit = res));
-  r.keyInput.on("keypress", (k: KeyEvent) => {
-    if (k.ctrl && k.name === "c") quit();
-  });
-  const app = new App(r, a, quit);
-  void app.show(a.mode);
-  await done;
-  await teardown(r);
-  // a PR fetch or preview may still be in flight; its late result must not touch a torn-down screen
-  process.exit(0);
-}
-
-main().catch((err) => die(err instanceof Error ? err.message : String(err)));
+  await app(s);
+});

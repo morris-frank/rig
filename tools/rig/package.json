@@ -1,5 +1,5 @@
 {
-  "name": "rig-ts",
+  "name": "rig",
   "private": true,
   "type": "module",
   "dependencies": { "tui-kit": "workspace:*" }
