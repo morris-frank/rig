@@ -51,6 +51,7 @@ brew "rust" # Rust programming language
 brew "shellcheck" # Static analysis and lint tool, for (ba)sh scripts
 brew "shfmt" # Autoformat shell script source code
 brew "starship" # Cross-shell prompt for astronauts
+brew "stow" # Symlink farm manager; relink runs it
 brew "tag" # Manage macOS Finder tags
 brew "tmux" # Terminal multiplexer
 brew "trash", link: true # Move files to Trash from the CLI
@@ -311,3 +312,5 @@ brew "gam"
 brew "gcx"
 # Quickly rewrite git repository history
 brew "git-filter-repo"
+# Organize software neatly under a single directory tree (e.g. /usr/local)
+brew "stow"

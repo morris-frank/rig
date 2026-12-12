@@ -4,7 +4,23 @@ set -euo pipefail
 rig=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
 ignore='\.DS_Store|__pycache__|\.ruff_cache|\.gitkeep'
 mkdir -p ~/.config ~/.local/bin ~/Library
-stow -d "$rig" --ignore="$ignore" -t ~/.config -R config
-stow -d "$rig" --ignore="$ignore" -t ~/.local/bin -R bin
-stow -d "$rig" --ignore="$ignore" -t ~/Library -R macos
-stow -d "$rig" --ignore="$ignore" -t ~ -R home
+
+# A link stow did not make (timers writes absolute ones into ~/Library/LaunchAgents) is a
+# conflict to stow even when it already points at the right file; drop those so stow can own them.
+adopt() {
+	local pkg=$1 target=$2 src rel dst
+	while IFS= read -r -d '' src; do
+		rel=${src#"$rig/$pkg/"} dst="$target/$rel"
+		if [ -L "$dst" ] && [ "$(readlink -f -- "$dst")" = "$(readlink -f -- "$src")" ] && [[ $(readlink -- "$dst") = /* ]]; then
+			rm -- "$dst"
+		fi
+	done < <(find "$rig/$pkg" -type f -print0)
+}
+
+"$rig/bin/settings-heal" # an app-replaced settings.json would otherwise abort stow on home
+
+for spec in config:"$HOME/.config" bin:"$HOME/.local/bin" macos:"$HOME/Library" home:"$HOME"; do
+	pkg=${spec%%:*} target=${spec#*:}
+	adopt "$pkg" "$target"
+	stow -d "$rig" --ignore="$ignore" -t "$target" -R "$pkg"
+done

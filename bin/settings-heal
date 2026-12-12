@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# settings-heal: re-link app-written dotfiles (Claude Code's settings.json) that an app replaced with a plain file
+#
+# An app that saves by write-then-rename swaps the symlink into this repo for a regular file, and
+# from then on the live file and the repo copy drift. The live file is the newer truth (the app
+# wrote it), so it is copied over the repo copy, both old versions are kept in backups/<stamp>/,
+# and the symlink is put back. A file that is not valid JSON yet (caught mid-write) is left for the
+# next run. Run by the com.morris-frank.settings-heal launchd job whenever the file changes, and daily.
+set -euo pipefail
+rig=$(cd -- "$(dirname -- "$(readlink -f -- "${BASH_SOURCE[0]}")")/.." && pwd -P)
+files=(.claude/settings.json) # relative to $HOME and to home/
+jq=$(command -v /usr/bin/jq || command -v jq) # the system one: a mise shim needs the real $HOME
+
+for rel in "${files[@]}"; do
+	live="$HOME/$rel" repo="$rig/home/$rel"
+	[ -f "$repo" ] || continue
+	if [ -L "$live" ]; then
+		[ "$(readlink -f -- "$live")" = "$(readlink -f -- "$repo")" ] ||
+			echo "settings-heal: $live links elsewhere ($(readlink -- "$live")), left alone" >&2
+		continue
+	fi
+	[ -f "$live" ] || continue
+	if ! "$jq" empty "$live" 2>/dev/null; then
+		echo "settings-heal: $live is not valid JSON yet, next run" >&2
+		continue
+	fi
+	stamp=$(date +%Y%m%d-%H%M%S)
+	keep="$rig/backups/$stamp/$(dirname -- "$rel")"
+	mkdir -p "$keep"
+	cp -p "$live" "$keep/$(basename -- "$rel")"
+	cmp -s "$live" "$repo" || cp -p "$repo" "$keep/$(basename -- "$rel").repo"
+	cp "$live" "$repo"
+	ln -sfn "$repo" "$live"
+	echo "settings-heal: $live re-linked; the app's version is now the repo copy (old ones in backups/$stamp)"
+done

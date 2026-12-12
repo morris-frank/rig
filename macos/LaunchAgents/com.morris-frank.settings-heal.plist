@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>HOME</key>
+		<string>/Users/mfr</string>
+		<key>PATH</key>
+		<string>/Users/mfr/.local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+	</dict>
+	<key>Label</key>
+	<string>com.morris-frank.settings-heal</string>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Users/mfr/.local/bin/settings-heal</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>StandardErrorPath</key>
+	<string>/Users/mfr/Library/Logs/settings-heal.log</string>
+	<key>StandardOutPath</key>
+	<string>/Users/mfr/Library/Logs/settings-heal.log</string>
+	<key>StartCalendarInterval</key>
+	<dict>
+		<key>Hour</key>
+		<integer>9</integer>
+		<key>Minute</key>
+		<integer>0</integer>
+	</dict>
+	<key>ThrottleInterval</key>
+	<integer>30</integer>
+	<key>WatchPaths</key>
+	<array>
+		<string>/Users/mfr/.claude</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>/Users/mfr</string>
+</dict>
+</plist>
