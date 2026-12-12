@@ -5,7 +5,7 @@
 # ///
 """timers: view, edit, pause, run and delete your own scheduled jobs (launchd agents + crontab).
 
-  timers          the TUI (fzf): type to filter, preview above
+  timers          the TUI (fzf, laid out like `rig`): type to filter names, ^s names/all
                   enter run now · ^g edit command/prompt (zed; save and close applies it, log opens beside it)
                   ^n new job · ^p pause/resume · ^t edit timing · ^x delete · esc or ^c quit
 
@@ -40,7 +40,39 @@ PAUSED = "#paused# "
 UID = os.getuid()
 DOMAIN = f"gui/{UID}"
 ME = shlex.quote(os.path.abspath(sys.argv[0]))
-DIM, RED, GRN, YEL, OFF = "\033[2m", "\033[31m", "\033[32m", "\033[33m", "\033[0m"
+DIM, BOLD, OFF = "\033[2m", "\033[1m", "\033[0m"
+NAME_WIDTH = 32
+
+
+def rgb(hexcode):
+    h = hexcode.lstrip("#")
+    return "\033[38;2;{};{};{}m".format(*(int(h[i : i + 2], 16) for i in (0, 2, 4)))
+
+
+# The look is rig's (bin/rig in morris-frank/rig): its inks, which clear ~3.5:1 on both the light
+# and the dark terminal grounds, its Nerd Font marks, and its rule that a state is a word, said
+# only when it needs you -- a healthy job carries no marker.
+INK = {
+    "accent": "#C96A52",  # terracotta ink
+    "muted": "#8A857C",
+    "warn": "#E59D2A",
+    "risk": "#D14D41",
+    "glacier": "#5E8C7A",
+}
+STATE = {"active": ("", "muted"), "paused": ("paused", "warn"), "failed": ("failed", "risk")}
+# Marks as escapes: a private-use codepoint does not survive every tool that touches a file.
+TIMER_ICON = "\U000f051b"  # timer outline
+CLAUDE_ICON = "\uec82"  # claude mark
+NAME_ICON = [  # first match wins; checked against the command's program names
+    (re.compile(r"^tg$"), "\uf2c6"),  # telegram
+    (re.compile(r"^git"), "\ue702"),  # git
+    (re.compile(r"claude"), CLAUDE_ICON),
+    (re.compile(r"^nblm|notebooklm"), "\U000f0994"),  # podcast
+    (re.compile(r"^asn|finance"), "\uf19c"),  # bank
+    (re.compile(r"usage"), "\U000f012a"),  # chart line
+    (re.compile(r"meeting"), "\uf0c0"),  # users
+    (re.compile(r"chrome"), "\uf268"),  # chrome
+]
 WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 MONTHS = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -476,19 +508,45 @@ def new_job():
 # ── views ───────────────────────────────────────────────────────────────────
 
 
+def state(j):
+    return "paused" if j["paused"] else "failed" if j["status"] not in (None, "0") else "active"
+
+
+def state_word(j):
+    word, ink = STATE[state(j)]
+    return f"{rgb(INK[ink])}{word}{OFF} " if word else ""
+
+
+def icon(j):
+    """rig's mark for the job: Claude's for a prompt, else the first known program it runs."""
+    kind, cmd = kind_and_command(j)
+    if kind == "claude prompt":
+        return CLAUDE_ICON
+    try:
+        words = shlex.split(cmd)
+    except ValueError:
+        words = cmd.split()
+    for w in words:
+        name = Path(w).name
+        for pattern, mark in NAME_ICON:
+            if pattern.search(name):
+                return mark
+    return TIMER_ICON
+
+
 def rows():
     jobs = all_jobs()
     names = labels(jobs)
+    muted, ink = rgb(INK["muted"]), rgb(INK["glacier"])
     for j in jobs:
-        if j["paused"]:
-            mark = f"{YEL}◌{OFF}"
-        elif j["status"] not in (None, "0"):
-            mark = f"{RED}✗{OFF}"
-        else:
-            mark = f"{GRN}●{OFF}"
+        name = names[j["id"]]
+        name = name if len(name) <= NAME_WIDTH else name[: NAME_WIDTH - 1] + "…"
         t = last_run(j)
-        when = ago(time.time() - t) if t else ""
-        print(f"{j['id']}\t{mark} {names[j['id']]:<32} {DIM}{when:<10} {human_schedule(j)}{OFF}")
+        when = human_schedule(j) + (f" · ran {ago(time.time() - t)}" if t else "")
+        # field 2 (mark + name) is what is searched by default, field 3 only after ^s;
+        # the padding sits in field 3, outside what is matched
+        pad = " " * (NAME_WIDTH - len(name))
+        print(f"{j['id']}\t{ink}{icon(j)}{OFF} {BOLD}{name}{OFF}\t{pad}{state_word(j)}{muted}{when}{OFF}")
 
 
 def tail(path, n=10):
@@ -525,68 +583,88 @@ def highlight(text, lang):
     return r.stdout if r.returncode == 0 else text
 
 
+def field(label, value):
+    print(f"{rgb(INK['muted'])}{label:<7}{OFF}{value}")
+
+
+def section(title):
+    print(f"\n{DIM}── {title} ──{OFF}", flush=True)
+
+
 def preview(job_id):
     j = find(job_id)
     kind, cmd = kind_and_command(j)
-    state = "paused" if j["paused"] else "running now" if j.get("running") else "scheduled"
+    ink = rgb(INK["glacier"])
+    print(f"{ink}{icon(j)}{OFF}  {BOLD}{labels([j], fetch=False)[j['id']]}{OFF}  {ink}{kind}{OFF}")
+    print(f"{DIM}{j['label']} · {j.get('path') or 'crontab'}{OFF}\n")
+    word, sink = STATE[state(j)]
+    status = f"{rgb(INK[sink])}{word}{OFF}" if word else "running now" if j.get("running") else "scheduled"
     if j["status"] not in (None, "0"):
-        state += f"  {RED}last exit {j['status']}{OFF}"
-    print(f"{j['label']}\n{DIM}{j.get('path') or 'crontab'}{OFF}\n")
-    print(f"state     {state}\nwhen      {human_schedule(j)}\nkind      {kind}")
+        status += f"  {DIM}last exit {j['status']}{OFF}"
+    field("state", status)
+    field("when", human_schedule(j))
     t = last_run(j)
     if t:
-        print(f"last run  {time.strftime('%Y-%m-%d %H:%M', time.localtime(t))}  {DIM}({ago(time.time() - t)}){OFF}")
+        field("ran", f"{time.strftime('%Y-%m-%d %H:%M', time.localtime(t))}  {DIM}{ago(time.time() - t)}{OFF}")
     if j["src"] == "launchd":
         d = j["plist"]
         raw = {k: d[k] for k in ("StartInterval", "StartCalendarInterval", "WatchPaths") if k in d}
-        print(f"{DIM}raw       {json.dumps(raw)}{OFF}")
+        field("raw", f"{DIM}{json.dumps(raw)}{OFF}")
         if "WorkingDirectory" in d:
-            print(f"cwd       {d['WorkingDirectory']}")
+            field("cwd", d["WorkingDirectory"])
         args = d.get("ProgramArguments", [])
         i = claude_prompt_index(args)
         if i is not None and args[i + 1 :]:
-            print(f"flags     {shlex.join(args[i + 1 :])}")
+            field("flags", shlex.join(args[i + 1 :]))
     md = kind == "claude prompt"
     for p in log_paths(j):
         t = tail(p, 40)
         if t:  # a claude job's log is its responses, so render it as markdown
-            print(f"\n{YEL}── {p} ──{OFF}\n{highlight(t, 'md') if md else DIM + t + OFF}")
-    print(f"\n{YEL}── {'prompt' if md else 'command'} ──{OFF}\n{highlight(cmd, 'md' if md else 'sh')}")
+            section(p)
+            print(highlight(t, "md") if md else DIM + t + OFF)
+    section("prompt" if md else "command")
+    print(highlight(cmd, "md" if md else "sh"))
 
 
 def tui():
-    head = "enter run · ^g edit · ^n new · ^p pause · ^t timing · ^x delete"
+    """The fzf list, in rig's layout and colours."""
+    head = "enter run · esc leave · ^g edit · ^n new · ^p pause · ^t timing · ^x delete · ^s names/all"
     reload = f"reload({ME} --rows)+refresh-preview"
+    accent, muted = INK["accent"], INK["muted"]
     fzf = [
         "fzf",
         "--ansi",
-        "-d",
-        "\t",
-        "--with-nth",
-        "2",
-        "--header",
-        head,
+        "--delimiter=\t",
+        "--with-nth=2..",
+        "--nth=1",  # names only, as in rig; ^s widens it to the schedule column
+        "--tiebreak=begin,index",
+        "--tabstop=1",
+        "--height=~50%",
+        "--min-height=16",
+        "--layout=reverse",
+        "--info=inline-right",
+        "--pointer=\u258c",
+        "--gutter= ",
+        "--prompt=timers › ",
+        f"--header={head}",
+        f"--color=prompt:{accent}:bold,pointer:{accent},hl:{accent}:bold,hl+:{accent}:bold,"
+        f"header:{muted},info:{muted},border:{muted},separator:{muted},scrollbar:{muted},"
+        f"preview-border:{muted},label:{muted}",
+        # side by side once the preview pane gets 60 columns (a terminal of ~110), stacked below that
+        "--preview-window=right,55%,border-left,wrap,<60(down,60%,border-top,wrap)",
+        f"--preview={ME} --preview {{1}}",
         "--track",
-        "--id-nth",
-        "1",
-        "--preview",
-        f"{ME} --preview {{1}}",
-        "--preview-window",
-        "up,65%,wrap",
-        "--bind",
-        f"start:{reload}",
-        "--bind",
-        f"enter:execute-silent({ME} --run {{1}})+{reload}",
-        "--bind",
-        f"ctrl-p:execute-silent({ME} --pause {{1}})+{reload}",
-        "--bind",
-        f"ctrl-t:execute({ME} --timing {{1}})+{reload}",
-        "--bind",  # ^g, as in Claude Code's "open in editor"; replaces fzf's spare abort key
-        f"ctrl-g,alt-g:execute({ME} --edit {{1}})+{reload}",
-        "--bind",
-        f"ctrl-n:execute({ME} --new)+{reload}",
-        "--bind",
-        f"ctrl-x:execute({ME} --delete {{1}})+{reload}",
+        "--id-nth=1",
+        f"--bind=start:{reload}",
+        "--bind=ctrl-s:change-nth(..|1)+transform-prompt("
+        "[ \"$FZF_NTH\" = .. ] && printf 'timers all › ' || printf 'timers › ')",
+        f"--bind=enter:execute-silent({ME} --run {{1}})+{reload}",
+        f"--bind=ctrl-p:execute-silent({ME} --pause {{1}})+{reload}",
+        f"--bind=ctrl-t:execute({ME} --timing {{1}})+{reload}",
+        # ^g, as in Claude Code's "open in editor"; replaces fzf's spare abort key
+        f"--bind=ctrl-g,alt-g:execute({ME} --edit {{1}})+{reload}",
+        f"--bind=ctrl-n:execute({ME} --new)+{reload}",
+        f"--bind=ctrl-x:execute({ME} --delete {{1}})+{reload}",
     ]
     subprocess.run(fzf, stdin=subprocess.DEVNULL)
 
