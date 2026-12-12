@@ -56,6 +56,10 @@ left out. With `-o DIR` and no period it writes this and last month and quarter 
 `2026-12 Budget.md` and `2026 Q4 Budget.md`, so a closed period is rewritten once more after
 late postings land.
 
+To walk the same numbers by keyboard -- drill from a tag into its transactions, retag a
+counterparty, set a budget, plot a tag or a counterparty over the months -- run `asn-tui` from
+the rig repo (`tools/asn-tui`); `asn-tui 2026-Q3 --print` is the plain table.
+
 ## Install
 
 ```sh

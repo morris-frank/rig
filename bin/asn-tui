@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Walk the asn budget by keyboard: spend per tag, trends, transactions, counterparties, plots (tools/asn-tui; needs bun)
+exec "$(dirname "$(readlink -f "$0")")/.bun-tool" asn-tui "$@"
