@@ -422,7 +422,7 @@ ui)
   shift
   cmd_ui "$@"
   ;;
-"" | [0-9][0-9][0-9][0-9]*)
+"" | [0-9][0-9][0-9][0-9]* | --no-sync | --print)
   # Bare on a terminal, or a period, is the screen; piped or under launchd, the help as before.
   if [[ -z ${1:-} && ! (-t 0 && -t 1) ]]; then usage; else cmd_ui "$@"; fi
   ;;
