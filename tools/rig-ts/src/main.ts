@@ -14,6 +14,7 @@ import {
   BoxRenderable,
   C,
   Footer,
+  RGBA,
   InputRenderable,
   ListView,
   ScrollBoxRenderable,
@@ -41,38 +42,62 @@ Usage: rig-ts [--list | --json]
   rig-ts --json      every entry as JSON (same as rig --json)
 
 Keys
-  ↑ ↓ pgup pgdn      move              type   filter
+  ↑ ↓ pgup pgdn      move              type   filter names
   enter              run, then back    alt-enter  put on the prompt and leave
   ^e                 edit source       ^y     copy name
+  ^s                 filter names / everything (captions too)
   esc                clear filter, then leave        ^c  quit
+
+The list and the card sit side by side from 110 columns, stacked below that.
 
 Needs bun. Entries, previews, edit and copy come from bin/rig.
 RIG_OUT=<file> receives the alt-enter pick (the zsh rig wrapper's contract).
 `;
-const LEGEND = "enter run · alt-enter to prompt · esc leave · ^e edit · ^y copy";
+const LEGEND = "enter run · alt-enter to prompt · esc leave · ^e edit · ^y copy · ^s names/all";
+const WIDE = 110; // side by side from here, stacked below
 
 // tools/rig-ts/src/main.ts -> repo root
 const ROOT = join(dirname(realpathSync(import.meta.path)), "..", "..", "..");
 const RIG = join(ROOT, "bin", "rig");
 
+type Kind = "tool" | "timer" | "repo" | "bin" | "zsh";
 type Entry = {
-  kind: "tool" | "bin" | "zsh";
+  kind: Kind;
   name: string;
   caption: string;
   source: string;
   line: number;
   installed: boolean;
   once: boolean;
+  state: "" | "active" | "paused" | "failed";
+  detail: string;
+  icon: string;
+  prompt: string; // what alt-enter puts on the prompt
+};
+
+// The same inks bin/rig paints its fzf rows with.
+const KIND_INK: Record<Kind, RGBA> = {
+  tool: C.accent,
+  timer: RGBA.fromHex("#5E8C7A"),
+  repo: RGBA.fromHex("#8A6FB0"),
+  bin: RGBA.fromHex("#3F86A8"),
+  zsh: C.muted,
+};
+const STATE: Record<string, [string, RGBA]> = {
+  active: ["\u25cf", C.positive],
+  paused: ["\u25cc", C.warning],
+  failed: ["\u2717", C.negative],
 };
 const id = (e: Entry) => `${e.kind}:${e.name}`;
 
 const rig = (args: string[], env: Record<string, string> = {}) => capture(["python3", RIG, ...args], { env });
 const load = async () => JSON.parse(await rig(["--json"])).data as Entry[];
 
-/** fzf-ish: every query char in order; tighter and earlier matches score higher. */
-function score(q: string, e: Entry): number | null {
+/** fzf-ish: every query char in order; tighter and earlier matches score higher.
+ *  Names only unless `all`, so a letter or two lands on a tool rather than on every caption holding it. */
+function score(q: string, e: Entry, all: boolean): number | null {
   if (!q) return 0;
-  const hay = `${e.name} ${e.caption}`.toLowerCase();
+  const hay = (all ? `${e.name} ${e.caption} ${e.detail}` : e.name).toLowerCase();
   let best = -1;
   for (const term of q.toLowerCase().split(/\s+/).filter(Boolean)) {
     // short terms are typed as prefixes, not abbreviations: "tg" should not match "t…g" across words
@@ -91,19 +116,22 @@ function score(q: string, e: Entry): number | null {
   return best;
 }
 
-const NAME_WIDTH = 16;
+const NAME_WIDTH = 22;
 
 function paintEntry(e: Entry, on: boolean, w: number) {
   const tail = e.installed ? "" : "  · not on PATH";
-  const room = w - 4 - 2 - NAME_WIDTH - 2 - tail.length;
-  return [
-    chunk(e.kind.padEnd(4), { fg: C.muted }),
-    chunk("  "),
+  const room = w - 2 - NAME_WIDTH - 1 - tail.length;
+  const head = [
+    chunk(e.icon + " ", { fg: KIND_INK[e.kind] }),
     chunk(pad(e.name, NAME_WIDTH), { attributes: on ? BOLD : 0 }),
-    chunk("  "),
-    chunk(fit(e.caption || "—", room), { fg: C.muted }),
-    ...(tail ? [chunk(tail, { fg: C.warning })] : []),
+    chunk(" "),
   ];
+  if (e.kind === "timer") {
+    const [glyph, ink] = STATE[e.state] ?? STATE.active;
+    return [...head, chunk(glyph + " ", { fg: ink }), chunk(fit(e.detail, room - 2), { fg: C.muted })];
+  }
+  const note = e.detail ? `${e.caption || "—"} · ${e.detail}` : e.caption || "—";
+  return [...head, chunk(fit(note, room), { fg: C.muted }), ...(tail ? [chunk(tail, { fg: C.warning })] : [])];
 }
 
 class App {
@@ -111,8 +139,11 @@ class App {
   previewSeq = 0;
   previewTimer: Timer | undefined;
   busy = false;
+  all = false; // ^s: match captions as well as names
 
   list: ListView<Entry>;
+  body: BoxRenderable;
+  prompt: TextRenderable;
   input: InputRenderable;
   count: TextRenderable;
   scroll: ScrollBoxRenderable;
@@ -124,23 +155,27 @@ class App {
     r.root.add(root);
 
     const head = new BoxRenderable(r, { flexDirection: "row", height: 1, paddingLeft: 1, paddingRight: 1 });
-    head.add(new TextRenderable(r, { content: styled(chunk("rig › ", { fg: C.accent, attributes: BOLD })) }));
+    this.prompt = new TextRenderable(r, { content: "" });
+    head.add(this.prompt);
     this.input = new InputRenderable(r, { flexGrow: 1, placeholder: "filter" });
     this.count = new TextRenderable(r, { content: "", fg: C.muted });
     head.add(this.input);
     head.add(this.count);
     root.add(head);
 
-    const body = new BoxRenderable(r, { flexDirection: "row", flexGrow: 1, paddingTop: 1 });
+    this.body = new BoxRenderable(r, { flexDirection: "row", flexGrow: 1, paddingTop: 1 });
     this.list = new ListView(r, paintEntry);
     this.list.empty = "○ nothing matches";
     this.list.onChange = () => this.schedulePreview();
-    this.scroll = new ScrollBoxRenderable(r, { width: "45%", border: ["left"], borderColor: C.muted, paddingLeft: 1 });
+    this.scroll = new ScrollBoxRenderable(r, { borderColor: C.muted, paddingLeft: 1 });
     this.preview = new TextRenderable(r, { content: "", wrapMode: "word", width: "100%" });
     this.scroll.add(this.preview);
-    body.add(this.list.box);
-    body.add(this.scroll);
-    root.add(body);
+    this.body.add(this.list.box);
+    this.body.add(this.scroll);
+    root.add(this.body);
+    this.layout(r.width);
+    r.on("resize", (w: number) => this.layout(w));
+    this.paintPrompt();
 
     this.footer = new Footer(r, LEGEND);
     root.add(this.footer.text);
@@ -148,6 +183,30 @@ class App {
     this.input.on("input", () => this.filter());
     this.input.focus();
     r.keyInput.on("keypress", (k: KeyEvent) => this.key(k));
+  }
+
+  /** Side by side when wide; otherwise the card goes below and takes most of the height. */
+  layout(width: number) {
+    const wide = width >= WIDE;
+    this.body.flexDirection = wide ? "row" : "column";
+    if (wide) {
+      this.list.box.flexGrow = 1;
+      this.scroll.width = "55%";
+      this.scroll.height = "100%";
+      this.scroll.border = ["left"];
+      this.scroll.paddingTop = 0;
+    } else {
+      this.list.box.flexGrow = 2;
+      this.scroll.width = "100%";
+      this.scroll.height = "60%";
+      this.scroll.border = ["top"];
+      this.scroll.paddingTop = 0;
+    }
+    this.schedulePreview();
+  }
+
+  paintPrompt() {
+    this.prompt.content = styled(chunk(this.all ? "rig all › " : "rig › ", { fg: C.accent, attributes: BOLD }));
   }
 
   async reload(keep?: string) {
@@ -158,7 +217,7 @@ class App {
   filter(keep?: string) {
     const q = this.input.value.trim();
     const scored = this.entries
-      .map((e, i) => ({ e, i, s: score(q, e) }))
+      .map((e, i) => ({ e, i, s: score(q, e, this.all) }))
       .filter((x): x is { e: Entry; i: number; s: number } => x.s !== null);
     if (q) scored.sort((a, b) => b.s - a.s || a.i - b.i);
     const shown = scored.map((x) => x.e);
@@ -186,11 +245,6 @@ class App {
     }
   }
 
-  argv(e: Entry): string[] | null {
-    if (e.kind === "zsh") return ["zsh", "-ic", e.name];
-    return Bun.which(e.name) ? [e.name] : null;
-  }
-
   async around(task: () => Promise<unknown>) {
     this.busy = true;
     try {
@@ -201,8 +255,9 @@ class App {
   }
 
   async run(e: Entry) {
-    const argv = this.argv(e);
-    if (!argv) return this.footer.flash(`${e.name} is not on PATH; run relink or brew install it`, "error");
+    if (!e.installed) return this.footer.flash(`${e.name} is not on PATH; run relink or brew install it`, "error");
+    // bin/rig runs it, so a timer, a repo CLI run from its checkout and a zsh function all go one way
+    const argv = ["python3", RIG, "--run", id(e)];
     if (e.once) {
       // No exec in bun: the closest is to leave the screen for good and pass the exit code through.
       await teardown(this.r);
@@ -235,6 +290,10 @@ class App {
         await outside(this.r, ["python3", RIG, "--edit", id(e)]);
         await this.reload(id(e));
       });
+    } else if (k.ctrl && k.name === "s") {
+      this.all = !this.all;
+      this.paintPrompt();
+      this.filter(e && id(e));
     } else if (k.ctrl && k.name === "y" && e) {
       void rig(["--copy", id(e)]).then(() => this.footer.flash(`copied ${e.name}`));
     } else return;
@@ -272,9 +331,10 @@ async function main() {
   const pick = await picked;
   await teardown(r);
   if (!pick) process.exit(130);
-  if (process.env.RIG_OUT) writeFileSync(process.env.RIG_OUT, pick.name);
-  else process.stdout.write(pick.name + "\n");
-  process.stderr.write(`\x1b[2m→ ${pick.name}\x1b[0m\n`);
+  const text = pick.prompt || pick.name;
+  if (process.env.RIG_OUT) writeFileSync(process.env.RIG_OUT, text);
+  else process.stdout.write(text + "\n");
+  process.stderr.write(`\x1b[2m→ ${text}\x1b[0m\n`);
   process.exit(0); // a preview may still be in flight
 }
 

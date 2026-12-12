@@ -8,13 +8,22 @@
 Nothing is listed by hand. Entries are discovered on every run:
 
     tool   tools/<name>, installed by a Formula/*.rb: caption is the formula's desc
+    timer  my scheduled jobs, as `timers` lists them (launchd agents + crontab):
+           enter runs the job now, in the foreground, its output also going to its log
+    repo   CLIs my other repos (the checkouts beside this one) declare in package.json
+           `bin` or pyproject `[project.scripts]`; run from PATH when installed, else
+           from the checkout (uv run / mise exec node)
     bin    bin/<name> executables: caption is the header comment or docstring
     zsh    functions and aliases in home/.zshrc and config/shell/*.zsh that have
            a comment directly above them (or wrap a commented _helper)
 
 So to put something in the menu, give it a one-line comment. To keep it out, don't.
 
-Keys: enter run · alt-enter put on prompt · ctrl-e edit source · ctrl-y copy name.
+Typing matches names only, so a letter or two lands on a tool; ctrl-s switches to
+matching captions too, and back.
+
+Keys: enter run · alt-enter put on prompt · ctrl-e edit source · ctrl-y copy name ·
+ctrl-s names / everything.
 
 enter runs the pick and comes back to the menu when it exits, query and
 cursor where they were; esc leaves. An entry that should not come back (it hands
@@ -43,9 +52,50 @@ from pathlib import Path
 
 ME = Path(__file__).resolve()
 ROOT = ME.parent.parent
-KINDS = ("tool", "bin", "zsh")
+KINDS = ("tool", "timer", "repo", "bin", "zsh")
 DIM, BOLD, RESET = "\033[2m", "\033[1m", "\033[0m"
-NAME_WIDTH = 16
+NAME_WIDTH = 22
+CODE = ROOT.parent  # my other checkouts, for the repo kind
+
+
+def rgb(hexcode: str) -> str:
+    h = hexcode.lstrip("#")
+    return "\033[38;2;{};{};{}m".format(*(int(h[i : i + 2], 16) for i in (0, 2, 4)))
+
+
+# Inks that clear ~3.5:1 on both the light and the dark grounds (see AGENTS.md, iTerm2 theming).
+INK = {
+    "accent": "#C96A52",  # terracotta ink
+    "muted": "#8A857C",
+    "ok": "#0F9A62",
+    "warn": "#E59D2A",
+    "risk": "#D14D41",
+    "glacier": "#5E8C7A",
+    "violet": "#8A6FB0",
+    "blue": "#3F86A8",
+}
+KIND_INK = {"tool": "accent", "timer": "glacier", "repo": "violet", "bin": "blue", "zsh": "muted"}
+# Nerd Font marks, as escapes: a private-use codepoint does not survive every tool that touches a file.
+KIND_ICON = {
+    "tool": "\uf0ad",  # wrench
+    "timer": "\U000f051b",  # timer outline
+    "repo": "\uf401",  # repo
+    "bin": "\uf489",  # terminal
+    "zsh": "\U000f0295",  # function
+}
+NAME_ICON = [  # first match wins; checked against the entry name
+    (re.compile(r"^tg$"), "\uf2c6"),  # telegram
+    (re.compile(r"^git"), "\ue702"),  # git
+    (re.compile(r"claude"), "\uec82"),  # claude mark
+    (re.compile(r"^nblm|notebooklm"), "\U000f0994"),  # podcast
+    (re.compile(r"^asn|finance"), "\uf19c"),  # bank
+    (re.compile(r"usage"), "\U000f012a"),  # chart line
+    (re.compile(r"^timers$"), "\uf017"),  # clock
+    (re.compile(r"meeting"), "\uf0c0"),  # users
+    (re.compile(r"^iterm"), "\uf120"),  # terminal prompt
+    (re.compile(r"chrome"), "\uf268"),  # chrome
+]
+STATE = {"active": ("\u25cf", "ok"), "paused": ("\u25cc", "warn"), "failed": ("\u2717", "risk")}
 
 
 @dataclass
@@ -57,10 +107,23 @@ class Entry:
     line: int = 1
     installed: bool = True
     once: bool = False  # `# rig: once`: enter hands over instead of coming back
+    argv: list[str] | None = None  # how to run it, when not just its name
+    cwd: str | None = None
+    state: str = ""  # timer: active / paused / failed
+    detail: str = ""  # timer: schedule and last run
+    ref: str = ""  # timer: the job id `timers` knows it by
+    icon: str = ""
 
     @property
     def id(self) -> str:
         return f"{self.kind}:{self.name}"
+
+
+def _icon(kind: str, name: str) -> str:
+    for pattern, mark in NAME_ICON:
+        if pattern.search(name):
+            return mark
+    return KIND_ICON[kind]
 
 
 # ── discovery ────────────────────────────────────────────────────────────────
@@ -198,19 +261,138 @@ def shell() -> list[Entry]:
     return [e for f in files if f.is_file() for e in _shell_file(f)]
 
 
-def entries() -> list[Entry]:
-    found = tools() + bins() + shell()
+def _timers_module():
+    """tools/timers/timers.py, imported: rig lists the same jobs and names it does."""
+    import importlib.util
+
+    path = ROOT / "tools/timers/timers.py"
+    spec = importlib.util.spec_from_file_location("rig_timers", path)
+    if not spec or not spec.loader:
+        return None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _ago(secs: float) -> str:
+    for unit, n in (("d", 86400), ("h", 3600), ("min", 60)):
+        if secs >= n:
+            return f"{int(secs // n)}{unit} ago"
+    return "just now"
+
+
+def timers() -> list[Entry]:
+    if sys.platform != "darwin" and not shutil.which("crontab"):
+        return []
+    try:
+        t = _timers_module()
+        jobs = t.all_jobs() if t else []
+        names = t.labels(jobs, fetch=False) if t else {}
+    except Exception:  # a broken plist must not take the whole menu down
+        return []
+    import time
+
+    out, seen = [], set()
+    for j in jobs:
+        name = names.get(j["id"], j["label"])
+        while name in seen:
+            name += "'"
+        seen.add(name)
+        state = "paused" if j["paused"] else "failed" if j["status"] not in (None, "0") else "active"
+        kind, cmd = t.kind_and_command(j)
+        last = t.last_run(j)
+        when = t.human_schedule(j) + (f" · ran {_ago(time.time() - last)}" if last else "")
+        path = str(j.get("path") or "")
+        try:
+            path = str(Path(path).resolve().relative_to(ROOT)) if path else ""
+        except ValueError:
+            path = str(Path(path).resolve())
+        out.append(
+            Entry(
+                "timer",
+                name,
+                f"{kind}: {' '.join(cmd.split())[:120]}",
+                path,
+                state=state,
+                detail=when,
+                ref=j["id"],
+            )
+        )
+    return out
+
+
+def _repo_clis(repo: Path) -> list[tuple[str, str, list[str]]]:
+    """(name, description, argv from the checkout) for each CLI a repo declares."""
+    found = []
+    pkg = repo / "package.json"
+    if pkg.is_file():
+        try:
+            data = json.loads(pkg.read_text())
+        except ValueError:
+            data = {}
+        bins = data.get("bin") or {}
+        if isinstance(bins, str):
+            bins = {data.get("name", repo.name).split("/")[-1]: bins}
+        for name, rel in bins.items():
+            target = repo / rel
+            argv = ["mise", "exec", "-C", str(repo), "--", "node", str(target)] if target.exists() else []
+            found.append((name, data.get("description", ""), argv))
+    py = repo / "pyproject.toml"
+    if py.is_file():
+        import tomllib
+
+        try:
+            project = tomllib.loads(py.read_text()).get("project", {})
+        except (tomllib.TOMLDecodeError, OSError):
+            project = {}
+        for name in project.get("scripts", {}):
+            found.append((name, project.get("description", ""), ["uv", "run", "-q", "--project", str(repo), name]))
+    return found
+
+
+def repos() -> list[Entry]:
+    out = []
+    for repo in sorted(CODE.iterdir()) if CODE.is_dir() else []:
+        if repo == ROOT or repo.name.startswith(".") or not (repo / ".git").exists():
+            continue
+        for name, desc, argv in _repo_clis(repo):
+            on_path = shutil.which(name)
+            manifest = repo / ("package.json" if (repo / "package.json").is_file() else "pyproject.toml")
+            out.append(
+                Entry(
+                    "repo",
+                    name,
+                    _clean_caption(desc, name),
+                    str(manifest),
+                    installed=bool(on_path or argv),
+                    argv=[name] if on_path else argv or None,
+                    cwd=None,
+                    detail="" if on_path else f"from {repo.name}/",
+                )
+            )
+    return out
+
+
+SOURCES = {"tool": tools, "timer": timers, "repo": repos, "bin": bins, "zsh": shell}
+
+
+def entries(kinds: tuple[str, ...] = KINDS) -> list[Entry]:
+    found = [e for k in KINDS if k in kinds for e in SOURCES[k]()]
     seen: set[str] = set()
     unique = []
     for e in found:  # a tool also shipped in bin/ is listed once, as the tool
         if e.name not in seen and e.name != ME.name:
             seen.add(e.name)
+            e.icon = _icon(e.kind, e.name)
             unique.append(e)
     return sorted(unique, key=lambda e: (KINDS.index(e.kind), e.name.lower()))
 
 
 def find(entry_id: str) -> Entry:
-    for e in entries():
+    kind = entry_id.split(":", 1)[0]
+    # only the entry's own kind is discovered, plus those listed before it (which win a name clash)
+    upto = KINDS[: KINDS.index(kind) + 1] if kind in KINDS else KINDS
+    for e in entries(upto):
         if e.id == entry_id:
             return e
     die(f"no entry {entry_id}", 2)
@@ -226,12 +408,21 @@ def die(msg: str, code: int = 1) -> None:
 
 
 def rows() -> None:
+    muted = rgb(INK["muted"])
     for e in entries():
         name = e.name if len(e.name) <= NAME_WIDTH else e.name[: NAME_WIDTH - 1] + "…"
-        note = e.caption or "—"
+        mark = f"{rgb(INK[KIND_INK[e.kind]])}{e.icon}{RESET}"
+        note = f"{muted}{e.caption or '—'}{RESET}"
+        if e.kind == "timer":
+            glyph, ink = STATE[e.state]
+            note = f"{rgb(INK[ink])}{glyph}{RESET} {muted}{e.detail}{RESET}"
+        elif e.detail:
+            note += f"  {muted}· {e.detail}{RESET}"
         if not e.installed:
-            note += "  · not on PATH"
-        print(f"{e.id}\t{DIM}{e.kind:<4}{RESET}  {name:<{NAME_WIDTH}}  {DIM}{note}{RESET}")
+            note += f"  {rgb(INK['warn'])}· not on PATH{RESET}"
+        # field 2 is what is searched by default (mark + name), field 3 only after ctrl-s
+        # (the padding sits in field 3, outside what is matched)
+        print(f"{e.id}\t{mark} {BOLD}{name}{RESET}\t{' ' * (NAME_WIDTH - len(name))}{note}")
 
 
 def _bat(path: Path, lang: str | None = None, start: int = 1, end: int | None = None) -> None:
@@ -262,19 +453,35 @@ def _shell_end(path: Path, start: int) -> int:
     return n
 
 
+def _field(label: str, value: str) -> None:
+    print(f"{rgb(INK['muted'])}{label:<7}{RESET}{value}")
+
+
 def preview(entry_id: str) -> None:
     e = find(entry_id)
     path = ROOT / e.source
-    print(f"{BOLD}{e.name}{RESET}")
+    ink = rgb(INK[KIND_INK[e.kind]])
+    print(f"{ink}{e.icon}{RESET}  {BOLD}{e.name}{RESET}  {ink}{e.kind}{RESET}")
     print(f"{DIM}{e.source}{':' + str(e.line) if e.kind == 'zsh' else ''}{RESET}")
     print()
+    if e.kind == "timer":
+        _timer_preview(e)
+        return
     if e.caption:
         print(e.caption)
         print()
-    where = shutil.which(e.name) if e.kind != "zsh" else "zsh function or alias"
-    print(f"{DIM}kind   {RESET}{e.kind}")
-    print(f"{DIM}runs   {RESET}{where or 'not on PATH'}")
-    print(f"{DIM}enter  {RESET}{'runs it and leaves rig' if e.once else 'runs it, then back here'}")
+    if e.kind == "zsh":
+        where = "zsh function or alias"
+    elif e.argv and e.argv[0] != e.name:
+        where = f"{shlex.join(e.argv[:2])} … {e.argv[-1]}" if len(e.argv) > 3 else shlex.join(e.argv)
+    else:
+        where = shutil.which(e.name) or ""
+    _field("runs", where or f"{rgb(INK['warn'])}not on PATH{RESET}")
+    _field("enter", "runs it and leaves rig" if e.once else "runs it, then back here")
+    jobs = [t for t in timers() if re.search(rf"(^|[\s/]){re.escape(e.name)}(\s|$)", t.caption)]
+    for t in jobs:  # the scheduled runs of this tool, which are often what you want to run
+        glyph, state_ink = STATE[t.state]
+        _field("timer", f"{rgb(INK[state_ink])}{glyph}{RESET} {t.name}  {DIM}{t.detail}{RESET}")
     print()
     if e.kind == "zsh":
         print(f"{DIM}── definition ──{RESET}")
@@ -289,8 +496,39 @@ def preview(entry_id: str) -> None:
         except subprocess.TimeoutExpired:
             print(f"{DIM}--help did not return in 5 s{RESET}")
         return
+    if e.kind == "repo":
+        readme = path.parent / "README.md"
+        if readme.is_file():
+            print(f"{DIM}── README ──{RESET}")
+            _bat(readme, "md", 1, 60)
+        return
     print(f"{DIM}── source ──{RESET}")
     _bat(path, None, 1, 60)
+
+
+def _timer_preview(e: Entry) -> None:
+    glyph, ink = STATE[e.state]
+    _field("state", f"{rgb(INK[ink])}{glyph} {e.state}{RESET}")
+    _field("when", e.detail)
+    _field("enter", "runs it now, here; output also goes to its log")
+    print()
+    t = _timers_module()
+    if not t:
+        return
+    j = next((x for x in t.all_jobs() if x["id"] == e.ref), None)
+    if not j:
+        return
+    kind, cmd = t.kind_and_command(j)
+    for p in t.log_paths(j):
+        tail = t.tail(p, 15)
+        if tail:
+            print(f"{DIM}── {p} ──{RESET}\n{DIM}{tail}{RESET}\n")
+    print(f"{DIM}── {'prompt' if kind == 'claude prompt' else 'command'} ──{RESET}", flush=True)
+    if shutil.which("bat"):
+        subprocess.run(["bat", "--color=always", "--style=plain", "--paging=never",
+                        "-l", "md" if kind == "claude prompt" else "sh"], input=cmd.encode(), check=False)
+    else:
+        print(cmd)
 
 
 def edit(entry_id: str) -> None:
@@ -314,35 +552,81 @@ def copy(entry_id: str) -> None:
     sys.stderr.write(f"\033]52;c;{__import__('base64').b64encode(name.encode()).decode()}\a")
 
 
-def _argv(e: Entry) -> list[str]:
+def _argv(e: Entry) -> list[str] | None:
     if e.kind == "zsh":
         return ["zsh", "-ic", e.name]
-    if not shutil.which(e.name):
-        die(f"{e.name} is not on PATH; run relink or brew install it")
-    return [e.name]
+    if e.argv:
+        return e.argv
+    return [e.name] if shutil.which(e.name) else None
+
+
+def _prompt_text(e: Entry) -> str:
+    """What alt-enter puts on the prompt."""
+    if e.kind == "timer":
+        return f"rig --run {shlex.quote(e.id)}"
+    if e.argv and e.argv[0] != e.name:
+        return shlex.join(e.argv)
+    return e.name
+
+
+def run_timer(e: Entry) -> int:
+    """Run a scheduled job now, in the foreground, as launchd or cron would, teeing into its log."""
+    t = _timers_module()
+    j = next((x for x in t.all_jobs() if x["id"] == e.ref), None) if t else None
+    if not j:
+        print(f"{DIM}no job {e.ref}{RESET}", file=sys.stderr)
+        return 1
+    if j["src"] == "cron":
+        argv, cwd, env = ["/bin/sh", "-c", j["cmd"]], str(Path.home()), dict(os.environ)
+    else:
+        d = j["plist"]
+        argv = d.get("ProgramArguments") or [d["Program"]]
+        cwd = d.get("WorkingDirectory", str(Path.home()))
+        env = {**os.environ, **d.get("EnvironmentVariables", {})}
+    logs = [open(p, "ab") for p in t.log_paths(j)[:1]]
+    try:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        assert proc.stdout
+        for chunk in iter(lambda: proc.stdout.read1(4096), b""):
+            sys.stdout.buffer.write(chunk)
+            sys.stdout.buffer.flush()
+            for log in logs:
+                log.write(chunk)
+        return proc.wait()
+    finally:
+        for log in logs:
+            log.close()
 
 
 def run_now(e: Entry) -> None:
     """Hand the terminal over for good: rig is replaced by the command."""
     argv = _argv(e)
+    if not argv:
+        die(f"{e.name} is not on PATH; run relink or brew install it")
     print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
     os.execvp(argv[0], argv)
 
 
-def run_and_return(e: Entry) -> None:
+def run_and_return(e: Entry) -> int:
     """Run the command as a child and come back once it exits, whatever it returns."""
-    if e.kind != "zsh" and not shutil.which(e.name):
+    argv = _argv(e) if e.kind != "timer" else []
+    if argv is None:
         print(f"{DIM}{e.name} is not on PATH; run relink or brew install it{RESET}", file=sys.stderr)
-        return
+        return 127
     print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
     # ^C belongs to the child: rig only waits. A handler, unlike SIG_IGN, is reset by exec.
     previous = signal.signal(signal.SIGINT, lambda *_: None)
     try:
-        code = subprocess.run(_argv(e), check=False).returncode
+        if e.kind == "timer":
+            code = run_timer(e)
+        else:
+            code = subprocess.run(argv, cwd=e.cwd, check=False).returncode
     finally:
         signal.signal(signal.SIGINT, previous)
     status = "ok" if code == 0 else f"exit {code}"
     print(f"{DIM}← {e.name} · {status}{RESET}", file=sys.stderr)
+    return code
 
 
 def menu() -> None:
@@ -360,35 +644,55 @@ def menu() -> None:
         run_and_return(e)
         ids = [x.id for x in entries()]
         pos = ids.index(e.id) + 1 if not query and e.id in ids else 0
+    text = _prompt_text(e)
     out = os.environ.get("RIG_OUT")
     if out:
-        Path(out).write_text(e.name)
+        Path(out).write_text(text)
     else:
-        print(e.name)
-    print(f"{DIM}→ {e.name}{RESET}", file=sys.stderr)
+        print(text)
+    print(f"{DIM}→ {text}{RESET}", file=sys.stderr)
 
 
 def pick(query: str, pos: int) -> tuple[Entry, str, str]:
     """One round of the menu: the entry picked, the key that picked it, the query typed."""
     me = shlex.quote(str(ME))
-    header = "enter run · alt-enter to prompt · esc leave · ^e edit · ^y copy"
+    header = "enter run · alt-enter to prompt · esc leave · ^e edit · ^y copy · ^s names/all"
     # With an empty query the list is in entries() order, so the last pick's index is its row.
     start = f"--bind=load:pos({pos})+unbind(load)" if pos else "--bind=load:unbind(load)"
+    accent, muted = INK["accent"], INK["muted"]
+    # ^s flips matching between the name column and the whole row, and says which in the prompt.
+    nth_toggle = (
+        "ctrl-s:change-nth(..|1)+transform-prompt("
+        "[ \"$FZF_NTH\" = .. ] && printf 'rig all › ' || printf 'rig › ')"
+    )
     result = subprocess.run(
         [
             "fzf",
             "--ansi",
             "--delimiter=\t",
             "--with-nth=2..",
-            "--height=~80%",
+            "--nth=1",  # names only: a letter or two lands on a tool, not on every caption with it
+            "--tiebreak=begin,index",  # then registry order: tool, timer, repo, bin, zsh
+            "--tabstop=1",
+            "--height=~50%",
+            "--min-height=16",
             "--layout=reverse",
+            "--info=inline-right",
+            "--pointer=\u258c",
+            "--gutter= ",
             "--prompt=rig › ",
             f"--header={header}",
-            "--preview-window=right,45%,border-left,wrap,<110(down,45%,border-top,wrap)",
+            f"--color=prompt:{accent}:bold,pointer:{accent},hl:{accent}:bold,hl+:{accent}:bold,"
+            f"header:{muted},info:{muted},border:{muted},separator:{muted},scrollbar:{muted},"
+            f"preview-border:{muted},label:{muted}",
+            # The <N alternative is about the preview pane's own size, not the terminal's:
+            # side by side once the preview gets 60 columns (a terminal of ~110), stacked below that.
+            "--preview-window=right,55%,border-left,wrap,<60(down,60%,border-top,wrap)",
             f"--preview={me} --preview {{1}}",
             f"--bind=start:reload({me} --rows)",
             f"--bind=ctrl-e:execute({me} --edit {{1}})+reload({me} --rows)+refresh-preview",
             f"--bind=ctrl-y:execute-silent({me} --copy {{1}})",
+            f"--bind={nth_toggle}",
             start,
             f"--query={query}",
             "--print-query",
@@ -416,12 +720,18 @@ def main() -> None:
     )
     p.add_argument("--list", action="store_true", help="print every entry as TSV")
     p.add_argument("-j", "--json", action="store_true", help="print every entry as JSON")
+    p.add_argument("--run", metavar="ID", help="run one entry by id (kind:name) and return its exit code")
     for flag in ("--preview", "--edit", "--copy"):
         p.add_argument(flag, metavar="ID", help=argparse.SUPPRESS)
     p.add_argument("--rows", action="store_true", help=argparse.SUPPRESS)
     a = p.parse_args()
     if a.rows:
         rows()
+    elif a.run:
+        e = find(a.run)
+        if e.once:
+            run_now(e)
+        sys.exit(run_and_return(e))
     elif a.preview:
         preview(a.preview)
     elif a.edit:
@@ -432,7 +742,7 @@ def main() -> None:
         for e in entries():
             print(f"{e.kind}\t{e.name}\t{e.caption}\t{e.source}")
     elif a.json:
-        data = [asdict(e) for e in entries()]
+        data = [{**asdict(e), "prompt": _prompt_text(e)} for e in entries()]
         print(
             json.dumps(
                 {"schema_version": 1, "operation": "list", "status": "ok",

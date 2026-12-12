@@ -207,14 +207,25 @@ def cache_key(j):
     return hashlib.sha1((j["label"] + kind_and_command(j)[1]).encode(), usedforsecurity=False).hexdigest()[:16]
 
 
-def labels(jobs):
-    """Short names per job, cached by label+command; missing ones fetched in one llm call."""
+def plain_name(label):
+    """A readable stand-in until llm has named a job: `com.morris-frank.asn-report` -> `asn report`."""
+    parts = label.split(".")
+    if len(parts) >= 3 and parts[0] in ("com", "org", "net", "io", "local", "sh", "dev"):
+        parts = parts[2:]
+    elif parts[0] == "local" and len(parts) > 1:
+        parts = parts[1:]
+    return re.sub(r"[-_.]+", " ", ".".join(parts)).strip() or label
+
+
+def labels(jobs, fetch=True):
+    """Short names per job, cached by label+command; missing ones fetched in one llm call
+    (unless `fetch` is off, as for rig, which must not wait on a model to draw its list)."""
     try:
         cache = json.loads(CACHE.read_text())
     except Exception:
         cache = {}
     missing = [j for j in jobs if cache_key(j) not in cache]
-    if missing and shutil.which("llm"):
+    if missing and fetch and shutil.which("llm"):
         payload = {
             cache_key(j): {"id": j["label"], "when": human_schedule(j), "command": kind_and_command(j)[1][:600]}
             for j in missing
@@ -230,7 +241,7 @@ def labels(jobs):
             CACHE.write_text(json.dumps(cache, indent=1))
         except Exception:
             pass
-    return {j["id"]: cache.get(cache_key(j), j["label"]) for j in jobs}
+    return {j["id"]: cache.get(cache_key(j)) or plain_name(j["label"]) for j in jobs}
 
 
 TIMING_PROMPT = """Convert the user's description of when a job should run into JSON, nothing else:
