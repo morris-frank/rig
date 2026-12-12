@@ -313,17 +313,17 @@ maybe_unlock_worktree() {
   return 1
 }
 
-# in_use <path> — a worktree mario's work loop fenced (its integrator removes
+# in_use <path> — a worktree cappy's work loop fenced (its integrator removes
 # those, after checking the lane's ledger), or one some process has its cwd in
 # (an agent or shell working there), is never removed: a merged PR does not
 # mean nobody is working on that branch name again (2026-10-18, two live lane
 # worktrees and their uncommitted edits lost to `gr`).
-fence_root="${MARIO_WORKSPACE_ROOT:-$HOME/code}/fences/"
+fence_root="${CAPPY_WORKSPACE_ROOT:-${MARIO_WORKSPACE_ROOT:-$HOME/code}}/fences/"
 live_cwds=$(lsof -a -d cwd -Fn 2>/dev/null | sed -n 's/^n//p' || true)
 in_use() {
   local path=$1
   [[ "$path/" == "$fence_root"* ]] && {
-    warn "  worktree $path is a mario fence; the work loop cleans it"
+    warn "  worktree $path is a cappy fence; the work loop cleans it"
     return 0
   }
   if printf '%s\n' "$live_cwds" | awk -v p="$path" '$0 == p || index($0, p "/") == 1 { f=1 } END { exit !f }'; then
