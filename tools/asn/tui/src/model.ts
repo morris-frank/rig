@@ -1,9 +1,9 @@
 /**
- * The numbers behind asn-tui: what `asn report` computes in jq, over the same files, so the
+ * The numbers behind the asn screen: what `asn report` computes in jq, over the same files, so the
  * screen and the budget notes agree. Pure functions on loaded data, plus the two writes the
  * screen makes (a counterparty's tag, a tag's budget), both the way `asn` itself stores them.
  */
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -282,24 +282,79 @@ function writeJson(file: string, value: unknown) {
   renameSync(`${path}.tmp`, path);
 }
 
+const alive = (pid: number) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return (err as { code?: string }).code === "EPERM";
+  }
+};
+
+export class Busy extends Error {}
+
+/**
+ * Run `fn` holding asn's writer lock: the directory `.lock` with the holder's pid, the same one
+ * `asn sync` and `asn tag` take, so a retag never interleaves with a sync's rewrite. A lock whose
+ * process is gone is taken over; a live one throws Busy.
+ */
+export function withLock<T>(fn: () => T): T {
+  const dir = join(DATA, ".lock");
+  try {
+    mkdirSync(dir);
+  } catch {
+    let pid = "";
+    try {
+      pid = readFileSync(join(dir, "pid"), "utf8").trim();
+    } catch {}
+    if (!pid || alive(+pid)) throw new Busy(`asn is syncing or tagging${pid ? ` (pid ${pid})` : ""}; try again when it is done`);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir);
+  }
+  writeFileSync(join(dir, "pid"), String(process.pid));
+  try {
+    return fn();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** When `asn tag` last wrote tagged.json, as epoch ms; 0 when it never has. */
+export const taggedAt = () => {
+  try {
+    return statSync(join(DATA, "tagged.json")).mtimeMs;
+  } catch {
+    return 0;
+  }
+};
+
 /**
  * Tag every transaction of a counterparty, now and on every later `asn tag`: tags.json maps the
  * counterparty key, tagged.json is updated in place. Own-account transfers are not counterparties.
- * Returns how many transactions changed.
+ * Under the lock, and against tagged.json as it is on disk, not as this screen last loaded it:
+ * a sync that finished since must not lose its new rows. Returns how many transactions changed.
  */
 export function retag(d: Data, counterparty: string, tag: string): number {
   const k = key(counterparty);
-  const tags = readJson<Record<string, string>>("tags.json", {});
-  tags[k] = tag;
-  let n = 0;
+  const n = withLock(() => {
+    const tags = readJson<Record<string, string>>("tags.json", {});
+    tags[k] = tag;
+    const rows = readJson<Raw[]>("tagged.json", []);
+    let changed = 0;
+    for (const r of rows) {
+      if (r.tag === OWN || key(String(r.counterparty ?? "unknown")) !== k) continue;
+      if (r.tag !== tag) changed++;
+      r.tag = tag;
+    }
+    writeJson("tags.json", Object.fromEntries(Object.entries(tags).sort(([a], [b]) => a.localeCompare(b))));
+    writeJson("tagged.json", rows);
+    return changed;
+  });
   for (const t of d.txs) {
     if (t.tag === OWN || key(t.counterparty) !== k) continue;
-    if (t.tag !== tag) n++;
     t.tag = tag;
     t.raw.tag = tag;
   }
-  writeJson("tags.json", Object.fromEntries(Object.entries(tags).sort(([a], [b]) => a.localeCompare(b))));
-  writeJson("tagged.json", d.txs.map((t) => t.raw));
   if (!d.tags.includes(tag)) d.tags.push(tag);
   return n;
 }

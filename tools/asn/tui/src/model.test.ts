@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Synthetic data only: asn's rule is no real names or numbers in code, docs or tests.
-const dir = mkdtempSync(join(tmpdir(), "asn-tui-"));
+const dir = mkdtempSync(join(tmpdir(), "asn-ui-"));
 process.env.ASN_DATA = dir;
 const tx = (id: string, date: string, amount: number, tag: string | null, counterparty: string) =>
   ({ id, date, amount, tag, counterparty, account: "Checking", currency: "EUR" });
@@ -52,4 +52,25 @@ test("setBudget sets and removes", () => {
   expect(d.budget).toEqual({ groceries: 250, travel: 80 });
   m.setBudget(d, "travel", null);
   expect(JSON.parse(readFileSync(join(dir, "budget.json"), "utf8"))).toEqual({ groceries: 250 });
+});
+
+test("retag waits for no one: a live lock is busy, a dead one is taken over", () => {
+  const { mkdirSync, rmSync } = require("node:fs");
+  const d = m.load();
+  mkdirSync(join(dir, ".lock"));
+  writeFileSync(join(dir, ".lock", "pid"), String(process.pid));
+  expect(() => m.retag(d, "Shop A", "shopping")).toThrow(m.Busy);
+  writeFileSync(join(dir, ".lock", "pid"), "999999");
+  expect(m.retag(d, "Shop A", "shopping")).toBe(3);
+  rmSync(join(dir, ".lock"), { recursive: true, force: true });
+});
+
+test("retag writes over tagged.json as it is on disk, keeping rows a sync added since load", () => {
+  const d = m.load();
+  const rows = JSON.parse(readFileSync(join(dir, "tagged.json"), "utf8"));
+  rows.push(tx("7", "2026-03-20", -9, "groceries", "Shop A"));
+  writeFileSync(join(dir, "tagged.json"), JSON.stringify(rows));
+  expect(m.retag(d, "Shop A", "groceries")).toBe(3); // the three retagged shopping just above; the new row already is
+  const after = JSON.parse(readFileSync(join(dir, "tagged.json"), "utf8"));
+  expect(after.map((r: any) => r.id)).toContain("7");
 });

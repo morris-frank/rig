@@ -56,9 +56,14 @@ left out. With `-o DIR` and no period it writes this and last month and quarter 
 `2026-12 Budget.md` and `2026 Q4 Budget.md`, so a closed period is rewritten once more after
 late postings land.
 
-To walk the same numbers by keyboard -- drill from a tag into its transactions, retag a
-counterparty, set a budget, plot a tag or a counterparty over the months -- run `asn-tui` from
-the rig repo (`tools/asn-tui`); `asn-tui 2026-Q3 --print` is the plain table.
+**`asn`** on its own opens the budget on screen and syncs behind it (`asn sync && asn tag`,
+skipped when the data is under 15 minutes old or with `--no-sync`); the list reloads when the
+sync lands. Four views: budget per tag with a gauge against plan and a 12-month sparkline,
+months, transactions, counterparties, each with block-character charts beside it. Enter drills
+from a tag or counterparty into its transactions and esc backs out; `t` retags a counterparty
+(the same `tags.json` entry `asn tag` would write), `b` sets a tag's monthly budget, `n` opens
+the period's note, `S` syncs again. `asn 2026-Q3` opens on that period; `asn 2026-Q3 --print`,
+or any run off a terminal, prints the plain table. The keys: `asn ui --help`.
 
 ## Install
 
@@ -72,6 +77,8 @@ brew install --HEAD morris-frank/rig/asn
 ## Usage
 
 ```sh
+asn                      # the budget on screen, synced behind it
+asn 2026-11 --print      # one month's budget as a plain table
 asn sync                 # fetch
 asn tag -n               # print exactly what would be sent, send nothing
 asn tag                  # tag what is new, print counts per tag
@@ -81,7 +88,8 @@ jq -r '.[] | select(.tag == "eating-out") | [.date, .amount, .counterparty] | @t
   ~/.local/share/asn/tagged.json
 ```
 
-Fix a wrong tag by editing `tags.json` (counterparty key → tag); `tag` never overwrites one.
+Fix a wrong tag with `t` on screen, or by editing `tags.json` (counterparty key → tag); `tag`
+never overwrites one.
 Fix a wrong person/business guess in `overrides.json`:
 
 ```json

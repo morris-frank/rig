@@ -1,14 +1,14 @@
 #!/usr/bin/env bun
 /**
- * asn-tui: walk the budget asn keeps, by keyboard. Spend per tag against budget or the
+ * The asn screen (bare `asn`): walk the budget asn keeps, by keyboard. Spend per tag against budget or the
  * 12-month average, months over time, every transaction and counterparty, with plots in
  * block characters; retag a counterparty or set a budget without leaving the screen.
  *
  * Reads ~/.local/share/asn (or $ASN_DATA) as `asn report` does, so the numbers match the notes.
  */
 import { parseArgs } from "node:util";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   BOLD,
@@ -24,7 +24,6 @@ import {
   createCliRenderer,
   fit,
   isEnter,
-  outside,
   pad,
   styled,
   teardown,
@@ -34,6 +33,7 @@ import {
 } from "tui-kit";
 import { bar, columns, gauge, spark, type Column } from "./charts";
 import {
+  Busy,
   DATA,
   INCOME,
   OWN,
@@ -55,6 +55,7 @@ import {
   setBudget,
   shift,
   summarize,
+  taggedAt,
   vsPlan,
   ym,
   type Data,
@@ -67,12 +68,15 @@ import {
   type Tx,
 } from "./model";
 
-const HELP = `asn-tui: walk your asn budget by keyboard
+const FRESH_MIN = 15; // minutes: data younger than this is not synced again on start
 
-Usage: asn-tui [PERIOD] [--print]
+const HELP = `asn: the budget on screen, synced in the background
+
+Usage: asn [PERIOD] [--print] [--no-sync]     (asn ui ... is the same)
 
   PERIOD       2026-11, 2026-Q4 or 2026 (default: this month)
   --print      the period's budget as a plain table, no screen (also when piped)
+  --no-sync    skip the background sync (it is skipped anyway when the data is under ${FRESH_MIN} min old)
   -h, --help   this help
 
 Views (1-4 or tab)
@@ -89,11 +93,12 @@ Keys
   t            retag the counterparty (writes tags.json and tagged.json)
   b            set the tag's monthly budget (budget.json; empty removes it)
   c            the counterparty's transactions   a  period / all time   s  sort
-  n            open the period's budget note     S  asn sync && asn tag    R  reload
+  n            open the period's budget note     S  sync now (asn sync && asn tag)    R  reload
 
 Data: ${DATA} (ASN_DATA). Notes: $ASN_NOTES, else ~/vault/private/_finance.
 `;
 
+const ASN = process.env.ASN_BIN || "asn"; // the script that started this screen, for its sync
 const NOTES = process.env.ASN_NOTES || join(homedir(), "vault/private/_finance");
 const WIDE = 120;
 
@@ -383,7 +388,8 @@ class App {
       s.pending ? `${s.pending} pending` : "",
     ].filter(Boolean);
     tabs.push(chunk(crumbs.length ? "· " + crumbs.join(" · ") : "", { fg: C.accent }));
-    if (notes.length) tabs.push(chunk((crumbs.length ? "   " : "") + notes.join(" · "), { fg: C.warning }));
+    if (this.syncing) tabs.push(chunk((crumbs.length ? "   " : "") + "syncing…", { fg: C.muted }));
+    if (notes.length) tabs.push(chunk((crumbs.length || this.syncing ? "   " : "") + notes.join(" · "), { fg: C.warning }));
     this.tabs.content = styled(...tabs);
   }
 
@@ -563,7 +569,13 @@ class App {
     if (this.mode === "pick") {
       const tag = this.pickList.current;
       if (!tag) return;
-      const n = retag(this.d, target, tag);
+      let n: number;
+      try {
+        n = retag(this.d, target, tag);
+      } catch (err) {
+        if (!(err instanceof Busy)) throw err;
+        return this.footer.flash(err.message, "error");
+      }
       this.closePick();
       this.refresh();
       this.footer.flash(`${plain(target)} → ${tag} · ${n} transaction${n === 1 ? "" : "s"} retagged`);
@@ -630,30 +642,55 @@ class App {
     }
   }
 
+  syncing = false;
+
+  /**
+   * `asn sync && asn tag` behind the screen; the list reloads when it lands. Its stderr goes to a
+   * file, not a pipe, so quitting mid-sync leaves it to finish rather than die on a closed pipe.
+   */
   async sync() {
-    this.busy = true;
-    try {
-      await outside(this.r, ["sh", "-c", "asn sync && asn tag"], "asn sync && asn tag");
-      this.reload();
-    } finally {
-      this.busy = false;
+    if (this.syncing) return this.footer.flash("already syncing");
+    this.syncing = true;
+    this.paintTitle();
+    const log = join(tmpdir(), `asn-ui-sync-${process.pid}.log`);
+    const before = this.d.txs.length;
+    let code = 0;
+    let failed = "";
+    for (const step of ["sync", "tag"]) {
+      const p = Bun.spawn([ASN, step], { stdin: "ignore", stdout: "ignore", stderr: Bun.file(log) });
+      code = await p.exited;
+      if (code !== 0) {
+        failed = step;
+        break;
+      }
     }
+    let why = "";
+    try {
+      why = readFileSync(log, "utf8").trim().split("\n").pop() ?? "";
+      rmSync(log, { force: true });
+    } catch {}
+    this.syncing = false;
+    if (code === 75) return this.paintTitle(), this.footer.flash("another asn is syncing (the timer?); R reloads once it is done", "error");
+    if (failed) return this.paintTitle(), this.footer.flash(`asn ${failed} failed · ${why || `exit ${code}`}`, "error");
+    if (!this.reload(true)) return;
+    const n = this.d.txs.length - before;
+    this.footer.flash(n > 0 ? `synced · ${n} new transaction${n === 1 ? "" : "s"}` : "synced · nothing new");
   }
 
-  reload() {
+  reload(quiet = false): boolean {
     try {
       this.d = load();
       this.refresh();
-      this.footer.flash(`${this.d.txs.length} transactions`);
+      if (!quiet) this.footer.flash(`${this.d.txs.length} transactions`);
+      return true;
     } catch (err) {
+      this.paintTitle();
       this.footer.flash((err as Error).message, "error");
+      return false;
     }
   }
 
-  busy = false;
-
   key(k: KeyEvent) {
-    if (this.busy) return;
     const ch = k.sequence ?? "";
     if (this.mode === "pick" || this.mode === "budget") {
       if (k.name === "escape") this.closePick();
@@ -766,7 +803,7 @@ function parsePeriod(s: string | undefined, today: string): Period {
 async function main() {
   let a;
   try {
-    a = parseArgs({ allowPositionals: true, options: { print: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
+    a = parseArgs({ allowPositionals: true, options: { print: { type: "boolean" }, "no-sync": { type: "boolean" }, help: { type: "boolean", short: "h" } } });
   } catch (err) {
     die(`${(err as Error).message}\n\n${HELP}`, 2);
   }
@@ -787,7 +824,8 @@ async function main() {
   r.keyInput.on("keypress", (k: KeyEvent) => {
     if (k.ctrl && k.name === "c") quit();
   });
-  new App(r, d, period, quit);
+  const app = new App(r, d, period, quit);
+  if (!a.values["no-sync"] && Date.now() - taggedAt() > FRESH_MIN * 60_000) void app.sync();
   await done;
   await teardown(r);
   process.exit(0);

@@ -16,7 +16,8 @@ TAGS+=" education donations taxes fees cash other"
 
 usage() {
   cat <<EOF
-Usage: asn sync        fetch accounts, balances and transactions
+Usage: asn [PERIOD]    the budget on screen, synced in the background (also: asn ui [PERIOD])
+       asn sync        fetch accounts, balances and transactions
        asn tag [-n]    tag counterparties with an LLM (-n: print what would be sent, send nothing)
        asn report [-o DIR] [YYYY-MM | YYYY-Qn ...]
                        spend and income by tag against budget and the 12-month average;
@@ -48,6 +49,51 @@ command -v jq >/dev/null || die "needs jq"
 umask 077 # bank data: readable by this user only
 mkdir -p "$DATA/transactions"
 
+# One writer at a time: the launchd timer, the screen's background sync and a retag on screen
+# all write tags.json and tagged.json. The lock is a directory holding the writer's pid; one
+# whose process is gone is taken over. Busy exits 75 (EX_TEMPFAIL), so a caller can tell.
+LOCK="$DATA/.lock"
+work=""
+locked=0
+cleanup() {
+  [[ -n $work ]] && rm -rf "$work"
+  ((locked)) && rm -rf "$LOCK"
+  return 0
+}
+trap cleanup EXIT
+lock() {
+  local pid
+  if ! mkdir "$LOCK" 2>/dev/null; then
+    pid=$(cat "$LOCK/pid" 2>/dev/null || true)
+    if [[ -z $pid ]] || kill -0 "$pid" 2>/dev/null; then
+      echo "asn: busy: another asn${pid:+ (pid $pid)} is writing $DATA" >&2
+      exit 75
+    fi
+    rm -rf "$LOCK"
+    mkdir "$LOCK" 2>/dev/null || {
+      echo "asn: busy: another asn is writing $DATA" >&2
+      exit 75
+    }
+  fi
+  locked=1
+  echo $$ >"$LOCK/pid"
+}
+
+# The screen: a compiled binary beside the script when installed by brew, else the Bun
+# sources in a rig checkout. It finds this script again through ASN_BIN for its sync.
+cmd_ui() {
+  local self dir
+  self=$(readlink -f -- "$0")
+  dir=$(dirname -- "$self")
+  export ASN_BIN="$self"
+  if [[ -x $dir/../libexec/asn-ui ]]; then
+    exec "$dir/../libexec/asn-ui" "$@"
+  elif [[ -f $dir/tui/src/main.ts && -x $dir/../../bin/.bun-tool ]]; then
+    exec "$dir/../../bin/.bun-tool" asn/tui "$@"
+  fi
+  die "the screen is not installed with this asn; sync, tag and report still work (asn --help)"
+}
+
 # The key reaches curl through a config on stdin, never argv.
 # On failure prints the API's own message to stderr and returns 1.
 get() {
@@ -61,6 +107,7 @@ get() {
 }
 
 cmd_sync() {
+  lock
   key="${LUNCHFLOW_API_KEY:-}"
   if [[ -z $key ]]; then
     [[ -r $KEY_FILE ]] || die "no LUNCHFLOW_API_KEY and $KEY_FILE is not readable"
@@ -176,6 +223,7 @@ def scrub: gsub("\\b[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}\\b"; "<IBAN>")
 cmd_tag() {
   local dry=0
   [[ ${1:-} == -n ]] && dry=1
+  lock # even -n: it rewrites people.json
   ls "$DATA"/transactions/*.json >/dev/null 2>&1 || die "no transactions yet; run asn sync"
   [[ -s $DATA/tags.json ]] || echo '{}' >"$DATA/tags.json"
   [[ -s $DATA/people.json ]] || echo '{}' >"$DATA/people.json"
@@ -183,7 +231,6 @@ cmd_tag() {
 
   local scrubbed
   work=$(mktemp -d)
-  trap 'rm -rf "$work"' EXIT
   scrubbed="$work/scrubbed.json"
   jq -s 'add' "$DATA"/transactions/*.json |
     jq --slurpfile ov "$DATA/overrides.json" --slurpfile people "$DATA/people.json" "$SCRUB" >"$scrubbed"
@@ -232,7 +279,7 @@ Reply with JSON lines only, one per input, as {\"id\": \"...\", \"tag\": \"...\"
       | map(. + {account: $names[.accountId | tostring], counterparty: $tx[.id].name,
                  tag: (if $tx[.id].kind == "self" then "transfer-own" else $tags[0][$tx[.id].key] end)})
       | sort_by(.date, .id)
-    ' >"$DATA/tagged.json"
+    ' >"$work/tagged.json" && mv "$work/tagged.json" "$DATA/tagged.json" # the screen may be reading it
   jq -r '[.[] | .tag // "untagged"] | group_by(.) | map("\(length)\t\(.[0])") | .[]' "$DATA/tagged.json" | sort -rn
 }
 
@@ -371,6 +418,14 @@ report)
   shift
   cmd_report "$@"
   ;;
--h | --help | "") usage ;;
+ui)
+  shift
+  cmd_ui "$@"
+  ;;
+"" | [0-9][0-9][0-9][0-9]*)
+  # Bare on a terminal, or a period, is the screen; piped or under launchd, the help as before.
+  if [[ -z ${1:-} && ! (-t 0 && -t 1) ]]; then usage; else cmd_ui "$@"; fi
+  ;;
+-h | --help) usage ;;
 *) die "unknown command: $1 (try asn --help)" ;;
 esac

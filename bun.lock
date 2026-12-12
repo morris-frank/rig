@@ -9,8 +9,8 @@
         "typescript": "^5.9.0",
       },
     },
-    "tools/asn-tui": {
-      "name": "asn-tui",
+    "tools/asn/tui": {
+      "name": "asn-ui",
       "dependencies": {
         "tui-kit": "workspace:*",
       },
@@ -53,7 +53,7 @@
 
     "ansi-regex": ["ansi-regex@6.6.0", "", {}, "sha512-XZ5apbzreCbXSKwPjJstu8R0zOi247w3XYwWxtwBXgpZrCyc1Ka7p9/xY0A9/diMewmHbEKz+FIraWaEWjlN5g=="],
 
-    "asn-tui": ["asn-tui@workspace:tools/asn-tui"],
+    "asn-ui": ["asn-ui@workspace:tools/asn/tui"],
 
     "bun-ffi-structs": ["bun-ffi-structs@0.3.1", "", { "peerDependencies": { "typescript": "^5" } }, "sha512-3gM7PpVWLyrwxWjcilSiGuhWanhZivvo6l0u573NziPH6f/gwk6McbaYgn7oJWov6pKGRTDbrg94W5DcJsKTtQ=="],
 

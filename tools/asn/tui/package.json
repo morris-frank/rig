@@ -1,5 +1,5 @@
 {
-  "name": "asn-tui",
+  "name": "asn-ui",
   "private": true,
   "type": "module",
   "dependencies": { "tui-kit": "workspace:*" }
