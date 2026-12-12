@@ -26,7 +26,7 @@ Never background a command per item in a loop (`for …; do cmd & done; wait`): 
 
 ## Finding past sessions
 
-When asked to find, search for or recall a past agent session (Claude Code or Codex), look in the hosted mario corpus, where `cappy session push` (hourly under `cappy watch`) sends every ended session: source kind `sessions`, readable by its owner and a corpus-admin, on the corpus page and its search (`cappy search --source sessions`, `cappy fetch <harness>/<id>`). Older sessions were backfilled there on 2026-12-02; those whose original was lost open with a "[Reconstructed …]" note and are text-only, possibly truncated.
+When asked to find, search for or recall a past agent session (Claude Code or Codex), look in the hosted cappy corpus, where `cappy session push` (hourly under `cappy watch`) sends every ended session: source kind `sessions`, readable by its owner and a corpus-admin, on the corpus page and its search (`cappy search --source sessions`, `cappy fetch <harness>/<id>`). Older sessions were backfilled there on 2026-12-02; those whose original was lost open with a "[Reconstructed …]" note and are text-only, possibly truncated.
 
 ## UI slop
 
