@@ -312,5 +312,3 @@ brew "gam"
 brew "gcx"
 # Quickly rewrite git repository history
 brew "git-filter-repo"
-# Organize software neatly under a single directory tree (e.g. /usr/local)
-brew "stow"
