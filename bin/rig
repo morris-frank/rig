@@ -71,10 +71,10 @@ INK = {
     "warn": "#E59D2A",
     "risk": "#D14D41",
     "glacier": "#5E8C7A",
-    "violet": "#8A6FB0",
+    "bronze": "#9A7B4F",
     "blue": "#3F86A8",
 }
-KIND_INK = {"tool": "accent", "timer": "glacier", "repo": "violet", "bin": "blue", "zsh": "muted"}
+KIND_INK = {"tool": "accent", "timer": "glacier", "repo": "bronze", "bin": "blue", "zsh": "muted"}
 # Nerd Font marks, as escapes: a private-use codepoint does not survive every tool that touches a file.
 KIND_ICON = {
     "tool": "\uf0ad",  # wrench
@@ -95,7 +95,13 @@ NAME_ICON = [  # first match wins; checked against the entry name
     (re.compile(r"^iterm"), "\uf120"),  # terminal prompt
     (re.compile(r"chrome"), "\uf268"),  # chrome
 ]
-STATE = {"active": ("\u25cf", "ok"), "paused": ("\u25cc", "warn"), "failed": ("\u2717", "risk")}
+# A timer's state is said in words, and only when it needs you: a healthy job carries no marker.
+STATE = {"active": ("", "muted"), "paused": ("paused", "warn"), "failed": ("failed", "risk")}
+
+
+def _state(e: Entry) -> str:
+    word, ink = STATE[e.state]
+    return f"{rgb(INK[ink])}{word}{RESET} " if word else ""
 
 
 @dataclass
@@ -414,8 +420,7 @@ def rows() -> None:
         mark = f"{rgb(INK[KIND_INK[e.kind]])}{e.icon}{RESET}"
         note = f"{muted}{e.caption or '—'}{RESET}"
         if e.kind == "timer":
-            glyph, ink = STATE[e.state]
-            note = f"{rgb(INK[ink])}{glyph}{RESET} {muted}{e.detail}{RESET}"
+            note = f"{_state(e)}{muted}{e.detail}{RESET}"
         elif e.detail:
             note += f"  {muted}· {e.detail}{RESET}"
         if not e.installed:
@@ -480,8 +485,7 @@ def preview(entry_id: str) -> None:
     _field("enter", "runs it and leaves rig" if e.once else "runs it, then back here")
     jobs = [t for t in timers() if re.search(rf"(^|[\s/]){re.escape(e.name)}(\s|$)", t.caption)]
     for t in jobs:  # the scheduled runs of this tool, which are often what you want to run
-        glyph, state_ink = STATE[t.state]
-        _field("timer", f"{rgb(INK[state_ink])}{glyph}{RESET} {t.name}  {DIM}{t.detail}{RESET}")
+        _field("timer", f"{t.name}  {_state(t)}{DIM}{t.detail}{RESET}")
     print()
     if e.kind == "zsh":
         print(f"{DIM}── definition ──{RESET}")
@@ -507,8 +511,8 @@ def preview(entry_id: str) -> None:
 
 
 def _timer_preview(e: Entry) -> None:
-    glyph, ink = STATE[e.state]
-    _field("state", f"{rgb(INK[ink])}{glyph} {e.state}{RESET}")
+    word, ink = STATE[e.state]
+    _field("state", f"{rgb(INK[ink])}{word or 'scheduled'}{RESET}")
     _field("when", e.detail)
     _field("enter", "runs it now, here; output also goes to its log")
     print()

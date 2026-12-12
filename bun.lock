@@ -15,12 +15,6 @@
         "tui-kit": "workspace:*",
       },
     },
-    "tools/rig-ts": {
-      "name": "rig-ts",
-      "dependencies": {
-        "tui-kit": "workspace:*",
-      },
-    },
     "tools/tui-kit": {
       "name": "tui-kit",
       "dependencies": {
@@ -64,8 +58,6 @@
     "get-east-asian-width": ["get-east-asian-width@1.7.0", "", {}, "sha512-XjH1AECxf0giL2V1aU8vKyRR2ppRUb5c0EvT7zuJTokQ74bNo52zOtghqdWIqrhUD79fo3x0WfKZdOqxF6LG1Q=="],
 
     "git-changes": ["git-changes@workspace:tools/git-changes"],
-
-    "rig-ts": ["rig-ts@workspace:tools/rig-ts"],
 
     "string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 

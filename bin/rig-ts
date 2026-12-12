@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-# The rig menu drawn with OpenTUI instead of fzf (tools/rig-ts; needs bun)
-exec "$(dirname "$(readlink -f "$0")")/.bun-tool" rig-ts "$@"

@@ -279,8 +279,8 @@ def row: "| " + join(" | ") + " |";
    | select(.got != 0 or (.avg // 0) != 0)] as $inrows
 | ($inrows | map(.got) | add // 0) as $gin | ($out | map(.spent) | add // 0) as $gout
 | (if $nm == 1 then $p else "\($p[0:4]) \($p[5:7])" end) as $label
-| def vs: ((.proj // .spent) / (.budget // .avg)) as $r
-    | if (.budget // .avg // 0) <= 0 then "" else "\($r * 100 | round)%" + (if $r > 1.1 then " ▲" else "" end) end;
+| def vs: (.budget // .avg // 0) as $plan  # a zero budget or average is no plan: dividing by it fails the report
+    | if $plan <= 0 then "" else ((.proj // .spent) / $plan) as $r | "\($r * 100 | round)%" + (if $r > 1.1 then " ▲" else "" end) end;
   def outrow: [.tag] + (if $nm > 1 then .months | map(eur) else [] end)
     + [(.spent | eur), (.proj | opt(eur)), (.budget | opt(eur)), (.avg | opt(eur)), vs] | row;
 ([$tx[] | select(.amount < 0 and .tag != "untagged")] | group_by(.counterparty)
@@ -355,9 +355,12 @@ cmd_report() {
       continue
     fi
     [[ $p == *Q* ]] && file="$dir/${p%-*} ${p#*-} Budget.md" || file="$dir/$p Budget.md"
-    jq -r --arg p "$p" --arg today "$(date +%Y-%m-%d)" --slurpfile budget "$DATA/budget.json" \
-      --slurpfile acc "$DATA/accounts.json" --slurpfile bal "$DATA/balances.jsonl" "$REPORT" "$DATA/tagged.json" >"$file.tmp" &&
+    if jq -r --arg p "$p" --arg today "$(date +%Y-%m-%d)" --slurpfile budget "$DATA/budget.json" \
+      --slurpfile acc "$DATA/accounts.json" --slurpfile bal "$DATA/balances.jsonl" "$REPORT" "$DATA/tagged.json" >"$file.tmp"; then
       mv "$file.tmp" "$file" && echo "$file"
+    else
+      rm -f "$file.tmp" # a failed period leaves no empty .tmp beside the notes
+    fi
   done
 }
 
