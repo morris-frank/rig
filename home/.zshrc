@@ -35,7 +35,7 @@ export VISUAL="zed --wait" EDITOR="zed --wait"
 [[ -f "$HOME/.config/shell/env.zsh" ]] && source "$HOME/.config/shell/env.zsh"
 
 # Version managers and shims; keep before anything that needs Python/Node.
-[[ -x "$HOME/.local/bin/mise" ]] && eval "$("$HOME/.local/bin/mise" activate zsh)"
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 [[ -x /opt/homebrew/bin/psychic ]] && eval "$(/opt/homebrew/bin/psychic zsh)"
 
 # -----------------------------------------------------------------------------
@@ -93,6 +93,9 @@ alias mcl='mise config list'
 alias enf='env | fzf'
 alias cat='bat --style=auto,-numbers --theme-dark=gruvbox-dark --theme-light=gruvbox-light '
 alias yt-dlp='noglob yt-dlp --cookies-from-browser chrome -P ~/Downloads'
+# `;` runs rig (`; args` → `rig args`). `;` is a separator, so a plain alias can't work; rewrite on Enter.
+_semicolon_rig() { [[ $BUFFER == ';'* ]] && BUFFER="rig${BUFFER#;}"; zle .accept-line; }
+zle -N accept-line _semicolon_rig
 
 _eza='eza --smart-group -F always --icons=always --color=always --no-user --header --git --hyperlink=always'
 _ezal="$_eza -l --color-scale all --color-scale-mode gradient --no-permissions --time-style=relative"

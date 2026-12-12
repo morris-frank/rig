@@ -15,7 +15,7 @@
 	<string>Background</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Users/mfr/.local/bin/mise</string>
+		<string>/opt/homebrew/bin/mise</string>
 		<string>exec</string>
 		<string>--</string>
 		<string>/Users/mfr/.local/bin/claude</string>
