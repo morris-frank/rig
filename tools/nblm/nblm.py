@@ -11,18 +11,19 @@
                               its audio in fresh voices (cappy speech revoice; edit
                               <audio>.revoiced.md to cut lines), ^e edits a published episode's
                               notes and tags (the site's podcast:note), ^n creates a notebook from a pasted
-                              link, file or folder, ^r syncs (as nblm -s)
+                              link, file or folder, ^r syncs and publishes (as nblm -s)
   nblm PATH [PATH ...]        create a notebook from the files (a folder = all its files, a Zotero
                               collection or item link = its PDFs)
        [-t TITLE] [-f EPISODE_FOCUS] [-l LANG] [-a ACCOUNT]
-  nblm -s                     sync every account's notebooks, then work the Zotero tag queue: each
-                              item (a paper, or one PDF attachment) tagged `nblm` gets a notebook and
-                              becomes `nblm:pending`;
-                              a later run files its audio back and tags it `nblm:done`; an account
-                              at its daily audio limit passes the item to the next signed-in one
+  nblm -s [pull|publish]      sync: pull, then publish. pull lists every account's notebooks and
+                              works the Zotero tag queue: each item (a paper, or one PDF attachment)
+                              tagged `nblm` gets a notebook and becomes `nblm:pending`; a later run
+                              files its audio back and tags it `nblm:done`; an account at its daily
+                              audio limit passes the item to the next signed-in one. publish writes
+                              the marked notebooks as episode files and the site builds the feed
+                              (skipped, without [publish] in the config). Name one to run only it.
   nblm -b                     backfill: file the audio of every notebook whose sources are all papers
                               already in one Zotero library, and tag those papers `nblm:done`
-  nblm -p                     publish the marked notebooks as episode files; the site builds the feed
   nblm --setup                write the config step by step (also offered when it is missing or broken)
   nblm --limits               each account's audio overviews in the last 24 h and, at its daily limit,
                               when it is expected back (an estimate: 24 h after the hit)
@@ -1434,7 +1435,7 @@ def revoice(nb: str) -> None:
 def mark(nb: str) -> None:
     """^s: flip `nb` in publish.json and publish in the background."""
     PUBLISH.write_text(json.dumps(sorted(set(published()) ^ {nb}), indent=1) + "\n")
-    background("-p")
+    background("-s", "publish")
 
 
 def note(nb: str) -> None:
@@ -1693,9 +1694,15 @@ def main() -> None:
         help="email that creates it: an [[enterprise]] account or a signed-in Chrome "
         "account (default: the first Chrome account, consumer NotebookLM)",
     )
-    ap.add_argument("-s", "--sync", action="store_true", help="sync every account and the Zotero queue, no TUI")
+    ap.add_argument(
+        "-s",
+        "--sync",
+        nargs="?",
+        const="all",
+        choices=("pull", "publish"),
+        help="pull every account and the Zotero queue, then publish; name one to run only it (no TUI)",
+    )
     ap.add_argument("-b", "--backfill", action="store_true", help="file audio of notebooks built from Zotero papers")
-    ap.add_argument("-p", "--publish", action="store_true", help="publish the marked notebooks as an unlisted podcast")
     ap.add_argument("--setup", action="store_true", help="write the config step by step")
     ap.add_argument("--limits", action="store_true", help="each account's audio in the last 24 h and limit state")
     for hidden in ("--rows", "--new"):  # the TUI's own calls
@@ -1722,8 +1729,6 @@ def main() -> None:
         return
     if args.limits:
         return print("\n".join(limits()) or "no audio ledgered yet")
-    if args.publish:
-        return publish()
     if args.backfill:
         return backfill()
     if args.paths:
@@ -1733,9 +1738,10 @@ def main() -> None:
             sys.exit(f"create failed: {e}")
         print(url)
         return webbrowser.open(url)
-    if args.sync or not (OUT / "index.json").exists():
+    pull = args.sync in ("all", "pull")
+    if pull or (not args.sync and not (OUT / "index.json").exists()):
         sync()
-    if args.sync and load()[2]:
+    if pull and load()[2]:
         accounts = [args.account] if args.account else [s.email for c in load()[0] for s in discover(c)]
         led = json.loads(LIMITS.read_text()) if LIMITS.exists() and not args.account else {}
         resting = [a for a in accounts if (f := free_at(led.get(a, {}))) and f > datetime.now(UTC)]
@@ -1744,6 +1750,8 @@ def main() -> None:
             print(f"queue: at the daily audio limit, skipped: {', '.join(resting)}", file=sys.stderr)
         for lib in libraries():
             queue(lib, accounts, args.focus, args.lang)
+    if args.sync == "publish" or (args.sync == "all" and config().get("publish")):
+        publish()  # after the pull, so audio it just filed is in the feed
     if not args.sync:
         config()  # a broken config is set up before the TUI, not inside a background ^r
         tui()

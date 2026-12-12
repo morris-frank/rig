@@ -68,8 +68,9 @@ transcripts into Zotero. The first run may raise the Keychain prompt for "Chrome
 nblm                                  # the TUI; ^r syncs (as nblm -s)
 nblm ~/papers/amp -t "Antimicrobial peptides" -f "for agronomists: modes of action, field evidence"
 nblm "https://www.zotero.org/groups/…/collections/…"   # a Zotero collection's PDFs
-nblm -s                               # sync every account and the Zotero `nblm` tag queue, no TUI
-nblm -p                               # publish the marked notebooks
+nblm -s                               # sync: pull every account and the Zotero `nblm` tag queue, then publish
+nblm -s pull                          # only the pull
+nblm -s publish                       # only publish the marked notebooks
 ```
 
 `-a EMAIL` picks the account that creates the notebook, `-l` the audio language.
